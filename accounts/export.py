@@ -1,0 +1,130 @@
+"""Download my data": everything we store about one user, as JSON (internal project notes section 12).
+
+Only the user's own records. Other people appear only by their public username
+(projects you liked, people you follow); nobody else's private data is included.
+Keep docs/DATA_INVENTORY.md in sync when a model gets a new personal field.
+"""
+from allauth.account.models import EmailAddress
+from allauth.socialaccount.models import SocialAccount
+from django.db.models import Prefetch
+from django.utils import timezone
+
+from config import branding
+from moderation.models import Report
+from projects.models import BuildLogEntry, Project
+from social.models import Follow, Like
+
+FORMAT_VERSION = 1
+
+
+def _dt(value):
+    return value.isoformat() if value else None
+
+
+def _profile(user):
+    return {
+        "username": user.username,
+        "display_name": user.display_name,
+        "bio": user.bio,
+        "website": user.website,
+        "email": user.email,
+        "github_login": user.github_login,
+        "avatar_url": user.avatar_url,
+        "preferred_language": user.preferred_language,
+        "date_joined": _dt(user.date_joined),
+        "last_login": _dt(user.last_login),
+        "terms_version_accepted": user.terms_version_accepted,
+        "terms_accepted_at": _dt(user.terms_accepted_at),
+        "is_suspended": user.is_suspended,
+    }
+
+
+def _github(user):
+    accounts = SocialAccount.objects.filter(user=user, provider="github")
+    return {
+        # What GitHub sent at the latest sign-in (allauth keeps it as is).
+        "accounts": [
+            {"uid": a.uid, "date_joined": _dt(a.date_joined), "last_login": _dt(a.last_login), "data": a.extra_data}
+            for a in accounts
+        ],
+        "email_addresses": [
+            {"email": e.email, "primary": e.primary, "verified": e.verified}
+            for e in EmailAddress.objects.filter(user=user)
+        ],
+    }
+
+
+def _project(project, absolute):
+    repo = getattr(project, "repo_link", None)
+    return {
+        "name": project.name,
+        "slug": project.slug,
+        "url": absolute(project.get_absolute_url()),
+        "status": project.status,
+        "tagline": project.tagline,
+        "description": project.description,
+        "live_url": project.live_url,
+        "repo_full_name": project.repo_full_name,
+        "tags": [t.name for t in project.tags.all()],
+        "built_with_self_declared": [t.name for t in project.built_with.all()],
+        "launched_at": _dt(project.launched_at),
+        "created_at": _dt(project.created_at),
+        "updated_at": _dt(project.updated_at),
+        "screenshots": [absolute(s.image.url) for s in project.screenshots.all() if s.image],
+        "repository_check": {
+            "repo_full_name": repo.repo_full_name,
+            "is_owner": repo.is_owner,
+            "user_commit_count": repo.user_commit_count,
+            "first_commit_at": _dt(repo.first_commit_at),
+            "last_commit_at": _dt(repo.last_commit_at),
+            "checked_at": _dt(repo.checked_at),
+            "earned_at": _dt(repo.earned_at),
+        } if repo else None,
+        "domain_verifications": [
+            {
+                "domain": d.domain, "method": d.method, "status": d.status, "created_at": _dt(d.created_at),
+                "verified_at": _dt(d.verified_at), "last_confirmed_at": _dt(d.last_confirmed_at),
+            }
+            for d in project.domain_verifications.all()
+        ],
+        "build_log": [
+            {"kind": e.kind, "text": e.text, "created_at": _dt(e.created_at)}
+            for e in project.log_entries.all()
+        ],
+    }
+
+
+def build_export(user, absolute=lambda url: url):
+    """A JSON-ready dict. `absolute` turns site paths into full URLs (request.build_absolute_uri)."""
+    projects = (
+        Project.objects.filter(owner=user)
+        .select_related("owner", "repo_link")
+        .prefetch_related(
+            "tags", "built_with", "screenshots", "domain_verifications",
+            Prefetch("log_entries", queryset=BuildLogEntry.objects.order_by("created_at", "id")),
+        )
+        .order_by("created_at", "id")
+    )
+    likes = Like.objects.filter(user=user).select_related("project__owner").order_by("created_at", "id")
+    follows = Follow.objects.filter(follower=user).select_related("following").order_by("created_at", "id")
+    reports = Report.objects.filter(reporter=user).order_by("created_at", "id")
+    return {
+        "format_version": FORMAT_VERSION,
+        "site": branding.SITE_NAME,
+        "exported_at": _dt(timezone.now()),
+        "profile": _profile(user),
+        "github": _github(user),
+        "projects": [_project(p, absolute) for p in projects],
+        "likes": [
+            {"project": f"{like.project.owner.username}/{like.project.slug}", "created_at": _dt(like.created_at)}
+            for like in likes
+        ],
+        "following": [{"username": f.following.username, "created_at": _dt(f.created_at)} for f in follows],
+        "reports_made": [
+            {
+                "target": r.target_repr, "reason": r.reason, "details": r.details,
+                "status": r.status, "created_at": _dt(r.created_at),
+            }
+            for r in reports
+        ],
+    }

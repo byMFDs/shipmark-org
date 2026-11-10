@@ -16,6 +16,8 @@ ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=[])
 CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
 
 INSTALLED_APPS = [
+    # Admin theme. Must come before django.contrib.admin so its templates win.
+    "unfold",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -46,9 +48,16 @@ MIDDLEWARE = [
     # Needs request.user, so it sits after auth. Safe because URLs have no language prefix.
     "config.middleware.UserLocaleMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
+    # Asks for the new Terms after TERMS_VERSION is bumped. Needs request.user.
+    "config.middleware.TermsAcceptanceMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "allauth.account.middleware.AccountMiddleware",
 ]
+
+# Admin address, from env. Leading "/" is dropped, a trailing "/" is added. prod.py refuses "admin/".
+ADMIN_URL = env.str("ADMIN_URL", default="admin/").strip().lstrip("/") or "admin/"
+if ADMIN_URL and not ADMIN_URL.endswith("/"):
+    ADMIN_URL += "/"
 
 ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
@@ -85,13 +94,18 @@ LOGIN_URL = "account_login"
 LOGIN_REDIRECT_URL = "pages:landing"
 LOGOUT_REDIRECT_URL = "pages:landing"
 
-# Bump when the Terms change. Saved on the user at signup (terms_version_accepted).
+# Bump when the Terms change (use the date of the change). Saved on the user at signup
+# (terms_version_accepted). After a bump every signed-in user is asked to accept again on their next visit
+# (config.middleware.TermsAcceptanceMiddleware). Also update the date at the top of content/*/terms.md.
 TERMS_VERSION = "2026-11-10"
 
 # --- django-allauth: GitHub is the only login method ---
 GITHUB_CLIENT_ID = env.str("GITHUB_CLIENT_ID", default="")
 GITHUB_CLIENT_SECRET = env.str("GITHUB_CLIENT_SECRET", default="")
 GITHUB_OAUTH_CONFIGURED = bool(GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET)
+# Optional server token for the repo check (public data only, no scopes). Raises GitHub's API
+# limit from 60/hour per server IP to 5000/hour. We do not store users' own tokens.
+GITHUB_API_TOKEN = env.str("GITHUB_API_TOKEN", default="")
 
 SOCIALACCOUNT_PROVIDERS = {
     "github": {
@@ -126,7 +140,15 @@ AUTH_PASSWORD_VALIDATORS = [
 
 # i18n: English is the source language. Never add Russian (see internal project notes section 8).
 LANGUAGE_CODE = "en"
-LANGUAGES = [("en", "English"), ("uk", "Українська")]
+LANGUAGES = [
+    ("en", "English"),
+    ("uk", "Українська"),
+    ("pl", "Polski"),
+    ("de", "Deutsch"),
+    ("es", "Español"),
+    ("fr", "Français"),
+    ("pt-br", "Português (Brasil)"),
+]
 LOCALE_PATHS = [BASE_DIR / "locale"]
 LANGUAGE_COOKIE_AGE = 60 * 60 * 24 * 365
 CONTENT_DIR = BASE_DIR / "content"
@@ -141,3 +163,83 @@ MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# --- Admin look (django-unfold). Name, logo and colors come from branding.py and tokens.css. ---
+from config import branding  # noqa: E402
+from django.templatetags.static import static  # noqa: E402
+from django.urls import reverse_lazy  # noqa: E402
+from django.utils.translation import gettext_lazy as _  # noqa: E402
+
+UNFOLD = {
+    "SITE_TITLE": branding.SITE_NAME,
+    "SITE_HEADER": branding.SITE_NAME,
+    "SITE_SUBHEADER": _("Admin"),
+    "SITE_URL": "/",
+    "SITE_ICON": lambda request: static(branding.LOGO_MARK),
+    "SITE_LOGO": lambda request: static(branding.LOGO),
+    "SITE_FAVICONS": [{"rel": "icon", "sizes": "any", "type": "image/svg+xml", "href": lambda request: static(branding.FAVICON)}],
+    "SHOW_HISTORY": True,
+    "SHOW_VIEW_ON_SITE": True,
+    "BORDER_RADIUS": "8px",  # controls (tokens: plates 10, controls 8)
+    # Hallmark ink (#2A3FCF) is the only accent: primary-600 is the light-mode ink, primary-400 the dark-mode ink.
+    # Base grays lean to Graphite (#1E2126 = base-900) and Steel (#666C74 = base-500).
+    "COLORS": {
+        "base": {
+            "50": "oklch(98.5% .003 258)", "100": "oklch(96% .004 258)", "200": "oklch(92% .005 258)",
+            "300": "oklch(87% .007 258)", "400": "oklch(70% .012 258)", "500": "oklch(52.9% .015 256)",
+            "600": "oklch(44% .014 258)", "700": "oklch(37% .012 259)", "800": "oklch(30% .011 260)",
+            "900": "oklch(24.7% .01 261)", "950": "oklch(20.4% .007 258)",
+        },
+        "primary": {
+            "50": "oklch(97% .012 268.6)", "100": "oklch(94% .03 268.6)", "200": "oklch(88% .06 268.6)",
+            "300": "oklch(82% .09 268.6)", "400": "oklch(74.1% .11 268.6)", "500": "oklch(60% .17 268.6)",
+            "600": "oklch(45.8% .22 268.6)", "700": "oklch(40% .2 268.6)", "800": "oklch(34% .16 268.6)",
+            "900": "oklch(29% .12 268.6)", "950": "oklch(22% .09 268.6)",
+        },
+    },
+    "DASHBOARD_CALLBACK": "moderation.dashboard.dashboard_callback",
+    "SIDEBAR": {
+        "show_search": True,
+        "show_all_applications": False,
+        "navigation": [
+            {
+                "title": _("Users"),
+                "items": [
+                    {"title": _("Users"), "icon": "person", "link": reverse_lazy("admin:accounts_user_changelist")},
+                ],
+            },
+            {
+                "title": _("Projects"),
+                "items": [
+                    {"title": _("Projects"), "icon": "deployed_code", "link": reverse_lazy("admin:projects_project_changelist")},
+                    {"title": _("Build log"), "icon": "history_edu", "link": reverse_lazy("admin:projects_buildlogentry_changelist")},
+                    {"title": _("Tags"), "icon": "sell", "link": reverse_lazy("admin:projects_tag_changelist")},
+                    {"title": _("Tools"), "icon": "build", "link": reverse_lazy("admin:projects_tool_changelist")},
+                ],
+            },
+            {
+                "title": _("Verification"),
+                "items": [
+                    {"title": _("Repositories"), "icon": "code", "link": reverse_lazy("admin:verification_repolink_changelist")},
+                    {"title": _("Domains"), "icon": "dns", "link": reverse_lazy("admin:verification_domainverification_changelist")},
+                    {"title": _("Uptime checks"), "icon": "monitor_heart", "link": reverse_lazy("admin:verification_uptimecheck_changelist")},
+                ],
+            },
+            {
+                "title": _("Moderation"),
+                "items": [
+                    {"title": _("Reports"), "icon": "flag", "link": reverse_lazy("admin:moderation_report_changelist"),
+                     "badge": "moderation.dashboard.open_reports_badge"},
+                    {"title": _("Follows"), "icon": "group_add", "link": reverse_lazy("admin:social_follow_changelist")},
+                    {"title": _("Likes"), "icon": "favorite", "link": reverse_lazy("admin:social_like_changelist")},
+                ],
+            },
+            {
+                "title": _("Audit log"),
+                "items": [
+                    {"title": _("Audit log"), "icon": "receipt_long", "link": reverse_lazy("admin:moderation_auditlog_changelist")},
+                ],
+            },
+        ],
+    },
+}
