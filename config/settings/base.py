@@ -289,10 +289,15 @@ DEFAULT_FROM_EMAIL = env.str("DEFAULT_FROM_EMAIL", default="") or EMAIL_HOST_USE
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
 # Where new support messages are announced. Empty: no email, messages wait in the admin inbox.
 SUPPORT_INBOX_EMAIL = env.str("SUPPORT_INBOX_EMAIL", default="")
-# The request header that holds the visitor's address as the reverse proxy sets it (for example HTTP_X_REAL_IP with
-# nginx `proxy_set_header X-Real-IP $remote_addr;`). Empty: REMOTE_ADDR. Used only for the salted, cache-only hash
-# of the support form's rate limit; never stored.
+# The request header that holds the visitor's address as the reverse proxy sets it (support/antispam.client_ip).
+# Heroku: HTTP_X_FORWARDED_FOR (the router APPENDS the real address, so the rightmost entry is trusted and anything
+# the client put on the left is ignored). nginx with `proxy_set_header X-Real-IP $remote_addr;`: HTTP_X_REAL_IP.
+# Empty: REMOTE_ADDR only (safe when nothing is in front of the app; behind a proxy every visitor would share one
+# rate limit, so production warns, config.W001). Used only for salted, cache-only hashes of rate limits; never stored.
 CLIENT_IP_HEADER = env.str("CLIENT_IP_HEADER", default="")
+# How many proxies of our own append to X-Forwarded-For (Heroku router: 1). The client is that many entries from the
+# right. Raise it only when another proxy you control (not Cloudflare in DNS-only mode) sits in front of Heroku.
+TRUSTED_PROXY_COUNT = max(1, env.int("TRUSTED_PROXY_COUNT", default=1))
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

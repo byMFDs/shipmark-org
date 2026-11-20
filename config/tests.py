@@ -148,9 +148,14 @@ class ProductionSettingsTests(SimpleTestCase):
                               capture_output=True, text=True)
 
     def test_check_deploy_has_no_warnings(self):
-        result = self._manage("check", "--deploy", **SMTP_ENV)
+        result = self._manage("check", "--deploy", CLIENT_IP_HEADER="HTTP_X_FORWARDED_FOR", **SMTP_ENV)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("no issues", result.stdout + result.stderr)
+
+    def test_check_deploy_warns_when_the_client_ip_header_is_missing(self):
+        result = self._manage("check", "--deploy", CLIENT_IP_HEADER="", **SMTP_ENV)
+        self.assertEqual(result.returncode, 0, result.stderr)  # a warning: the site still starts, safely (REMOTE_ADDR)
+        self.assertIn("config.W001", result.stdout + result.stderr)
 
     def test_production_without_smtp_warns_on_every_check(self):
         result = self._manage("check", **{key: "" for key in SMTP_ENV})

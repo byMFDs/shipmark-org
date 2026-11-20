@@ -47,6 +47,7 @@ EMAIL_HOST_PASSWORD=
 EMAIL_USE_TLS=
 DEFAULT_FROM_EMAIL=
 CLIENT_IP_HEADER=
+TRUSTED_PROXY_COUNT=
 COMMUNITY_ENABLED=
 SECURE_HSTS_SECONDS=
 SECURE_HSTS_INCLUDE_SUBDOMAINS=
@@ -64,7 +65,7 @@ LOG_LEVEL=
 - `GITHUB_API_TOKEN`: для публічних repo checks, без доступу до приватних репозиторіїв. OAuth scopes — лише `read:user` і `user:email`; токен OAuth користувача не зберігається.
 - Контактна адреса сайту — `shipmark.org@gmail.com` (`CONTACT_EMAIL` у `config/branding.py`). Створи цю скриньку й пароль застосунку; потім встанови **`SUPPORT_INBOX_EMAIL=shipmark.org@gmail.com`** і `EMAIL_HOST_USER`/`DEFAULT_FROM_EMAIL` з цією адресою у Heroku config vars і в локальному `.env` (код `.env` не змінює).
 - SMTP потрібен для сповіщень команді про support messages. Налаштуй TLS/порт за документацією свого поштового провайдера. Звернення зберігається й при помилці SMTP; перед запуском перевір доставку.
-- Для Heroku використовуй `CLIENT_IP_HEADER` = `HTTP_X_FORWARDED_FOR` тільки за прямого трафіку через довірений Heroku router. Cloudflare при запуску — DNS-only. Перевір фактичний порядок адрес і неможливість підмінити адресу в заголовку; не довіряй такому заголовку при прямому доступі до Gunicorn.
+- Для Heroku задай `CLIENT_IP_HEADER` = `HTTP_X_FORWARDED_FOR` (`TRUSTED_PROXY_COUNT` не задавай: типово 1 = Heroku router). Router дописує справжню адресу СПРАВА, тож код бере крайню праву, а все, що клієнт підставив ліворуч, ігнорує (тести `support/test_proxy_ip.py`). Без змінної всі відвідувачі ділять один ліміт, і `check --deploy` попереджає `config.W001`. Cloudflare при запуску — DNS-only (не проксі). Не довіряй цьому заголовку при прямому доступі до Gunicorn.
 - `COMMUNITY_ENABLED` залиш unset або false: production default false перевірено тестом. Не вмикай спільноту до її ручного checklist у DEPLOY_NOTES.
 - Початковий `SECURE_HSTS_SECONDS` — 3600; після перевіреного HTTPS можна збільшити. Не подавай домен у preload list до окремого рішення. HTTPS за router визначає `SECURE_PROXY_SSL_HEADER`; власний proxy не додавай.
 - `LOG_LEVEL` — INFO; stdout JSON очищено від IP/email/секретів та імен у маршрутах. Heroku routing logs містять IP за погодженою політикою: короткий потік приблизно до тижня, доступ власника, без drain/add-on. Перевір фактичні retention і доступ у своєму акаунті до запуску. Не вмикай довгострокове журналювання без оновлення Privacy.

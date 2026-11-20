@@ -12,6 +12,7 @@ Spam protection for /support/ without outside services.
 """
 import hashlib
 import hmac
+import ipaddress
 import re
 import time
 
@@ -29,6 +30,7 @@ DUPLICATE_WINDOW = 24 * 60 * 60
 # ---------- Fill-time token ----------
 
 def issue_token(now=None):
+    """Підписаний час, коли форму показали."""
     return signing.dumps({"t": round(now if now is not None else time.time(), 3)}, salt=TOKEN_SALT)
 
 
@@ -46,15 +48,40 @@ def token_problem(token, now=None):
 
 # ---------- Rate limits ----------
 
-def client_ip(request):
-    """Адреса відвідувача від довіреного проксі або REMOTE_ADDR.
+def _is_ip(value):
+    """Чи рядок — справжня IPv4/IPv6-адреса (а не сміття з заголовка)."""
+    try:
+        ipaddress.ip_address(value)
+    except ValueError:
+        return False
+    return True
 
-    The visitor's address as the trusted proxy reports it (settings.CLIENT_IP_HEADER), else REMOTE_ADDR."""
+
+def client_ip(request):
+    """Адреса відвідувача від довіреного проксі або REMOTE_ADDR (лише для солоного хешу лімітів).
+
+    The visitor's address as the trusted proxy reports it (settings.CLIENT_IP_HEADER), else REMOTE_ADDR.
+
+    X-Forwarded-For is a list: every proxy APPENDS the address it saw, so the left part is whatever the client
+    sent (anyone can fake it) and only the last TRUSTED_PROXY_COUNT entries were written by our own proxies. With
+    N trusted proxies the client is the N-th entry from the right; Heroku's router is one proxy, so N = 1 takes the
+    rightmost entry. A chain shorter than N, or a value that is not an IP address, means the request did not come
+    through the proxies we trust: then REMOTE_ADDR is used. Without CLIENT_IP_HEADER no header is trusted at all.
+    The address is never stored: callers only hash it into a cache key (ip_key, accounts.people.visitor_key)."""
+    remote = (request.META.get("REMOTE_ADDR") or "").strip()
     header = getattr(settings, "CLIENT_IP_HEADER", "") or "REMOTE_ADDR"
-    value = request.META.get(header) or request.META.get("REMOTE_ADDR") or ""
-    # At launch the directly trusted router appends the client address. An incoming prefix is untrusted.
-    index = -1 if header == "HTTP_X_FORWARDED_FOR" else 0
-    return value.split(",")[index].strip()
+    if header == "REMOTE_ADDR":
+        return remote
+    value = request.META.get(header) or ""
+    if header == "HTTP_X_FORWARDED_FOR":
+        parts = [part.strip() for part in value.split(",")]
+        trusted = max(1, int(getattr(settings, "TRUSTED_PROXY_COUNT", 1)))
+        if len(parts) < trusted:
+            return remote
+        candidate = parts[-trusted]
+    else:
+        candidate = value.split(",")[0].strip()  # single-value headers set by the proxy (X-Real-IP)
+    return candidate if _is_ip(candidate) else remote
 
 
 def ip_key(ip):
@@ -77,6 +104,7 @@ def client_keys(request):
 
 
 def _count_key(window, key):
+    """Ключ кешу лічильника для вікна й відправника."""
     return f"support:rl:{window}:{key}"
 
 
@@ -104,6 +132,7 @@ def count(keys):
 # ---------- Duplicates ----------
 
 def _normalized(text):
+    """Текст без зайвих пробілів і регістру (для пошуку дублів)."""
     return re.sub(r"\s+", " ", text or "").strip().lower()
 
 

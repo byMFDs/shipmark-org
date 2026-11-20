@@ -23,11 +23,11 @@ Set them in the real environment or in `/srv/shipmark/.env` (gitignored; real va
 | `GITHUB_API_TOKEN` | **yes** (for `reverify_repos`) | Fine-grained or classic token with **no scopes** (public data only). Lifts GitHub's limit from 60 to 5000 requests/hour. One repo check costs up to ~10 requests, so without it the weekly re-check of repositories stops at the limit after a handful of repos (nothing breaks: it continues next run) |
 | `AWS_STORAGE_BUCKET_NAME`, `AWS_S3_REGION_NAME`, `AWS_S3_ENDPOINT_URL` | yes | Private S3-compatible bucket, region, HTTPS origin; no disk fallback in production |
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | yes | Bucket-scoped credentials; not committed. Both media and support prefixes deny anonymous access |
-| `MEDIA_ROOT` | dev only | Local uploads; production uses the required S3 configuration below |
 | `SUPPORT_INBOX_EMAIL` | no | Where the notice about each support message goes. Empty: no email, messages wait in the admin inbox |
 | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, `DEFAULT_FROM_EMAIL` | with `SUPPORT_INBOX_EMAIL` | SMTP for that notice (Gmail: see "Support inbox"). Prod uses the SMTP backend; dev prints emails in the terminal |
 | `SUPPORT_ROOT` | dev only | Private local attachments, outside MEDIA_ROOT; production uses the private S3 `support/` prefix |
-| `CLIENT_IP_HEADER` | recommended | Direct trusted Heroku router: `HTTP_X_FORWARDED_FOR` (rightmost appended address, verify the chain). Historical nginx: overwritten `HTTP_X_REAL_IP`. Without explicit trust only REMOTE_ADDR is used |
+| `CLIENT_IP_HEADER` | **yes on Heroku** | `HTTP_X_FORWARDED_FOR`. The router appends the real address, so the rightmost entry is trusted and a value a client writes on the left is ignored (`support/antispam.client_ip`). Empty: `REMOTE_ADDR` only (safe, but behind the router every visitor shares one rate limit; `check --deploy` warns `config.W001`). Historical nginx: overwritten `HTTP_X_REAL_IP` |
+| `TRUSTED_PROXY_COUNT` | no | Proxies of your own that append to `X-Forwarded-For`. Default 1 (Heroku router). The client is that many entries from the right; a shorter chain or a value that is not an IP falls back to `REMOTE_ADDR` |
 | `PUBLIC_USER_COUNT_MIN` | no | Hide "<n> people joined" in the header until there are more accounts than this. Default 0 |
 | `COMMUNITY_ENABLED` | no | `true` switches the community on (`/community/`, the header link). Default **false** in prod: every community route is 404. See "Community: switching it on" |
 | `SECURE_HSTS_SECONDS` | no | Default 3600. Raise to 31536000 after HTTPS has worked for a few days |
