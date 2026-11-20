@@ -1,6 +1,6 @@
 # Politique de confidentialité
 
-Dernière mise à jour le 14 novembre 2026.
+Dernière mise à jour le 20 novembre 2026.
 
 Traduction fournie à titre indicatif ; la version anglaise prévaut.
 
@@ -88,6 +88,10 @@ Les journaux de routage de notre hébergeur web contiennent les adresses IP des 
 **Analyse et suivi.** Il n’y en a pas : ni analyse, ni publicité, ni script de suivi. Les polices sont servies depuis notre propre serveur.
 
 **Sauvegardes.** Chaque jour, nous sauvegardons la base de données et les images envoyées (captures, photos de profil et couvertures) et gardons chaque sauvegarde 14 jours. Si vous supprimez votre compte, vos données restent dans ces sauvegardes jusqu’au remplacement de la dernière qui les contient, soit au plus 14 jours.
+**Informations pour le recrutement.** Vous pouvez ajouter un statut professionnel, une spécialisation et des coordonnées à votre profil public. L’ajout d’un statut ou d’une spécialisation inscrit votre profil dans l’annuaire des créateurs. Vos coordonnées ne sont publiques que si vous les indiquez vous-même. Il peut s’agir d’une adresse e-mail ou d’un lien. Nous ne les importons jamais de votre compte GitHub.
+
+**Historique des sceaux.** Nous conservons les dates de première attribution, de dernière confirmation et, le cas échéant, de perte de chaque sceau jusqu’à la suppression du projet ou du compte. L’onglet des preuves du profil public affiche les dates des sceaux en cours de validité pour les projets publiés. L’historique figure dans l’export de vos données.
+
 
 ## Messages au support {#support}
 

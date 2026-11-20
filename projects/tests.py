@@ -478,11 +478,13 @@ class ProfileListTests(ProjectTestCase):
         self.assertContains(mine, "Your drafts")
         self.assertEqual(mine.context["stats"]["projects"], 1)
 
+    # Перевіряє сталу кількість запитів профілю після заповнення кешу.
     def test_profile_does_not_run_a_query_per_project(self):
         url = reverse("accounts:profile", args=["owner"])
         make_project(self.owner, "One")
         # user, projects (+repo link), screenshots, domain verifications, follower count, the person's badges,
         # their links and pinned projects, the community switch (header): the same for 1 or 4 projects
+        self.client.get(url)  # warm the per-user Ship Week cache
         with self.assertNumQueries(9):
             self.client.get(url)
         for name in ("Two", "Three", "Four"):

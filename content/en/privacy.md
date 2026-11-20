@@ -1,6 +1,6 @@
 # Privacy policy
 
-Last updated 14 November 2026.
+Last updated 20 November 2026.
 
 This page explains what {{ site_name }} stores about you, why, for how long, and what you can do about it. It describes what the site actually does.
 
@@ -86,6 +86,10 @@ Our web hosting provider's routing logs include visitors' IP addresses. Routing 
 **Analytics and tracking.** There are none: no analytics, no advertising and no tracking scripts. Fonts are served from our own server.
 
 **Backups.** Every day we back up the database and the uploaded images (screenshots, profile pictures and covers) and keep each backup for 14 days. If you delete your account, your data stays in those backups until the last one that contains it is replaced, up to 14 days later.
+**Hiring details.** You can add a work status, a specialization and a contact address to your public profile. Adding a work status or specialization lists your profile in Builders. The contact address is public only if you enter it yourself and can be an email address or a website link. We never fill it from your GitHub account.
+
+**Hallmark history.** We retain the dates when project hallmarks were first earned, last confirmed and, if applicable, lost, until you delete the project or account. The Proof tab on your public profile shows dates for currently earned hallmarks on published projects. The history is included in your data export.
+
 
 ## Messages to support {#support}
 

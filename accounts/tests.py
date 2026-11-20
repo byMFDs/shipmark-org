@@ -258,13 +258,13 @@ class SettingsTests(TestCase):
         self.client.force_login(self.alice)
         response = self.client.post(self.url, {
             "display_name": "  Alice   Liddell ", "headline": " Builds   things ", "about": "new **about**",
-            "location": "Kyiv", "status": "hiring", "preferred_language": "uk",
+            "location": "Kyiv", "status": "building_own_products", "preferred_language": "uk",
         })
         self.assertRedirects(response, self.url, fetch_redirect_response=False)
         self.alice.refresh_from_db()
         self.assertEqual(self.alice.display_name, "Alice Liddell")
         self.assertEqual((self.alice.headline, self.alice.about), ("Builds things", "new **about**"))
-        self.assertEqual((self.alice.location, self.alice.status), ("Kyiv", "hiring"))
+        self.assertEqual((self.alice.location, self.alice.status), ("Kyiv", "building_own_products"))
         self.assertEqual(self.alice.preferred_language, "uk")
 
     def test_invalid_form_shows_error_summary_for_screen_readers(self):

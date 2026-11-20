@@ -1,6 +1,6 @@
 # Polityka prywatności
 
-Ostatnia aktualizacja: 14 listopada 2026.
+Ostatnia aktualizacja: 20 listopada 2026.
 
 Tłumaczenie dla wygody; obowiązuje wersja angielska.
 
@@ -88,6 +88,10 @@ Dzienniki routingu naszego dostawcy hostingu zawierają adresy IP odwiedzającyc
 **Analityka i śledzenie.** Nie ma ich: ani analityki, ani reklam, ani skryptów śledzących. Czcionki są serwowane z naszego własnego serwera.
 
 **Kopie zapasowe.** Codziennie robimy kopię bazy danych i wysłanych obrazów (zrzutów ekranu, zdjęć profilowych i obrazów w tle) i przechowujemy każdą kopię przez 14 dni. Jeśli usuniesz konto, Twoje dane zostają w tych kopiach, dopóki ostatnia, która je zawiera, nie zostanie zastąpiona, czyli do 14 dni.
+**Informacje dla osób zatrudniających.** W publicznym profilu możesz podać status zawodowy, specjalizację i adres kontaktowy. Jeśli podasz status lub specjalizację, profil pojawi się w katalogu twórców. Adres kontaktowy jest publiczny tylko wtedy, gdy podasz go samodzielnie. Może to być adres e-mail lub link do strony. Nie pobieramy go z Twojego konta GitHub.
+
+**Historia pieczęci.** Przechowujemy daty pierwszego uzyskania, ostatniego potwierdzenia i ewentualnej utraty pieczęci do czasu usunięcia projektu lub konta. Karta dowodów w publicznym profilu pokazuje daty aktualnych pieczęci opublikowanych projektów. Historia jest dostępna w eksporcie danych.
+
 
 ## Wiadomości do wsparcia {#support}
 

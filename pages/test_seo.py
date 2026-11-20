@@ -170,6 +170,7 @@ class CanonicalAndMetaTests(TestCase):
         self.assertIn('content="noindex"', response.content.decode())
         self.assertEqual(response["X-Robots-Tag"], "noindex")
 
+    # Порівнює окремі метаописи публічних сторінок.
     def test_one_description_per_page_and_it_differs_by_page_type(self):
         seen = {}
         for name, path in (("landing", "/"), ("project", self.project.get_absolute_url()), ("profile", "/u/ana/"),
@@ -183,7 +184,7 @@ class CanonicalAndMetaTests(TestCase):
                 self.assertLessEqual(len(descriptions[0]), 300)
             seen[name] = descriptions[0]
         self.assertEqual(seen["project"], "Count things, calmly")
-        self.assertEqual(seen["profile"], "Building small tools")
+        self.assertEqual(seen["profile"], "Building small tools · 0 verified projects")
         self.assertEqual(len(set(seen.values())), len(seen), seen)
 
     def test_titles_differ_by_page_type(self):

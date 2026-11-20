@@ -244,11 +244,12 @@ class ListTests(ProofTestCase):
             stats = profile_stats(self.owner, projects)
         self.assertEqual(stats["hallmarks"], 3)
 
+    # Перевіряє компактні штампи у списку проєктів.
     def test_profile_rows_show_small_marks(self):
         self.link(is_owner=True)
         html = self.client.get(reverse("accounts:profile", args=[self.owner.username])).content.decode()
-        self.assertIn("hallmark--s is-earned", html)
-        self.assertEqual(html.count("hallmark--s is-unearned"), 2)
+        self.assertIn("stamp--compact is-earned", html)
+        self.assertEqual(html.count("stamp--compact is-unearned"), 2)
 
 
 class PageTests(ProofTestCase):

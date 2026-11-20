@@ -1,6 +1,6 @@
 # Datenschutzerklärung
 
-Zuletzt aktualisiert am 14. November 2026.
+Zuletzt aktualisiert am 20. November 2026.
 
 Übersetzung zur Orientierung; maßgeblich ist die englische Fassung.
 
@@ -88,6 +88,10 @@ Die Routing-Logs unseres Webhosting-Anbieters enthalten die IP-Adressen der Besu
 **Analyse und Tracking.** Gibt es nicht: keine Analyse, keine Werbung und keine Tracking-Skripte. Schriften werden von unserem eigenen Server ausgeliefert.
 
 **Backups.** Jeden Tag sichern wir die Datenbank und die hochgeladenen Bilder (Screenshots, Profilbilder und Titelbilder) und bewahren jedes Backup 14 Tage auf. Wenn du dein Konto löschst, bleiben deine Daten in diesen Backups, bis das letzte, das sie enthält, ersetzt wird, also höchstens 14 Tage.
+**Angaben für Auftrag- und Arbeitgeber.** Du kannst in deinem öffentlichen Profil einen beruflichen Status, ein Fachgebiet und eine Kontaktadresse angeben. Mit einem Status oder Fachgebiet erscheint dein Profil im Verzeichnis. Die Kontaktadresse ist nur öffentlich, wenn du sie selbst angibst. Sie kann eine E-Mail-Adresse oder ein Link sein. Wir übernehmen sie nicht aus deinem GitHub-Konto.
+
+**Verlauf der Prüfsiegel.** Wir speichern, wann ein Siegel erstmals vergeben, zuletzt bestätigt und gegebenenfalls entzogen wurde, bis du das Projekt oder dein Konto löschst. Im öffentlichen Profil sind die Daten gültiger Siegel veröffentlichter Projekte sichtbar. Der Verlauf ist in deinem Datenexport enthalten.
+
 
 ## Nachrichten an den Support {#support}
 

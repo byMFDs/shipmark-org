@@ -299,4 +299,11 @@ white/proof 7.96, line/plate 3.49 (border).
 django-unfold with the site's palette in both themes (`UNFOLD["COLORS"]` in `config/settings/base.py`: one scale from
 paper to graphite; `static/css/admin-palette.css`: page paper, white / graphite cards, field wells, soft hairlines,
 3:1 field edges, lime with ink for primary actions and the current sidebar item, 14px cards and 8px for the rest
-(`BORDER_RADIUS`)). Logo and name from `branding.py`. Nothing in the admin's behaviour is changed.
+(`BORDER_RADIUS`)). Logo and name from `branding.py`.
+
+## Builder profiles and directory
+
+- The profile uses a rounded cover, a circular avatar, a row of fact pills and a single row of primary actions. The four statistics reuse the count-up animation. Ship Week uses thirteen numbered cells, with the proof tokens for shipped weeks and a text description for each cell.
+- Pinned projects use cover cards in a horizontal snap strip below 768 px. Proof wall groups full stamps by project and includes dates of first earning and last confirmation. The owner's completion checklist is a disclosure.
+- Builders cards share the same row height and selection through a stretched profile link. Follow, Contact and role badges have their own controls. The grid grows from one to two to three columns. The GET filters collapse on the phone and keep the number of active filters visible.
+- Settings sections use a side navigation at 768 px and up and a horizontally scrollable navigation on phones. Share & badge holds the profile URL and both SVG badge variants. The Users list in the admin shows verified-project and shipping-week columns and hiring filters. The change page shows read-only hallmark dates.

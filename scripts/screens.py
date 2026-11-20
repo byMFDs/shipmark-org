@@ -60,6 +60,20 @@ PAGES = {
     "project": ("anon", lambda s: s["project_url"]),
     "profile": ("anon", lambda s: s["profile_url"]),
     "settings": ("builder", lambda s: "/settings/"),
+    # Профілі, вкладки й стани каталогу для частини 4.
+    "profile-owner": ("builder", lambda s: s["profile_url"]),
+    "profile-empty": ("anon", lambda s: f"/u/{s['newcomer']}/"),
+    "profile-empty-owner": ("newcomer", lambda s: f"/u/{s['newcomer']}/"),
+    "profile-proof": ("anon", lambda s: s["profile_url"] + "?tab=proof"),
+    "profile-log": ("anon", lambda s: s["profile_url"] + "?tab=log"),
+    "builders": ("anon", lambda s: "/builders/"),
+    "builders-filtered": ("builder", lambda s: "/builders/?hire=1&verified=1"),
+    "settings-hiring": ("builder", lambda s: "/settings/?section=hiring"),
+    "settings-skills": ("builder", lambda s: "/settings/?section=skills"),
+    "settings-pinned": ("builder", lambda s: "/settings/?section=pinned"),
+    "settings-share": ("builder", lambda s: "/settings/?section=share"),
+    "settings-account": ("builder", lambda s: "/settings/?section=account"),
+    "admin-users": ("admin", lambda s: "/" + s["admin_url"] + "accounts/user/"),
     "new-project": ("builder", lambda s: "/new/"),
     "news": ("anon", lambda s: "/news/"),
     "how-proof-works": ("anon", lambda s: "/how-proof-works/"),
@@ -90,6 +104,8 @@ VENDOR_NOTES = ("unload is not allowed",)
 BEFORE_SHOT = {
     # The phone menu open (from 80em the open bar is shown instead and the menu button is hidden).
     "menu": "document.querySelectorAll('details.site-menu').forEach((d) => { d.open = true; });",
+    "builders-filtered": "document.querySelector('#builders-filters-toggle').checked = true;",
+    "profile-empty-owner": "document.querySelector('.profile-completion').open = true;",
 }
 
 
@@ -132,6 +148,7 @@ def prepare_database(reseed=False):
         subprocess.run([sys.executable, __file__, "--seed-fixtures"], cwd=ROOT, env=django_env(), check=True)
     else:
         manage("migrate", "--noinput", "-v", "0")  # new migrations of the branch (a no-op when up to date)
+    manage("backfill_hallmarks", "-v", "0")
     # Sessions are made fresh on every run (they expire after two weeks).
     subprocess.run([sys.executable, __file__, "--make-sessions"], cwd=ROOT, env=django_env(), check=True)
     return json.loads(STATE_PATH.read_text(encoding="utf-8"))
@@ -174,9 +191,12 @@ def seed_fixtures():
     from django.contrib.auth import get_user_model
     from django.core.files.base import ContentFile
     from django.utils import timezone
+    from django.utils.text import slugify
 
     from news.models import NewsPost
-    from projects.images import clean_screenshot
+    from accounts import avatars
+    from accounts.models import PinnedProject, ProfileLink
+    from projects.images import clean_avatar, clean_cover, clean_screenshot
     from projects.models import BuildLogEntry, Project, Screenshot, Tag, Tool
     from social.models import Follow, Like
     from verification.models import DomainVerification, RepoLink, UptimeCheck
@@ -191,10 +211,26 @@ def seed_fixtures():
         person.terms_version_accepted = settings.TERMS_VERSION
         person.terms_accepted_at = now - timedelta(days=10)
         person.save(update_fields=["terms_version_accepted", "terms_accepted_at"])
+    # Створює наповнений профіль і сусідні картки з різною довжиною даних.
+    builder.specialization = User.Specialization.FULL_STACK
+    builder.contact_url = "mailto:builders@example.com"
+    builder.location = "Kyiv, Ukraine"
+    builder.about = "I build **small tools** for teams that ship every week."
+    avatars.set_avatar(builder, clean_avatar(ContentFile(fake_screenshot("RB", (199, 243, 107)), name="avatar.png")),
+                       User.AvatarSource.UPLOAD)
+    avatars.set_cover(builder, clean_cover(ContentFile(fake_screenshot("Tools for small teams", (121, 217, 210)),
+                                                       name="cover.png")))
+    ProfileLink.objects.create(user=builder, url="https://relaybox.example.com")
+    builder.skills.set([Tag.objects.get_or_create(slug=slugify(skill), defaults={"name": skill})[0]
+                        for skill in ("python", "django", "cursor", "claude code")])
+    second.status, second.specialization = User.Status.AVAILABLE_FOR_FREELANCE, User.Specialization.FRONTEND
+    third.status, third.specialization = User.Status.BUILDING_OWN_PRODUCTS, User.Specialization.AI
+    for person in (second, third):
+        person.save(update_fields=["status", "specialization"])
     builder.headline = builder.headline or "Building small tools with AI"
     builder.status = "open_to_work"
     builder.preferred_language = ""  # pages follow the browser (English), so every run is comparable
-    builder.save(update_fields=["headline", "status", "preferred_language"])
+    builder.save()
 
     tools = {tool.slug: tool for tool in Tool.objects.all()}
     specs = [
@@ -256,6 +292,8 @@ def seed_fixtures():
         for back in (2, 6, 13)[: 1 + index % 3]:
             entry = BuildLogEntry.objects.create(project=project, text=f"Shipped a small fix to **{name}** and wrote the notes.")
             BuildLogEntry.objects.filter(pk=entry.pk).update(created_at=now - timedelta(days=back))
+        if owner == builder and index < 2:
+            PinnedProject.objects.create(user=builder, project=project, order=index)
         first_project = first_project or project
 
     for person in people[1:]:
@@ -290,12 +328,12 @@ def make_sessions():
     User = get_user_model()
     if "newcomer" not in state:
         # A test person with no project and an empty profile: what a member sees right after signing up.
-        newcomer = (User.objects.filter(email__endswith="@example.invalid", is_system_account=False, projects=None)
+        newcomer = (User.objects.filter(email__endswith="@example.invalid", is_system_account=False, is_staff=False, projects=None)
                     .order_by("-pk").first())
         if newcomer is None:
             raise SystemExit("No test person without projects; run with --reseed.")
-        newcomer.headline, newcomer.about = "", ""
-        newcomer.save(update_fields=["headline", "about"])
+        newcomer.headline, newcomer.about, newcomer.avatar, newcomer.location = "", "", "", ""
+        newcomer.save(update_fields=["headline", "about", "avatar", "location"])
         state["newcomer"] = newcomer.username
     for role in ("builder", "newcomer", "admin"):
         user = User.objects.get(username=state[role])
@@ -431,7 +469,7 @@ def shoot_one(context, base, state, page_id, size, theme, out, lines, fold=False
     errors = [e for e in errors if not (expected != 200 and "status of 404" in e)]  # the expected 404 itself
     vendor = [e for e in errors if PAGES[page_id][0] == "admin" and any(note in e for note in VENDOR_NOTES)]
     errors = [e for e in errors if e not in vendor]
-    bad = (status != expected and status >= 400) or errors or overflow > 0
+    bad = status != expected or errors or overflow > 0
     lines.append(f"{'PROBLEM' if bad else 'ok':7} {name:40} status={status} overflow={overflow}px height={height}px"
                  + (f" console={errors[:3]}" if errors else "") + (f" vendor={vendor[:1]}" if vendor else ""))
     page.close()

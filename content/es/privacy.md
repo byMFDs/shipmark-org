@@ -1,6 +1,6 @@
 # Política de privacidad
 
-Última actualización el 14 de noviembre de 2026.
+Última actualización el 20 de noviembre de 2026.
 
 Traducción de cortesía; prevalece la versión en inglés.
 
@@ -88,6 +88,10 @@ Los registros de enrutamiento de nuestro proveedor de alojamiento web incluyen l
 **Analítica y seguimiento.** No hay: ni analítica, ni publicidad, ni scripts de seguimiento. Las fuentes se sirven desde nuestro propio servidor.
 
 **Copias de seguridad.** Cada día hacemos una copia de la base de datos y de las imágenes subidas (capturas, fotos de perfil y portadas) y guardamos cada copia 14 días. Si eliminas tu cuenta, tus datos siguen en esas copias hasta que se reemplaza la última que los contiene, como máximo 14 días después.
+**Datos para contratación.** Puedes añadir un estado profesional, una especialidad y una dirección de contacto a tu perfil público. Al indicar un estado o una especialidad, tu perfil aparece en el directorio de creadores. La dirección de contacto solo es pública si la introduces tú. Puede ser un correo electrónico o un enlace. Nunca la obtenemos de tu cuenta de GitHub.
+
+**Historial de sellos.** Guardamos las fechas de la primera obtención, la última confirmación y, cuando corresponda, la pérdida de cada sello hasta que elimines el proyecto o la cuenta. La pestaña de pruebas de tu perfil público muestra las fechas de los sellos vigentes de proyectos publicados. El historial se incluye en la exportación de tus datos.
+
 
 ## Mensajes al soporte {#support}
 

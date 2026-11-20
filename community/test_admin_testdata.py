@@ -82,10 +82,11 @@ class MediaMixin:
 
 class TestUserAdminTests(MediaMixin, TestCase):
     """Суперкористувач створює й оформлює тестові акаунти; справжні недоступні."""
+    # Створює тестовий профіль із чинним статусом зайнятості.
     def test_superuser_creates_and_styles_a_test_user(self):
         person = self.add_test_user(
             "maple-lane", display_name="Maple Lane", headline="Builds tiny tools", location="Lviv",
-            about="I *like* [links](https://example.org)", status="building_in_public", skills_text="python, design",
+            about="I *like* [links](https://example.org)", status="building_own_products", skills_text="python, design",
             link0_kind="website", link0_url="https://maple.example.org", avatar_file=png())
         self.assertTrue(person.email.endswith("@example.invalid"))
         self.assertFalse(person.has_usable_password())

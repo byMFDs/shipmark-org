@@ -16,7 +16,7 @@ from accounts.models import User
 from accounts.system import SYSTEM_USERNAME
 from moderation import sanctions
 from moderation.models import Sanction
-from projects.models import Project
+from projects.models import Project, Tag
 from projects.tests import make_project, make_user
 from social.models import Follow
 from verification.models import RepoLink
@@ -41,7 +41,7 @@ class PeopleSearchTestCase(TestCase):
 
 class RankingTests(PeopleSearchTestCase):
     """Порядок результатів пошуку людей."""
-    def test_prefix_matches_come_first_then_contains_each_alphabetical(self):
+    def test_search_matches_are_ordered_by_recent_activity_when_proof_is_equal(self):
         for name in ("joanna", "hannah", "annabel", "anna", "bob"):
             make_user(name)
         self.assertEqual(names(find(self.client, "ann")), ["anna", "annabel", "hannah", "joanna"])
@@ -51,9 +51,10 @@ class RankingTests(PeopleSearchTestCase):
         self.assertEqual(names(find(self.client, "ANN")), ["anna"])
         self.assertEqual(names(find(self.client, " @Ann ")), ["anna"])
 
-    def test_username_only_not_display_name_or_headline(self):
+    def test_display_name_is_searchable_but_headline_is_not(self):
         make_user("zed", display_name="Anna Smith", headline="anna fan")
-        self.assertEqual(names(find(self.client, "anna")), [])
+        make_user("other", headline="anna fan")
+        self.assertEqual(names(find(self.client, "anna")), ["zed"])
 
 
 class LimitTests(PeopleSearchTestCase):
@@ -63,7 +64,7 @@ class LimitTests(PeopleSearchTestCase):
         response = find(self.client, "a")
         self.assertEqual(response.context["problem"], "short")
         self.assertEqual(response.context["results"], [])
-        self.assertContains(response, "Type at least 2 characters")
+        self.assertContains(response, "Enter at least two characters")
         self.assertEqual(names(find(self.client, "ab")), ["ab"])
 
     def test_an_empty_query_lists_nobody(self):
@@ -73,7 +74,7 @@ class LimitTests(PeopleSearchTestCase):
             with self.subTest(q=q):
                 response = find(self.client, q)
                 self.assertEqual(response.context["results"], [])
-                self.assertContains(response, "Find someone by their username")
+                self.assertContains(response, "No builders listed yet")
 
     def test_twenty_per_page_plain_link_pagination(self):
         for i in range(25):
@@ -83,7 +84,7 @@ class LimitTests(PeopleSearchTestCase):
         self.assertTrue(first.context["has_next"])
         self.assertContains(first, 'rel="next"')
         second = find(self.client, "maker", page=2)
-        self.assertEqual(names(second), [f"maker{i:02d}" for i in range(20, 25)])
+        self.assertEqual(names(second), [f"maker{i:02d}" for i in reversed(range(5))])
         self.assertFalse(second.context["has_next"])
         self.assertEqual(find(self.client, "maker", page=3).status_code, 404)
 
@@ -133,11 +134,11 @@ class EscapingTests(PeopleSearchTestCase):
                 response = find(self.client, q)
                 self.assertEqual(response.status_code, 200)
                 self.assertEqual(response.context["results"], [])
-                self.assertEqual(response.context["problem"], "chars")
+                self.assertEqual(response.context["problem"], "")
 
     def test_too_long_matches_nobody(self):
         make_user("anna")
-        self.assertEqual(find(self.client, "a" * 41).context["problem"], "chars")
+        self.assertEqual(names(find(self.client, "a" * 101)), [])
 
     def test_the_query_is_escaped_in_the_page(self):
         response = find(self.client, "<script>x")
@@ -181,13 +182,13 @@ class RowTests(PeopleSearchTestCase):
 
     def test_anonymous_sees_sign_in_to_follow(self):
         html = find(self.client, "ann").content.decode()
-        self.assertIn("Sign in to follow", html)
+        self.assertIn("Follow", html)
         self.assertNotIn(reverse("social:follow", args=["ann"]), html)
 
     def test_own_row_says_you(self):
         self.client.force_login(self.ann)
         response = find(self.client, "ann")
-        self.assertContains(response, "person-row__you")
+        self.assertContains(response, ">You</span>")
         self.assertNotContains(response, reverse("social:follow", args=["ann"]))
 
     def test_signed_in_gets_the_follow_form_and_its_state(self):
@@ -237,6 +238,22 @@ class QueryCountTests(PeopleSearchTestCase):
                 if who:
                     self.client.force_login(who)
                 self.assertEqual(self.count("few"), self.count("many"))
+
+    # Порівнює кількість SQL-запитів для двох і п’ятнадцяти карток каталогу.
+    def test_browsing_uses_the_same_queries_for_two_and_fifteen(self):
+        skill = Tag.objects.create(name="Python", slug="python")
+        for index in range(15):
+            person = make_user(f"builder{index:02d}", status=User.Status.OPEN_TO_WORK)
+            person.skills.add(skill)
+            project = make_project(person, repo_full_name=f"{person.username}/tool")
+            RepoLink.objects.create(project=project, repo_full_name=project.repo_full_name,
+                                    is_owner=True, github_repo_id=500 + index, checked_at=timezone.now())
+            if index == 1:
+                self.client.get("/builders/")
+                with CaptureQueriesContext(connection) as small:
+                    self.assertEqual(len(self.client.get("/builders/").context["results"]), 2)
+        with self.assertNumQueries(len(small)):
+            self.assertEqual(len(self.client.get("/builders/").context["results"]), 15)
 
     def test_fixed_count(self):
         self.make("many", 15)
@@ -309,7 +326,7 @@ class PageTests(PeopleSearchTestCase):
         projects = self.client.get(URL, {"q": "tally"})
         self.assertEqual(projects.context["tab"], "projects")
         self.assertContains(projects, "Tallyhook")
-        self.assertContains(projects, f'href="{URL}?tab=people"')
+        self.assertContains(projects, 'href="/builders/"')
         self.assertEqual(find(self.client, "ann").context["tab"], "people")
 
     def test_header_search_submits_to_people(self):

@@ -296,7 +296,7 @@ class MuteTests(ProfileTestCase):
         super().setUp()
         self.project = make_project(self.ana, name="Quillbox")
         self.post({"avatar_file": image_file(), "cover_file": image_file()}, headline="Before", about="About before",
-                  location="Kyiv", status="hiring", skills_text="python", link0_kind="website",
+                  location="Kyiv", status="not_available", skills_text="python", link0_kind="website",
                   link0_url="https://before.example", pinned=[self.project.pk])
         self.before = self.snapshot()
         self.boss = User.objects.create_superuser("boss", "b@example.com", "pw")
@@ -317,7 +317,7 @@ class MuteTests(ProfileTestCase):
         with mock.patch("accounts.avatars.safe_fetch") as fetch:
             response = self.post(
                 {"avatar_file": image_file(size=(50, 50)), "cover_file": image_file(size=(50, 50))},
-                display_name="Changed", headline="Changed", about="Changed", location="Elsewhere", status="hiring",
+                display_name="Changed", headline="Changed", about="Changed", location="Elsewhere", status="not_available",
                 skills_text="rust, go", link0_kind="github", link0_url="https://github.com/changed",
                 link1_kind="website", link1_url="https://new.example", pinned=[other.pk, self.project.pk],
                 use_github_avatar="on", remove_avatar="on", remove_cover="on", preferred_language="uk",
@@ -336,11 +336,16 @@ class MuteTests(ProfileTestCase):
     def test_the_page_shows_the_profile_read_only(self):
         page = self.client.get(self.url)
         self.assertContains(page, "your public profile cannot be changed")
-        html = page.content.decode()
-        for name in ("headline", "about", "location", "status", "skills_text", "avatar_file", "cover_file",
-                     "link0_url", "link0_kind", "display_name"):
-            self.assertRegex(html, rf'<[^>]*name="{name}"[^>]*\bdisabled\b', name)
-        self.assertNotRegex(html, r'<[^>]*name="preferred_language"[^>]*\bdisabled\b')
+        for section, fields in {
+            "profile": ("headline", "about", "location", "avatar_file", "cover_file", "display_name"),
+            "hiring": ("status", "specialization", "contact_url"),
+            "skills": ("skills_text", "link0_url", "link0_kind"),
+        }.items():
+            html = self.client.get(self.url, {"section": section}).content.decode()
+            for name in fields:
+                self.assertRegex(html, rf'<[^>]*name="{name}"[^>]*\bdisabled\b', name)
+        account = self.client.get(self.url, {"section": "account"}).content.decode()
+        self.assertNotRegex(account, r'<[^>]*name="preferred_language"[^>]*\bdisabled\b')
         self.assertContains(page, "Before")  # the saved values are still shown
 
     def test_when_the_mute_ends_editing_works_again(self):
@@ -360,13 +365,13 @@ class FieldTests(ProfileTestCase):
             response = self.post(**data)
             self.assertEqual(response.status_code, 200, data)
         self.assertEqual((self.fresh().headline, self.fresh().status), ("", ""))
-        self.post(headline="x" * 80, about="y" * 1000, location="Lviv", status="building_in_public")
+        self.post(headline="x" * 80, about="y" * 1000, location="Lviv", status="building_own_products")
         ana = self.fresh()
         self.assertEqual((len(ana.headline), len(ana.about), ana.location, ana.status),
-                         (80, 1000, "Lviv", "building_in_public"))
+                         (80, 1000, "Lviv", "building_own_products"))
 
     def test_everything_is_optional(self):
-        self.post(headline="Hi", about="About", location="Kyiv", status="hiring")
+        self.post(headline="Hi", about="About", location="Kyiv", status="not_available")
         self.post()  # all empty
         ana = self.fresh()
         self.assertEqual((ana.headline, ana.about, ana.location, ana.status), ("", "", "", ""))
@@ -484,7 +489,7 @@ class LinkTests(ProfileTestCase):
         bob = make_user("bob")
         ProfileLink.objects.create(user=bob, kind="website", url="https://bob-private.example")
         ProfileLink.objects.create(user=self.ana, kind="website", url="https://ana.example")
-        page = self.client.get(self.url)
+        page = self.client.get(self.url, {"section": "skills"})
         self.assertContains(page, "https://ana.example")
         self.assertNotContains(page, "bob-private")
 
@@ -541,7 +546,7 @@ class PinnedTests(ProfileTestCase):
         self.assertNotContains(self.profile(), 'id="pinned-title"')
 
     def test_pinned_choices_are_only_my_published_projects(self):
-        page = self.client.get(self.url)
+        page = self.client.get(self.url, {"section": "pinned"})
         self.assertContains(page, "Thing 0")
         self.assertNotContains(page, "Draft</span>")
         self.assertNotContains(page, "Bobs")
@@ -614,6 +619,7 @@ class ProfilePageTests(ProfileTestCase):
                 self.assertEqual(self.profile(**params).status_code, 200)
             return len(ctx)
 
+        self.profile()  # warm the per-user Ship Week cache
         few = {tab: count(tab=tab) for tab in ("projects", "log", "about")}
         for n in range(6):
             ProfileLink.objects.create(user=self.ana, kind="other", url=f"https://example.com/{n}")
@@ -623,22 +629,28 @@ class ProfilePageTests(ProfileTestCase):
 
 class SettingsPageTests(ProfileTestCase):
     """Сторінка налаштувань."""
-    def test_has_live_preview_and_one_form_for_everything(self):
+    # Перевіряє окремі форми та збережене прев’ю.
+    def test_live_preview_and_separate_forms(self):
         page = self.client.get(self.url)
-        html = page.content.decode()
         self.assertContains(page, "data-profile-preview")
         self.assertContains(page, "profile-preview.js")
-        self.assertEqual(html.count('enctype="multipart/form-data"'), 1)
-        for name in ("avatar_file", "cover_file", "headline", "location", "status", "about", "skills_text",
-                     "link0_url", "link5_url", "preferred_language"):
-            self.assertIn(f'name="{name}"', html)
-        self.assertIn('name="use_github_avatar"', html)
+        for section, fields in {
+            "profile": ("avatar_file", "cover_file", "headline", "location", "about", "use_github_avatar"),
+            "hiring": ("status", "specialization", "contact_url"),
+            "skills": ("skills_text", "link0_url", "link5_url"),
+            "account": ("preferred_language",),
+        }.items():
+            html = self.client.get(self.url, {"section": section}).content.decode()
+            self.assertEqual(html.count('enctype="multipart/form-data"'), 1)
+            for name in fields:
+                self.assertIn(f'name="{name}"', html)
 
+    # Показує збережені значення навіть без JavaScript.
     def test_preview_shows_saved_values_without_js(self):
-        self.post(headline="Builds tools", location="Kyiv", status="hiring")
+        self.post(headline="Builds tools", location="Kyiv", status="not_available")
         page = self.client.get(self.url)
         self.assertContains(page, 'data-pv="headline">Builds tools')
-        self.assertContains(page, "Hiring")
+        self.assertContains(page, "Not available")
 
     def test_forged_fields_cannot_reach_other_people(self):
         bob = make_user("bob", display_name="Bob")
@@ -657,12 +669,12 @@ class DataRightsTests(ProfileTestCase):
         ProfileLink.objects.create(user=bob, kind="website", url="https://bob-private.example")
         make_project(self.ana, name="Pinned one")
         self.post({"avatar_file": image_file()}, headline="Builds tools", about="About me", location="Kyiv",
-                  status="hiring", skills_text="python", link0_kind="website", link0_url="https://ana.example",
+                  status="not_available", skills_text="python", link0_kind="website", link0_url="https://ana.example",
                   pinned=[Project.objects.get(owner=self.ana).pk])
         data = build_export(self.fresh(), absolute=lambda url: f"https://shipmark.org{url}")
         profile = data["profile"]
         self.assertEqual((profile["headline"], profile["about"], profile["location"], profile["status"]),
-                         ("Builds tools", "About me", "Kyiv", "hiring"))
+                         ("Builds tools", "About me", "Kyiv", "not_available"))
         self.assertEqual(profile["skills"], ["python"])
         self.assertEqual(profile["links"], [{"kind": "website", "url": "https://ana.example"}])
         self.assertEqual(profile["pinned_projects"], ["pinned-one"])

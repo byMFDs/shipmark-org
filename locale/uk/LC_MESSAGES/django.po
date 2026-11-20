@@ -6023,3 +6023,183 @@ msgstr "Цей репозиторій уже прив'язано до іншог
 
 #~ msgid "Registered accounts"
 #~ msgstr "Зареєстровані акаунти"
+
+msgid "Verified projects"
+msgstr "Перевірені проєкти"
+
+msgid "Weeks shipping"
+msgstr "Тижні релізів поспіль"
+
+msgid "Hallmark history"
+msgstr "Історія штампів"
+
+msgid "Lost"
+msgstr "Втрачено"
+
+msgid "Clear contact addresses"
+msgstr "Очистити контактні адреси"
+
+msgid "Saved"
+msgstr "Збережено"
+
+msgid "Enter a valid mailto:, http:// or https:// address."
+msgstr "Вкажіть коректну адресу з mailto:, http:// або https://."
+
+msgid "Skills & links"
+msgstr "Навички й посилання"
+
+msgid "Share & badge"
+msgstr "Поширення й бейдж"
+
+msgid "Skills and tools"
+msgstr "Навички й інструменти"
+
+msgid "Languages, frameworks and AI tools you use, e.g. python, django, cursor, claude code"
+msgstr "Мови, фреймворки й інструменти ШІ, якими ви користуєтесь, наприклад python, django, cursor, claude code"
+
+msgid "Contact address"
+msgstr "Контактна адреса"
+
+msgid "Public on your profile. Use mailto: for email or http:// or https:// for a link."
+msgstr "Публічна адреса у вашому профілі. Використайте mailto: для пошти або http:// чи https:// для посилання."
+
+msgid "Specialization"
+msgstr "Спеціалізація"
+
+msgid "Not specified"
+msgstr "Не вказано"
+
+msgid "Available for freelance"
+msgstr "Доступний для фрилансу"
+
+msgid "Building own products"
+msgstr "Розробляю власні продукти"
+
+msgid "Not available"
+msgstr "Не беру нову роботу"
+
+msgid "Full-stack"
+msgstr "Фулстек"
+
+msgid "Frontend"
+msgstr "Фронтенд"
+
+msgid "Backend & APIs"
+msgstr "Бекенд і API"
+
+msgid "Mobile apps"
+msgstr "Мобільні застосунки"
+
+msgid "AI agents & automation"
+msgstr "Агенти ШІ й автоматизація"
+
+msgid "No-code & low-code"
+msgstr "Ноукод і лоукод"
+
+msgid "Product & design"
+msgstr "Продукт і дизайн"
+
+msgid "Profile picture"
+msgstr "Фото профілю"
+
+msgid "Publish your first project"
+msgstr "Опублікуйте перший проєкт"
+
+msgid "Verify your first domain"
+msgstr "Підтвердьте перший домен"
+
+msgid "Completed"
+msgstr "Виконано"
+
+msgid "Dismiss"
+msgstr "Приховати"
+
+msgid "Proof wall"
+msgstr "Стіна доказів"
+
+msgid "No hallmarks earned yet. Verify a repository or a live domain to earn the first stamp."
+msgstr "Штампів ще немає. Підтвердьте репозиторій або домен робочого сайту, щоб отримати перший штамп."
+
+msgid "Ship Week"
+msgstr "Тижні релізів"
+
+msgid "Week %(week)s · shipped"
+msgstr "Тиждень %(week)s · був реліз"
+
+msgid "Week %(week)s · no release"
+msgstr "Тиждень %(week)s · без релізу"
+
+msgid "No shipped weeks yet"
+msgstr "Тижнів із релізами ще немає"
+
+msgid "Publish a project or post an update in its build log to mark a week."
+msgstr "Опублікуйте проєкт або додайте оновлення в його журнал, щоб позначити тиждень."
+
+msgid "Share"
+msgstr "Поділитися"
+
+msgid "Contact"
+msgstr "Зв’язатися"
+
+msgid "Copy profile link"
+msgstr "Скопіювати посилання на профіль"
+
+msgid "Classic profile badge"
+msgstr "Класичний бейдж профілю"
+
+msgid "Up to 10, separated by commas."
+msgstr "До 10, через кому."
+
+msgid "Search builders"
+msgstr "Шукати білдерів"
+
+msgid "Name or username"
+msgstr "Ім’я або логін"
+
+msgid "Skill or tool"
+msgstr "Навичка або інструмент"
+
+msgid "Available for hire"
+msgstr "Доступні для найму"
+
+msgid "Has a verified project"
+msgstr "Є перевірений проєкт"
+
+msgid "Enter at least two characters to search."
+msgstr "Введіть принаймні два символи для пошуку."
+
+msgid "No builders match your search"
+msgstr "За вашим запитом білдерів не знайдено"
+
+msgid "Try a different name or remove a filter."
+msgstr "Спробуйте інше ім’я або зніміть фільтр."
+
+msgid "No builders listed yet"
+msgstr "У каталозі ще немає білдерів"
+
+msgid "Add a status or specialization to show up in Builders."
+msgstr "Додайте статус або спеціалізацію, щоб з’явитися в каталозі білдерів."
+
+msgid "%(n)s week shipping"
+msgid_plural "%(n)s weeks shipping"
+msgstr[0] "%(n)s тиждень із релізами"
+msgstr[1] "%(n)s тижні з релізами"
+msgstr[2] "%(n)s тижнів із релізами"
+msgstr[3] "%(n)s тижнів із релізами"
+
+msgid "Builders"
+msgstr "Білдери"
+
+msgid "Find builders by their skills, availability and verified work."
+msgstr "Знаходьте білдерів за навичками, доступністю й перевіреними проєктами."
+
+msgid "Shows verified projects and the current shipping streak."
+msgstr "Показує кількість перевірених проєктів і поточну серію релізів."
+
+#, python-format
+msgid "%(verified)s verified · %(weeks)s week shipping"
+msgid_plural "%(verified)s verified · %(weeks)s weeks shipping"
+msgstr[0] "Перевірено %(verified)s · %(weeks)s тиждень із релізами"
+msgstr[1] "Перевірено %(verified)s · %(weeks)s тижні з релізами"
+msgstr[2] "Перевірено %(verified)s · %(weeks)s тижнів із релізами"
+msgstr[3] "Перевірено %(verified)s · %(weeks)s тижнів із релізами"

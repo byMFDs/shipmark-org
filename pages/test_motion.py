@@ -94,9 +94,12 @@ class TabMarkTests(TestCase):
         start = html.index(f'<nav class="tabs {nav_class}"')
         return html[start:html.index("</nav>", start)]
 
+    # Позначає вкладку Builders за новою і сумісною адресами.
     def test_discover_tabs(self):
-        for query, current in (("", "Projects"), ("?tab=people", "People")):
-            row = self.tab_row(self.client.get(reverse("pages:explore") + query).content.decode(), "explore-tabs")
+        explore = reverse("pages:explore")
+        for url, current in ((explore, "Projects"), (explore + "?tab=people", "Builders"),
+                             (reverse("pages:builders"), "Builders")):
+            row = self.tab_row(self.client.get(url).content.decode(), "explore-tabs")
             self.assertEqual(row.count('class="tab-mark"'), 1)
             self.assertRegex(row, rf'aria-current="page">{current}<span class="tab-mark"')
 

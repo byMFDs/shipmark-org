@@ -121,14 +121,17 @@ class EmbedPanelTests(TestCase):
         self.ana = make_user("ana")
         self.project = make_project(self.ana, name="Tally [one]")
 
-    def test_owner_sees_snippets_on_project_and_profile(self):
+    def test_owner_sees_snippets_on_project_and_share_settings(self):
         self.client.force_login(self.ana)
         page = self.client.get(self.project.get_absolute_url())
         self.assertContains(page, "Embed badge")
         self.assertContains(page, "http://localhost:8000/badge/ana/%s.svg" % self.project.slug)  # dev SITE_URL
         self.assertEqual(page.context["embed"]["markdown"].count("["), 2)  # only the link and image openers: brackets in the name are dropped
         profile = self.client.get(reverse("accounts:profile", args=["ana"]))
-        self.assertContains(profile, "http://localhost:8000/badge/ana.svg")
+        self.assertNotContains(profile, "Embed badge")
+        share = self.client.get(reverse("accounts:settings") + "?section=share")
+        self.assertContains(share, "http://localhost:8000/badge/ana.svg")
+        self.assertContains(share, "?style=builder")
 
     @override_settings(SITE_URL="https://shipmark.org")
     def test_snippets_use_the_canonical_site_url_not_the_request_host(self):

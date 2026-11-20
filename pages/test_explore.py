@@ -345,7 +345,8 @@ class OpenGraphTests(TestCase):
         self.assertIn("brand/og-default.png", html)
         self.assertIn('<meta property="og:description" content="A tagline">', html)
 
+    # Додає число перевірених проєктів до опису картки поширення.
     def test_profile_type_and_bio(self):
         html = self.og(reverse("accounts:profile", args=["ann"]), "og:type")
         self.assertIn('<meta property="og:type" content="profile">', html)
-        self.assertIn('<meta property="og:description" content="I build small tools.">', html)
+        self.assertIn('<meta property="og:description" content="I build small tools. · 0 verified projects">', html)

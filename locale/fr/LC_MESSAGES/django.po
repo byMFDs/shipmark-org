@@ -6061,3 +6061,179 @@ msgstr "Ce dépôt est déjà lié à un autre projet."
 
 #~ msgid "Registered accounts"
 #~ msgstr "Comptes inscrits"
+
+msgid "Verified projects"
+msgstr "Projets vérifiés"
+
+msgid "Weeks shipping"
+msgstr "Semaines de publication"
+
+msgid "Hallmark history"
+msgstr "Historique des sceaux"
+
+msgid "Lost"
+msgstr "Perdu"
+
+msgid "Clear contact addresses"
+msgstr "Effacer les coordonnées"
+
+msgid "Saved"
+msgstr "Enregistré"
+
+msgid "Enter a valid mailto:, http:// or https:// address."
+msgstr "Saisissez une adresse valide avec mailto:, http:// ou https://."
+
+msgid "Skills & links"
+msgstr "Compétences et liens"
+
+msgid "Share & badge"
+msgstr "Partage et badge"
+
+msgid "Skills and tools"
+msgstr "Compétences et outils"
+
+msgid "Languages, frameworks and AI tools you use, e.g. python, django, cursor, claude code"
+msgstr "Langages, frameworks et outils d’IA que vous utilisez, p. ex. python, django, cursor, claude code"
+
+msgid "Contact address"
+msgstr "Coordonnées"
+
+msgid "Public on your profile. Use mailto: for email or http:// or https:// for a link."
+msgstr "Visible sur votre profil. Utilisez mailto: pour un e-mail ou http:// ou https:// pour un lien."
+
+msgid "Specialization"
+msgstr "Spécialisation"
+
+msgid "Not specified"
+msgstr "Non précisé"
+
+msgid "Available for freelance"
+msgstr "Disponible en freelance"
+
+msgid "Building own products"
+msgstr "Je développe mes propres produits"
+
+msgid "Not available"
+msgstr "Indisponible"
+
+msgid "Full-stack"
+msgstr "Développement full stack"
+
+msgid "Frontend"
+msgstr "Développement front-end"
+
+msgid "Backend & APIs"
+msgstr "Back-end et API"
+
+msgid "Mobile apps"
+msgstr "Applications mobiles"
+
+msgid "AI agents & automation"
+msgstr "Agents d’IA et automatisation"
+
+msgid "No-code & low-code"
+msgstr "No-code et low-code"
+
+msgid "Product & design"
+msgstr "Produit et design"
+
+msgid "Profile picture"
+msgstr "Photo de profil"
+
+msgid "Publish your first project"
+msgstr "Publiez votre premier projet"
+
+msgid "Verify your first domain"
+msgstr "Vérifiez votre premier domaine"
+
+msgid "Completed"
+msgstr "Terminé"
+
+msgid "Dismiss"
+msgstr "Masquer"
+
+msgid "Proof wall"
+msgstr "Mur des preuves"
+
+msgid "No hallmarks earned yet. Verify a repository or a live domain to earn the first stamp."
+msgstr "Aucun sceau obtenu. Vérifiez un dépôt ou un domaine actif pour obtenir le premier sceau."
+
+msgid "Ship Week"
+msgstr "Semaines de livraison"
+
+msgid "Week %(week)s · shipped"
+msgstr "Semaine %(week)s · publication"
+
+msgid "Week %(week)s · no release"
+msgstr "Semaine %(week)s · sans publication"
+
+msgid "No shipped weeks yet"
+msgstr "Aucune semaine avec publication pour l’instant"
+
+msgid "Publish a project or post an update in its build log to mark a week."
+msgstr "Publiez un projet ou ajoutez une mise à jour à son journal pour marquer la semaine."
+
+msgid "Share"
+msgstr "Partager"
+
+msgid "Contact"
+msgstr "Contacter"
+
+msgid "Copy profile link"
+msgstr "Copier le lien du profil"
+
+msgid "Classic profile badge"
+msgstr "Badge de profil classique"
+
+msgid "Up to 10, separated by commas."
+msgstr "Jusqu’à 10, séparés par des virgules."
+
+msgid "Search builders"
+msgstr "Rechercher des créateurs"
+
+msgid "Name or username"
+msgstr "Nom ou identifiant"
+
+msgid "Skill or tool"
+msgstr "Compétence ou outil"
+
+msgid "Available for hire"
+msgstr "Disponibles pour travailler"
+
+msgid "Has a verified project"
+msgstr "A un projet vérifié"
+
+msgid "Enter at least two characters to search."
+msgstr "Saisissez au moins deux caractères pour lancer la recherche."
+
+msgid "No builders match your search"
+msgstr "Aucun créateur ne correspond à votre recherche"
+
+msgid "Try a different name or remove a filter."
+msgstr "Essayez un autre nom ou retirez un filtre."
+
+msgid "No builders listed yet"
+msgstr "Aucun créateur dans l’annuaire pour l’instant"
+
+msgid "Add a status or specialization to show up in Builders."
+msgstr "Ajoutez un statut ou une spécialisation pour apparaître dans l’annuaire."
+
+msgid "%(n)s week shipping"
+msgid_plural "%(n)s weeks shipping"
+msgstr[0] "%(n)s semaine de publication"
+msgstr[1] "%(n)s semaines de publication"
+
+msgid "Builders"
+msgstr "Créateurs"
+
+msgid "Find builders by their skills, availability and verified work."
+msgstr "Trouvez des créateurs selon leurs compétences, leur disponibilité et leurs projets vérifiés."
+
+msgid "Shows verified projects and the current shipping streak."
+msgstr "Indique les projets vérifiés et la série de semaines de publication en cours."
+
+#, python-format
+msgid "%(verified)s verified · %(weeks)s week shipping"
+msgid_plural "%(verified)s verified · %(weeks)s weeks shipping"
+msgstr[0] "%(verified)s vérifiés · %(weeks)s semaine de publication"
+msgstr[1] "%(verified)s vérifiés · %(weeks)s semaines de publication"
