@@ -41,6 +41,7 @@ class PeopleSearchTestCase(TestCase):
 
 class RankingTests(PeopleSearchTestCase):
     """Порядок результатів пошуку людей."""
+    # Перевіряє сортування за активністю при рівних доказах.
     def test_search_matches_are_ordered_by_recent_activity_when_proof_is_equal(self):
         for name in ("joanna", "hannah", "annabel", "anna", "bob"):
             make_user(name)
@@ -51,6 +52,7 @@ class RankingTests(PeopleSearchTestCase):
         self.assertEqual(names(find(self.client, "ANN")), ["anna"])
         self.assertEqual(names(find(self.client, " @Ann ")), ["anna"])
 
+    # Шукає видиме ім’я й пропускає збіги лише в заголовку.
     def test_display_name_is_searchable_but_headline_is_not(self):
         make_user("zed", display_name="Anna Smith", headline="anna fan")
         make_user("other", headline="anna fan")
@@ -59,6 +61,7 @@ class RankingTests(PeopleSearchTestCase):
 
 class LimitTests(PeopleSearchTestCase):
     """Мінімальна довжина запиту й розмір сторінки."""
+    # Перевіряє обмеження в два символи.
     def test_minimum_length(self):
         make_user("ab")
         response = find(self.client, "a")
@@ -67,6 +70,7 @@ class LimitTests(PeopleSearchTestCase):
         self.assertContains(response, "Enter at least two characters")
         self.assertEqual(names(find(self.client, "ab")), ["ab"])
 
+    # Прибирає з каталогу профілі без статусу та спеціалізації.
     def test_an_empty_query_lists_nobody(self):
         for i in range(3):
             make_user(f"user{i}")
@@ -76,6 +80,7 @@ class LimitTests(PeopleSearchTestCase):
                 self.assertEqual(response.context["results"], [])
                 self.assertContains(response, "No builders listed yet")
 
+    # Перевіряє послідовність сторінок каталогу.
     def test_twenty_per_page_plain_link_pagination(self):
         for i in range(25):
             make_user(f"maker{i:02d}")
@@ -127,6 +132,7 @@ class EscapingTests(PeopleSearchTestCase):
         make_user("axb")
         self.assertEqual(names(find(self.client, "a_")), ["a_b"])
 
+    # Тлумачить спецсимволи як частину запиту.
     def test_wildcards_and_regex_signs_match_nobody(self):
         make_user("anna")
         for q in ("%%", "a%", "an%a", "a*", ".*", "^a", "a|b", "[a]", "a b", "a\\", "an'a", "a\"b"):
@@ -136,6 +142,7 @@ class EscapingTests(PeopleSearchTestCase):
                 self.assertEqual(response.context["results"], [])
                 self.assertEqual(response.context["problem"], "")
 
+    # Обмежує довжину пошукового запиту.
     def test_too_long_matches_nobody(self):
         make_user("anna")
         self.assertEqual(names(find(self.client, "a" * 101)), [])
@@ -180,11 +187,13 @@ class RowTests(PeopleSearchTestCase):
         self.assertNotIn("ann.secret@example.com", html)
         self.assertNotIn("98765431", html)
 
+    # Показує відвідувачу дію підписки з переходом до входу.
     def test_anonymous_sees_sign_in_to_follow(self):
         html = find(self.client, "ann").content.decode()
         self.assertIn("Follow", html)
         self.assertNotIn(reverse("social:follow", args=["ann"]), html)
 
+    # Позначає власну картку у результатах.
     def test_own_row_says_you(self):
         self.client.force_login(self.ann)
         response = find(self.client, "ann")

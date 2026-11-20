@@ -254,6 +254,7 @@ class SettingsTests(TestCase):
         self.alice.refresh_from_db()
         self.assertEqual(self.alice.display_name, "Alice")
 
+    # Зберігає налаштування власника з чинним статусом.
     def test_user_can_edit_own_settings(self):
         self.client.force_login(self.alice)
         response = self.client.post(self.url, {

@@ -121,6 +121,7 @@ class EmbedPanelTests(TestCase):
         self.ana = make_user("ana")
         self.project = make_project(self.ana, name="Tally [one]")
 
+    # Показує коди бейджів власнику проєкту й профілю.
     def test_owner_sees_snippets_on_project_and_share_settings(self):
         self.client.force_login(self.ana)
         page = self.client.get(self.project.get_absolute_url())

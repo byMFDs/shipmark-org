@@ -174,6 +174,7 @@ class ExportTests(TestCase):
         self.assertEqual(data["reports_made"], [])
         self.assertEqual(data["github"], {"accounts": [], "email_addresses": []})
 
+    # Перевіряє сталі запити експорту разом з історією штампів.
     def test_query_count_does_not_grow_with_projects(self):
         self.client.force_login(self.alice)
         # 13 + the ban check (active sanctions) + sanctions and notices + skills, links and pins in the export

@@ -133,6 +133,7 @@ def directory(query, filters, page, viewer):
     return rows, len(candidates) > start + PER_PAGE
 
 
+# Ключ ліміту: id акаунта або солений хеш адреси.
 def visitor_key(request):
     """Ключ ліміту: id акаунта або солений хеш адреси.
 
@@ -143,6 +144,7 @@ def visitor_key(request):
     return f"ip:{digest.hexdigest()[:32]}"
 
 
+# Рахує пошук і каже, чи перевищено ліміт.
 def search_limited(request):
     """Рахує пошук і каже, чи перевищено ліміт.
 

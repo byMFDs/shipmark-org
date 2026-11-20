@@ -24,6 +24,7 @@ FOUND_MAX_AGE = 3600
 NOT_FOUND_MAX_AGE = 300  # short, so a badge pasted before publishing starts working soon
 
 
+# SVG-відповідь з кешем і суворою CSP.
 def _svg(svg, max_age):
     """SVG-відповідь з кешем і суворою CSP."""
     response = HttpResponse(svg, content_type="image/svg+xml; charset=utf-8")

@@ -12,6 +12,7 @@ from social.queries import follower_count
 from verification.uptime import with_uptime
 
 
+# Опубліковані проєкти людини, нові спершу.
 def profile_projects(person, *, history=False):
     """Опубліковані проєкти людини, нові спершу.
 
@@ -25,6 +26,7 @@ def profile_projects(person, *, history=False):
     return list(rows.prefetch_related("hallmark_records") if history else rows)
 
 
+# Чернетки й приховані проєкти (лише для власника).
 def profile_drafts(person):
     """Чернетки й приховані проєкти (лише для власника).
 
@@ -37,6 +39,7 @@ def profile_drafts(person):
     )
 
 
+# Лічильники під іменем: проєкти, марки, підписники.
 def profile_stats(person, projects=None):
     """Лічильники під іменем: проєкти, марки, підписники.
 
@@ -56,6 +59,7 @@ LOG_SHOWN = 30
 BUILT_WITH_SHOWN = 6
 
 
+# Закріплені проєкти, які досі публічні, у порядку закріплення.
 def profile_pinned(person, projects):
     """Закріплені проєкти, які досі публічні, у порядку закріплення.
 
@@ -65,6 +69,7 @@ def profile_pinned(person, projects):
     return [public[pin.project_id] for pin in person.pins.all() if pin.project_id in public]
 
 
+# Останні записи журналу збірки з усіх проєктів людини.
 def profile_log(person):
     """Останні записи журналу збірки з усіх проєктів людини.
 
@@ -75,6 +80,7 @@ def profile_log(person):
     )
 
 
+# AI-інструменти, які людина вказує найчастіше.
 def profile_built_with(person):
     """AI-інструменти, які людина вказує найчастіше.
 

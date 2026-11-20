@@ -46,6 +46,7 @@ def fetch_result(content=None, status=200):
 @override_settings(MEDIA_ROOT=TEMP_MEDIA)
 class ProfileTestCase(TestCase):
     """Спільні дані для тестів профілю."""
+    # Готує дані профілю для наступних перевірок.
     def setUp(self):
         cache.clear()
         self.ana = make_user("ana", display_name="Ana", github_login="ana-gh", avatar_url=GITHUB_PICTURE)
@@ -292,6 +293,7 @@ class MuteTests(ProfileTestCase):
 
     A muted person keeps the language setting (and export, deletion); every public profile field is frozen."""
 
+    # Готує дані профілю для наступних перевірок.
     def setUp(self):
         super().setUp()
         self.project = make_project(self.ana, name="Quillbox")
@@ -312,6 +314,7 @@ class MuteTests(ProfileTestCase):
             "links": [(l.kind, l.url) for l in ana.links.all()], "pins": [p.project_id for p in ana.pins.all()],
         }
 
+    # Залишає приглушеній людині вибір мови.
     def test_nothing_public_can_be_changed_but_the_language_is_saved(self):
         other = make_project(self.ana, name="Another")
         with mock.patch("accounts.avatars.safe_fetch") as fetch:
@@ -333,6 +336,7 @@ class MuteTests(ProfileTestCase):
         ana = self.fresh()
         self.assertEqual((ana.display_name, ana.preferred_language), ("Odd   spacing", "pl"))
 
+    # Блокує поля публічного профілю в розділах форми.
     def test_the_page_shows_the_profile_read_only(self):
         page = self.client.get(self.url)
         self.assertContains(page, "your public profile cannot be changed")
@@ -485,6 +489,7 @@ class LinkTests(ProfileTestCase):
         self.assertIn("ana.example", html)
         self.assertNotIn("<img src=\"https://", html)
 
+    # Відкриває власні посилання у відповідному розділі.
     def test_settings_shows_only_my_links(self):
         bob = make_user("bob")
         ProfileLink.objects.create(user=bob, kind="website", url="https://bob-private.example")
@@ -515,6 +520,7 @@ class SkillTests(ProfileTestCase):
 
 class PinnedTests(ProfileTestCase):
     """Закріплені проєкти."""
+    # Готує дані профілю для наступних перевірок.
     def setUp(self):
         super().setUp()
         self.p = [make_project(self.ana, name=f"Thing {n}") for n in range(4)]
@@ -545,6 +551,7 @@ class PinnedTests(ProfileTestCase):
         Project.objects.filter(pk=self.p[1].pk).update(status=Project.Status.DRAFT)
         self.assertNotContains(self.profile(), 'id="pinned-title"')
 
+    # Показує для закріплення лише власні опубліковані проєкти.
     def test_pinned_choices_are_only_my_published_projects(self):
         page = self.client.get(self.url, {"section": "pinned"})
         self.assertContains(page, "Thing 0")
@@ -610,6 +617,7 @@ class ProfilePageTests(ProfileTestCase):
         self.client.logout()
         self.assertNotContains(self.profile(), "Edit profile")
 
+    # Перевіряє сталі запити для посилань і журналу.
     def test_queries_do_not_grow_with_links_or_log_entries(self):
         public = make_project(self.ana, name="Public")
         self.client.logout()
@@ -664,6 +672,7 @@ class SettingsPageTests(ProfileTestCase):
 
 class DataRightsTests(ProfileTestCase):
     """Експорт і видалення даних профілю."""
+    # Експортує дані лише власного профілю.
     def test_export_has_the_new_fields_and_only_mine(self):
         bob = make_user("bob", headline="bob secret headline")
         ProfileLink.objects.create(user=bob, kind="website", url="https://bob-private.example")

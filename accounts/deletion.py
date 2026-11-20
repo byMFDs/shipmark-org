@@ -25,6 +25,7 @@ from moderation.models import AuditLog, Report
 from support.models import SupportMessage
 
 
+# Прибирає дописи людини в спільноті; повертає числа для AuditLog.
 def _clear_community(user):
     """Прибирає дописи людини в спільноті; повертає числа для AuditLog.
 
@@ -46,6 +47,7 @@ def _clear_community(user):
     }
 
 
+# Видаляє звернення людини в підтримку разом із вкладеннями.
 def _clear_support(user):
     """Видаляє звернення людини в підтримку разом із вкладеннями.
 
@@ -61,6 +63,7 @@ def _clear_support(user):
     return count
 
 
+# Видаляє користувача й усе, що йому належить; повертає запис AuditLog.
 def delete_account(user):
     """Видаляє користувача й усе, що йому належить; повертає запис AuditLog.
 
