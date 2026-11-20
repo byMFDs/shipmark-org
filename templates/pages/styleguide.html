@@ -12,7 +12,7 @@
     <h1>Styleguide</h1>
     <p class="lede">Every component in the light and the dark theme, side by side. This page exists only while
       <code>DEBUG</code> is on. The rules behind it are in <code>docs/DESIGN.md</code>.</p>
-    <p class="sg-jump"><a href="#logo">Logo</a> · <a href="#motion">Motion</a> · <a href="#components">Components</a> · <a href="#chrome">Header and footer</a></p>
+    <p class="sg-jump"><a href="#logo">Logo</a> · <a href="#motion">Motion</a> · <a href="#dark-compare">Dark theme</a> · <a href="#components">Components</a> · <a href="#chrome">Header and footer</a></p>
     <p class="sg-jump">Error pages (as the real views render them):
       <a href="{% url 'error_preview' '400' %}">400</a> · <a href="{% url 'error_preview' '403' %}">403</a> ·
       <a href="{% url 'error_preview' '404' %}">404</a> · <a href="{% url 'error_preview' '500' %}">500</a> ·
@@ -84,10 +84,10 @@
 
   <section class="sg-section" id="dark-compare" aria-labelledby="dark-compare-title">
     <h2 id="dark-compare-title">Dark theme: before / after</h2>
-    <p class="muted prose sg-note">Polish-3 stage 3b. Left: the old dark values (kept only here, for comparison). Right: the
-      current tokens. Cards and panels now stand off the page (surface on paper 1.14:1, was 1.10), hairlines are visible
-      (1.48:1 on surface, was 1.27), and fields, menus and toasts sit one level higher (<code>--raised</code>). Every
-      text pair stays >= 4.5:1 and every control edge >= 3:1 (table in docs/DESIGN.md).</p>
+    <p class="muted prose sg-note">Upgrade part 2. Left: the teal-black dark theme it replaced (kept only here, for
+      comparison). Right: the soft graphite tokens: page #0F1316, cards one step lighter (1.12:1), menus and toasts one more
+      (<code>--raised</code>), fields a half step toward the page (<code>--field</code>), text #E6EDF3 instead of white.
+      Every text pair stays >= 4.5:1 and every control edge >= 3:1 (<code>python scripts/contrast.py</code>).</p>
     <div class="sg-pair">
       <div class="sg-panel sg-dark-before" data-theme="dark">{% include "pages/styleguide/_dark_sample.html" with v="before" title="Before (polish-2)" %}</div>
       <div class="sg-panel" data-theme="dark">{% include "pages/styleguide/_dark_sample.html" with v="after" title="After" %}</div>
@@ -122,8 +122,10 @@
 
   <section class="sg-section" id="chrome" aria-labelledby="chrome-title">
     <h2 id="chrome-title">Header and footer</h2>
-    <p class="muted prose sg-note">The open bar starts at 1280px (80em) and the tagline hides itself when it does not fit;
-      768-1279px shows the main action next to the menu button, phones the menu button only.
+    <p class="muted prose sg-note">The open bar starts at 1280px (80em): logo, links, verified count (from
+      PUBLIC_VERIFIED_COUNT_MIN), search, main action, account in one line. 768-1279px shows the main action next to the
+      menu button, phones the menu button only; the menu is a card with the links, the main action, the account, the
+      language and the theme.
       Links appear by themselves once their pages exist (see <code>NAV_LINKS</code> in <code>pages/templatetags/ui.py</code>).</p>
     {% for theme in themes %}
       <div class="sg-panel sg-panel--wide" data-theme="{{ theme }}">

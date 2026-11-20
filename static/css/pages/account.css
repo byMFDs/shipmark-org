@@ -1,25 +1,30 @@
 /* Стилі налаштувань, видалення акаунта й карток входу. */
 /* Settings, delete account, and the auth cards (sign in, sign out, signup, errors). */
 
-/* ---------- Auth cards ---------- */
+/* ---------- Картки входу, виходу й реєстрації ---------- */
 
 .auth {
   display: grid;
   gap: var(--s-4);
-  padding: var(--s-5);
+  padding: var(--s-4);
   background: var(--surface);
   border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+
+@media (min-width: 30em) {
+  .auth { padding: var(--s-5); }
 }
 
 @media (min-width: 48em) {
   .auth { padding: var(--s-6); }
 }
 
-.auth h1 { font-size: var(--fs-3); }
+.auth h1 { font-size: var(--fs-h2); }
 .auth > p { max-width: none; }
 .auth__actions { display: flex; flex-wrap: wrap; gap: var(--s-3); }
 
-/* ---------- Settings and delete account (a .sheet of .panel sections) ---------- */
+/* ---------- Налаштування й видалення акаунта (.sheet з панелей) ---------- */
 
 .settings__facts {
   display: grid;
@@ -39,12 +44,12 @@
 
 .panel__action { margin-top: var(--s-3); }
 
-/* ---------- Settings: grouped sections, links, live preview ---------- */
+/* ---------- Налаштування: групи, посилання, живий попередній перегляд ---------- */
 
 .settings-form { display: grid; gap: var(--s-5); min-width: 0; }
 .settings-form__actions { display: flex; }
 
-.settings-cover { max-width: 24rem; border: 1px solid var(--line); }
+.settings-cover { max-width: 24rem; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-field); }
 .settings-cover img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 1; object-fit: cover; }
 
 .link-rows { display: grid; gap: var(--s-3); }

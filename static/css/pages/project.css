@@ -10,7 +10,7 @@
 .project {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--s-6);
+  gap: var(--s-5);
 }
 
 .project__col { display: contents; }
@@ -45,7 +45,7 @@
   .project__col--side { grid-column: 9 / span 4; }
 }
 
-/* Head: by-line, name, tagline, actions. */
+/* Голова сторінки: автор, назва, слоган, дії. */
 
 .project__by {
   display: flex;
@@ -61,17 +61,13 @@
 
 .project__title {
   max-width: 22ch;
-  font-size: var(--fs-4);
+  font-size: var(--fs-h1);
   overflow-wrap: anywhere;
 }
 
 .project__tagline {
-  margin-top: var(--s-4);
+  margin-top: var(--s-3);
   overflow-wrap: anywhere;
-}
-
-@media (min-width: 48em) {
-  .project__title { font-size: var(--fs-5); }
 }
 
 .project__actions {
@@ -79,7 +75,12 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--s-3) var(--s-5);
-  margin-top: var(--s-5);
+  margin-top: var(--s-4);
+}
+
+@media (min-width: 48em) {
+  .project__tagline { margin-top: var(--s-4); }
+  .project__actions { margin-top: var(--s-5); }
 }
 
 .project__links {
@@ -112,7 +113,7 @@
   gap: var(--s-3);
 }
 
-/* Cover and the other screenshots. */
+/* Обкладинка (кути 14px, як у картки) і решта скриншотів (мініатюри з кутами 6px). */
 
 .project__cover { margin: 0; }
 
@@ -123,7 +124,10 @@
   object-fit: cover;
   background: var(--surface);
   border: 1px solid var(--line);
+  border-radius: var(--radius-card);
 }
+
+.project__shots img { border-radius: var(--radius-sm); }
 
 .project__shots {
   display: grid;
@@ -134,7 +138,7 @@
   padding: 0;
 }
 
-/* About: a mono label, then the author's text (markdown, sanitized). */
+/* Опис проєкту: мітка й текст автора (markdown, очищений). */
 
 .project__about {
   padding-top: var(--s-5);
@@ -150,7 +154,7 @@
 .project__about .prose :is(ul, ol) { padding-left: 1.4em; }
 .project__about .prose blockquote { margin-left: 0; color: var(--muted); }
 
-/* ---------- Marks and uptime (the proof column) ---------- */
+/* ---------- Марки й аптайм (колонка доказів) ---------- */
 
 .proofs .record__head { padding-bottom: 0; }
 .proofs .record__body { padding-top: 0; }
@@ -197,6 +201,7 @@
   padding: var(--s-3) var(--s-4);
   background: var(--paper);
   border: 1px solid var(--line);
+  border-radius: var(--radius-field);
   font-size: var(--fs--1);
 }
 
@@ -232,21 +237,22 @@
 
 .uptime__last { margin: var(--s-1) 0 0; }
 
-/* Built with, tags. */
+/* Built with і теги. */
 
 .facts__group { padding: var(--s-4) var(--s-5) var(--s-5); }
 .facts__group + .facts__group { border-top: 1px solid var(--line); }
 .facts__group .chip-list { margin-top: var(--s-3); }
 
-/* ---------- Owner strip above the page ---------- */
+/* ---------- Смуга власника над сторінкою проєкту ---------- */
 
 .owner-bar {
   display: grid;
   gap: var(--s-3);
-  margin-bottom: var(--s-6);
-  padding: var(--s-4) var(--s-5);
+  margin-bottom: var(--s-5);
+  padding: var(--s-4);
   background: var(--surface);
   border: 1px solid var(--line);
+  border-radius: var(--radius-card);
 }
 
 .owner-bar__state {
@@ -257,32 +263,30 @@
   font-weight: 500;
 }
 
-/* A square, not a dot: green = public, hollow = only you. Shape differs too, not only color. */
+/* Крапка стану: залита бірюзова = опубліковано, порожня = бачите лише ви (різниться й формою, не лише кольором). */
 .owner-bar__state::before {
   content: "";
   flex: none;
   width: 0.5rem;
   height: 0.5rem;
   border: 1px solid var(--line-strong);
+  border-radius: 50%;
 }
 
 .owner-bar__state.is-published::before { background: var(--signal); border-color: var(--accent-text); }
 
 .owner-bar__actions { display: flex; flex-wrap: wrap; gap: var(--s-3); }
 
-/* Phones: one column, every button the same width (the forms around two of them are block elements). */
-@media (max-width: 47.99em) {
-  .owner-bar__actions { display: grid; }
-  .owner-bar__actions .btn { width: 100%; }
-}
+/* Телефон: кнопки в рядок з переносом (а не кожна на всю ширину). */
+.owner-bar__actions form { margin: 0; }
 
 @media (min-width: 48em) {
-  .owner-bar { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .owner-bar { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: var(--s-4) var(--s-5); }
 }
 
-/* ---------- Build log ----------
-   A record under the about text: a hairline on the left, a small square per entry.
-   The launch entry gets a filled square, so it differs by shape and weight, not only color. */
+/* ---------- Журнал збірки: лінія ліворуч і точка на кожен запис ----------
+   A record under the about text: a hairline on the left, a small round node per entry.
+   The launch entry gets a bigger filled node, so it differs by size and weight, not only color. */
 
 .build-log__title:focus { outline: none; }
 .build-log__title:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
@@ -314,6 +318,7 @@
   height: 9px;
   background: var(--surface);
   border: 1px solid var(--line-strong);
+  border-radius: 50%;
 }
 
 .log-entry--launch::before {
@@ -342,7 +347,7 @@
 
 .log-entry__text { margin-top: var(--s-1); overflow-wrap: anywhere; }
 .log-entry__text > * + * { margin-top: 0.5em; }
-.log-entry__text code { padding: 0.1em 0.3em; background: var(--tint); }
+.log-entry__text code { padding: 0.1em 0.3em; border-radius: var(--radius-xs); background: var(--tint); }
 
 .log-entry__delete { margin-top: var(--s-2); }
 .log-entry__delete .btn { margin-left: calc(-1 * var(--s-3)); color: var(--muted); font-size: var(--fs--1); }
@@ -351,7 +356,7 @@
   .log-entry--launch::before { background: CanvasText; }
 }
 
-/* ---------- Editor ---------- */
+/* ---------- Редактор проєкту ---------- */
 /* Layout is .sheet and .panel (components.css). */
 
 .fieldset { border: 0; padding: 0; min-width: 0; } /* no margin reset: .stack spaces it */
@@ -369,6 +374,7 @@
   padding: var(--s-4);
   background: var(--paper);
   border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-field);
   overflow-wrap: anywhere;
 }
 
@@ -376,6 +382,7 @@
 
 .shot-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-4); }
 
+/* Рядок скриншота в редакторі: кути 10px, мініатюра всередині з кутами 6px. */
 .shot {
   display: grid;
   gap: var(--s-3);
@@ -383,6 +390,7 @@
   padding: var(--s-3);
   background: var(--paper);
   border: 1px solid var(--line);
+  border-radius: var(--radius-btn);
 }
 
 .shot img {
@@ -393,6 +401,7 @@
   object-fit: cover;
   background: var(--surface);
   border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
 }
 
 .shot__body { display: grid; gap: var(--s-2); min-width: 0; }
@@ -419,19 +428,24 @@
   .shot { grid-template-columns: 14rem minmax(0, 1fr); gap: var(--s-4); }
 }
 
-/* ---------- Delete confirmation ---------- */
+/* ---------- Підтвердження видалення ---------- */
 /* A plate with a danger rule on top: danger color is only for destructive actions. */
 
 .confirm {
   display: grid;
   gap: var(--s-4);
-  padding: var(--s-5);
+  padding: var(--s-4);
   background: var(--surface);
   border: 1px solid var(--line);
   border-top: 3px solid var(--danger);
+  border-radius: var(--radius-card);
 }
 
-.confirm h1 { font-size: var(--fs-3); }
+@media (min-width: 30em) {
+  .confirm { padding: var(--s-5); }
+}
+
+.confirm h1 { font-size: var(--fs-h2); }
 
 @media (min-width: 48em) {
   .confirm { padding: var(--s-6); }
@@ -439,7 +453,7 @@
 
 .confirm-actions { display: flex; flex-wrap: wrap; gap: var(--s-3); }
 
-/* ---------- Domain verification ---------- */
+/* ---------- Перевірка домену ---------- */
 
 .domain-status {
   display: flex;

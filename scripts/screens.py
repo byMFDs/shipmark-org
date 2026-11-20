@@ -14,9 +14,13 @@ What it does:
    (`manage.py community_testdata seed`), then a few projects with proof facts, a news post and an admin
    account (the project has no generator for those). Everything is made up and stays on this machine.
 2. Starts `runserver` in the background on localhost (default port 8765) and always stops it at the end.
-3. Opens every page with Playwright (Chromium) at 360, 390, 768, 1280 and 1440 px, light and dark,
+3. Opens every page (PAGES below: the 12 of part 1 plus the phone menu, the owner's project view, support, community,
+   sign-in, the 404 template, the styleguide and an admin list, added in part 2) with Playwright (Chromium) at 360,
+   390, 768, 1280 and 1440 px, light and dark,
    with reduced motion (final states, no half-played animations), and saves full-page PNGs.
-4. Writes report.txt next to the images: HTTP status, console errors and horizontal page scroll per shot.
+4. Writes report.txt next to the images: HTTP status, console errors and horizontal page scroll per shot (a known
+   message from the admin's vendor jQuery is listed as "vendor", not as a problem).
+Tip: PUBLIC_VERIFIED_COUNT_MIN=1 python scripts/screens.py ... shows the header's verified count (the fixtures have 4).
 
 Needs the dev requirements (playwright) and `python -m playwright install chromium`.
 Uploaded files (avatars, screenshots) go to the usual media/ folder; --clean removes the ones this database made.
@@ -54,6 +58,24 @@ PAGES = {
     "how-proof-works": ("anon", lambda s: "/how-proof-works/"),
     "legal-privacy": ("anon", lambda s: "/legal/privacy/"),
     "admin": ("admin", lambda s: "/" + s["admin_url"]),
+    # Added in upgrade part 2: the rest of the shared design (header menu, styleguide, forms, errors, community).
+    "menu": ("builder", lambda s: "/explore/"),
+    "project-owner": ("builder", lambda s: s["project_url"]),
+    "support": ("anon", lambda s: "/support/"),
+    "community": ("anon", lambda s: "/community/"),
+    "sign-in": ("anon", lambda s: "/login/"),
+    "not-found": ("anon", lambda s: "/_dev/errors/404/"),  # the real 404 template (DEBUG shows Django's own page)
+    "styleguide": ("anon", lambda s: "/styleguide/"),
+    "admin-list": ("admin", lambda s: "/" + s["admin_url"] + "projects/project/"),
+}
+# Pages that answer with another status on purpose, and pages that need a step before the shot.
+EXPECTED_STATUS = {}
+# Console messages from vendor code that the project does not ship itself: Django admin's bundled jQuery adds an
+# "unload" listener, which Chrome now reports. Listed in the report as "vendor", not counted as a problem.
+VENDOR_NOTES = ("unload is not allowed",)
+BEFORE_SHOT = {
+    # The phone menu open (from 80em the open bar is shown instead and the menu button is hidden).
+    "menu": "document.querySelectorAll('details.site-menu').forEach((d) => { d.open = true; });",
 }
 
 
@@ -359,13 +381,20 @@ def shoot_one(context, base, state, page_id, width, theme, out, lines):
             : new Promise((done) => { img.addEventListener("load", done); img.addEventListener("error", done); })));
         if (document.fonts) await document.fonts.ready;
     }""")
+    if page_id in BEFORE_SHOT:
+        page.evaluate(BEFORE_SHOT[page_id])
+        page.wait_for_timeout(300)
     overflow = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
     name = f"{page_id}-{width}-{theme}.png"
     page.screenshot(path=str(out / name), full_page=True)
     status = response.status if response else 0
-    bad = status >= 400 or errors or overflow > 0
+    expected = EXPECTED_STATUS.get(page_id, 200)
+    errors = [e for e in errors if not (expected != 200 and "status of 404" in e)]  # the expected 404 itself
+    vendor = [e for e in errors if PAGES[page_id][0] == "admin" and any(note in e for note in VENDOR_NOTES)]
+    errors = [e for e in errors if e not in vendor]
+    bad = (status != expected and status >= 400) or errors or overflow > 0
     lines.append(f"{'PROBLEM' if bad else 'ok':7} {name:40} status={status} overflow={overflow}px"
-                 + (f" console={errors[:3]}" if errors else ""))
+                 + (f" console={errors[:3]}" if errors else "") + (f" vendor={vendor[:1]}" if vendor else ""))
     page.close()
     return 1 if bad else 0
 

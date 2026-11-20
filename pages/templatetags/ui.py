@@ -156,6 +156,7 @@ def ago(value):
 # ---------- Avatar ----------
 
 def initials(name):
+    """Дві перші літери імені для аватарки без картинки."""
     parts = [p for p in re.split(r"[\s_.-]+", str(name)) if p]
     letters = "".join(p[0] for p in parts[:2]) or "?"
     return letters.upper()
@@ -219,6 +220,7 @@ def link_icon(kind):
 
 @register.filter
 def link_text(url):
+    """Коротка адреса посилання для показу."""
     from accounts.links import display_url
 
     return display_url(url)
@@ -226,6 +228,7 @@ def link_text(url):
 
 @register.filter
 def status_label(value):
+    """Назва статусу людини ("Open to work") або ""."""
     from accounts.models import User
 
     return User.Status(value).label if value in User.Status.values else ""
@@ -248,11 +251,13 @@ GLYPH_STROKE = {"s": 1.5, "m": 1.5, "l": 2}
 
 
 def _n(value):
+    """Число для SVG-шляху без зайвих нулів."""
     text = f"{value:.2f}".rstrip("0").rstrip(".")
     return "0" if text in ("", "-0") else text
 
 
 def _toward(x, y, tx, ty, dist):
+    """Точка на відстані dist від (x, y) у бік (tx, ty)."""
     length = math.hypot(tx - x, ty - y)
     return x + (tx - x) * dist / length, y + (ty - y) * dist / length
 
@@ -274,10 +279,12 @@ def _cartouche(w, h, cut, soft, inset=0.0):
 
 
 def _circle(cx, cy, r):
+    """Коло як SVG-шлях."""
     return f"M{_n(cx - r)} {_n(cy)}a{_n(r)} {_n(r)} 0 1 0 {_n(2 * r)} 0a{_n(r)} {_n(r)} 0 1 0 {_n(-2 * r)} 0Z"
 
 
 def _rect(x0, y0, x1, y1):
+    """Прямокутник як SVG-шлях."""
     return f"M{_n(x0)} {_n(y0)}H{_n(x1)}V{_n(y1)}H{_n(x0)}Z"
 
 
@@ -334,6 +341,39 @@ def hallmark(kind, size="m", earned=True, fact=""):
         "earned": bool(earned),
         "label": HALLMARK_LABELS[kind],
         "fact": fact,
+    }
+
+
+STAMP_VARIANTS = ("compact", "full")
+
+
+@lru_cache(maxsize=8)
+def stamp_glyph(kind):
+    """Знак марки для штампа (контур для fill-rule evenodd у полі 24×24).
+
+    The hallmark's own glyph (commit node, ring with a dot, three bars), the same shapes as the SVG badges."""
+    return _glyph(kind, 12, 12, 18, 1.75)
+
+
+@register.inclusion_tag("includes/hallmark_stamp.html")
+def hallmark_stamp(kind, variant="compact", earned=True, earned_at=None, confirmed_at=None):
+    """Штамп hallmark: compact, full (з датами) або «ще ні».
+
+    {% hallmark_stamp "live" "full" True hallmark.earned_at row.last_confirmed_at %}: the brand's stamp for a hallmark
+    (styles: components.css "Штамп hallmark"). Dates are passed in by the page (they come from proof.py and the
+    verification rows); a missing date simply leaves its line out. Not earned: dashed, "Not yet", never a date.
+    The small {% hallmark %} chip stays for dense places that already use it."""
+    if kind not in HALLMARK_LABELS or variant not in STAMP_VARIANTS:
+        raise ValueError(f"Unknown hallmark {kind!r} or stamp variant {variant!r}")
+    earned = bool(earned)
+    return {
+        "kind": kind,
+        "variant": variant,
+        "earned": earned,
+        "label": HALLMARK_LABELS[kind],
+        "glyph": stamp_glyph(kind),
+        "earned_at": earned_at if earned else None,
+        "confirmed_at": confirmed_at if earned else None,
     }
 
 
@@ -487,11 +527,12 @@ def site_header(context, demo="", compact=False):
     from .. import stats  # here: the stats module reads accounts models
 
     if demo:
-        user_stat = {"value": 1284, "text": "1,284", "before": "", "after": " people joined", "exact": "1,284 people joined",
-                     "animate": False}
+        user_stat = {"value": 128, "text": "128", "before": "", "after": " verified projects",
+                     "exact": "128 verified projects", "animate": False}
     else:
         user_stat = stats.header_stat()
     return {
+        **_prefs_context(context, demo),
         "user_stat": user_stat,
         "notifications_url": reverse("community:notifications") if community else "",
         "has_new_replies": bool(community and user.community_notified_at),
@@ -513,12 +554,24 @@ def site_header(context, demo="", compact=False):
     }
 
 
+def _prefs_context(context, demo=False):
+    """Дані для перемикачів мови й теми (футер і меню телефону: includes/prefs.html)."""
+    request = context.get("request")
+    return {
+        "set_language_url": "#" if demo else _url("set_language"),
+        "languages": settings.LANGUAGES,
+        "current_language": get_language(),
+        "next_url": request.get_full_path() if request else "/",
+        "csrf_token": context.get("csrf_token"),
+    }
+
+
 @register.inclusion_tag("includes/site_footer.html", takes_context=True)
 def site_footer(context, demo=False, flush=False):
-    """Футер сайту.
+    """Футер сайту: бренд, колонки посилань, «© рік Shipmark», мова й тема.
 
-    Footer. `flush`: starts right under a dark band, without margin or hairline (landing)."""
-    request = context.get("request")
+    Footer. `flush`: starts right under a dark band, without margin or hairline (landing). The copyright names only
+    the site (brand.SITE_NAME), never a person; who runs the site is said in Privacy and Terms (LEGAL_OPERATOR_NAME)."""
     columns = []
     for heading, items in FOOTER_COLUMNS:
         links = []
@@ -532,15 +585,11 @@ def site_footer(context, demo=False, flush=False):
             columns.append({"heading": heading, "links": links})
     brand = context.get("brand")
     return {
+        **_prefs_context(context, demo),
         "brand": brand,
         "home_url": "#" if demo else reverse("pages:landing"),
         "columns": columns,
         "social_links": getattr(brand, "SOCIAL_LINKS", {}),
-        "set_language_url": "#" if demo else _url("set_language"),
-        "languages": settings.LANGUAGES,
-        "current_language": get_language(),
-        "next_url": request.get_full_path() if request else "/",
-        "csrf_token": context.get("csrf_token"),
         "year": timezone.now().year,
         "demo": demo,
         "flush": flush,

@@ -9,12 +9,13 @@
 .feed-side { display: grid; gap: var(--s-4); align-content: start; min-width: 0; }
 .feed-side .feed-side__filters { display: none; }
 
-/* Phones: the three tabs stick to the top while the feed scrolls. */
+/* Телефон: три вкладки прилипають угорі, поки стрічка гортається. */
+/* Stuck tabs sit under a phone's status bar (top: safe-area inset), but carry no padding of their own: padding here
+   used to add the status bar's height above the tabs even when they were not stuck. */
 .feed-tabs {
   position: sticky;
-  top: 0;
+  top: env(safe-area-inset-top, 0px);
   z-index: 10;
-  padding-top: env(safe-area-inset-top);
   background: var(--paper);
   border-bottom: 1px solid var(--line);
 }
@@ -48,7 +49,7 @@
 .feed-filters-fold > summary { list-style: none; display: inline-flex; align-items: center; gap: var(--s-2); cursor: pointer; }
 .feed-filters-fold > summary::-webkit-details-marker { display: none; }
 .feed-filters-fold[open] > summary .icon { transform: rotate(180deg); }
-.feed-filters-fold .feed-filters { margin-top: var(--s-3); padding: var(--s-4); background: var(--surface); border: 1px solid var(--line); }
+.feed-filters-fold .feed-filters { margin-top: var(--s-3); padding: var(--s-4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); }
 
 .feed-filters { display: grid; gap: var(--s-3); min-width: 0; }
 .feed-filters .field { margin: 0; min-width: 0; }
@@ -61,37 +62,46 @@
 
 .feed-nav__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-1); }
 
+/* Ліва навігація стрічки: рядки з кутами 10px; поточний — тиха заливка й колір тексту. */
 .feed-nav__link {
   display: flex;
   align-items: center;
   min-height: var(--control-h);
   padding-inline: var(--s-3);
-  border-left: 2px solid transparent;
+  border-radius: var(--radius-btn);
   color: var(--muted);
   font-weight: 500;
   text-decoration: none;
 }
 
-.feed-nav__link[aria-current="page"] { color: var(--text); border-left-color: var(--text); }
+.feed-nav__link[aria-current="page"] { color: var(--text); background: var(--tint); }
 
-@media (hover: hover) { .feed-nav__link:hover { color: var(--text); } }
+@media (hover: hover) { .feed-nav__link:hover { color: var(--text); background: var(--tint); } }
 
 .feed-nav__rule { height: 1px; margin-block: var(--s-3); background: var(--line); }
 .feed-nav__new { width: 100%; margin-top: var(--s-3); }
 
 .feed-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-4); }
 
-/* A project card: cover, who, name, proof, the latest update, actions. A frame and a hairline, no shadow. */
+/* Картка проєкту в стрічці: обкладинка, хто, назва, марки, останнє оновлення, дії. */
+/* A frame with 14px corners; the cover is clipped to the card's corner minus its 1px border. */
 .feed-card {
   display: grid;
   background: var(--surface);
   border: 1px solid var(--line);
+  border-radius: var(--radius-card);
   min-width: 0;
 }
 
 .feed-card:focus-visible { outline-offset: 2px; }
 
-.feed-card__cover { display: block; border-bottom: 1px solid var(--line); background: var(--paper); }
+.feed-card__cover {
+  display: block;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  border-radius: calc(var(--radius-card) - 1px) calc(var(--radius-card) - 1px) 0 0;
+  background: var(--paper);
+}
 .feed-card__cover img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
 
 .feed-card__body { display: grid; gap: var(--s-3); padding: var(--s-4); min-width: 0; align-content: start; }
@@ -103,14 +113,14 @@
 .feed-card__who { display: flex; align-items: center; gap: var(--s-1); min-width: 0; }
 .feed-card__owner { font-weight: 500; overflow-wrap: anywhere; }
 .feed-card__handle { font-size: var(--fs--1); overflow-wrap: anywhere; }
-.feed-card__name { font-size: var(--fs-2); line-height: 1.2; overflow-wrap: anywhere; }
+.feed-card__name { font-size: var(--fs-h3); line-height: 1.2; overflow-wrap: anywhere; }
 .feed-card__name a { color: inherit; text-decoration: none; }
 .feed-card__name a:hover { text-decoration: underline; }
 .feed-card__tagline { margin: 0; overflow-wrap: anywhere; }
 /* The marks reuse the list-row class, whose column placement belongs to rows: in a card they are one more line. */
 .feed-card .plate-row__marks { grid-column: auto; justify-content: flex-start; }
 
-.feed-card__update { display: grid; gap: var(--s-1); padding-left: var(--s-3); border-left: 2px solid var(--line-strong); min-width: 0; }
+.feed-card__update { display: grid; gap: var(--s-1); padding-left: var(--s-3); border-left: 2px solid var(--line); min-width: 0; }
 .feed-card__update .label { margin: 0; color: var(--muted); }
 .feed-card__update-text { overflow-wrap: anywhere; font-size: var(--fs--1); }
 .feed-card__update .feed-card__update-text {

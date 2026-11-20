@@ -1,8 +1,9 @@
-/* Компоненти: кнопки, поля, записи, марки, хедер, футер, тости, вкладки. */
-/* Components. Square corners, hairline frames, depth from surface color only (no bevels).
-   The accent (terracotta) marks the one primary action; green belongs to proof only. */
+/* Компоненти: кнопки, поля, записи, марки, штампи, хедер, футер, тости, вкладки. */
+/* Components (docs/DESIGN.md). Soft geometry: corners by object size (tokens.css --radius-*), hairline frames,
+   depth from layered surfaces; a soft shadow only on floating things and on hovered cards.
+   Lime (--accent) marks the one primary action and earned proof; teal (--signal) means "up". */
 
-/* ---------- Icon ---------- */
+/* ---------- Іконки ---------- */
 
 .icon {
   display: inline-block;
@@ -13,6 +14,7 @@
 
 .icon * { vector-effect: non-scaling-stroke; }
 
+/* Маленька стрілка після підпису; на наведенні зсувається на 2px. */
 /* Small arrow after a label ("Explore projects ↗"). Moves 2px toward its direction on hover. */
 .arrow {
   width: 0.875rem;
@@ -24,11 +26,13 @@
   :is(a, button):hover > .arrow { transform: translate(2px, -2px); }
 }
 
-/* ---------- Buttons ---------- */
+/* ---------- Кнопки: primary, secondary, ghost, danger; розміри sm/md/lg; стани ---------- */
 
 /* Each variant sets three values: --btn-bg (fill), --btn-fg (label) and --btn-edge (border). States change only
    those, so hover, press, focus, disabled and loading look the same on every variant.
-   Sizes: default 44px (--control-h), .btn--lg 52px; .btn--icon is a 44px square. Radius: --radius-btn (10px). */
+   Sizes: .btn--sm 36px (44px on touch screens), default 44px (--control-h), .btn--lg 52px; .btn--icon is a square.
+   Variants: primary (lime), secondary (surface + 3:1 edge), ghost (.btn--ghost = .btn--quiet, text only),
+   danger (outline; .btn--danger-solid only for the final confirmation). Radius: --radius-btn (10px). */
 
 .btn {
   --btn-bg: transparent;
@@ -62,12 +66,26 @@
   padding-inline: var(--btn-pad-lg);
 }
 
+/* Мала кнопка: 36px на око в щільних рядках; на сенсорних екранах росте до 44px. */
+.btn--sm {
+  min-height: var(--control-h-sm);
+  padding-inline: var(--btn-pad-sm);
+  font-size: var(--fs--1);
+}
+
+.btn--sm .icon { width: var(--icon-s); height: var(--icon-s); }
+
+@media (pointer: coarse) {
+  .btn--sm { min-height: var(--control-h); }
+}
+
 /* The arrow sits at the right edge of wide buttons, like the hero action in the sketches. */
 .btn--lg .arrow { margin-left: var(--s-3); }
 
 .btn--primary { --btn-bg: var(--accent); --btn-fg: var(--on-accent); --btn-edge: var(--focus-edge); }
 .btn--secondary { --btn-bg: var(--surface); --btn-fg: var(--text); --btn-edge: var(--line-strong); }
-.btn--quiet { padding-inline: var(--s-3); }
+.btn--quiet,
+.btn--ghost { padding-inline: var(--s-3); }
 .btn--danger { --btn-fg: var(--danger); --btn-edge: var(--danger); }
 
 /* Filled danger: only for the final confirmation of a destructive action. */
@@ -76,7 +94,8 @@
 @media (hover: hover) {
   .btn--primary:hover { --btn-bg: var(--accent-hover); --btn-edge: var(--focus-edge); }
   .btn--secondary:hover { --btn-edge: var(--text); }
-  .btn--quiet:hover { --btn-bg: var(--tint); }
+  .btn--quiet:hover,
+  .btn--ghost:hover { --btn-bg: var(--tint); }
   .btn--danger:hover { --btn-bg: var(--danger-tint); }
   .btn--danger-solid:hover { --btn-bg: var(--danger-hover); --btn-edge: var(--danger-hover); }
 }
@@ -84,14 +103,18 @@
 /* Press: a small scale (above) plus the hover colour, so touch screens get an answer too. */
 .btn--primary:active { --btn-bg: var(--accent-hover); --btn-edge: var(--focus-edge); }
 .btn--secondary:active { --btn-bg: var(--tint); --btn-edge: var(--text); }
-.btn--quiet:active { --btn-bg: var(--tint); }
+.btn--quiet:active,
+.btn--ghost:active { --btn-bg: var(--tint); }
 
 /* Focus follows the rounded corners (outline does, in current browsers). */
 .btn:focus-visible { outline-offset: 3px; }
 
-.btn:disabled,
+/* Вимкнена кнопка: тиха заливка й приглушений текст. Кнопка, що чекає відповіді (aria-busy), лишається як є. */
+.btn:disabled:not([aria-busy="true"]),
 .btn[aria-disabled="true"] {
-  opacity: 1;
+  --btn-bg: var(--tint);
+  --btn-fg: var(--muted);
+  --btn-edge: var(--line);
   cursor: not-allowed;
   transform: none;
 }
@@ -126,10 +149,16 @@
   padding: 0;
 }
 
+.btn--sm.btn--icon { width: var(--control-h-sm); }
+
+@media (pointer: coarse) {
+  .btn--sm.btn--icon { width: var(--control-h); }
+}
+
 .btn--block { width: 100%; }
 
-/* ---------- GitHub perimeter light ----------
-   An ink track keeps the proof-tinted (light) / signal (dark) sweep visible.
+/* ---------- Halo: світло, що біжить по краю головних кнопок (вхід через GitHub, «New project») ----------
+   The resting ring is a 2px control edge; the sweep is ink (light theme) or near-white (dark) on it.
    Only transform and opacity animate; hover and focus make one 900ms turn. */
 
 .btn--halo {
@@ -143,9 +172,12 @@
   background: var(--halo-base);
 }
 
+/* Primary: the ring is the button's own ink edge, and the light that runs over it is teal (visible on ink in both
+   themes). Secondary: a 3:1 ring (--halo-track, the control-edge colour) with an ink / near-white light. */
 .btn--halo.btn--primary {
-  --halo-base: var(--halo-track);
-  --halo-spark: var(--halo-tint);
+  --halo-base: var(--focus-edge);
+  --halo-light: var(--accent-hover);
+  --halo-spark: var(--accent-hover);
 }
 
 .btn--halo::before,
@@ -205,7 +237,7 @@
   .btn--halo::after { display: none; }
 }
 
-/* One primary button per page; no markup templates are changed. */
+/* Відблиск на головній кнопці сторінки (один цикл на сторінку). */
 .motion-shimmer {
   position: absolute;
   inset: 0;
@@ -218,7 +250,7 @@
   position: absolute;
   inset: 0 auto 0 0;
   width: 18%;
-  background: linear-gradient(100deg, transparent, rgb(243 246 247 / 0.5), transparent);
+  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--brand-paper) 50%, transparent), transparent);
   opacity: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -240,6 +272,7 @@
   .btn[data-busy-ring]::after { animation: none !important; transform: none; }
 }
 
+/* Текстове посилання зі стрілкою. */
 /* A text link with an arrow, used for "Explore projects ↗" and similar. */
 .link-arrow {
   display: inline-flex;
@@ -263,7 +296,9 @@
   .link-arrow:hover > span { text-decoration-color: var(--signal); }
 }
 
-/* ---------- Fields ---------- */
+/* ---------- Поля: input, textarea, select, checkbox, radio, switch; підказка й помилка під полем ---------- */
+/* Fields are quiet wells (--field, a half step toward the page) with a 3:1 edge and 8px corners. Text is at least
+   16px, so iOS never zooms in. */
 
 .field {
   display: grid;
@@ -291,6 +326,7 @@
   margin-top: 0.1em;
 }
 
+/* Зведення помилок над формою. */
 /* Summary above a form that failed. Focused on load (form-errors.js) so screen readers read it first. */
 .form-errors {
   display: grid;
@@ -298,6 +334,7 @@
   padding: var(--s-3) var(--s-4);
   border: 1px solid var(--danger);
   border-left-width: 3px;
+  border-radius: var(--radius-field);
   background: var(--surface);
 }
 
@@ -311,10 +348,10 @@
   width: 100%;
   min-height: var(--control-h);
   padding: 0.5625rem var(--s-3); /* 9px: centres one line of text in the 44px control */
-  background: var(--raised);
+  background: var(--field);
   color: var(--text);
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
+  border-radius: var(--radius-field);
   font-size: max(16px, 1rem); /* 16px minimum stops iOS from zooming in */
   line-height: 1.4;
   appearance: none;
@@ -376,7 +413,7 @@
   pointer-events: none;
 }
 
-/* Checkbox: 20px box inside a row at least 44px tall. */
+/* Чекбокс: квадрат 20px з кутами 6px у рядку заввишки щонайменше 44px. */
 .check {
   display: flex;
   align-items: flex-start;
@@ -394,9 +431,9 @@
   width: 1.25rem;
   height: 1.25rem;
   margin: 0.15em 0 0;
-  background: var(--raised);
+  background: var(--field);
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   cursor: pointer;
 }
 
@@ -423,6 +460,7 @@
   .checkbox::before { background: CanvasText; }
 }
 
+/* Радіокнопка: кругла пара чекбокса. */
 /* Radio: the round twin of the checkbox (a chosen option is filled with the text color). */
 .radio {
   appearance: none;
@@ -432,7 +470,7 @@
   width: 1.25rem;
   height: 1.25rem;
   margin: 0.15em 0 0;
-  background: var(--raised);
+  background: var(--field);
   border: 1px solid var(--line-strong);
   border-radius: 50%;
   cursor: pointer;
@@ -455,14 +493,53 @@
   .radio::before { background: CanvasText; }
 }
 
+/* Перемикач (switch): той самий чекбокс у вигляді доріжки з повзунком; у розмітці role="switch". */
+/* <label class="check"><input class="switch" type="checkbox" role="switch"> Label</label>. The knob moves with
+   transform only; "on" is shown by the filled track and the knob's side, never by colour alone. */
+.switch {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 2.5rem;
+  height: 1.5rem;
+  margin: 0;
+  background: var(--field);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.switch::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--line-strong);
+  transition: transform var(--t-fast) var(--ease-out);
+}
+
+.switch:checked { background: var(--text); border-color: var(--text); }
+.switch:checked::before { background: var(--paper); transform: translateX(1rem); }
+.switch[aria-invalid="true"] { border-color: var(--danger); }
+.switch:disabled { opacity: 0.6; cursor: not-allowed; }
+
+@media (forced-colors: active) {
+  .switch::before { background: CanvasText; }
+}
+
+/* Значення для вставки (DNS-запис, мета-тег, код бейджа) поруч із кнопкою Copy. */
 /* A literal value to paste (DNS record, meta tag, embed snippet): mono, selectable in one tap.
    Sits next to a .btn--copy button; the text stays selectable when JS is off. */
 .code-value {
   flex: 1 1 14rem;
   min-width: 0;
   padding: var(--s-2) var(--s-3);
-  background: var(--paper);
+  background: var(--field);
   border: 1px solid var(--line);
+  border-radius: var(--radius-field);
   font-family: var(--font-mono);
   font-size: var(--fs--1);
   line-height: 1.5;
@@ -473,12 +550,13 @@
 
 .btn--copy { flex: none; gap: var(--s-2); }
 
-/* ---------- Record: a framed surface with a mono header row ---------- */
-/* "Shipmark / Project record   № 0042", "Relay / Build log". */
+/* ---------- Record: рамка з моно-рядком заголовка (доказ, журнал, бейдж, фільтри) ---------- */
+/* "Shipmark / Project record   № 0042", "Relay / Build log". Phones: 16px inside, from 30em 24px. */
 
 .record {
   background: var(--surface);
   border: 1px solid var(--line);
+  border-radius: var(--radius-card);
 }
 
 .record__head {
@@ -486,10 +564,15 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: var(--s-2) var(--s-4);
-  padding: var(--s-4) var(--s-5);
+  padding: var(--s-3) var(--s-4);
 }
 
-.record__body { padding: 0 var(--s-5) var(--s-5); }
+.record__body { padding: 0 var(--s-4) var(--s-4); }
+
+@media (min-width: 30em) {
+  .record__head { padding: var(--s-4) var(--s-5); }
+  .record__body { padding: 0 var(--s-5) var(--s-5); }
+}
 
 .record__rule {
   height: 1px;
@@ -502,12 +585,17 @@
   .record__head { padding: var(--s-5) var(--s-5) var(--s-4); }
 }
 
-/* ---------- Plate (a project, shown large) ---------- */
+/* ---------- Plate: проєкт великим планом ---------- */
 
 .plate {
   background: var(--surface);
   border: 1px solid var(--line);
-  padding: var(--s-5);
+  border-radius: var(--radius-card);
+  padding: var(--s-4);
+}
+
+@media (min-width: 30em) {
+  .plate { padding: var(--s-5); }
 }
 
 @media (min-width: 48em) {
@@ -571,7 +659,7 @@
   border-top: 1px solid var(--line);
 }
 
-/* "Built with Cursor (self-declared)". */
+/* Самозадеклароване: «Built with Cursor · self-declared». */
 .declared {
   font-family: var(--font-mono);
   font-size: var(--fs--2);
@@ -580,7 +668,7 @@
   color: var(--muted);
 }
 
-/* ---------- Project card (grids: landing, explore) ---------- */
+/* ---------- Картка проєкту (сітки: лендинг) ---------- */
 
 .card-grid {
   display: grid;
@@ -606,21 +694,24 @@
   height: 100%;
   background: var(--surface);
   border: 1px solid var(--line);
+  border-radius: var(--radius-card);
   transition: none;
 }
 
 .card__media,
 .mock {
-  /* A preview area is a tinted surface (ink mixed into paper), so it reads as an object in the light theme, where
-     paper, surface and raised are the same colour. Resolved here so it follows .band and data-theme. */
+  /* A preview area is a tinted surface (ink mixed into paper), so it reads as a picture on a white card.
+     Resolved here so it follows .band and data-theme. */
   --preview-bg: color-mix(in srgb, var(--text) 5%, var(--paper));
 }
 
+/* Обкладинка зверху картки: кут картки мінус 1px рамки, тож нічого не виступає за край. */
 .card__media {
   aspect-ratio: 16 / 10;
   overflow: hidden;
   background: var(--preview-bg);
   border-bottom: 1px solid var(--line);
+  border-radius: calc(var(--radius-card) - 1px) calc(var(--radius-card) - 1px) 0 0;
 }
 
 .card__media > * {
@@ -635,7 +726,11 @@
   flex: 1;
   flex-direction: column;
   gap: var(--s-3);
-  padding: var(--s-5);
+  padding: var(--s-4);
+}
+
+@media (min-width: 30em) {
+  .card__body { padding: var(--s-5); }
 }
 
 .card__title {
@@ -685,16 +780,15 @@
 .card__foot .arrow { color: var(--text); width: 1rem; height: 1rem; }
 
 @media (hover: hover) {
-  .card:hover { border-color: var(--line-strong); }
   .card:hover .card__media > * { transform: scale(1.02); }
   .card:hover .card__foot .arrow { transform: translate(2px, -2px); }
 }
 
-.card:focus-within { border-color: var(--text); }
+.card:focus-within { border-color: var(--line-strong); }
 .card__title a:focus-visible { outline: none; }
 .card:has(.card__title a:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
 
-/* ---------- Compact list: rows, not cards ---------- */
+/* ---------- Компактний список: рядки з тонкими лініями ---------- */
 
 .plate-list {
   list-style: none;
@@ -755,6 +849,29 @@
   gap: var(--s-1);
 }
 
+/* Мініатюра в рядку: перший скриншот або перша літера назви; кути 6px. */
+/* Discover і профіль: кожен рядок — окрема картка з проміжком, щоб довгий список на телефоні читався як окремі
+   об'єкти, а не одна колона, розрізана лініями. */
+.explore__list,
+.profile .plate-list {
+  display: grid;
+  gap: var(--s-3);
+  border-top: 0;
+}
+
+.explore__list > .plate-row,
+.profile .plate-list > .plate-row {
+  padding: var(--s-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+
+@media (min-width: 48em) {
+  .explore__list > .plate-row,
+  .profile .plate-list > .plate-row { padding: var(--s-4) var(--s-5); }
+}
+
 /* Cover in a list row: first screenshot or the first letter of the project name. */
 .project-thumb {
   flex: none;
@@ -762,16 +879,18 @@
   place-content: center;
   width: 5rem;
   height: 3.5rem;
+  overflow: hidden;
   object-fit: cover;
   background: var(--paper);
   border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
   color: var(--muted);
   font-family: var(--font-display);
   font-size: var(--fs-1);
   font-weight: 500;
 }
 
-/* ---------- Badges after a name: official account, moderator (one component) ----------
+/* ---------- Бейджі після імені: офіційний акаунт, модератор (один компонент) ----------
    The same twelve-point rosette symbol, reference blue for official accounts and red for moderators.
    These two reference colours are deliberately independent of the site palette.
    Hover or focus: a short mono tooltip. Click or tap: the shared panel (.badge-pop, badges.js). The glyph has a
@@ -795,7 +914,7 @@
   vertical-align: -0.1em;
   background: none;
   border: 0;
-  border-radius: 2px;
+  border-radius: var(--radius-xs);
   color: var(--text);
   line-height: 0;
   cursor: pointer;
@@ -828,6 +947,7 @@
   bottom: calc(100% + 6px);
   left: 50%;
   padding: var(--s-1) var(--s-2);
+  border-radius: var(--radius-sm);
   background: var(--text);
   color: var(--paper);
   font: 400 var(--fs--2) / 1.4 var(--font-mono);
@@ -843,6 +963,7 @@
 @media (hover: hover) { .user-mark:hover::after { opacity: 1; transform: translate(-50%, 0); } }
 .user-mark[aria-expanded="true"]::after { opacity: 0; }
 
+/* Поповер бейджа: біля бейджа на десктопі, шторка знизу на телефоні. */
 /* The panel: a popover next to the badge (position from badges.js), a bottom sheet under 48em. */
 .badge-pop {
   position: fixed;
@@ -855,7 +976,8 @@
   padding-inline-end: var(--s-8);
   background: var(--raised);
   color: var(--text);
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
   box-shadow: var(--shadow-pop);
 }
 .badge-pop[hidden] { display: none; }
@@ -869,6 +991,7 @@
   width: auto;
   padding-bottom: calc(var(--s-5) + env(safe-area-inset-bottom));
   border-width: 1px 0 0;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
 }
 .badge-pop__close { position: absolute; top: var(--s-2); inset-inline-end: var(--s-2); }
 .badge-pop__body { display: grid; gap: var(--s-3); }
@@ -901,7 +1024,7 @@
 @keyframes badge-pop-in { from { opacity: 0; transform: translateY(4px) scale(0.98); } }
 @keyframes badge-sheet-in { from { transform: translateY(100%); } }
 
-/* ---------- Moderation notices (mute, decisions) and the "Moderate" menu ---------- */
+/* ---------- Повідомлення модерації й меню «Moderate» ---------- */
 /* A notice is a framed record with a danger rule on the left for sanctions (it limits what you can do). */
 
 .account-notices { display: grid; gap: var(--s-3); margin-block: var(--s-4); }
@@ -911,7 +1034,8 @@
   gap: var(--s-2);
   padding: var(--s-4);
   background: var(--surface);
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-field);
 }
 
 .notice p { margin: 0; }
@@ -929,16 +1053,17 @@
   top: calc(100% + var(--s-1));
   min-width: 16rem;
   margin: 0;
-  padding: var(--s-2) 0;
+  padding: var(--s-2);
   list-style: none;
   background: var(--raised);
   border: 1px solid var(--line);
+  border-radius: var(--radius-card);
   box-shadow: var(--shadow-pop);
 }
 .mod-menu[open] .mod-menu__panel { animation: menu-in var(--t-base) var(--ease-out); }
 
-/* ---------- Hallmark: a flat stamped chip, "✓ Repo owner" ---------- */
-/* Earned: pale green fill, green mono label, a check. Not earned: dashed outline, muted, "Not yet".
+/* ---------- Hallmark: пласка марка-«пігулка» «✓ Repo owner» ---------- */
+/* Earned: lime fill, ink mono label, a check. Not earned: dashed outline, muted, "Not yet".
    Names stay English in every language (see docs/EDITING.md), so chips keep one width. */
 
 .hallmark {
@@ -958,6 +1083,7 @@
   min-height: 1.75rem;
   padding: 0 var(--chip-pad) 0 var(--s-2);
   border: 1px solid transparent;
+  border-radius: var(--radius-pill);
   color: var(--proof);
   font-family: var(--font-mono);
   font-size: var(--fs--2);
@@ -972,6 +1098,7 @@
   position: absolute;
   inset: -1px;
   z-index: -1;
+  border-radius: inherit;
   background: var(--proof-bg);
 }
 
@@ -1021,14 +1148,18 @@
   .is-unearned .hallmark__chip { border-style: dashed; }
 }
 
-/* ---------- Proof note: "↳ Marks are never permanent." ---------- */
+/* ---------- Примітка доказу «↳ Marks are never permanent.» ---------- */
+/* Light theme: a lime note. Dark theme: a card with a lime edge (a big lime fill glares on graphite; only buttons
+   and stamps carry large lime fills there). Tokens: --note-bg, --note-fg, --note-edge. */
 
 .proof-note {
   display: flex;
   gap: var(--s-3);
   padding: var(--s-4) var(--s-5);
-  background: var(--proof-bg);
-  color: var(--proof);
+  background: var(--note-bg, var(--proof-bg));
+  border: 1px solid var(--note-edge, transparent);
+  border-radius: var(--radius-field);
+  color: var(--note-fg, var(--proof));
   font-family: var(--font-mono);
   font-size: var(--fs--2);
   line-height: 1.6;
@@ -1038,7 +1169,7 @@
 
 .proof-note .icon { width: var(--icon-s); height: var(--icon-s); margin-top: 0.05em; }
 
-/* ---------- Band: a dark strip for statements. Uses the dark tokens in both themes. ---------- */
+/* ---------- Band: темна смуга для заяв; в обох темах використовує темні токени ---------- */
 
 .band {
   --paper: var(--band-bg);
@@ -1046,7 +1177,7 @@
   color: var(--text);
 }
 
-/* ---------- Section head: eyebrow, headline, lede, and an optional link on the right ---------- */
+/* ---------- Заголовок секції: мітка, заголовок, лід і посилання праворуч ---------- */
 
 .section-head {
   display: grid;
@@ -1067,7 +1198,7 @@
   .section-head__aside { grid-column: 2; grid-row: 2 / span 2; align-self: end; }
 }
 
-/* Hairline that can draw itself in (motion.css). */
+/* Тонка лінія, що може «намалюватися» (motion.css). */
 .rule {
   height: 1px;
   margin: 0;
@@ -1076,7 +1207,7 @@
   transform-origin: left center;
 }
 
-/* ---------- Tag chip ---------- */
+/* ---------- Чипи й теги («пігулки») ---------- */
 
 .chip-list {
   display: flex;
@@ -1094,6 +1225,7 @@
   min-height: 2rem;
   padding: 0 var(--chip-pad);
   border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
   color: var(--muted);
   font-family: var(--font-mono);
   font-size: var(--fs--2);
@@ -1124,6 +1256,7 @@ a.chip::after {
   border-color: var(--text);
 }
 
+/* Поле файла: кнопка браузера в стилі нашої secondary. */
 /* File input: the browser's button styled like our secondary button. */
 .input--file { padding: var(--s-2); cursor: pointer; }
 
@@ -1145,24 +1278,43 @@ a.chip::after {
   .input--file:hover::file-selector-button { border-color: var(--text); }
 }
 
-/* A small flat label, not proof green and not the action colour: it is a statement by the person. */
+/* Статус людини («Open to work»): «пігулка» з кольоровою крапкою й текстом. */
+/* A statement by the person, not proof: a quiet pill in sentence case with a teal dot (the person is available in
+   some way). .status-chip--quiet (for example "Not available") has a grey dot. Colour is never the only cue: the
+   words say it. */
 .status-chip {
   display: inline-flex;
   align-items: center;
   gap: var(--s-2);
   min-height: 1.75rem;
-  padding: 0 0.6em;
-  border: 1px solid var(--line-strong);
+  padding: 0 var(--s-3) 0 0.625rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
   color: var(--text);
-  font-family: var(--font-mono);
-  font-size: var(--fs--2);
-  letter-spacing: var(--track-label);
-  text-transform: uppercase;
+  font-size: var(--fs--1);
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
-.status-chip::before { content: ""; width: 6px; height: 6px; background: currentColor; }
+.status-chip::before {
+  content: "";
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--signal);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--signal) 25%, transparent);
+}
 
-/* ---------- Avatar (people are round) ---------- */
+.status-chip--quiet::before { background: var(--line-strong); box-shadow: none; }
+
+@media (forced-colors: active) {
+  .status-chip::before { background: CanvasText; }
+}
+
+/* ---------- Аватари: люди завжди круглі; розміри xs 24 · s 32 · m 48 · l 96 · xl 128 ---------- */
 
 .avatar {
   --size: 2rem;
@@ -1191,13 +1343,18 @@ a.chip::after {
   user-select: none;
 }
 
-/* ---------- Site header ---------- */
+/* ---------- Шапка сайту: логотип, навігація, пошук, головна дія, акаунт ---------- */
+/* Phones: the logo and the menu button in one 56px row (64px from 48em; --header-h). 48-80em: the main action stays
+   beside the menu button (.site-header__quick). From 80em one balanced line: logo · nav · count · search · action ·
+   account. Not sticky on purpose: on phones the feed and community tabs stick to the top, and two sticky bars would
+   take a sixth of a small screen. The safe-area padding is the only space above the logo: it keeps the logo out from
+   under a phone's status bar (viewport-fit=cover) and is 0 everywhere else. */
 
 .site-header {
   position: relative;
   z-index: 40;
   background: var(--paper);
-  padding-top: env(safe-area-inset-top);
+  padding-top: env(safe-area-inset-top, 0px);
   view-transition-name: site-header;
 }
 
@@ -1205,11 +1362,11 @@ a.chip::after {
   position: relative;
   display: flex;
   align-items: center;
-  gap: var(--s-4);
-  min-height: 4rem;
+  gap: var(--s-3);
+  min-height: var(--header-h);
 }
 
-/* The hairline spans the content width, not the window (as in the sketches). */
+/* Тонка лінія під шапкою на ширину вмісту, а не вікна. */
 .site-header__inner::after {
   content: "";
   position: absolute;
@@ -1231,16 +1388,16 @@ a.chip::after {
 .site-logo {
   display: block;
   width: auto;
-  height: 1.5rem;
+  height: 1.375rem;
 }
 
 .site-logo .logo-mark,
 .site-logo .logo-word { fill: currentColor; }
 
-
+/* Навігація: прості посилання; поточна сторінка — колір тексту й коротка риска під словом. */
 .site-nav__list {
   display: flex;
-  gap: var(--s-2);
+  gap: var(--s-1);
   list-style: none;
   margin: 0;
   padding: 0;
@@ -1252,6 +1409,7 @@ a.chip::after {
   align-items: center;
   min-height: var(--control-h);
   padding: 0 var(--s-3);
+  border-radius: var(--radius-btn);
   color: var(--muted);
   font-weight: 500;
   text-decoration: none;
@@ -1259,14 +1417,15 @@ a.chip::after {
   transition: none;
 }
 
-/* Current page: text color and a short bar under the word. */
+/* Hover: the same short bar grows under the word. */
 .site-nav__link::after {
   content: "";
   position: absolute;
   left: var(--s-3);
   right: var(--s-3);
   bottom: 0.45rem;
-  height: 1px;
+  height: 2px;
+  border-radius: var(--radius-pill);
   background: currentColor;
   transform: scaleX(0);
   transform-origin: left center;
@@ -1281,7 +1440,7 @@ a.chip::after {
   left: var(--s-3);
   right: var(--s-3);
   bottom: 0.45rem;
-  height: 1px;
+  height: 2px;
 }
 
 @media (hover: hover) {
@@ -1292,10 +1451,10 @@ a.chip::after {
 .site-header__actions {
   display: flex;
   align-items: center;
-  gap: var(--s-3);
+  gap: var(--s-2);
 }
 
-/* Desktop parts are hidden on phones; the <details> menu is hidden on desktop. */
+/* Частини відкритої панелі сховані на телефоні; меню <details> сховане на десктопі. */
 .site-header__bar { display: none; }
 
 .site-menu > summary {
@@ -1316,14 +1475,27 @@ a.chip::after {
   display: none;
 }
 
+.site-menu[open] > summary { background: var(--tint); }
+
+/* Меню телефону: окрема панель-картка під шапкою (навігація, головна дія, акаунт, мова й тема). */
+/* It never covers the header, never reaches past the screen (it scrolls inside), and is as wide as the content on
+   phones (a 26rem card at the right edge on tablets). Escape, a tap outside, a tap on a link and the Back button close
+   it; Tab stays inside while it is open (menu.js). Without JS it is a plain <details>: it opens and closes. */
 .site-menu__panel {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 100%;
-  padding: var(--s-2) max(var(--pad), env(safe-area-inset-right)) var(--s-5) max(var(--pad), env(safe-area-inset-left));
-  background: var(--paper);
-  border-bottom: 1px solid var(--line);
+  z-index: 45;
+  top: calc(100% + var(--s-2));
+  right: max(var(--pad), env(safe-area-inset-right));
+  display: grid;
+  gap: var(--s-4);
+  width: min(26rem, calc(100% - 2 * var(--pad)));
+  max-height: calc(100dvh - var(--header-h) - env(safe-area-inset-top, 0px) - var(--s-5));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--s-3);
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
   box-shadow: var(--shadow-pop);
 }
 
@@ -1333,69 +1505,88 @@ a.chip::after {
 
 .site-menu__panel .site-nav__list {
   flex-direction: column;
-  gap: 0;
+  gap: 2px;
 }
 
 .site-menu__panel .site-nav__link {
   display: flex;
-  padding: 0;
+  gap: var(--s-3);
+  min-height: var(--control-h);
   color: var(--text);
   font-family: var(--font-display);
-  font-size: var(--fs-1);
-  border-bottom: 1px solid var(--line);
-  min-height: 3.25rem;
+  font-size: 1.125rem;
 }
 
 .site-menu__panel .site-nav__link::after { content: none; }
 .site-menu__panel .tab-mark { display: none; }
+.site-menu__panel .site-nav__link[aria-current="page"] { background: var(--tint); }
 
+/* Поточна сторінка в меню: лаймова крапка з тонким чорнильним краєм (видно в обох темах) і тиха заливка. */
 .site-menu__panel .site-nav__link[aria-current="page"]::before {
   content: "";
+  flex: none;
   width: 0.5rem;
   height: 0.5rem;
-  margin-right: var(--s-3);
+  border-radius: 50%;
   background: var(--accent);
+  box-shadow: 0 0 0 1px var(--focus-edge);
+}
+
+@media (hover: hover) {
+  .site-menu__panel .site-nav__link:hover { background: var(--tint); }
 }
 
 .site-menu__panel .site-header__actions {
   flex-direction: column;
   align-items: stretch;
-  margin-top: var(--s-5);
+  gap: var(--s-3);
+}
+
+/* Мова й тема в меню: під навігацією й акаунтом, відділені тонкою лінією. */
+.site-menu__prefs {
+  --pref-h: var(--control-h);
+  display: grid;
+  gap: var(--s-3);
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--line);
+}
+
+@media (pointer: coarse) {
+  .site-menu__prefs { --pref-h: var(--control-h-lg); }
 }
 
 .site-header__quick { display: none; }
 
 @media (min-width: 48em) and (max-width: 79.99em) {
-  .site-header:not(.site-header--compact) .site-header__quick { display: inline-flex; margin-right: var(--s-2); }
+  .site-header:not(.site-header--compact) .site-header__quick { display: inline-flex; }
 }
 
 @media (min-width: 48em) {
-  .site-header__inner { min-height: 4.5rem; }
-  .site-logo { height: 1.625rem; }
+  .site-logo { height: 1.5rem; }
 }
 
-/* The open bar starts at 80em: below that the four links, the count, the search and the actions do not fit in
-   German or French, so narrower screens use the menu (and keep the main action beside it, .site-header__quick).
-   The tagline is not in the header any more (Polish-3 3b): it is in the landing hero and the footer. */
+/* Від 80em усе в одному рядку. Нижче чотири посилання, лічильник, пошук і дії не вміщаються німецькою чи
+   французькою, тож вузькі екрани мають меню (а головна дія лишається поруч, .site-header__quick). */
 @media (min-width: 80em) {
   .site-header:not(.site-header--compact) .site-header__bar {
     display: flex;
     flex: 1;
     align-items: center;
-    gap: var(--s-4);
+    gap: var(--s-3);
     min-width: 0; /* the bar may shrink instead of pushing the actions out */
   }
 
   .site-header:not(.site-header--compact) .site-menu { display: none; }
 
-  .site-header__bar .site-nav { margin-left: var(--s-6); }
-  .site-header__bar .site-header__actions { margin-left: auto; }
+  .site-header__bar .site-nav { margin-left: var(--s-5); }
+  .site-header__bar .site-search { margin-left: auto; }
 }
 
-/* ---------- "<n> people joined" (header stat) ----------
-   A quiet fact, not a live counter: a small static lime dot with a soft halo (no pulse, no blink), the number in
-   the text colour and a little heavier, the words in muted mono. In the bar from 80em; inside the menu below that.
-   The number counts up once over a hidden copy of the final text (same grid cell), so the width never changes. */
+/* ---------- Лічильник перевірених проєктів у шапці ----------
+   "<n> verified projects" (pages/stats.py): published projects with at least one earned hallmark, shown only from
+   PUBLIC_VERIFIED_COUNT_MIN. A quiet fact, not a live counter: a static lime dot with a soft halo (no pulse), the
+   number in the text colour and a little heavier, the words in muted mono. In the bar from 80em; inside the menu below
+   that. The number counts up once over a hidden copy of the final text (same grid cell), so the width never changes. */
 
 .site-count {
   display: none;
@@ -1435,26 +1626,23 @@ a.chip::after {
 
 .site-menu__panel .site-count {
   display: flex;
-  margin-top: var(--s-5);
-  padding-top: var(--s-3);
-  border-top: 1px solid var(--line);
+  padding: 0 var(--s-3);
   white-space: normal;
 }
 
 @media (min-width: 80em) {
   .site-header__bar .site-count { display: flex; margin-left: auto; }
-  .site-header__bar .site-count ~ .site-header__actions { margin-left: var(--s-5); }
-  .site-header__bar .site-search + .site-header__actions { margin-left: 0; } /* the bar's gap is enough */
+  .site-header__bar .site-count + .site-search { margin-left: var(--s-2); }
 }
 
-/* ---------- Find people (header) ----------
+/* ---------- Пошук людей у шапці ----------
    In the open bar: a search icon (a <details>) that opens a small form under it. In the menu: a plain form at the
    top of the panel. Both submit to Discover → People. */
 
 .site-search { position: relative; }
 .site-search > summary { list-style: none; cursor: pointer; }
 .site-search > summary::-webkit-details-marker { display: none; }
-.site-search[open] > summary { color: var(--text); }
+.site-search[open] > summary { color: var(--text); background: var(--tint); }
 
 .site-search__panel {
   position: absolute;
@@ -1467,6 +1655,7 @@ a.chip::after {
   padding: var(--s-4);
   background: var(--raised);
   border: 1px solid var(--line);
+  border-radius: var(--radius-card);
   box-shadow: var(--shadow-pop);
 }
 .site-search[open] .site-search__panel { animation: menu-in var(--t-base) var(--ease-out); }
@@ -1480,11 +1669,10 @@ a.chip::after {
 .site-search--panel {
   display: flex;
   gap: var(--s-2);
-  margin-bottom: var(--s-5);
 }
 .site-search--panel .input { flex: 1; min-width: 0; }
 
-/* ---------- Account menu (signed-in header) ---------- */
+/* ---------- Меню акаунта (шапка після входу) ---------- */
 
 .user-menu { position: relative; }
 
@@ -1495,6 +1683,7 @@ a.chip::after {
   min-width: var(--control-h);
   min-height: var(--control-h);
   padding: 0 var(--s-2);
+  border-radius: var(--radius-btn);
   color: var(--muted);
   cursor: pointer;
   list-style: none;
@@ -1515,29 +1704,32 @@ a.chip::after {
 }
 .user-menu__button .icon { width: var(--icon-s); height: var(--icon-s); transition: transform var(--t-base) var(--ease-out); }
 .user-menu[open] .user-menu__button .icon { transform: rotate(180deg); }
+.user-menu[open] .user-menu__button { background: var(--tint); }
 
 @media (hover: hover) {
   .user-menu__button:hover { color: var(--text); }
 }
 
+/* Випадне меню: картка з кутами 14px; пункти всередині з кутами 10px (14 - 4px відступу). */
 .user-menu__panel {
   position: absolute;
   right: 0;
   top: calc(100% + var(--s-2));
   min-width: 14rem;
   margin: 0;
-  padding: var(--s-2) 0;
+  padding: var(--s-1);
   list-style: none;
   background: var(--raised);
   border: 1px solid var(--line);
+  border-radius: var(--radius-card);
   box-shadow: var(--shadow-pop);
 }
 
 .user-menu[open] .user-menu__panel { animation: menu-in var(--t-base) var(--ease-out); }
 
 .user-menu__who {
-  padding: var(--s-2) var(--s-4) var(--s-3);
-  margin-bottom: var(--s-2);
+  padding: var(--s-2) var(--s-3) var(--s-3);
+  margin-bottom: var(--s-1);
   border-bottom: 1px solid var(--line);
   color: var(--muted);
   font-family: var(--font-mono);
@@ -1551,7 +1743,8 @@ a.chip::after {
   display: flex;
   align-items: center;
   min-height: var(--control-h);
-  padding: 0 var(--s-4);
+  padding: 0 var(--s-3);
+  border-radius: var(--radius-btn);
   color: var(--text);
   text-decoration: none;
 }
@@ -1561,6 +1754,7 @@ a.chip::after {
   padding-inline: var(--s-2);
   background: var(--tint);
   border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
   font-size: var(--fs--2);
 }
 
@@ -1568,18 +1762,25 @@ a.chip::after {
   .user-menu__item:hover { background: var(--tint); }
 }
 
-/* Phone menu: same links, listed openly. */
+/* Меню телефону: ті самі посилання акаунта, відкритим списком у дві колонки (коротше меню). */
 .user-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px var(--s-1);
   margin: 0;
-  padding: 0;
+  padding: var(--s-2) 0 0;
   list-style: none;
+  border-top: 1px solid var(--line);
 }
 
 .user-links__who {
+  grid-column: 1 / -1;
   display: flex;
   align-items: center;
   gap: var(--s-3);
   min-height: var(--control-h);
+  padding: 0 var(--s-3);
+  font-weight: 500;
   overflow-wrap: anywhere;
 }
 
@@ -1587,38 +1788,42 @@ a.chip::after {
   display: flex;
   align-items: center;
   min-height: var(--control-h);
+  padding: 0 var(--s-3);
+  border-radius: var(--radius-btn);
   color: var(--text);
   text-decoration: none;
-  border-top: 1px solid var(--line);
 }
 
-/* ---------- Site footer ----------
-   One 12-column grid. Phones: brand across, link columns two by two, the bottom bar stacked with full-width controls.
-   48em: brand across, three columns of 4. 64em: brand and the three columns take 3 each; the bar splits 6 / 6.
-   Every control (language select, its button, theme switch) shares --footer-control-h, --radius-btn and a
-   --line-strong edge; on touch screens they all grow to the large control height together. */
+@media (hover: hover) {
+  .user-links a:hover { background: var(--tint); }
+}
+
+/* ---------- Футер: бренд, три колонки посилань, «© рік Shipmark», мова й тема ----------
+   One 12-column grid. Phones: brand across, link columns two by two, then the bottom bar: the copyright, and the
+   language and the theme side by side in one row (the theme options show icons only under 30em; their names stay for
+   screen readers). 48em: brand across, three columns of 4. 64em: brand and the three columns take 3 each; the bar
+   splits 6 / 6. Both controls share --pref-h, --radius-btn and a --line-strong edge; 52px on touch screens. */
 
 .site-footer {
-  --footer-control-h: var(--control-h-lg);
-  --footer-gap: var(--s-5);
+  --pref-h: var(--control-h);
   margin-top: var(--section);
-  padding-bottom: calc(var(--s-6) + env(safe-area-inset-bottom));
+  padding-bottom: calc(var(--s-5) + env(safe-area-inset-bottom));
   color: var(--muted);
 }
 
 @media (pointer: coarse) {
-  .site-footer { --footer-control-h: var(--control-h-lg); }
+  .site-footer { --pref-h: var(--control-h-lg); }
 }
 
 .site-footer__inner {
   position: relative;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--s-6) var(--footer-gap);
-  padding-top: var(--s-7);
+  gap: var(--s-5) var(--s-5);
+  padding-top: var(--s-6);
 }
 
-/* Hairline over the footer, content width only (like the header). */
+/* Тонка лінія над футером на ширину вмісту (як у шапці). */
 .site-footer__inner::before {
   content: "";
   position: absolute;
@@ -1636,7 +1841,7 @@ a.chip::after {
 .site-footer__brand {
   grid-column: 1 / -1;
   display: grid;
-  gap: var(--s-2);
+  gap: var(--s-1);
   align-content: start;
   justify-items: start;
 }
@@ -1695,20 +1900,23 @@ a.chip::after {
   .site-footer__links a:hover::after { transform: scaleX(1); }
 }
 
-/* Bottom bar: copyright (sentence case, from LEGAL_OWNER_NAME) and the controls. */
+/* Нижній рядок: «© рік Shipmark» і перемикачі мови й теми в одному рядку. */
 .site-footer__bar {
   grid-column: 1 / -1;
   display: grid;
-  gap: var(--s-4) var(--footer-gap);
+  gap: var(--s-3) var(--s-5);
   align-items: center;
-  padding-top: var(--s-5);
+  padding-top: var(--s-4);
   border-top: 1px solid var(--line);
 }
 
 .site-footer__copy { margin: 0; font-size: var(--fs--1); }
 
-.site-footer__controls { display: grid; gap: var(--s-3); }
+.site-footer__controls { display: flex; align-items: center; gap: var(--s-2); min-width: 0; }
+.site-footer__controls .lang-form { flex: 1 1 auto; }
+.site-footer__controls .theme-switch { flex: none; }
 
+/* Мова: один контрол. Без JS вибір і кнопка «Change» з'єднані (звичайний POST); з JS вибір сам надсилає форму. */
 /* Language: one control. Without JS the select and "Change" are joined (plain POST); with JS the select sends the
    form on change (language.js) and the button is hidden, so the select gets all four corners. */
 .lang-form { display: flex; min-width: 0; }
@@ -1716,7 +1924,7 @@ a.chip::after {
 .lang-form__select { flex: 1; min-width: 0; }
 
 .lang-form__select .select {
-  min-height: var(--footer-control-h);
+  min-height: var(--pref-h, var(--control-h));
   padding-left: 2.5rem;
   border-radius: var(--radius-btn) 0 0 var(--radius-btn);
 }
@@ -1724,7 +1932,7 @@ a.chip::after {
 .lang-form__select > .icon:first-child { left: 0.875rem; right: auto; }
 
 .lang-form__submit {
-  min-height: var(--footer-control-h);
+  min-height: var(--pref-h, var(--control-h));
   margin-left: -1px;
   border-radius: 0 var(--radius-btn) var(--radius-btn) 0;
 }
@@ -1732,15 +1940,15 @@ a.chip::after {
 .js .lang-form__submit { display: none; }
 .js .lang-form__select .select { border-radius: var(--radius-btn); }
 
-/* Theme switch: a framed track of three equal options. The chosen one is filled with the text colour; where :has()
-   works the fill is one block that slides to the chosen option. */
+/* Тема: доріжка з трьох рівних варіантів (іконка + назва); обраний залитий кольором тексту. */
+/* Where :has() works the fill is one block that slides to the chosen option (transform only). */
 .theme-switch {
   position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  min-height: var(--footer-control-h, var(--control-h-lg));
+  min-height: var(--pref-h, var(--control-h));
   padding: 3px;
-  background: var(--surface);
+  background: var(--field);
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-btn);
 }
@@ -1751,7 +1959,8 @@ a.chip::after {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: calc(var(--footer-control-h, var(--control-h-lg)) - 8px);
+  gap: var(--s-1);
+  min-height: calc(var(--pref-h, var(--control-h)) - 8px);
   padding: 0 var(--s-3);
   background: transparent;
   border: 0;
@@ -1762,6 +1971,8 @@ a.chip::after {
   cursor: pointer;
   transition: none;
 }
+
+.theme-switch__option .icon { width: var(--icon-s); height: var(--icon-s); }
 
 .theme-switch__option[aria-pressed="true"] {
   background: var(--text);
@@ -1789,15 +2000,31 @@ a.chip::after {
   .theme-switch__option[aria-pressed="true"] { background: transparent; }
 }
 
+/* Телефон: у футері варіанти теми — лише іконки (назви лишаються для читачів екрана), щоб мова й тема вмістилися
+   в один рядок. */
+@media (max-width: 29.99em) {
+  .site-footer .theme-switch { min-width: 9.5rem; }
+  .site-footer .theme-switch__option { padding: 0 var(--s-2); }
+  .site-footer .theme-switch__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
 @media (min-width: 48em) {
-  .site-footer__inner { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .site-footer__inner { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--s-6) var(--s-5); padding-top: var(--s-7); }
   .site-footer__col { grid-column: span 4; }
-  .site-footer__bar { grid-template-columns: minmax(0, 1fr) auto; }
-  .site-footer__controls { display: flex; flex-wrap: wrap; justify-content: flex-end; }
+  .site-footer__bar { grid-template-columns: minmax(0, 1fr) auto; padding-top: var(--s-5); }
+  .site-footer__controls { justify-content: flex-end; }
   /* 13rem for the select alone (with JS); without JS the "Change" button is added, not taken out of the select
      (it used to squeeze the language name to "En"). */
-  .lang-form { width: auto; }
+  .site-footer__controls .lang-form { flex: 0 1 auto; }
   .lang-form__select { flex: 0 0 13rem; }
+  .site-menu__prefs .lang-form__select { flex: 1; }
 }
 
 @media (min-width: 64em) {
@@ -1808,7 +2035,7 @@ a.chip::after {
   .site-footer__controls { grid-column: 7 / span 6; }
 }
 
-/* ---------- Toast ---------- */
+/* ---------- Тост: коротке повідомлення внизу екрана ---------- */
 /* Without JS messages sit in the page flow under the header; with JS they float at the bottom. */
 
 .toasts {
@@ -1847,13 +2074,14 @@ html:not(.js) .toasts:not(:empty) {
   min-height: 3rem;
   padding: var(--s-1) var(--s-1) var(--s-1) var(--s-4);
   background: var(--raised);
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
   box-shadow: var(--shadow-pop);
   color: var(--text);
   pointer-events: auto;
 }
 
-.toast--error { border-left: 3px solid var(--danger); }
+.toast--error { border-color: var(--danger); border-left-width: 3px; }
 
 .toast__text {
   flex: 1;
@@ -1873,14 +2101,19 @@ html:not(.js) .toasts:not(:empty) {
 
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
 
-/* ---------- Empty state: an empty record waiting for its marks ---------- */
+/* ---------- Порожній стан: порожній запис, що чекає на марки ---------- */
 
 .empty {
   display: grid;
   justify-items: start;
   gap: var(--s-4);
-  padding: var(--s-6) var(--s-5);
+  padding: var(--s-5) var(--s-4);
   border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-card);
+}
+
+@media (min-width: 30em) {
+  .empty { padding: var(--s-6) var(--s-5); }
 }
 
 /* Without the dashed frame: for pages where the empty state sits in a column of content (feed, news). */
@@ -1908,26 +2141,27 @@ html:not(.js) .toasts:not(:empty) {
   color: var(--muted);
 }
 
-/* ---------- Page head: the header block of every inner page ---------- */
+/* ---------- Заголовок сторінки: мітка, h1, лід, дії праворуч ---------- */
 /* Eyebrow (mono label, "Shipmark / Explore"), h1, one lede, and optional actions on the right from 48em.
-   A hairline closes the block, like the header row of a record. Same block on every page, so pages line up. */
+   A hairline closes the block, like the header row of a record. Same block on every page, so pages line up.
+   Phones: tighter (8px between lines, 24px after the block). */
 
 .page-head {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--s-3) var(--s-6);
-  margin-bottom: var(--s-6);
-  padding-bottom: var(--s-5);
+  gap: var(--s-2) var(--s-6);
+  margin-bottom: var(--s-5);
+  padding-bottom: var(--s-4);
   border-bottom: 1px solid var(--line);
 }
 
 .page-head > * { margin: 0; min-width: 0; }
 .page-head h1 { max-width: 20ch; overflow-wrap: anywhere; }
 .page-head .lede { max-width: 56ch; }
-.page-head__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
+.page-head__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); }
 
 @media (min-width: 48em) {
-  .page-head h1 { font-size: var(--fs-5); }
+  .page-head { gap: var(--s-3) var(--s-6); margin-bottom: var(--s-6); padding-bottom: var(--s-5); }
   .page-head:has(> .page-head__actions) { grid-template-columns: minmax(0, 1fr) auto; }
   .page-head > :not(.page-head__actions) { grid-column: 1; }
   .page-head > .page-head__actions { grid-column: 2; grid-row: 1 / span 3; align-self: end; }
@@ -1935,19 +2169,19 @@ html:not(.js) .toasts:not(:empty) {
 
 /* The head of a narrow or card page is a little smaller: the column is narrower. */
 .shell--narrow .page-head h1,
-.shell--card .page-head h1 { font-size: var(--fs-4); }
+.shell--card .page-head h1 { font-size: var(--fs-h1-narrow); }
 
-/* ---------- Sheet: a form page. Phones: one column. From 64em: head and help left (4), panels right (8) ---------- */
+/* ---------- Sheet: сторінка-форма; на телефоні одна колонка, з 64em опис ліворуч (4) і панелі праворуч (8) ---------- */
 /* Both columns reach the container edges, so the page is balanced and nothing hangs off-centre. */
 
 .sheet {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--s-6);
+  gap: var(--s-5);
 }
 
 .sheet__intro { display: grid; gap: var(--s-3); align-content: start; min-width: 0; }
-.sheet__intro > h1 { font-size: var(--fs-4); overflow-wrap: anywhere; }
+.sheet__intro > h1 { font-size: var(--fs-h1-narrow); overflow-wrap: anywhere; }
 .sheet__intro > :is(h1, p) { margin: 0; }
 .sheet__body { display: grid; gap: var(--s-5); min-width: 0; align-content: start; }
 
@@ -1957,21 +2191,27 @@ html:not(.js) .toasts:not(:empty) {
   .sheet__body { grid-column: 5 / span 8; }
 }
 
-/* Panel: one framed section of a sheet. Danger rule on top = destructive section. */
+/* Панель: одна секція форми в рамці; червона (danger) лінія зверху = незворотна дія. */
+/* Phones: 16px inside, 24px from 30em, 32px from 48em. */
 .panel {
-  padding: var(--s-5);
+  padding: var(--s-4);
   background: var(--surface);
   border: 1px solid var(--line);
+  border-radius: var(--radius-card);
 }
 
-.panel > h2 { font-size: var(--fs-2); }
+.panel > h2 { font-size: var(--fs-h3); }
 .panel--danger { border-top: 3px solid var(--danger); }
+
+@media (min-width: 30em) {
+  .panel { padding: var(--s-5); }
+}
 
 @media (min-width: 48em) {
   .panel { padding: var(--s-6); }
 }
 
-/* ---------- Tabs: plain links, one page per tab ---------- */
+/* ---------- Вкладки: прості посилання; на телефоні гортаються вбік без смуги прокрутки ---------- */
 
 .tabs {
   overflow-x: auto;
@@ -2018,6 +2258,7 @@ html:not(.js) .toasts:not(:empty) {
   right: 0;
   bottom: 0;
   height: 2px;
+  border-radius: var(--radius-pill);
   background: var(--text);
   pointer-events: none;
 }
@@ -2037,7 +2278,7 @@ html:not(.js) .toasts:not(:empty) {
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Like and follow buttons (social/_like.html, _follow.html) ---------- */
+/* ---------- Кнопки «подобається» і «стежити» ---------- */
 
 .social-form { margin: 0; }
 .social-btn { gap: var(--s-2); }
@@ -2047,12 +2288,12 @@ html:not(.js) .toasts:not(:empty) {
 .social-note { margin: 0; }
 
 
-/* ---------- Uptime bars (project page, landing example) ---------- */
+/* ---------- Стовпчики аптайму (сторінка проєкту): заокруглені верхівки, підказка з кутами 6px ---------- */
 /* One bar per day for 30 days; its height is that day's uptime (90-100% fills the track, see bar_height() in
    verification/uptime.py). The height arrives as a class (uptime-bar--h3 ... h20, steps of 5%): the CSP has no
    inline styles. State is never colour alone: up = solid, partial = striped, down = solid ink at the minimum
    height (in this palette danger and signal are the same colour in the dark theme, so ink keeps it apart), no checks = hollow at the minimum height. */
-.uptime-bars { --bar-track: 3.5rem; margin-top: var(--s-4); }
+.uptime-bars { --bar-track: 3.5rem; margin-top: var(--s-4); overflow-x: clip; } /* a hidden edge tooltip never widens the page */
 .uptime-bars--compact { --bar-track: 2.25rem; }
 
 .uptime-bars__days {
@@ -2079,6 +2320,7 @@ html:not(.js) .toasts:not(:empty) {
   width: 100%;
   height: var(--h, 100%);
   border: 1px solid var(--line-strong);
+  border-radius: var(--radius-xs) var(--radius-xs) 1px 1px;
   transform-origin: bottom;
 }
 
@@ -2117,7 +2359,8 @@ html:not(.js) .toasts:not(:empty) {
   z-index: 5;
   padding: var(--s-1) var(--s-2);
   background: var(--raised);
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
   box-shadow: var(--shadow-pop);
   color: var(--text);
   font-family: var(--font-mono);
@@ -2154,7 +2397,7 @@ html:not(.js) .toasts:not(:empty) {
 }
 
 .uptime-legend li { display: inline-flex; align-items: center; gap: var(--s-2); }
-.uptime-bar--swatch { display: block; width: 0.625rem; height: 0.875rem; }
+.uptime-bar--swatch { display: block; width: 0.625rem; height: 0.875rem; border-radius: var(--radius-xs); }
 .uptime-bar--swatch.is-up { background: var(--signal); border: 1px solid var(--accent-text); }
 .uptime-bar--swatch.is-partial {
   background: repeating-linear-gradient(135deg, var(--signal) 0 2px, transparent 2px 4px);
@@ -2162,3 +2405,110 @@ html:not(.js) .toasts:not(:empty) {
 }
 .uptime-bar--swatch.is-down { background: var(--text); border: 1px solid var(--text); }
 .uptime-bar--swatch.is-none { border: 1px solid var(--line-strong); }
+
+/* ---------- Штамп hallmark: пласка проба на металі (compact, full, not-yet) ---------- */
+/* {% hallmark_stamp kind variant earned earned_at confirmed_at %} (pages/templatetags/ui.py,
+   includes/hallmark_stamp.html). The brand's own mark for earned proof:
+   - compact: a pill for cards and rows (glyph + name);
+   - full: a framed stamp with the name, the date it was earned and the date it was last confirmed (mono);
+   - not yet (earned=False, either size): a dashed outline in muted ink, "Not yet", no dates.
+   Earned stamps are lime with ink (both themes: stamps and buttons are the only large lime fills in the dark theme).
+   An engraved inner rim (1px, 3px inside, concentric corners) makes it read as a struck mark, not a sticker.
+   The first time a stamp comes into view it is struck once (motion.css "Stamp strike"); the base styles are the
+   final state, so without JS or with reduced motion it is simply there. */
+
+.stamp {
+  --stamp-ink: var(--proof);
+  --stamp-r: var(--radius-pill);
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  max-width: 100%;
+  vertical-align: middle;
+  border-radius: var(--stamp-r);
+  color: var(--stamp-ink);
+  font-family: var(--font-mono);
+  font-size: var(--fs--2);
+  line-height: 1.25;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+}
+
+.stamp.is-earned { background: var(--proof-bg); }
+
+/* Гравірований внутрішній обідок: лінія на 3px усередині, кути концентричні. */
+.stamp.is-earned::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px solid color-mix(in srgb, var(--stamp-ink) 40%, transparent);
+  border-radius: calc(var(--stamp-r) - 3px);
+  pointer-events: none;
+}
+
+.stamp.is-unearned {
+  --stamp-ink: var(--muted);
+  border: 1px dashed var(--line-strong);
+}
+
+.stamp__glyph {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  fill: currentColor;
+}
+
+.stamp__body { display: grid; gap: 2px; min-width: 0; }
+.stamp__name { font-weight: 400; white-space: nowrap; }
+
+/* Compact: пігулка для карток і рядків. */
+.stamp--compact {
+  min-height: 1.75rem;
+  padding: 0 var(--s-3) 0 0.5rem;
+}
+
+.stamp--compact .stamp__glyph { width: 0.875rem; height: 0.875rem; }
+.stamp--compact .stamp__body { display: inline-flex; gap: 0.35em; }
+
+/* Full: рамка-штамп з назвою й датами. */
+.stamp--full {
+  --stamp-r: var(--radius-btn);
+  align-items: center;
+  gap: var(--s-3);
+  min-width: 13rem;
+  padding: var(--s-3) var(--s-4) var(--s-3) var(--s-3);
+}
+
+.stamp--full .stamp__glyph {
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0.3rem;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+
+.stamp--full .stamp__name { font-size: var(--fs--1); font-weight: 600; letter-spacing: 0.04em; }
+
+.stamp__line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5em;
+  font-variant-numeric: tabular-nums;
+}
+
+.stamp__key { opacity: 0.78; }
+.stamp--full.is-unearned .stamp__state { font-size: var(--fs--2); }
+
+.stamp-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+@media (forced-colors: active) {
+  .stamp { border: 1px solid CanvasText; }
+  .stamp.is-unearned { border-style: dashed; }
+  .stamp.is-earned::after { border-color: CanvasText; }
+}

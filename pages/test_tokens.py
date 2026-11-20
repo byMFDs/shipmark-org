@@ -1,15 +1,20 @@
 """Colour tokens (static/css/tokens.css): both dark blocks stay in sync, every pair the design relies on stays
-WCAG AA in both themes, and the styleguide's table shows the real values. Polish-3 stage 3b (dark theme)."""
+WCAG AA in both themes, the layers stand apart, and the styleguide's table shows the real values.
+Upgrade part 2: layered light theme (paper < white cards, fields as quiet wells), soft graphite dark theme."""
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 from django.conf import settings
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, override_settings
 
+from pages import design_tokens
 from pages.test_halo import contrast, tokens
 from pages.views import STYLEGUIDE_TOKENS
 
 TOKENS = (Path(settings.BASE_DIR) / "static" / "css" / "tokens.css").read_text()
+LAYERS = ("paper", "surface", "raised", "field")
 
 
 def rule(selector_start):
@@ -30,14 +35,14 @@ THEMES = {"light": LIGHT, "dark": DARK}
 
 
 class TokenTests(SimpleTestCase):
-    """Контраст кольорових токенів (WCAG AA)."""
+    """Контраст кольорових токенів (WCAG AA) і шари поверхонь."""
     def test_the_two_dark_blocks_are_the_same(self):
         self.assertEqual(DARK, tokens(os_dark()))
 
     def test_text_pairs_are_at_least_4_5_to_1(self):
         for theme, t in THEMES.items():
             for fg in ("text", "muted", "accent-text", "danger"):
-                for bg in ("paper", "surface", "raised"):
+                for bg in LAYERS:
                     with self.subTest(theme=theme, pair=f"{fg} on {bg}"):
                         self.assertGreaterEqual(contrast(t[fg], t[bg]), 4.5)
             with self.subTest(theme=theme, pair="proof on proof-bg"):
@@ -49,7 +54,7 @@ class TokenTests(SimpleTestCase):
 
     def test_control_edges_and_focus_are_at_least_3_to_1(self):
         for theme, t in THEMES.items():
-            for bg in ("paper", "surface", "raised"):
+            for bg in LAYERS:
                 for fg in ("line-strong", "focus-edge" if theme == "light" else "focus"):
                     with self.subTest(theme=theme, pair=f"{fg} on {bg}"):
                         self.assertGreaterEqual(contrast(t[fg], t[bg]), 3.0)
@@ -59,22 +64,58 @@ class TokenTests(SimpleTestCase):
             self.assertGreaterEqual(contrast(t["focus"], t["focus-edge"]), 3.0)
             self.assertGreaterEqual(contrast(t["accent"], t["focus-edge"]), 3.0)
 
+    def test_light_layers_are_three_different_colours(self):
+        """Before part 2 the page, the cards and the fields were one colour, separated only by dark frames."""
+        self.assertNotEqual(LIGHT["paper"], LIGHT["surface"])
+        self.assertNotEqual(LIGHT["field"], LIGHT["surface"])
+        self.assertNotEqual(LIGHT["field"], LIGHT["paper"])
+
+    def test_hairlines_are_light_and_control_edges_are_not(self):
+        """Decorative frames are soft (well under 3:1); only control edges reach 3:1."""
+        for theme, t in THEMES.items():
+            with self.subTest(theme=theme):
+                self.assertLess(contrast(t["line"], t["surface"]), 2.0)
+                self.assertGreater(contrast(t["line-strong"], t["surface"]), contrast(t["line"], t["surface"]))
+
     def test_dark_levels_stand_apart(self):
-        """The old dark surface sat at 1.10:1 on the page and its hairlines at 1.27:1: cards melted into the page."""
+        """Cards must not melt into the page: surface, raised and the hairlines each one visible step apart."""
         self.assertGreaterEqual(contrast(DARK["surface"], DARK["paper"]), 1.12)
         self.assertGreaterEqual(contrast(DARK["raised"], DARK["surface"]), 1.1)
         self.assertGreaterEqual(contrast(DARK["line"], DARK["surface"]), 1.4)
 
+    def test_dark_theme_is_soft_graphite_not_black_and_not_harsh_white(self):
+        paper = DARK["paper"]
+        self.assertNotEqual(paper, "#000000")
+        self.assertGreater(sum(int(paper[i:i + 2], 16) for i in (1, 3, 5)), 3 * 10)  # not pure black
+        self.assertNotEqual(DARK["text"], "#FFFFFF")
+        self.assertLess(contrast(DARK["text"], DARK["paper"]), 17)  # softer than white on black (21:1)
+
+    def test_brand_colours_are_unchanged(self):
+        for t in THEMES.values():
+            self.assertEqual(t["accent"], "#C7F36B")
+            self.assertEqual(t["on-accent"], "#071C1E")
+            self.assertEqual(t["signal"], "#79D9D2")
+        self.assertEqual(LIGHT["paper"], "#F3F6F7")
+        self.assertEqual(LIGHT["text"], "#071C1E")
+
     def test_the_styleguide_table_shows_the_real_values(self):
-        for name, light, dark, _use in STYLEGUIDE_TOKENS:
-            if name == "band-bg":
-                continue  # a single value per theme, outside the two theme blocks
+        values = design_tokens.theme_tokens()
+        for name, _use in STYLEGUIDE_TOKENS:
             with self.subTest(token=name):
-                self.assertEqual(LIGHT[name].upper(), light.upper())
-                self.assertEqual(DARK[name].upper(), dark.upper())
+                self.assertEqual(values["light"][name], (LIGHT.get(name) or values["light"][name]).upper())
+                self.assertEqual(values["dark"][name], (DARK.get(name) or values["dark"][name]).upper())
+                self.assertRegex(values["light"][name], r"^#[0-9A-F]{6}$")
+
+    @override_settings(DEBUG=True)
+    def test_the_styleguide_page_lists_the_token_values(self):
+        html = self.client.get("/styleguide/").content.decode()
+        self.assertIn(f"<code>--surface</code> {LIGHT['surface']}", html)
+        self.assertIn(f"<code>--surface</code> {DARK['surface']}", html)
 
     def test_no_old_dark_value_is_left_in_the_css(self):
-        old = ("#141A17", "#1B231F", "#EFEDE4", "#2B3530", "#6D7771", "#F5803F")
+        # Earlier dark themes: green-black (Polish-3) and teal-black (palette round); graphite replaced both.
+        old = ("#141A17", "#1B231F", "#EFEDE4", "#2B3530", "#6D7771", "#F5803F",
+               "#15292B", "#233638", "#4E6264", "#7F8E8F", "#B1B9BA")
         for path in (Path(settings.BASE_DIR) / "static" / "css").rglob("*.css"):
             if path.name == "styleguide.css":
                 continue  # the before/after comparison keeps them on purpose
@@ -82,3 +123,20 @@ class TokenTests(SimpleTestCase):
             for value in old:
                 with self.subTest(file=path.name, value=value):
                     self.assertNotIn(value, text)
+
+    def test_page_css_uses_tokens_not_hard_coded_colours(self):
+        """Colours live in tokens.css. The admin palette (vendor overrides) and the styleguide comparison are apart."""
+        css = Path(settings.BASE_DIR) / "static" / "css"
+        for path in [*css.glob("*.css"), *css.glob("pages/*.css")]:
+            if path.name in ("tokens.css", "admin-palette.css", "styleguide.css"):
+                continue
+            text = re.sub(r"/\*.*?\*/", "", path.read_text(), flags=re.S)
+            with self.subTest(file=path.name):
+                self.assertEqual(re.findall(r"#[0-9A-Fa-f]{3,8}\b", text), [])
+                self.assertEqual(re.findall(r"\brgba?\(\s*\d", text), [])
+
+    def test_the_contrast_script_passes(self):
+        result = subprocess.run([sys.executable, "scripts/contrast.py"], cwd=settings.BASE_DIR,
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("0 below the minimum", result.stderr)

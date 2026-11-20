@@ -1,7 +1,10 @@
 """Загальні сторінки: лендинг, Discover, styleguide, контент і юридичні сторінки."""
+from datetime import timedelta
+
 from django.conf import settings
 from django.http import Http404
 from django.shortcuts import redirect, render
+from django.utils import timezone
 
 from accounts import people
 from projects.models import Tool
@@ -9,6 +12,7 @@ from projects.proof import RULES
 from social.queries import project_rows, published_projects
 from verification.uptime import Day, Summary
 
+from . import design_tokens
 from .content import load_page
 from .explore import HALLMARK_CHOICES, SORTS, ExploreForm, explore, tag_options
 
@@ -117,21 +121,24 @@ def people_view(request):
     return render(request, "pages/explore.html", context, status=status)
 
 
-# Shown on the styleguide. Values must match static/css/tokens.css.
+# Shown on the styleguide: (token, what it is for). The values are read from static/css/tokens.css
+# (pages/design_tokens.py), so the page can never show a stale colour.
 STYLEGUIDE_TOKENS = [
-    ("paper", "#F3F6F7", "#071C1E", "Page background"),
-    ("surface", "#F3F6F7", "#15292B", "Records, cards, panels"),
-    ("raised", "#F3F6F7", "#233638", "Fields, menus, popovers, toasts"),
-    ("text", "#071C1E", "#F3F6F7", "Text, focus ring"),
-    ("muted", "#20383A", "#B1B9BA", "Secondary text"),
-    ("line", "#20383A", "#4E6264", "Hairlines, frames"),
-    ("line-strong", "#6A7A7C", "#7F8E8F", "Borders of controls (3:1)"),
-    ("accent", "#C7F36B", "#C7F36B", "The one primary action (dark: dark text on it)"),
-    ("accent-text", "#20383A", "#79D9D2", "Eyebrows, numbers"),
-    ("proof-bg", "#C7F36B", "#C7F36B", "Earned marks, proof notes"),
-    ("proof", "#071C1E", "#071C1E", "Text on proof"),
-    ("band-bg", "#071C1E", "#071C1E", "Dark statement strips"),
-    ("danger", "#20383A", "#79D9D2", "Errors, destructive actions"),
+    ("paper", "Page background"),
+    ("surface", "Cards, records, panels"),
+    ("raised", "Menus, popovers, toasts (with a shadow)"),
+    ("field", "Inputs, selects, code values"),
+    ("text", "Text"),
+    ("muted", "Secondary text"),
+    ("line", "Hairlines, dividers, card frames"),
+    ("line-strong", "Edges of controls (3:1)"),
+    ("accent", "The one primary action, focus ring"),
+    ("accent-text", "Eyebrows, small accents"),
+    ("proof-bg", "Earned marks, stamps, proof notes"),
+    ("proof", "Text on proof"),
+    ("signal", "Uptime, \"up\" states"),
+    ("band-bg", "Dark statement strips"),
+    ("danger", "Errors, destructive actions"),
 ]
 
 
@@ -142,9 +149,18 @@ def styleguide(request):
     if not settings.DEBUG:
         raise Http404
 
-    tokens = [{"name": n, "light": light, "dark": dark, "use": use} for n, light, dark, use in STYLEGUIDE_TOKENS]
-    return render(request, "pages/styleguide.html", {"themes": ["light", "dark"], "tokens": tokens,
-                                                          "example_uptime": example_uptime()})
+    values = design_tokens.theme_tokens()
+    tokens = [{"name": name, "light": values["light"].get(name, ""), "dark": values["dark"].get(name, ""), "use": use}
+              for name, use in STYLEGUIDE_TOKENS]
+    now = timezone.now()
+    demo_marks = [
+        {"kind": "official", "glyph": "badge-official", "label": "Verified account", "since": "Verified since 3 Nov 2026"},
+        {"kind": "moderator", "glyph": "badge-moderator", "label": "Moderator", "since": "Verified since 5 Nov 2026"},
+    ]
+    return render(request, "pages/styleguide.html", {
+        "themes": ["light", "dark"], "tokens": tokens, "example_uptime": example_uptime(), "demo_marks": demo_marks,
+        "sample_earned": now - timedelta(days=41), "sample_confirmed": now - timedelta(days=2),
+    })
 
 
 def content_page(request, slug):

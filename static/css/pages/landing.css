@@ -18,13 +18,17 @@
 .closing__title > span,
 .work__text h2 > span { display: block; }
 
-/* ---------- Hero ---------- */
+/* ---------- Герой: заголовок, лід, дія, зразок запису ---------- */
 
-.hero { padding-block: var(--s-6) var(--section); }
+.hero { padding-block: var(--s-5) var(--section); }
+
+@media (min-width: 48em) {
+  .hero { padding-top: var(--s-6); }
+}
 
 .hero__grid {
   display: grid;
-  gap: var(--s-7);
+  gap: var(--s-6);
 }
 
 /* The headline is sized by its column (container query units), so the longest word always fits. */
@@ -34,22 +38,22 @@
 }
 
 .hero__title {
-  margin-top: var(--s-5);
+  margin-top: var(--s-4);
   font-family: var(--font-display);
   font-size: var(--fs-hero);
-  font-size: clamp(2.5rem, 14cqi, 5.5rem);
+  font-size: clamp(2.125rem, 11cqi, 5.5rem);
   font-weight: 500;
   line-height: 1.02;
   letter-spacing: var(--track-display);
 }
 
-.hero__lede { margin-top: var(--s-5); }
+.hero__lede { margin-top: var(--s-4); }
 
 .hero__actions {
   display: grid;
   justify-items: start;
-  gap: var(--s-4);
-  margin-top: var(--s-6);
+  gap: var(--s-3);
+  margin-top: var(--s-5);
 }
 
 .hero__actions .btn--lg { min-width: min(15rem, 100%); justify-content: space-between; }
@@ -57,8 +61,8 @@
 .hero__compare {
   display: grid;
   gap: var(--s-3) var(--s-6);
-  margin-top: var(--s-7);
-  padding-top: var(--s-5);
+  margin-top: var(--s-6);
+  padding-top: var(--s-4);
   border-top: 1px solid var(--line);
   font-size: var(--fs-1);
   line-height: 1.4;
@@ -70,16 +74,16 @@
   .hero__compare { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* The example record. */
+/* Зразок запису поруч із героєм. */
 .hero__figure { min-width: 0; }
 
 .hero__caption { margin-top: var(--s-3); }
 
 .specimen .record__body { display: grid; }
 
-.specimen__shot { margin-bottom: var(--s-5); border: 1px solid var(--line-strong); }
+.specimen__shot { margin-bottom: var(--s-5); overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-field); }
 
-.specimen__name { font-size: var(--fs-3); }
+.specimen__name { font-size: var(--fs-h2); }
 
 .specimen .plate__tagline { margin-top: var(--s-2); }
 
@@ -136,13 +140,13 @@
   .hero__figure { grid-column: 7 / span 6; }
 }
 
-/* ---------- Product illustrations (made-up screens, decorative) ---------- */
+/* ---------- Ілюстрації продуктів (вигадані екрани, декоративні) ---------- */
 /* Palette-based mock surfaces inherit the active theme. Every text pair
    inside is measured for both themes in docs/PALETTE.md. */
 
 .mock {
-  /* In the light theme paper, surface and raised are one colour, so the screen gets its own tinted surface
-     (ink mixed into paper) and every inner block gets a hairline edge: nothing floats edgeless in either theme. */
+  /* The screen gets its own tinted surface (ink mixed into paper) and every inner block a hairline edge with small
+     corners: nothing floats edgeless in either theme. */
   --mock-bg: var(--preview-bg);
   --mock-ink: var(--text);
   --mock-soft: var(--muted);
@@ -216,14 +220,16 @@
   min-width: 0;
   padding: var(--s-2);
   background: var(--mock-card);
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
 }
 
 .mock .mock__item {
   white-space: normal;
   padding: var(--s-1) var(--s-2);
   background: var(--mock-item);
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xs);
 }
 
 /* Phones: two board columns instead of three, so the cards stay readable. */
@@ -262,7 +268,8 @@
   gap: var(--s-3);
   aspect-ratio: 5 / 6;
   padding: var(--s-2);
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
   font-family: var(--font-display);
   font-weight: 600;
   line-height: 1.1;
@@ -272,10 +279,10 @@
 
 .mock__book span { font-family: var(--font-mono); font-weight: 400; }
 
-/* Books: paper on rule/ink, ink on proof; measured in docs/PALETTE.md. */
-.mock__book--1 { background: #20383A; color: #F3F6F7; }
-.mock__book--2 { background: #071C1E; color: #F3F6F7; }
-.mock__book--3 { background: #C7F36B; color: #071C1E; }
+/* Обкладинки книжок: фіксовані кольори бренду (не залежать від теми); виміряно в docs/PALETTE.md. */
+.mock__book--1 { background: var(--brand-rule); color: var(--brand-paper); }
+.mock__book--2 { background: var(--brand-ink); color: var(--brand-paper); }
+.mock__book--3 { background: var(--brand-lime); color: var(--brand-ink); }
 
 .mock--forma {
   --mock-bg: var(--preview-bg);
@@ -290,7 +297,8 @@
   width: min(100%, 17rem);
   padding: var(--s-4);
   background: var(--mock-item);
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-field);
 }
 
 .mock__form .mock__title { color: var(--text); }
@@ -298,16 +306,18 @@
 .mock__field {
   padding: var(--s-2);
   border: 1px solid var(--line-strong);
-  background: #F3F6F7;
-  color: #20383A;
+  border-radius: var(--radius-xs);
+  background: var(--brand-paper);
+  color: var(--brand-rule);
 }
 
 .mock__button {
   padding: var(--s-2);
-  background: #071C1E;
-  color: #F3F6F7;
+  background: var(--brand-ink);
+  color: var(--brand-paper);
   text-align: center;
   border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
 }
 
 /* Cover letter for a real project without screenshots. */
@@ -320,7 +330,7 @@
   font-weight: 500;
 }
 
-/* ---------- Statements band ---------- */
+/* ---------- Смуга з короткими заявами ---------- */
 
 .statements { padding-block: var(--s-6); }
 
@@ -339,7 +349,7 @@
   .statements__list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
-/* ---------- Sections ---------- */
+/* ---------- Секції лендинга ---------- */
 
 .landing-section { padding-top: var(--section); }
 
@@ -352,7 +362,7 @@
 /* The standard: three marks, side by side from 48em. */
 .standard {
   display: grid;
-  gap: var(--s-7);
+  gap: var(--s-6);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -376,7 +386,7 @@
 
 .standard__check { width: 1.5rem; height: 1.5rem; color: var(--accent-text); }
 
-.standard__name { font-size: var(--fs-3); }
+.standard__name { font-size: var(--fs-h2); }
 
 .standard__claim { font-weight: 500; font-size: 1.0625rem; }
 
@@ -388,7 +398,7 @@
   color: var(--accent-text);
 }
 
-.standard__note { margin-top: var(--s-7); }
+.standard__note { margin-top: var(--s-6); }
 
 .standard__foot {
   display: grid;
@@ -413,7 +423,7 @@
 
 .work {
   display: grid;
-  gap: var(--s-7);
+  gap: var(--s-6);
 }
 
 .work__text {
@@ -463,12 +473,14 @@
   margin-top: var(--s-4);
 }
 
-/* A picture of the README badge. */
+/* Картинка бейджа для README. */
 .badge-preview {
   display: inline-flex;
   flex-wrap: wrap;
   max-width: 100%;
+  overflow: hidden;
   border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
   font-size: var(--fs--2);
 }
 
@@ -477,7 +489,7 @@
   align-items: center;
   padding: var(--s-2) var(--s-3);
   background: var(--band-bg);
-  color: #F3F6F7; /* the dark theme's text on the always-dark band */
+  color: var(--brand-paper); /* light text on the always-dark band */
 }
 
 .badge-preview__logo { height: 1rem; width: auto; }
@@ -505,11 +517,15 @@
   .work__figure { grid-column: 7 / span 6; }
 }
 
-/* ---------- Closing band ---------- */
+/* ---------- Завершальна смуга ---------- */
 
 .closing {
   margin-top: var(--section);
-  padding-block: var(--s-8);
+  padding-block: var(--s-7);
+}
+
+@media (min-width: 48em) {
+  .closing { padding-block: var(--s-8); }
 }
 
 @media (min-width: 64em) {
@@ -529,8 +545,8 @@
 }
 
 .closing__title {
-  font-size: var(--fs-4);
-  font-size: clamp(2.25rem, 11cqi, 4.25rem);
+  font-size: var(--fs-h1);
+  font-size: clamp(2rem, 10cqi, 4.25rem);
   line-height: 1.05;
 }
 
@@ -550,13 +566,14 @@
   .closing__action .btn--lg { justify-content: space-between; }
 }
 
+/* Картка-запрошення (коли справжніх проєктів менше трьох). */
 /* The invite card (fewer than three real projects): a dashed frame on the page colour, a plus where the picture
    would be. It is a plain link to sign-in, then to "New project". */
 .card--invite { background: transparent; border-style: dashed; border-color: var(--line-strong); }
 .card--invite .card__media { display: grid; place-items: center; background: transparent; border-bottom-style: dashed; }
 .card--invite .card__placeholder .icon { width: var(--icon-l); height: var(--icon-l); color: var(--muted); }
 
-/* ---------- Example uptime in the Relay card (pages/_example_uptime.html) ----------
+/* ---------- Приклад аптайму в картці-зразку ----------
    Drawn after the reference in docs/details: flat lime bars of one width with small equal gaps, no outline, one
    shared bottom edge; the day with a failed check is teal and lowest. Landing only: the real project bars
    (components.css, .uptime-bars) keep their own look and meaning. The track keeps the reference's proportion
@@ -599,7 +616,7 @@
   .example-uptime__bars { aspect-ratio: 15 / 1; }
 }
 
-.example-uptime__bar { height: 100%; background: var(--accent); }
+.example-uptime__bar { height: 100%; border-radius: var(--radius-xs) var(--radius-xs) 1px 1px; background: var(--accent); }
 .example-uptime__bar--short { height: 84%; }
 .example-uptime__bar--low { height: 43%; }
 .example-uptime__bar.is-partial { background: var(--signal); }

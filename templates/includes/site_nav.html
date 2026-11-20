@@ -1,4 +1,4 @@
-{# Навігація й дії хедера (у панелі та в меню телефону). #}{% load i18n ui %}
+{# Навігація й дії шапки: відкрита панель (з 80em) або меню телефону (in_panel). #}{% load i18n ui %}
 {% if in_panel and links %}{% include "includes/people_search.html" %}{% endif %}
 {% if links %}
   <nav class="site-nav" aria-label="{% translate 'Main' %}">
@@ -44,3 +44,7 @@
     <a class="btn btn--secondary btn--halo" href="{{ login_url }}">{% icon "github" %}{% translate "Sign in with GitHub" %}{% icon "arrow-up-right" "arrow" %}</a>
   {% endif %}
 </div>
+{% if in_panel %}
+  {# Меню телефону: мова й тема внизу панелі (у футері вони теж є). #}
+  <div class="site-menu__prefs">{% include "includes/prefs.html" with where="menu" %}</div>
+{% endif %}

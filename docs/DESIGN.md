@@ -1,225 +1,192 @@
 # Design system (values live in `static/css/tokens.css`)
 
-A public record of shipped work: each project is a framed record, and proof is a flat mark on it.
-Warm paper, hairline frames, square corners (buttons excepted), one action color. Rules:
-- Depth comes from surface color (paper < surface) and hairlines. No bevels, gradients, glow or tinted
-  sections; the only shadow is `--shadow-pop`, on floating menus and toasts. One gradient on purpose: the halo ring on a few
-  buttons (Components). Records, panels, fields and marks are square; buttons have 10px corners (they are pressed, records
-  are not); people (avatars) are round.
-- Terracotta (`--accent`) is the one action color: the primary button, nothing else.
-  Green (`--proof`) means proof only: earned marks, the uptime strip, "public" status.
-  Danger red is for errors and destructive actions only.
-- Mono uppercase labels (12px, tracked) name things: record headers, meta lines, eyebrows.
-  Headlines are Manrope, body is Inter. Text is left-aligned.
-- Motion answers an action, or marks a fact appearing (see Motion). No hover lifts.
+A public record of shipped work: each project is a framed record, and proof is a flat mark struck on it.
+Upgrade part 2 (2026-11-20) made it soft and layered: the same brand colours, rounded geometry, light hairlines, a
+graphite dark theme. Rules:
+- Depth = layered surfaces (page < card < menu) + hairlines. No bevels, no gradient washes. A soft shadow only on
+  floating things (menus, popovers, toasts) and on a hovered card. One gradient on purpose: the halo ring of a few
+  buttons (Components).
+- Lime (`--accent`, `#C7F36B`) is the one action colour and the colour of earned proof (hallmarks, stamps, proof
+  notes, focus ring), always with ink text on it. Teal (`--signal`, `#79D9D2`) means "up" (uptime, status dots).
+  No other accents. In the dark theme only buttons and stamps carry large lime fills.
+- Corners follow the size of the object (Geometry). People are round.
+- Mono uppercase labels (12px, tracked) name things: record headers, meta lines, eyebrows, stamp dates. Never on long
+  sentences. Headlines are Manrope, body is Inter. Text is left-aligned.
+- Motion answers an action, or marks a fact appearing (Motion). Transform and opacity only.
 
 ## Color (light / dark)
-Dark theme is used by the toggle, by the OS setting, and always inside `.band`. Both blocks in
-`tokens.css` must stay in sync (three places: light, `[data-theme="dark"]` + `.band`, and the `prefers-color-scheme` block).
-There are no legacy token aliases any more; use the names in the table below.
 
-### Measured contrast (WCAG 2.x; AA = 4.5:1 text, 3:1 large text and UI). Token pairs rechecked 2026-11-14 (Polish-3 3b, new dark theme); `pages/test_tokens.py` recomputes them from `tokens.css` on every test run.
-Recheck after any token change; every pair below must stay at or above its minimum. Two checks: the token pairs below
-(computed from `tokens.css`), and every text node on 13 signed-in/public pages x 360/390/768/1440 px x light/dark in
-Firefox (computed color over the real background chain): 0 failures. Disabled controls are exempt (WCAG 1.4.3).
+Roles, values and the measured matrix: `docs/PALETTE.md`. Check: `python scripts/contrast.py` (exit code 1 below AA);
+`pages/test_tokens.py` runs the same rules on every test run. The dark theme is used by the toggle, by the OS setting
+(the `prefers-color-scheme` block must equal the `[data-theme="dark"]` block; a test compares them), and always inside
+`.band` and `.lightbox`. Never hard-code a colour in page CSS: a test fails on any hex or rgb() outside `tokens.css`,
+`admin-palette.css` (the admin cannot load the site's tokens) and the styleguide's before/after sample.
 
-| Pair (text / background) | Light | Dark | Min | Where |
-|---|---|---|---|---|
-| `--text` / `--paper` | 14.04 | 14.93 | 4.5 | body text |
-| `--text` / `--surface` | 15.46 | 13.04 | 4.5 | cards, panels |
-| `--text` / `--raised` | 15.46 | 11.63 | 4.5 | fields, menus, toasts |
-| `--text` / `--tint` over paper | 12.81 | 12.78 | 4.5 | quiet button hover |
-| `--muted` / `--paper` | 5.57 | 7.99 | 4.5 | secondary text |
-| `--muted` / `--surface` | 6.14 | 6.98 | 4.5 | secondary text on cards |
-| `--muted` / `--raised` | 6.14 | 6.23 | 4.5 | placeholders, menu notes |
-| `--muted` / `--tint` over paper | 5.08 | 6.84 | 4.5 | disabled-field text, quiet hover |
-| `--muted` / `--proof-bg` | 5.06 | 5.44 | 4.5 | muted text on a proof note |
-| `--accent-text` / `--paper` | 5.29 | 7.74 | 4.5 | accent words, labels |
-| `--accent-text` / `--surface` | 5.82 | 6.76 | 4.5 | accent words on cards |
-| `--on-accent` / `--accent` | 4.96 | 6.41 | 4.5 | primary button |
-| `--on-accent` / `--accent-hover` | 6.50 | 8.45 | 4.5 | primary button, hover |
-| `--proof` / `--proof-bg` | 6.51 | 7.58 | 4.5 | hallmark chip, proof note |
-| `--danger` / `--paper` | 5.98 | 7.88 | 4.5 | error text |
-| `--danger` / `--surface` | 6.59 | 6.88 | 4.5 | error text on cards |
-| `--danger` / `--raised` | 6.59 | 6.14 | 4.5 | danger item in a menu |
-| `--danger` / `--danger-tint` over paper | 5.32 | 6.80 | 4.5 | danger button hover |
-| `--on-danger` / `--danger` | 6.59 | 7.88 | 4.5 | solid danger button |
-| `--on-danger` / `--danger-hover` | 8.49 | 8.93 | 4.5 | solid danger button, hover |
-| `--paper` / `--text` | 14.04 | 14.93 | 4.5 | inverted: chosen theme option, skip link |
-| `--line-strong` / `--paper` | 3.17 | 4.45 | 3 | UI: input and control borders |
-| `--line-strong` / `--surface` | 3.49 | 3.89 | 3 | UI: borders on cards |
-| `--line-strong` / `--raised` | 3.49 | 3.47 | 3 | UI: field borders, checkbox edges |
-| `--accent` / `--paper` | 4.50 | 6.41 | 3 | UI: primary button edge |
-| `--accent` / `--surface` | 4.96 | 5.60 | 3 | UI: primary button edge on cards |
-| `--focus` / `--paper` | 14.04 | 14.93 | 3 | UI: focus ring |
-| `--focus` / `--raised` | 15.46 | 11.63 | 3 | UI: focus ring on fields |
-| `--proof` / `--surface` | 7.89 | 9.72 | 3 | UI: tick strip cells |
-| `--surface` / `--paper` | 1.10 | 1.14 | none | depth: cards off the page |
-| `--raised` / `--surface` | 1.00 | 1.12 | none | depth: fields and menus off a card |
-| `--line` / `--paper` | 1.29 | 1.69 | none | dividers (decorative, never a control edge) |
-| `--line` / `--surface` | 1.42 | 1.48 | none | dividers on cards |
+Layers:
 
-Decorative exception: the landing specimen's tick strip is `aria-hidden` and illustrative; its cells are 55% proof green
-(2.67:1 light on the record surface). The real uptime strip on project pages uses full `--proof` (7.89 / 9.72).
+| Layer | Light | Dark | Used by |
+|---|---|---|---|
+| `--paper` | `#F3F6F7` | `#0F1316` | the page |
+| `--surface` | `#FFFFFF` | `#1A1F24` | cards, records, panels, plates, feed and thread cards |
+| `--raised` | `#FFFFFF` + shadow | `#22282E` + shadow | menus, popovers, toasts, the phone menu, tooltips |
+| `--field` | `#F8FAFA` | `#14191E` | inputs, selects, textareas, checkboxes, code values, the theme switch track |
+| `--line` | `#D3DBDC` | `#323A41` | hairlines and card frames (decorative) |
+| `--line-strong` | `#6A7A7C` | `#6B7785` | edges of controls only: fields, secondary buttons, checkboxes, halo ring (3:1) |
 
-`.band` (dark strip; dark tokens on `--band-bg` #212721 in the light page / #0D1310 in the dark page):
-text 12.65 / 15.59 · muted 6.77 / 8.34 · accent-text 6.56 / 8.08 · accent edge 5.43 / 6.69 ·
-line-strong 3.77 / 4.64 · focus 12.65 / 15.59. The primary button inside a band is the dark one.
+### Measured contrast (WCAG 2.x; AA = 4.5:1 text, 3:1 UI). From `scripts/contrast.py`, 2026-11-20.
 
-**Dark primary button.** `#EE7A3B` (Polish-3: a little deeper than `#F5803F`, so large fills glare less) with dark
-text `#121815` (6.41:1), hover `#FA9A63` (8.45:1). White text on any light orange fails (about 2.6:1), so in dark the
-label is always dark. In light it stays white on `#BD4B27`.
-
-**Dark theme, Polish-3 3b.** Three levels without shadows: page `--paper` #121815 → cards and panels `--surface`
-#1C2521 (1.14:1 on the page, was 1.10) → fields, menus, popovers and toasts `--raised` #242E29 (1.12:1 on a card;
-in the light theme `--raised` = `--surface`, hairlines give the depth there). Hairlines `--line` #35413B (1.48:1 on a
-card, was 1.27), control edges `--line-strong` #76817A. The tone stays green-black; text #ECEAE1 is a touch softer
-(less glare). Before/after is on /styleguide/ ("Dark theme: before / after").
+| Pair | Light | Dark | Min |
+|---|---|---|---|
+| `--text` on paper / surface / raised / field | 16.20 / 17.59 / 17.59 / 16.79 | 15.80 / 14.05 / 12.60 / 15.27 | 4.5 |
+| `--muted` on paper / surface / raised / field | 11.45 / 12.44 / 12.44 / 11.87 | 7.37 / 6.56 / 5.88 / 6.99 | 4.5 |
+| `--muted` on the tint over raised (quiet hover) | 11.29 | 4.97 | 4.5 |
+| `--accent-text` on paper / surface / raised | 11.45 / 12.44 / 12.44 | 11.26 / 10.01 / 8.98 | 4.5 |
+| `--danger` on paper / surface / raised | 11.45 / 12.44 / 12.44 | 11.26 / 10.01 / 8.98 | 4.5 |
+| ink on lime (primary button, hallmark, stamp) | 13.79 | 13.79 | 4.5 |
+| ink on teal (primary button, hover) | 10.61 | 10.61 | 4.5 |
+| `--paper` on `--text` (chosen theme option, skip link) | 16.20 | 15.80 | 4.5 |
+| `--line-strong` on paper / surface / raised / field | 4.12 / 4.48 / 4.48 / 4.28 | 4.09 / 3.64 / 3.26 / 3.88 | 3 |
+| focus ring (lime with an ink edge) on any layer | 16.20+ (ink edge) | 11.67+ (lime) | 3 |
+| halo light on its resting ring | 3.93 | 3.86 | 3 |
+| `--surface` on `--paper` · `--raised` on `--surface` | 1.09 · 1.00 (shadow) | 1.12 · 1.12 | depth |
+| `--line` on `--surface` | 1.41 | 1.44 | decorative |
 
 ## Type
 - Manrope (variable 200-800; headlines, weight 500, tracking -0.03em) · Inter (variable; body and UI) ·
-  IBM Plex Mono 400 (labels, code, numbers in records). Self-hosted woff2 (Latin, Latin-ext, Cyrillic by
-  `unicode-range`), licences in `static/fonts/OFL.txt`. Fallbacks: local Arial / Liberation Sans scaled to
-  each font's metrics (`size-adjust`), so swapping causes no layout shift.
-- Root 100% (16px), 106.25% (17px) from 64em. Sizes in rem. Scale 1.25: fs--2 .75rem (mono labels, the
-  smallest text) · fs--1 .8125 · fs-0 1 · fs-1 1.25 · fs-2 1.563 · fs-3 1.953 · fs-4 2.441 · fs-5 3.052 ·
-  fs-6 3.815 · `--fs-hero` clamp(2.75rem, 5.6vw + 1.4rem, 5.5rem) (landing only).
-- Body line-height 1.55, max line 68ch. h1-h2 line-height 1.05; `.lede` 1.25rem muted, max 52ch.
-- Headlines hyphenate (`hyphens: auto`) so German and Polish never widen a 360px phone; reading text
-  (`.doc`) does not in en and uk.
+  IBM Plex Mono 400 (labels, code, numbers in records, stamp dates). Self-hosted woff2 (Latin, Latin-ext, Cyrillic by
+  `unicode-range`), licences in `static/fonts/OFL.txt`. Fallbacks: local Arial / Liberation Sans scaled to each
+  font's metrics (`size-adjust`), so swapping causes no layout shift.
+- Root 100% (16px), 106.25% (17px) from 64em. Scale 1.25: fs--2 .75rem (mono labels, the smallest text) · fs--1 .8125 ·
+  fs-0 1 · fs-1 1.25 · fs-2 1.563 · fs-3 1.953 · fs-4 2.441 · fs-5 3.052.
+- Headings grow with the screen (`clamp()`): `--fs-h1` clamp(1.875rem, 1.35rem + 2.3vw, 3.052rem) (30px on a 360
+  phone, 52px on a laptop; it was 39px on phones), `--fs-h2` clamp(1.5rem, 1.2rem + 1.4vw, 2.441rem), `--fs-h3`
+  clamp(1.125rem, 1rem + .6vw, 1.5625rem); `--fs-h1-narrow` one step down for card and narrow pages, sheets, threads;
+  `--fs-hero` clamp(2.25rem, 1.4rem + 4.6vw, 5.5rem) (landing). Page titles (`.page-head`, profile name, project
+  title, content pages, errors) all use `--fs-h1`; nothing sets its own heading size per breakpoint any more.
+- Body line-height 1.55, max line 68ch; body 16px on phones, 17px from 64em. `.lede` 1.0625rem on phones, 1.25rem from
+  48em, muted, max 52ch. Inputs are at least 16px everywhere (iOS does not zoom).
+- Headlines hyphenate (`hyphens: auto`) on phones so German and Polish never widen a 360px screen.
 
-## Space, radii, depth
-- Space (4px base): s-1 .25rem ... s-9 6rem. Radius 0 (`--radius`), buttons 10px (`--radius-btn`, changed 2026-11-12 in the
-  features round). Focus: 2px `--focus` outline, offset 2px (3px on buttons; the outline follows the rounded corners).
-- Frames: 1px `--line` hairline; control edges use `--line-strong` (3:1). Press: buttons scale .98.
-- **One spacing scale** (Polish-3 3b): margins, paddings and gaps use `--s-1`...`--s-9` only. Rhythm: between page
-  sections `--s-7`, between panels `--s-5`, inside a panel `--s-4`, label to field `--s-2`. Named exceptions as tokens:
-  `--btn-pad` 1.25rem / `--btn-pad-lg`, `--chip-pad` .625rem, the 9px field padding that centres text in a 44px control,
-  hairline geometry in px (uptime cells, 1px overlaps), and em spacing inside running text.
-- **One icon scale:** `--icon-s` 16px (meta lines, small controls, chevrons), `--icon-m` 20px (buttons, menus; the
-  default `.icon`), `--icon-l` 24px (empty states). Inside a mono chip an icon follows the chip text (1.1em). The text
-  arrow after a link label (`.arrow`) is 14px on purpose: it belongs to the words, not to the control.
-- **Alignment rules:** text left-aligned; icon + label = `inline-flex`, centred, gap `--s-2`; numbers `tabular-nums`;
-  in a row with 1-2 lines of text the avatar and the action are centred, with 3+ lines they sit at the top; a card's
-  actions sit at its bottom; a name and its badges never break apart; tab labels never break inside a word.
+## Geometry and depth
+- Corners (`tokens.css`): `--radius-card` 14px (cards, records, panels, plates, menus, popovers, toasts, empty states,
+  profile card and stats, owner bar, auth cards, community cards, styleguide panels) · `--radius-btn` 10px (buttons,
+  theme switch, language select, nav links, side navigation rows, menu items) · `--radius-field` 8px (inputs, selects,
+  textareas, code values, notices, form errors, proof note, blockquotes and code blocks, embed preview, cover preview,
+  the admin's fields) · `--radius-sm` 6px (thumbnails, screenshots in lists, checkboxes, tooltips, image tiles,
+  composer previews) · `--radius-xs` 3px (uptime bar tops, inline code, small counters) · `--radius-pill` (chips, tags,
+  hallmarks, status pills, compact stamps, counts) · avatars 50%.
+- Nested corners stay concentric: inner = outer - gap. A picture at the top of a card gets the card's corner minus its
+  1px border and the card clips it (`.card__media`, `.feed-card__cover`); the profile card clips its cover; menu items
+  inside a 14px menu with 4px padding are 10px; the engraved rim of a stamp is the stamp's corner minus 3px.
+- Frames are 1px `--line` hairlines; only controls get the 3:1 `--line-strong` edge. Danger sections keep a 3px
+  `--danger` rule on top.
+- Hover on interactive cards (`.card`, `.feed-card`, `.news-card`, `.thread-card`, Discover and profile rows): a layer
+  with the firmer frame and `--shadow-hover` fades in (opacity only), the cover scales 1.03. Floating things carry
+  `--shadow-pop`.
+
+## Space and mobile rules
+- Space (4px base): s-1 .25rem ... s-9 6rem. Container side padding 16px on phones (`--pad`, plus safe-area insets),
+  24px from 48em, 32px from 64em; content max 1200px.
+- Vertical rhythm on phones is about a third tighter than before part 2: `--section` 40px (64px from 48em, 96px from
+  64em; was 64px on phones); `.shell` 24px above / 48px below (32 / 64 from 48em, 48 / 96 from 64em); `.page-head`
+  8px between lines and 24px after; records, panels, cards and empty states 16px inside on phones, 24px from 30em.
+- Small things sit in rows that wrap, never one per line: meta lines, chips, stats, action buttons (the owner bar and
+  error-page actions wrap instead of stacking full width).
+- No horizontal page scroll at 360px (checked by `scripts/screens.py`, `overflow=0px`). Tabs and long rows scroll
+  inside themselves without a visible scrollbar. Tap targets >= 44px (`--control-h`); `.btn--sm` is 36px only on
+  `pointer: fine`. `dvh` for full-height things, `env(safe-area-inset-*)` on the header, footer, toasts, sheets and
+  sticky tabs (sticky tabs use the inset as `top`, never as padding).
 
 ## Layout
-- Content max 1200px; side padding max(1rem, safe-area inset) -> 1.5rem at 48em -> 2rem at 64em (`.container`).
-- Page shell (`base.css`), used by every page except the landing: `<div class="container shell">`. Widths: default 1200px (feed,
-  explore, profile, project, sheets, /mod/), `.shell--narrow` 46rem (legal and content pages, news, delete confirmation, ban page,
-  errors), `.shell--card` 32rem (sign in/out, sign-up, accept terms, report form). Narrow widths are centred, so nothing hangs
-  against the left edge; text inside stays left-aligned. The shell owns the space above (s-6, s-7 from 64em) and below (s-8 / s-9);
-  page CSS does not add its own bottom padding.
-- Header block: `.page-head` = optional mono eyebrow, h1, one lede, optional `.page-head__actions` (right of the text from 48em),
-  closed by a hairline. Sheet pages use `.sheet__intro` in the left column instead.
-- There is no global grid class. Pages that need columns declare them in their own CSS: 12 columns from 64em
-  (project page, landing, `.sheet`), one column on phones.
-- Project page: head across the top, then main (8: cover, about, build log) and proof column (4: marks,
-  uptime, built with, tags, embed). On phones the order is head, cover, marks, about, log, facts, embed.
-- Form pages (`.sheet`): title left (4), framed `.panel` sections right (8) from 64em, both reaching the container edges (the old
-  46rem cap on the panels left an empty strip on the right); one column below.
-- Owner bar on phones: one column, every button full width.
-- Targets >= 44px (`--control-h`); on `pointer: fine` only chips, tag links and the theme switch may be smaller
-  (theme switch is 44px on `pointer: coarse`). Inline links inside sentences are exempt (WCAG 2.5.8).
+- Page shell (`base.css`), used by every page except the landing: `<div class="container shell">`. Widths: default
+  1200px, `.shell--narrow` 46rem (reading pages), `.shell--card` 32rem (sign in, report). Narrow widths are centred;
+  text inside stays left-aligned.
+- Header block: `.page-head` = optional mono eyebrow, h1, one lede, optional `.page-head__actions` (right of the text
+  from 48em), closed by a hairline. Sheet pages use `.sheet__intro` in the left column instead.
+- Pages that need columns declare them in their own CSS: 12 columns from 64em (project page, landing, `.sheet`), one
+  column on phones. Project page: head across, then main (8) and proof column (4); phones: head, cover, marks, about,
+  log, facts, embed. Form pages (`.sheet`): title left (4), framed panels right (8) from 64em.
 
 ## Hallmark
-- Flat chip: check glyph + mono label ("Repo owner", "Domain verified", "Steady"); names stay English in every language
-  except Ukrainian (docs/EDITING.md). "Domain verified" was "Live" until 2026-11-12; the internal id is still `live`.
-  Earned: `--proof-bg` fill, `--proof` text. Not earned: dashed `--line-strong` outline, muted, "Not yet".
-- Sizes: S (lists, label may hide state) · M · L (project page: chip + one fact line, opens a panel).
-- The first mark proves repository ownership (or 10+ commits), never who wrote the code. Internal id stays
-  `authored`; only display text says "Repo owner".
+- Chip (`{% hallmark kind size earned fact %}`): a pill with a check and a mono label ("Repo owner", "Domain verified",
+  "Steady"). Earned: lime fill, ink text. Not earned: dashed `--line-strong` outline, muted, "Not yet". Sizes S (lists),
+  M, L (project page: chip + one fact line). Names stay English in every language except Ukrainian (docs/EDITING.md).
+- The first mark proves repository ownership, never who wrote the code. Internal id `authored`; shown as "Repo owner".
 
-## Components (`components.css`)
-- Buttons (44px, `.btn--lg` 52px, `.btn--icon` 44px square; Inter 500; 10px corners): primary = accent fill (label dark in dark
-  theme) · secondary = surface + `--line-strong` · quiet = text only · danger = danger outline, filled only on the final
-  confirmation. Each variant sets `--btn-bg`, `--btn-fg`, `--btn-edge`; states change only those: hover (darker fill or ink edge),
-  press (scale .98 + hover colour, also on touch), focus (2px ring, offset 3px), disabled (45% opacity, not-allowed), loading
-  (`aria-busy` blocks clicks; `busy.js` adds `data-busy-ring` to the button that submitted a normal form: label transparent, a
-  turning ring in its place, same size; cleared when the page comes back from the Back-button cache; data-export forms opt out
-  with `data-no-busy`).
-- Halo (`.btn--halo`): every "Sign in with GitHub" / "Continue with GitHub" button (header, login page, feed navigation, landing
-  hero and closing action) plus "New project" (header) and "Publish project". An oversized conic gradient (`::before`, 200% of the
-  width) turns behind the button with `transform: rotate` only, clipped by the rounded button; the fill (`::after`) sits 2px
-  inside, so a 2px ring shows. The ring keeps its resting colour (`--halo-base`: `--line-strong`, or `--accent` on a primary
-  button) also on hover; hover (mouse only), keyboard focus and loading run a light over it every 2.4 s. The light is `--text`
-  (dark ink on the light theme, near-white on the dark one) with one spark (`--accent`; `--accent-hover` on a primary button).
-  Polish-3 stage 2: before, hover turned the whole ring ink on the light theme (ink light on an ink ring, invisible) and the
-  primary ring ran paper white on the paper page. `.btn--halo-idle` (the landing hero button only): a faint ring that turns once
-  every 12 s while on screen. Reduced motion: the same ring, standing still, still lit on hover and focus. Forced colours: a plain
-  1px border.
+## Hallmark stamp (`{% hallmark_stamp %}`, `includes/hallmark_stamp.html`)
+The brand's own mark for earned proof, like an assay mark struck on metal: flat, precise, not a toy medal.
+- `{% hallmark_stamp kind "compact" %}`: a pill with the hallmark's own glyph (commit node, ring with a dot, three
+  bars: the shapes of the SVG badges) and the name, for cards and rows.
+- `{% hallmark_stamp kind "full" True earned_at confirmed_at %}`: a 10px-cornered stamp with the glyph in a ring, the
+  name, and mono lines "Earned <date>" and "Last confirmed <date>" (a missing date leaves its line out: Steady is a
+  rolling window and has no single start date).
+- Not earned (`False`, either size): dashed outline, muted ink, "Not yet", never a date.
+- Earned stamps are lime with ink and an engraved inner rim (1px, 3px inside, concentric corners) in both themes.
+- Struck once when it first comes into view: drops in slightly rotated and scaled, presses (0.96) and settles, 460ms,
+  60ms apart in a row (`motion.css` "Удар штампа", `motion.js`). Without JS, with reduced motion or if the script
+  fails, the stamp is simply there.
+- Data (dates) is passed in by the page; parts 4 (Proof wall) and 5 (project page) connect it. Shown on /styleguide/.
 
-  Measured (every colour on the ring, blends between stops at 10% steps, against page and surface):
+## Components (`components.css`; every one is on /styleguide/ in both themes)
+- Buttons: `.btn--primary` (lime, ink label, ink edge) · `.btn--secondary` (surface, 3:1 edge) · `.btn--ghost`
+  (= `.btn--quiet`, text only) · `.btn--danger` (outline; `.btn--danger-solid` only for the final confirmation). Sizes
+  `.btn--sm` 36px (44px on touch), default 44px, `.btn--lg` 52px; `.btn--icon` square. States change only `--btn-bg`,
+  `--btn-fg`, `--btn-edge`: hover, press (scale .98 + hover colour), focus (2px lime ring with an ink edge, offset 3px),
+  disabled (tint fill, muted label; a button waiting for a reply, `aria-busy`, keeps its look), loading (`aria-busy`;
+  `busy.js` adds `data-busy-ring`: transparent label, a turning ring, same size).
+- Halo (`.btn--halo`): GitHub sign-in buttons, "New project", "Publish project". A conic gradient turns behind the
+  button (transform only) on hover, focus and loading; the fill sits 2px inside. Secondary: the resting ring is the 3:1
+  control-edge colour (`--halo-track`) and the light is ink / near-white. Primary: the ring is the ink edge and the light
+  is teal. Reduced motion: the same ring, standing still. Forced colours: a plain border.
+- Fields: `--field` well, 3:1 edge, 8px corners, >= 16px text; hover and focus firm the edge to `--text`, focus adds the
+  lime ring. Error = danger edge + message with an icon under the field (`aria-invalid`, `aria-describedby`); a failed
+  form gets an error summary that takes focus. Select has its own chevron (`.select-wrap`). Checkbox (6px corners) and
+  radio: 20px controls in a 44px row. Switch (`.switch`, `role="switch"`): a pill track with a knob that moves with
+  transform; on = ink track. `.code-value` + `.btn--copy` for values to paste.
+- Tabs (`.tabs`, `.feed-tabs`, `.community-tabs`, the header nav): plain links with `aria-current`; current = text
+  colour + a 2px rounded bar (`.tab-mark`, slides between pages with a view transition); phones scroll the row sideways
+  with no visible scrollbar. Side navigation (feed, community boards): 10px rows, current = tint fill.
+- Chips and tags (`.chip`): mono pills; current = ink fill. Status pill (`.status-chip`): sentence case, a teal dot with
+  a soft ring (`--quiet`: grey dot), not mono caps, never proof lime: it is the person's own statement.
+- Avatars (`{% avatar %}`, `{% user_avatar %}`): round; sizes xs 24 · s 32 · m 48 · l 96 · xl 128 (classes
+  `avatar--24` ... `avatar--128`); the profile card shows 96 on phones, 128 from 48em.
+- Badges after a name (official, moderator): one component, a glyph button with a mono tooltip (6px corners) that opens
+  the shared popover (14px corners; a bottom sheet with rounded top on phones).
+- Card (`.card`), record (`.record`: frame + mono header row), plate, panel (`.panel`, `--danger`), empty state
+  (`.empty`: dashed 14px frame, three unstruck marks, one action; `.empty--plain` without the frame), toast (raised,
+  14px, shadow; error = 3px danger edge on the left), dropdown menus (`.user-menu__panel`, `.mod-menu__panel`,
+  `.site-search__panel`: raised, 14px, 4px inside, 10px items), proof note (8px; lime in light, a card with a lime edge
+  in dark).
+- Uptime bars: 3px rounded tops; state is never colour alone (up = solid teal, partial = striped, down = ink at the
+  minimum, no checks = hollow).
 
-  | Theme / button | vs paper (min) | vs surface (min) | light vs resting ring |
-  |---|---|---|---|
-  | light, secondary (`#868A80` ring, `#20251F` light, `#BD4B27` spark) | 3.17:1 | 3.49:1 | 4.43:1 |
-  | light, primary (`#BD4B27` ring, `#20251F` light, `#A13D1C` spark) | 4.50:1 | 4.96:1 | 3.12:1 |
-  | dark, secondary (`#76817A` ring, `#ECEAE1` light, `#EE7A3B` spark) | 4.45:1 | 3.89:1 | 3.36:1 |
-  | dark, primary (`#EE7A3B` ring, `#ECEAE1` light, `#FA9A63` spark) | 6.41:1 | 5.60:1 | 2.33:1 (plus a hue change) |
+## Header (`includes/site_header.html`, `site_nav.html`, `components.css` "Шапка")
+- Phones: logo and the menu button in a 56px row (64px from 48em). The only space above the logo is the safe-area inset
+  (status bar under `viewport-fit=cover`); sticky tabs below use the inset as `top`, not as padding (that padding was
+  what doubled the gap on phones with a notch).
+- The menu (a `<details>`, works without JS) opens a floating 14px card under the header, never past the screen (it
+  scrolls inside): search, navigation (current page: tint fill + lime dot), "<n> verified projects" when shown, the main
+  action, the account links in two columns, then language and theme (`includes/prefs.html`). `menu.js`: Escape, a tap
+  outside, choosing a link and coming back with the Back button close it; while it is open Tab cycles inside it.
+- 48-80em: the main action ("New project" / "Sign in with GitHub") stays beside the menu button.
+- From 80em one balanced line: logo · For You, Discover, News, Community (only when the community is on) · the count
+  (right) · search · main action · account. Not sticky on purpose: the feed and community tabs stick on phones, and two
+  sticky bars would take a sixth of a small screen.
+- "<n> verified projects" (`.site-count`, `pages/stats.py`): published projects of visible owners with at least one
+  earned hallmark, cached 5 minutes, shown only from `PUBLIC_VERIFIED_COUNT_MIN` (default 9). A static lime dot (no
+  pulse), the number counts up once. The old "<n> people joined" is gone.
 
-- Button shapes (checked in stage 2): every `.btn` is 44px (`.btn--lg` 52px, `.btn--icon` a 44px square), radius
-  `--radius-btn`, icons 20px with an 8px gap, centred on the label. The file input's "Browse" button now has the same radius.
-  The halo ring is 2px where other edges are 1px: on purpose, it marks the main action.
-- Fields: surface, `--line-strong` border, >= 16px text, error = danger border + message with icon,
-  `aria-invalid` + `aria-describedby`. Checkbox and radio: 20px control inside a 44px row. `.code-value` +
-  `.btn--copy`: a literal value to paste.
-- `.record` (frame + mono header row) is the base of the proof column, build log, embed panel, filters and
-  the landing specimen. `.panel` is a framed form section (`--danger` = destructive). `.page-head`: h1 + lede.
-- Lists: `.plate-row` (cover, name in Manrope, by-line, tagline, marks) · `.card` (landing) · `.chip` (tags).
-- Header: not sticky, hairline under, menu is `<details>`. The open bar (links, count, "Find people", actions) starts at
-  80em; 48-80em shows the main action (`.site-header__quick`: "New project" / "Sign in with GitHub") beside the menu button;
-  phones show the menu button only. No tagline in the header (Polish-3 3b: it is in the landing hero and the footer).
-  "<n> people joined" (`.site-count`, `pages/stats.py`): a quiet fact (mono number, muted words, `title` "Registered
-  accounts"), in the bar from 80em, inside the menu below. Registered accounts, not people online: no live dot, no pulse.
-- One accent per content area: the header's "New project" is global; inside a page only its own main action is
-  `btn--primary` (side menus of the feed and the community use `btn--secondary`).
-- Like counts hide a zero (the button says "Like"; the owner sees no "0 likes"): a zero reads as "nobody cares" to a new
-  builder. Follower stats on profiles always show their number.
-- Landing "Out in the world": with fewer than three real projects a dashed invite card ("Your project here") follows them.
-- Keyboard: "/" focuses the search on Discover, elsewhere it opens "Find people" in the header (`menu.js`).
-- Footer (`site_footer.html`): one 12-column grid. Brand block (logo, `SITE_DOMAIN`, tagline) and three link columns (Product,
-  Company, Legal; mono headings) take 3 each from 64em; brand across + three columns of 4 from 48em; brand + two columns on phones.
-  Bottom bar: copyright in sentence case from `LEGAL_OWNER_NAME` (left), language and theme (right, full width on phones). All three
-  controls share `--footer-control-h` (44px, 52px on touch), `--radius-btn` and a `--line-strong` edge. The language select sends the
-  form on change (`language.js`); without JS its "Change" button stays, joined to the select.
-- Toast: surface + border, `role=status`, bottom. Empty state: dashed frame, three unstruck marks, one action.
-- Error pages (`404.html`, `403.html` inside the site; `500.html`, `400.html`, `403_csrf.html` standalone, no DB or
-  context processors; views in `config/errors.py`): big mono status code, headline, one sentence, one mark that fails to
-  stamp, primary action (front page, or feed when signed in) + "Go back", "Reference: <request id>" on 500/403/CSRF.
-  Previews at `/_dev/errors/<code>/` (DEBUG only). A quiet "Report a problem" opens `/support/?category=bug&ref=<request id>`.
-- Support (`support/form.html`, `support/sent.html`, `pages/support.css`): a `.sheet` (intro + "What happens next" record on
-  the left; "What to write" panel and the form on the right). The sent page is a small record that gets a "Received" stamp in
-  ink (never green: it is not proof).
-- Tabs: plain links with `aria-current`; active = text color + 2px bar.
-- Profile (`accounts/profile.html`, `profile.css`): one framed card (`.profile-card`): optional 3:1 cover, 128px round avatar
-  (overlaps the cover), name + marks, mono handle, headline, a flat `.status-chip` (neutral outline, never proof green or the
-  action colour: it is the person's own statement), location and join date, links with own inline icons (`globe`, `github`, `x`,
-  `linkedin`, `telegram`, `link`), actions. Then stats, pinned projects, tabs (`?tab=projects|log|about`, plain links with
-  `aria-current`). Avatars are always local files (`{% user_avatar user size %}`), initials when there is none.
-- Settings (`settings.html`): one multipart form in grouped `.panel` sections (picture and cover, about you, links, pinned
-  projects, language); the left column holds a live preview card (`profile-preview.js`, copies text only; a chosen image is read
-  in the browser as a data: URL, so the CSP is unchanged).
-- Feed (`social/feed.html`, `feed.css`): a 12-line grid is not used; the page declares its columns: 1 on phones (tabs `position:
-  sticky`, filters folded in a `<details>`), `1fr 17rem` from 48em, `1fr 37.5rem 1fr` from 72em (navigation, 640px feed, panel;
-  equal sides: navigation and panel are both 16rem and sit on the outer edges). `.feed-card`: frame + hairline, no shadow; cover 16:10 from the thumbnail, head (avatar, name + marks, handle,
-  time, follow), name in Manrope, tagline, marks, the latest update with a 2px rule (3 lines max), actions. `.empty--plain` is an
-  empty state without the dashed frame. News cards (`.news-card`) share the same frame.
-- Badges after a name (`{% user_marks person [size] %}`, `.user-mark`, one component for every kind): a glyph button about the
-  name's x-height (`s` 0.8em in dense lists, `m` 0.85em, `l` 0.7em next to a big heading; min 14px; the hit area grows invisibly).
-  Official = filled ink diamond with the logo's slash cut; moderator = muted ink shield with a bar. No colour of their own (not
-  proof, not an action). Hover/focus: a mono tooltip with the label. Click/tap: one shared panel per page (`badge_popover.html`,
-  `badges.js`): title, one sentence, "Affiliated with <SITE_NAME>" with the logo mark (official), "<Kind> since <date>" from the
-  real `UserBadge.granted_at`, "How badges work" (`/how-proof-works/#badges`). A popover under the badge from 48em, a bottom sheet
-  below. Escape, the close button and an outside click close it; focus returns to the badge. Lists prefetch `owner__badges`.
-
-### Find people (stage 7)
-Header from 80em: a search icon (`.site-search`, a `<details>`) opens a small form; below 80em the menu panel starts
-with a plain search field. Both go to Discover → People (`/explore/?tab=people`). Result rows (`.person-row`): avatar 48,
-name + badges, mono `@username`, headline, counts, then the action (Follow / "You" / "Sign in to follow"); on phones the
-action sits under the text.
+## Footer (`includes/site_footer.html`)
+- One 12-column grid: brand block (logo, `SITE_DOMAIN`, tagline) and three link columns (Product, Company, Legal; mono
+  headings): 3 + 3 + 3 + 3 from 64em, brand across + 4 + 4 + 4 from 48em, brand across + two columns on phones.
+- Bottom bar: "© <year> Shipmark" (`SITE_NAME`, never a person's name) and the controls. Language and theme share one
+  row on every width; under 30em the theme options show icons only (their names stay for screen readers). Both share
+  `--pref-h` (44px, 52px on touch), 10px corners and a 3:1 edge. The language select sends the form on change
+  (`language.js`); without JS its "Change" button stays, joined to the select.
 
 ## Motion (`motion.css`, `motion.js`)
+- Part 2 additions: the stamp strike (above) and the card hover layer (Geometry). Colour is never animated (the
+  palette test allows only transform, opacity and clip-path in keyframes and transitions).
 - Animations use transform and opacity only. Exception, on purpose: hover/focus colour and border-colour fades
   (120-200 ms, paint only, no layout). Nothing animates width, height, margin, top/left or font size.
 - Loops run only while their block is on screen (`.is-inview`, IntersectionObserver) and stop in a hidden tab
@@ -307,5 +274,7 @@ white/proof 7.96, line/plate 3.49 (border).
   (`og-default.png`) has the headline and the three marks baked in, with "Repo owner" as the first mark.
 
 ## Admin
-django-unfold, colors from the same palette (`UNFOLD["COLORS"]`: primary = terracotta, base = warm green-black),
-radius 0, light/dark logo from `branding.py`. Nothing else is overridden.
+django-unfold with the site's palette in both themes (`UNFOLD["COLORS"]` in `config/settings/base.py`: one scale from
+paper to graphite; `static/css/admin-palette.css`: page paper, white / graphite cards, field wells, soft hairlines,
+3:1 field edges, lime with ink for primary actions and the current sidebar item, 14px cards and 8px for the rest
+(`BORDER_RADIUS`)). Logo and name from `branding.py`. Nothing in the admin's behaviour is changed.

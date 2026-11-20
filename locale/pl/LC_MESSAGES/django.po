@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shipmark\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-14 07:53+0000\n"
+"POT-Creation-Date: 2026-11-20 17:05+0000\n"
 "PO-Revision-Date: 2026-11-10 21:30+0000\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -15,124 +15,40 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 "
 "|| n%100>=20) ? 1 : 2);\n"
 
-#: accounts/adapters.py:53 pages/test_languages.py:201
+#: accounts/adapters.py:61 pages/test_languages.py:219
 #, python-format
 msgid "Signed in as %(name)s."
 msgstr "Zalogowano jako %(name)s."
 
-#: accounts/adapters.py:55 accounts/views.py:58 pages/test_languages.py:220
+#: accounts/adapters.py:63 accounts/views.py:63 pages/test_languages.py:238
 msgid "You are signed out."
 msgstr "Wylogowano."
 
-#: accounts/admin.py:40 accounts/models.py:101
+#: accounts/admin.py:52 accounts/models.py:113
 msgid "badge"
 msgstr "odznaka"
 
-#: accounts/admin.py:41
+#: accounts/admin.py:53
 msgid "Badges (only superusers can change these)"
 msgstr "Odznaki (zmieniać je mogą tylko superużytkownicy)"
 
-#: accounts/admin.py:108 moderation/admin.py:35
-#: templates/moderation/mod/act.html:11 templates/moderation/mod/queue.html:32
-#: templates/moderation/mod/queue.html:51
-msgid "Profile"
-msgstr "Profil"
-
-#: accounts/admin.py:109
-msgid "Pictures"
-msgstr "Obrazy"
-
-#: accounts/admin.py:110 config/settings/base.py:365
-#: templates/includes/site_nav.html:23 templates/includes/site_nav.html:37
-#: templates/moderation/banned.html:10 templates/moderation/mod/queue.html:3
-#: templates/moderation/mod/queue.html:10
-#: templates/moderation/mod/report.html:3
-msgid "Moderation"
-msgstr "Moderacja"
-
-#: accounts/admin.py:111
-msgid "Permissions"
-msgstr "Uprawnienia"
-
-#: accounts/admin.py:112
-msgid "Terms and dates"
-msgstr "Regulamin i daty"
-
-#: accounts/admin.py:129 moderation/dashboard.py:47
-msgid "Published projects"
-msgstr "Opublikowane projekty"
-
-#: accounts/admin.py:158
-msgid "Suspend selected users"
-msgstr "Zawieś wybranych użytkowników"
-
-#: accounts/admin.py:163
-#, python-format
-msgid "Skipped %(name)s: staff cannot suspend themselves or a superuser."
-msgstr ""
-"Pominięto %(name)s: administrator nie może zawiesić siebie ani "
-"superużytkownika."
-
-#: accounts/admin.py:166
-#, python-format
-msgid "Suspended %(count)s user. Their projects are hidden everywhere."
-msgid_plural "Suspended %(count)s users. Their projects are hidden everywhere."
-msgstr[0] "Zawieszono %(count)s użytkownika. Jego projekty są wszędzie ukryte."
-msgstr[1] "Zawieszono %(count)s użytkowników. Ich projekty są wszędzie ukryte."
-msgstr[2] "Zawieszono %(count)s użytkowników. Ich projekty są wszędzie ukryte."
-
-#: accounts/admin.py:170
-msgid "Unsuspend selected users"
-msgstr "Odwieś wybranych użytkowników"
-
-#: accounts/admin.py:173
-#, python-format
-msgid "Unsuspended %(count)s user."
-msgid_plural "Unsuspended %(count)s users."
-msgstr[0] "Przywrócono %(count)s użytkownika."
-msgstr[1] "Przywrócono %(count)s użytkowników."
-msgstr[2] "Przywrócono %(count)s użytkowników."
-
-#: accounts/avatars.py:37
-msgid "No GitHub picture is available for this account."
-msgstr "Dla tego konta nie ma obrazu z GitHub."
-
-#: accounts/avatars.py:42 accounts/avatars.py:44
-msgid "Could not download your GitHub picture right now. Try again later."
-msgstr "Nie udało się teraz pobrać Twojego obrazu z GitHub. Spróbuj później."
-
-#: accounts/forms.py:55
-msgid "You need to accept the Terms to create an account."
-msgstr "Aby założyć konto, musisz zaakceptować Regulamin."
-
-#
-#: accounts/forms.py:62
-msgid ""
-"Your profile will be at /u/username/. Use small letters, numbers, - and _."
-msgstr ""
-"Twój profil będzie pod adresem /u/username/. Małe litery, cyfry, - i _."
-
-#: accounts/forms.py:88
+#: accounts/admin.py:108 accounts/forms.py:98
 msgid "Upload a picture"
 msgstr "Prześlij obraz"
 
-#: accounts/forms.py:90
+#: accounts/admin.py:110 accounts/forms.py:100
 msgid "PNG, JPEG or WebP, up to 5 MB. It is cropped to a square."
 msgstr "PNG, JPEG lub WebP, do 5 MB. Zostanie przycięty do kwadratu."
 
-#: accounts/forms.py:92
-msgid "Use my GitHub picture instead"
-msgstr "Użyj zamiast tego mojego obrazu z GitHub"
+#: accounts/admin.py:112
+msgid "Remove the avatar (show initials)"
+msgstr "Usuń awatar (pokazuj inicjały)"
 
-#: accounts/forms.py:93
-msgid "Remove my picture (show initials)"
-msgstr "Usuń mój obraz (pokazuj inicjały)"
-
-#: accounts/forms.py:95
+#: accounts/admin.py:114 accounts/forms.py:105
 msgid "Cover image"
 msgstr "Obraz w tle profilu"
 
-#: accounts/forms.py:97
+#: accounts/admin.py:116 accounts/forms.py:107
 msgid ""
 "Optional. PNG, JPEG or WebP, up to 5 MB. It is cropped to a wide banner "
 "(3:1)."
@@ -140,64 +56,152 @@ msgstr ""
 "Opcjonalnie. PNG, JPEG lub WebP, do 5 MB. Zostanie przycięty do szerokiego "
 "banera (3:1)."
 
-#: accounts/forms.py:99
+#: accounts/admin.py:118 accounts/forms.py:109
 msgid "Remove the cover image"
 msgstr "Usuń obraz w tle"
 
-#: accounts/forms.py:101 templates/accounts/profile.html:150
+#: accounts/admin.py:159 moderation/admin.py:37
+#: templates/moderation/mod/act.html:11 templates/moderation/mod/queue.html:32
+#: templates/moderation/mod/queue.html:51
+msgid "Profile"
+msgstr "Profil"
+
+#: accounts/admin.py:160 community/admin_testdata.py:221
+msgid "Pictures"
+msgstr "Obrazy"
+
+#: accounts/admin.py:161 community/test_testdata.py:401
+#: config/settings/base.py:399 templates/includes/site_nav.html:23
+#: templates/includes/site_nav.html:37 templates/moderation/banned.html:10
+#: templates/moderation/mod/queue.html:3 templates/moderation/mod/queue.html:10
+#: templates/moderation/mod/report.html:3
+msgid "Moderation"
+msgstr "Moderacja"
+
+#: accounts/admin.py:162
+msgid "Permissions"
+msgstr "Uprawnienia"
+
+#: accounts/admin.py:163
+msgid "Terms and dates"
+msgstr "Regulamin i daty"
+
+#: accounts/admin.py:225 moderation/dashboard.py:53
+msgid "Published projects"
+msgstr "Opublikowane projekty"
+
+#: accounts/admin.py:283
+msgid "Suspend selected users"
+msgstr "Zawieś wybranych użytkowników"
+
+#: accounts/admin.py:289
+#, python-format
+msgid "Skipped %(name)s: staff cannot suspend themselves or a superuser."
+msgstr ""
+"Pominięto %(name)s: administrator nie może zawiesić siebie ani "
+"superużytkownika."
+
+#: accounts/admin.py:292
+#, python-format
+msgid "Suspended %(count)s user. Their projects are hidden everywhere."
+msgid_plural "Suspended %(count)s users. Their projects are hidden everywhere."
+msgstr[0] "Zawieszono %(count)s użytkownika. Jego projekty są wszędzie ukryte."
+msgstr[1] "Zawieszono %(count)s użytkowników. Ich projekty są wszędzie ukryte."
+msgstr[2] "Zawieszono %(count)s użytkowników. Ich projekty są wszędzie ukryte."
+
+#: accounts/admin.py:296
+msgid "Unsuspend selected users"
+msgstr "Odwieś wybranych użytkowników"
+
+#: accounts/admin.py:300
+#, python-format
+msgid "Unsuspended %(count)s user."
+msgid_plural "Unsuspended %(count)s users."
+msgstr[0] "Przywrócono %(count)s użytkownika."
+msgstr[1] "Przywrócono %(count)s użytkowników."
+msgstr[2] "Przywrócono %(count)s użytkowników."
+
+#: accounts/avatars.py:43
+msgid "No GitHub picture is available for this account."
+msgstr "Dla tego konta nie ma obrazu z GitHub."
+
+#: accounts/avatars.py:48 accounts/avatars.py:50
+msgid "Could not download your GitHub picture right now. Try again later."
+msgstr "Nie udało się teraz pobrać Twojego obrazu z GitHub. Spróbuj później."
+
+#: accounts/forms.py:61
+msgid "You need to accept the Terms to create an account."
+msgstr "Aby założyć konto, musisz zaakceptować Regulamin."
+
+#
+#: accounts/forms.py:68
+msgid ""
+"Your profile will be at /u/username/. Use small letters, numbers, - and _."
+msgstr ""
+"Twój profil będzie pod adresem /u/username/. Małe litery, cyfry, - i _."
+
+#: accounts/forms.py:102
+msgid "Use my GitHub picture instead"
+msgstr "Użyj zamiast tego mojego obrazu z GitHub"
+
+#: accounts/forms.py:103
+msgid "Remove my picture (show initials)"
+msgstr "Usuń mój obraz (pokazuj inicjały)"
+
+#: accounts/forms.py:111 templates/accounts/profile.html:152
 msgid "Skills"
 msgstr "Umiejętności"
 
-#: accounts/forms.py:102
+#: accounts/forms.py:112
 msgid "Up to 10, separated by commas. For example: python, django, design."
 msgstr "Do 10, oddzielone przecinkami. Na przykład: python, django, design."
 
-#: accounts/forms.py:106
+#: accounts/forms.py:116
 msgid "Pinned projects"
 msgstr "Przypięte projekty"
 
-#: accounts/forms.py:107
+#: accounts/forms.py:117
 msgid "Up to 3 of your published projects, shown first on your profile."
 msgstr ""
 "Do 3 Twoich opublikowanych projektów, wyświetlanych na początku profilu."
 
 #
-#: accounts/forms.py:110
+#: accounts/forms.py:120
 msgid "Site language"
 msgstr "Język strony"
 
-#: accounts/forms.py:112
+#: accounts/forms.py:122
 msgid "Automatic (browser language)"
 msgstr "Automatycznie (język przeglądarki)"
 
 #
-#: accounts/forms.py:120
+#: accounts/forms.py:130
 msgid "Your name"
 msgstr "Twoje imię"
 
-#: accounts/forms.py:120 templates/moderation/mod/report.html:36
+#: accounts/forms.py:130 templates/moderation/mod/report.html:36
 msgid "Headline"
 msgstr "Krótki opis"
 
-#: accounts/forms.py:120
+#: accounts/forms.py:130
 msgid "Location"
 msgstr "Lokalizacja"
 
-#: accounts/forms.py:120
+#: accounts/forms.py:130
 msgid "Status"
 msgstr "Status"
 
-#: accounts/forms.py:121 templates/accounts/profile.html:69
-#: templates/accounts/profile.html:139 templates/moderation/mod/report.html:37
+#: accounts/forms.py:131 templates/accounts/profile.html:71
+#: templates/accounts/profile.html:141 templates/moderation/mod/report.html:37
 msgctxt "profile"
 msgid "About"
 msgstr "O mnie"
 
-#: accounts/forms.py:124
+#: accounts/forms.py:134
 msgid "Shown instead of your username. Optional."
 msgstr "Wyświetlane zamiast nazwy użytkownika. Opcjonalnie."
 
-#: accounts/forms.py:125
+#: accounts/forms.py:135
 msgid ""
 "One line under your name, up to 80 characters. For example: Building small "
 "tools with AI."
@@ -205,15 +209,15 @@ msgstr ""
 "Jedna linijka pod imieniem, do 80 znaków. Na przykład: Tworzę małe narzędzia "
 "z AI."
 
-#: accounts/forms.py:126
+#: accounts/forms.py:136
 msgid "City or country. Optional."
 msgstr "Miasto lub kraj. Opcjonalnie."
 
-#: accounts/forms.py:127
+#: accounts/forms.py:137
 msgid "A small label on your profile. Optional."
 msgstr "Mała etykieta w profilu. Opcjonalnie."
 
-#: accounts/forms.py:128
+#: accounts/forms.py:138
 msgid ""
 "Markdown works: links, lists, bold and code. Up to 1000 characters. HTML and "
 "images are not allowed."
@@ -221,51 +225,51 @@ msgstr ""
 "Działa Markdown: linki, listy, pogrubienie i kod. Do 1000 znaków. HTML i "
 "obrazy nie są dozwolone."
 
-#: accounts/forms.py:139
+#: accounts/forms.py:149
 msgid "No status"
 msgstr "Brak statusu"
 
-#: accounts/forms.py:157 templates/accounts/settings.html:61
+#: accounts/forms.py:169 templates/accounts/settings.html:63
 msgid "Kind"
 msgstr "Rodzaj"
 
-#: accounts/forms.py:161 templates/accounts/settings.html:61
+#: accounts/forms.py:173 templates/accounts/settings.html:63
 msgid "Address"
 msgstr "Adres"
 
-#: accounts/forms.py:195
+#: accounts/forms.py:207
 msgid "Use at most 10 skills."
 msgstr "Podaj najwyżej 10 umiejętności."
 
-#: accounts/forms.py:200
+#: accounts/forms.py:213
 msgid "Pin at most 3 projects."
 msgstr "Przypnij najwyżej 3 projekty."
 
-#: accounts/forms.py:209 accounts/forms.py:229 accounts/views.py:73
-#: community/views.py:35 projects/views.py:39 social/views.py:73
+#: accounts/forms.py:224 accounts/forms.py:245 accounts/views.py:80
+#: community/views.py:37 projects/views.py:40 social/views.py:80
 msgid "Too many changes in a short time. Try again in a few minutes."
 msgstr "Zbyt wiele zmian w krótkim czasie. Spróbuj ponownie za kilka minut."
 
-#: accounts/forms.py:287
+#: accounts/forms.py:306
 msgid "Accept the updated Terms to keep using your account."
 msgstr "Zaakceptuj zaktualizowany Regulamin, aby dalej korzystać z konta."
 
-#: accounts/forms.py:299
+#: accounts/forms.py:320
 msgid "Type your username to confirm"
 msgstr "Wpisz swoją nazwę użytkownika, aby potwierdzić"
 
-#: accounts/forms.py:310
+#: accounts/forms.py:332
 msgid "This is not your username. Type it exactly as shown."
 msgstr ""
 "To nie jest Twoja nazwa użytkownika. Wpisz ją dokładnie tak, jak jest "
 "pokazana."
 
-#: accounts/links.py:43
+#: accounts/links.py:47
 msgid "Enter a public web address that starts with http:// or https://."
 msgstr ""
 "Podaj publiczny adres internetowy zaczynający się od http:// lub https://."
 
-#: accounts/links.py:47
+#: accounts/links.py:51
 #, python-format
 msgid ""
 "This does not look like a %(kind)s address. Use the kind “Other” for any "
@@ -273,208 +277,269 @@ msgid ""
 msgstr ""
 "To nie wygląda na adres %(kind)s. Dla innej strony wybierz rodzaj „Inne”."
 
-#: accounts/links.py:51
+#: accounts/links.py:55
 msgid "The address is too long (200 characters at most)."
 msgstr "Adres jest za długi (najwyżej 200 znaków)."
 
-#: accounts/models.py:24
+#: accounts/models.py:28
 msgid "Open to work"
 msgstr "Szukam pracy"
 
-#: accounts/models.py:25
+#: accounts/models.py:29
 msgid "Open to collaborate"
 msgstr "Otwarty na współpracę"
 
-#: accounts/models.py:26
+#: accounts/models.py:30
 msgid "Hiring"
 msgstr "Rekrutuję"
 
-#: accounts/models.py:27
+#: accounts/models.py:31
 msgid "Building in public"
 msgstr "Buduję publicznie"
 
-#: accounts/models.py:30
+#: accounts/models.py:34
 msgid "Initials"
 msgstr "Inicjały"
 
-#: accounts/models.py:31
+#: accounts/models.py:35
 msgid "Uploaded"
 msgstr "Przesłano"
 
-#: accounts/models.py:32
+#: accounts/models.py:36
 msgid "From GitHub"
 msgstr "Z GitHub"
 
-#: accounts/models.py:39
+#: accounts/models.py:43
 msgid "This username is already taken."
 msgstr "Ta nazwa użytkownika jest już zajęta."
 
-#: accounts/models.py:87
+#: accounts/models.py:99
 msgid "Official"
 msgstr "Oficjalne"
 
-#: accounts/models.py:88 moderation/models.py:78 pages/templatetags/ui.py:88
-#: templates/includes/badge_popover.html:25
+#: accounts/models.py:100 moderation/models.py:85 pages/templatetags/ui.py:97
+#: templates/includes/badge_popover.html:24
 msgid "Moderator"
 msgstr "Moderator"
 
-#: accounts/models.py:102
+#: accounts/models.py:114
 msgid "badges"
 msgstr "odznaki"
 
-#: accounts/models.py:113
+#: accounts/models.py:127
 msgid "Website"
 msgstr "Strona internetowa"
 
-#: accounts/models.py:114
+#: accounts/models.py:128
 msgid "GitHub"
 msgstr "GitHub"
 
-#: accounts/models.py:115
+#: accounts/models.py:129
 msgid "X"
 msgstr "X"
 
-#: accounts/models.py:116
+#: accounts/models.py:130
 msgid "LinkedIn"
 msgstr "LinkedIn"
 
-#: accounts/models.py:117
+#: accounts/models.py:131
 msgid "Telegram"
 msgstr "Telegram"
 
-#: accounts/models.py:118 support/models.py:23 templates/support/form.html:34
+#: accounts/models.py:132 support/models.py:26 templates/support/form.html:35
 msgid "Other"
 msgstr "Inne"
 
-#: accounts/models.py:127
+#: accounts/models.py:141
 msgid "profile link"
 msgstr "link w profilu"
 
-#: accounts/models.py:128
+#: accounts/models.py:142
 msgid "profile links"
 msgstr "linki w profilu"
 
-#: accounts/models.py:144
+#: accounts/models.py:160
 msgid "pinned project"
 msgstr "przypięty projekt"
 
-#: accounts/models.py:145
+#: accounts/models.py:161
 msgid "pinned projects"
 msgstr "przypięte projekty"
 
-#: accounts/usernames.py:35
+#: accounts/usernames.py:39
 #, python-format
 msgid "Use %(min)d to %(max)d characters."
 msgstr "Użyj od %(min)d do %(max)d znaków."
 
 #
-#: accounts/usernames.py:40
+#: accounts/usernames.py:44
 msgid ""
 "Use only small letters, numbers, - and _, and start with a letter or a "
 "number."
 msgstr "Używaj tylko małych liter, cyfr, - i _; zacznij od litery lub cyfry."
 
 #
-#: accounts/usernames.py:44
+#: accounts/usernames.py:48
 msgid "This username is not available. Choose another one."
 msgstr "Ta nazwa użytkownika jest niedostępna. Wybierz inną."
 
-#: accounts/usernames.py:92
+#: accounts/usernames.py:104
 #, python-format
 msgid "This name is reserved for official %(site)s accounts."
 msgstr "Ta nazwa jest zarezerwowana dla oficjalnych kont %(site)s."
 
-#: accounts/views.py:70 moderation/pages.py:26
+#: accounts/views.py:77 moderation/pages.py:30
 msgid "Your account is suspended."
 msgstr "Twoje konto jest zawieszone."
 
-#: accounts/views.py:78
+#: accounts/views.py:85
 msgid "Settings saved."
 msgstr "Ustawienia zapisane."
 
-#: accounts/views.py:96
+#: accounts/views.py:105
 msgid "Thank you. You accepted the updated Terms."
 msgstr "Dziękujemy. Zaktualizowany Regulamin został zaakceptowany."
 
-#: accounts/views.py:107
+#: accounts/views.py:118
 msgid "Too many downloads in a short time. Try again later."
 msgstr "Zbyt wiele pobrań w krótkim czasie. Spróbuj ponownie później."
 
-#: accounts/views.py:130
+#: accounts/views.py:143
 msgid "Too many attempts. Try again later."
 msgstr "Zbyt wiele prób. Spróbuj ponownie później."
 
-#: accounts/views.py:134
+#: accounts/views.py:147
 msgid "Your account and everything in it were deleted."
 msgstr "Twoje konto i wszystko, co na nim było, zostało usunięte."
 
-#: community/admin.py:49
+#: community/admin.py:55
 msgid "Restore selected threads (superusers)"
 msgstr "Przywróć wybrane wątki (tylko superuser)"
 
-#: community/admin.py:52 community/admin.py:66
+#: community/admin.py:58 community/admin.py:73
 #, python-format
 msgid "Restored: %(count)s."
 msgstr "Przywrócono: %(count)s."
 
-#: community/admin.py:63
+#: community/admin.py:70
 msgid "Restore selected replies (superusers)"
 msgstr "Przywróć wybrane odpowiedzi (tylko superuser)"
 
-#: community/apps.py:8 config/settings/base.py:378 pages/templatetags/ui.py:365
-#: pages/templatetags/ui.py:370 templates/community/home.html:4
-#: templates/community/home.html:5 templates/community/home.html:11
-#: templates/community/home.html:12 templates/community/notifications.html:10
-#: templates/community/thread.html:4 templates/community/thread.html:10
-#: templates/community/thread_form.html:10
+#: community/admin_testdata.py:172 templates/accounts/settings.html:106
+#: templates/pages/_people.html:10
+msgid "Username"
+msgstr "Nazwa użytkownika"
+
+#: community/admin_testdata.py:173
+msgid ""
+"The profile will be at /u/username/. Use small letters, numbers, - and _."
+msgstr "Profil będzie pod adresem /u/username/. Małe litery, cyfry, - i _."
+
+#: community/admin_testdata.py:222
+msgid "Skills and links"
+msgstr "Umiejętności i linki"
+
+#: community/admin_testdata.py:229
+msgid "Public profile"
+msgstr "Profil publiczny"
+
+#: community/admin_testdata.py:264 community/admin_testdata.py:350
+msgid "Author (test account)"
+msgstr "Autor (konto testowe)"
+
+#: community/admin_testdata.py:265 community/forms.py:94
+#: templates/community/thread.html:103
+msgid "Board"
+msgstr "Dział"
+
+#: community/admin_testdata.py:266 community/forms.py:97 community/forms.py:120
+msgid "Title"
+msgstr "Tytuł"
+
+#: community/admin_testdata.py:299 community/admin_testdata.py:394
+msgid "Too many images."
+msgstr "Za dużo obrazów."
+
+#: community/admin_testdata.py:307 community/admin_testdata.py:401
+#: community/admin_testdata.py:403 community/forms.py:110
+#: community/forms.py:134 community/forms.py:150 community/forms.py:167
+msgid "Write something or add an image."
+msgstr "Napisz coś albo dodaj obraz."
+
+#: community/admin_testdata.py:351
+msgid "Thread (test thread)"
+msgstr "Wątek (wątek testowy)"
+
+#: community/admin_testdata.py:353
+msgid "Answer to (test reply, optional)"
+msgstr "Odpowiedź na (odpowiedź testową, opcjonalnie)"
+
+#: community/admin_testdata.py:354
+msgid ""
+"Leave empty to answer the thread. Replies nest up to three levels; deeper "
+"answers attach one level up."
+msgstr ""
+"Zostaw puste, aby odpowiedzieć w wątku. Odpowiedzi zagnieżdżają się do "
+"trzech poziomów; głębsze trafiają poziom wyżej."
+
+#: community/admin_testdata.py:406
+msgid "Choose a reply from the same thread."
+msgstr "Wybierz odpowiedź z tego samego wątku."
+
+#: community/apps.py:10 config/settings/base.py:412
+#: pages/templatetags/ui.py:477 pages/templatetags/ui.py:482
+#: templates/community/home.html:4 templates/community/home.html:5
+#: templates/community/home.html:12 templates/community/home.html:13
+#: templates/community/notifications.html:10 templates/community/thread.html:4
+#: templates/community/thread.html:11 templates/community/thread_form.html:10
 msgid "Community"
 msgstr "Społeczność"
 
-#: community/boards.py:10
+#: community/boards.py:12
 msgid "Help and questions"
 msgstr "Pomoc i pytania"
 
-#: community/boards.py:10
+#: community/boards.py:12
 msgid "Stuck on something? Ask here."
 msgstr "Utknąłeś? Zapytaj tutaj."
 
-#: community/boards.py:11
+#: community/boards.py:13
 msgid "Show your project"
 msgstr "Pokaż swój projekt"
 
-#: community/boards.py:11
+#: community/boards.py:13
 msgid "Share what you shipped and how it went."
 msgstr "Pokaż, co wypuściłeś i jak poszło."
 
-#: community/boards.py:12
+#: community/boards.py:14
 msgid "Looking for collaborators"
 msgstr "Szukam współpracowników"
 
-#: community/boards.py:12
+#: community/boards.py:14
 msgid "Find people to build with."
 msgstr "Znajdź ludzi do wspólnej pracy."
 
-#: community/boards.py:13
+#: community/boards.py:15
 msgid "Feedback and ideas"
 msgstr "Opinie i pomysły"
 
-#: community/boards.py:13
+#: community/boards.py:15
 msgid "Ask for honest feedback or suggest an idea."
 msgstr "Poproś o szczerą opinię albo zaproponuj pomysł."
 
-#: community/boards.py:14
+#: community/boards.py:16
 msgid "Off-topic"
 msgstr "Hyde Park"
 
-#: community/boards.py:14
+#: community/boards.py:16
 msgid "Everything else."
 msgstr "Wszystko inne."
 
-#: community/forms.py:39
+#: community/forms.py:44
 msgid "New accounts can add images 24 hours after signing up."
 msgstr "Nowe konta mogą dodawać obrazy 24 godziny po rejestracji."
 
-#: community/forms.py:42
+#: community/forms.py:47
 #, python-format
 msgid "You can add at most %(max)d image."
 msgid_plural "You can add at most %(max)d images."
@@ -482,30 +547,34 @@ msgstr[0] "Możesz dodać najwyżej %(max)d obraz."
 msgstr[1] "Możesz dodać najwyżej %(max)d obrazy."
 msgstr[2] "Możesz dodać najwyżej %(max)d obrazów."
 
-#: community/forms.py:47
+#: community/forms.py:52
 msgid "Too many images in one hour. Try again later."
 msgstr "Zbyt wiele obrazów w ciągu godziny. Spróbuj ponownie później."
 
-#: community/forms.py:63
+#: community/forms.py:68
 msgid "New accounts can put one link in a post during the first 24 hours."
 msgstr ""
 "Przez pierwsze 24 godziny nowe konta mogą dodać do wpisu tylko jeden link."
 
-#: community/forms.py:68 projects/admin.py:109 support/models.py:65
+#: community/forms.py:74 projects/admin.py:121 support/models.py:71
 msgid "Text"
 msgstr "Tekst"
 
-#: community/forms.py:70
+#: community/forms.py:75
+msgid "Write a message..."
+msgstr "Napisz wiadomość..."
+
+#: community/forms.py:76
 msgid "Markdown works. Links, lists, bold and code are allowed; HTML is not."
 msgstr ""
 "Działa Markdown. Linki, listy, pogrubienie i kod są dozwolone; HTML nie."
 
-#: community/forms.py:76 config/settings/base.py:383
+#: community/forms.py:83 config/settings/base.py:417
 #: templates/community/notifications.html:23
 msgid "Images"
 msgstr "Obrazy"
 
-#: community/forms.py:78
+#: community/forms.py:85
 #, python-format
 msgid "Up to %(max)d image, PNG, JPEG or WebP, 5 MB each."
 msgid_plural "Up to %(max)d images, PNG, JPEG or WebP, 5 MB each."
@@ -513,54 +582,66 @@ msgstr[0] "Do %(max)d obrazu, PNG, JPEG lub WebP, po 5 MB."
 msgstr[1] "Do %(max)d obrazów, PNG, JPEG lub WebP, po 5 MB."
 msgstr[2] "Do %(max)d obrazów, PNG, JPEG lub WebP, po 5 MB."
 
-#: community/forms.py:86 templates/community/thread.html:102
-msgid "Board"
-msgstr "Dział"
-
-#: community/forms.py:86
+#: community/forms.py:94
 msgid "Choose a board"
 msgstr "Wybierz dział"
 
-#: community/forms.py:87 community/forms.py:88
+#: community/forms.py:95 community/forms.py:96 community/testdata_tools.py:207
 msgid "Choose a board."
 msgstr "Wybierz dział."
 
-#: community/forms.py:89 community/forms.py:109
-msgid "Title"
-msgstr "Tytuł"
-
-#: community/forms.py:101 community/forms.py:122
-msgid "Write something or add an image."
-msgstr "Napisz coś albo dodaj obraz."
-
-#: community/models.py:35
+#: community/models.py:75
 msgid "Inactive boards and their threads are hidden."
 msgstr "Nieaktywne działy i ich wątki są ukryte."
 
-#: community/models.py:65 community/models.py:136 news/admin.py:29
-#: projects/models.py:42 templates/projects/detail.html:24
+#: community/models.py:109 community/models.py:181 news/admin.py:32
+#: projects/models.py:47 templates/projects/detail.html:27
 #: templates/projects/form.html:15
 msgid "Published"
 msgstr "Opublikowany"
 
-#: community/models.py:66 templates/community/_thread_card.html:9
-#: templates/community/thread.html:30
+#: community/models.py:110 templates/community/_thread_card.html:9
+#: templates/community/thread.html:31
 msgid "Locked"
 msgstr "Zamknięty"
 
-#: community/models.py:67 community/models.py:137 projects/models.py:44
+#: community/models.py:111 community/models.py:182 projects/models.py:49
 msgid "Removed"
 msgstr "Usunięty"
 
-#: community/models.py:279
+#: community/models.py:337
 msgid "Reply to your thread"
 msgstr "Odpowiedź w Twoim wątku"
 
-#: community/models.py:280
+#: community/models.py:338
 msgid "Reply to your reply"
 msgstr "Odpowiedź na Twoją odpowiedź"
 
-#: community/permissions.py:35
+#: community/models.py:369
+msgid "test user"
+msgstr "użytkownik testowy"
+
+#: community/models.py:370
+msgid "test users"
+msgstr "użytkownicy testowi"
+
+#: community/models.py:377
+msgid "test thread"
+msgstr "wątek testowy"
+
+#: community/models.py:378
+msgid "test threads"
+msgstr "wątki testowe"
+
+#: community/models.py:385
+msgid "test reply"
+msgstr "odpowiedź testowa"
+
+#: community/models.py:386
+msgid "test replies"
+msgstr "odpowiedzi testowe"
+
+#: community/permissions.py:43
 msgid ""
 "Your account is a few minutes old. You can post and vote 10 minutes after "
 "signing up."
@@ -568,215 +649,251 @@ msgstr ""
 "Twoje konto ma dopiero kilka minut. Pisać i głosować możesz 10 minut po "
 "rejestracji."
 
-#: community/stickers.py:35 support/models.py:19 templates/support/form.html:30
-msgid "Bug"
-msgstr "Bug"
+#: community/testdata_tools.py:127
+msgid "Only registered test accounts can be used here."
+msgstr "Tu można używać tylko zarejestrowanych kont testowych."
 
-#: community/views.py:228
-msgid "You started several threads in the last hour. Try again later."
-msgstr "W ostatniej godzinie założyłeś kilka wątków. Spróbuj ponownie później."
+#: community/testdata_tools.py:131
+msgid "This account is protected and cannot be used as a test account."
+msgstr "To konto jest chronione i nie może być kontem testowym."
 
-#: community/views.py:230 community/views.py:343
-msgid "You already posted this."
-msgstr "Już to opublikowałeś."
+#: community/testdata_tools.py:148
+msgid "Only test posts can be changed here."
+msgstr "Tu można zmieniać tylko testowe wpisy."
 
-#: community/views.py:257
-msgid "This thread is locked or removed. It cannot be changed."
-msgstr "Ten wątek jest zamknięty lub usunięty. Nie można go zmienić."
+#: community/testdata_tools.py:151
+msgid "Pinned threads are protected."
+msgstr "Przypięte wątki są chronione."
 
-#: community/views.py:299
-msgid "Thread deleted."
-msgstr "Wątek usunięty."
+#: community/testdata_tools.py:205 community/testdata_tools.py:226
+msgid "This test account cannot write (suspended, muted or banned)."
+msgstr "To konto testowe nie może pisać (zawieszone, wyciszone lub zbanowane)."
 
-#: community/views.py:312
+#: community/testdata_tools.py:228
+msgid "This thread does not accept replies."
+msgstr "Ten wątek nie przyjmuje odpowiedzi."
+
+#: community/testdata_tools.py:233 community/views.py:338
 msgid "The reply you are answering is gone."
 msgstr "Odpowiedź, na którą odpowiadasz, już nie istnieje."
 
-#: community/views.py:333 templates/community/thread.html:19
+#: community/views.py:246
+msgid "You started several threads in the last hour. Try again later."
+msgstr "W ostatniej godzinie założyłeś kilka wątków. Spróbuj ponownie później."
+
+#: community/views.py:248 community/views.py:370
+msgid "You already posted this."
+msgstr "Już to opublikowałeś."
+
+#: community/views.py:278
+msgid "This thread is locked or removed. It cannot be changed."
+msgstr "Ten wątek jest zamknięty lub usunięty. Nie można go zmienić."
+
+#: community/views.py:323
+msgid "Thread deleted."
+msgstr "Wątek usunięty."
+
+#: community/views.py:360 templates/community/thread.html:20
 msgid "This thread is locked. Only moderators can reply."
 msgstr "Ten wątek jest zamknięty. Odpowiadać mogą tylko moderatorzy."
 
-#: community/views.py:341
+#: community/views.py:368
 msgid "You replied many times in the last hour. Try again later."
 msgstr ""
 "W ostatniej godzinie odpowiedziałeś wiele razy. Spróbuj ponownie później."
 
-#: community/views.py:363
+#: community/views.py:392
 msgid "This reply cannot be changed."
 msgstr "Tej odpowiedzi nie można zmienić."
 
-#: community/views.py:392
+#: community/views.py:422
 msgid "Reply deleted."
 msgstr "Odpowiedź usunięta."
 
 #
-#: community/views.py:435
+#: community/views.py:469
 msgid "Something went wrong. Reload the page and try again."
 msgstr "Coś poszło nie tak. Odśwież stronę i spróbuj ponownie."
 
-#: community/views.py:437
+#: community/views.py:471
 msgid "You cannot vote for your own post."
 msgstr "Nie możesz głosować na własny wpis."
 
-#: community/views.py:450 social/views.py:67
+#: community/views.py:485 social/views.py:74
 msgid "Sign in to do this."
 msgstr "Zaloguj się, aby to zrobić."
 
-#: config/branding.py:12
+#: config/branding.py:14
 msgid "Proof, not promises."
 msgstr "Dowody, nie obietnice."
 
-#: config/settings/base.py:302
+#: config/settings/base.py:319
 msgid "Admin"
 msgstr "Administracja"
 
-#: config/settings/base.py:338 config/settings/base.py:340
-#: moderation/dashboard.py:46
+#: config/settings/base.py:372 config/settings/base.py:374
+#: moderation/dashboard.py:52
 msgid "Users"
 msgstr "Użytkownicy"
 
-#: config/settings/base.py:341
+#: config/settings/base.py:375
 msgid "Badges"
 msgstr "Odznaki"
 
-#: config/settings/base.py:345 config/settings/base.py:347
-#: templates/accounts/profile.html:53 templates/accounts/profile.html:67
-#: templates/accounts/profile.html:75 templates/pages/explore.html:26
-#: templates/pages/landing.html:50
+#: config/settings/base.py:379 config/settings/base.py:381
+#: templates/accounts/profile.html:55 templates/accounts/profile.html:69
+#: templates/accounts/profile.html:77 templates/pages/explore.html:26
+#: templates/pages/landing.html:49
 msgid "Projects"
 msgstr "Projekty"
 
-#: config/settings/base.py:348 templates/accounts/profile.html:68
-#: templates/accounts/profile.html:115 templates/pages/landing.html:278
+#: config/settings/base.py:382 templates/accounts/profile.html:70
+#: templates/accounts/profile.html:117 templates/pages/landing.html:269
 #: templates/projects/_build_log.html:4
 msgid "Build log"
 msgstr "Dziennik rozwoju"
 
-#: config/settings/base.py:349 projects/forms.py:47
-#: templates/projects/detail.html:167
+#: config/settings/base.py:383 projects/forms.py:53
+#: templates/projects/detail.html:155
 msgid "Tags"
 msgstr "Tagi"
 
-#: config/settings/base.py:350
+#: config/settings/base.py:384
 msgid "Tools"
 msgstr "Narzędzia"
 
-#: config/settings/base.py:354
+#: config/settings/base.py:388
 msgid "Verification"
 msgstr "Weryfikacja"
 
-#: config/settings/base.py:356
+#: config/settings/base.py:390
 msgid "Review queue"
 msgstr "Kolejka weryfikacji"
 
-#: config/settings/base.py:358
+#: config/settings/base.py:392
 msgid "Repositories"
 msgstr "Repozytoria"
 
-#: config/settings/base.py:359
+#: config/settings/base.py:393
 msgid "Domains"
 msgstr "Domeny"
 
-#: config/settings/base.py:360
+#: config/settings/base.py:394
 msgid "Uptime checks"
 msgstr "Sprawdzenia dostępności"
 
-#: config/settings/base.py:361
+#: config/settings/base.py:395
 msgid "Blocked repos and domains"
 msgstr "Zablokowane repozytoria i domeny"
 
-#: config/settings/base.py:367 templates/moderation/mod/queue.html:11
+#: config/settings/base.py:401 templates/moderation/mod/queue.html:11
 msgid "Reports"
 msgstr "Zgłoszenia"
 
-#: config/settings/base.py:369 templates/moderation/mod/_history.html:7
+#: config/settings/base.py:403 templates/moderation/mod/_history.html:7
 msgid "Sanctions"
 msgstr "Sankcje"
 
-#: config/settings/base.py:370 templates/moderation/mod/_history.html:15
+#: config/settings/base.py:404 templates/moderation/mod/_history.html:15
 msgid "Removed projects"
 msgstr "Usunięte projekty"
 
-#: config/settings/base.py:372
+#: config/settings/base.py:406
 msgid "Notices"
 msgstr "Powiadomienia"
 
-#: config/settings/base.py:373
+#: config/settings/base.py:407
 msgid "Follows"
 msgstr "Obserwowania"
 
-#: config/settings/base.py:374 projects/admin.py:47
+#: config/settings/base.py:408 projects/admin.py:51
 msgid "Likes"
 msgstr "Polubienia"
 
-#: config/settings/base.py:380 templates/community/_boards.html:3
+#: config/settings/base.py:414 templates/community/_boards.html:3
 #: templates/community/_layout.html:11 templates/community/_layout.html:16
 msgid "Boards"
 msgstr "Działy"
 
-#: config/settings/base.py:381 templates/community/home.html:52
+#: config/settings/base.py:415 templates/community/home.html:53
 msgid "Threads"
 msgstr "Wątki"
 
-#: config/settings/base.py:382
+#: config/settings/base.py:416
 msgid "Replies"
 msgstr "Odpowiedzi"
 
-#: config/settings/base.py:387 pages/templatetags/ui.py:372 support/apps.py:8
-#: templates/support/form.html:4 templates/support/form.html:12
+#: config/settings/base.py:422
+msgid "Test data"
+msgstr "Dane testowe"
+
+#: config/settings/base.py:424
+msgid "Test users"
+msgstr "Użytkownicy testowi"
+
+#: config/settings/base.py:426
+msgid "Test threads"
+msgstr "Wątki testowe"
+
+#: config/settings/base.py:428
+msgid "Test replies"
+msgstr "Odpowiedzi testowe"
+
+#: config/settings/base.py:433 pages/templatetags/ui.py:484 support/apps.py:10
+#: templates/support/form.html:4 templates/support/form.html:13
 #: templates/support/sent.html:13
 msgid "Support"
 msgstr "Wsparcie"
 
-#: config/settings/base.py:389 templates/pages/landing.html:49
+#: config/settings/base.py:435 templates/pages/landing.html:48
 msgid "Inbox"
 msgstr "Skrzynka"
 
-#: config/settings/base.py:394 news/apps.py:8 pages/templatetags/ui.py:364
-#: pages/templatetags/ui.py:369 templates/news/list.html:4
-#: templates/news/list.html:5 templates/news/list.html:14
-#: templates/social/feed.html:18 templates/social/feed.html:35
+#: config/settings/base.py:440 news/apps.py:10 pages/templatetags/ui.py:476
+#: pages/templatetags/ui.py:481 templates/news/list.html:4
+#: templates/news/list.html:5 templates/news/list.html:15
+#: templates/social/feed.html:19 templates/social/feed.html:36
 msgid "News"
 msgstr "Aktualności"
 
-#: config/settings/base.py:396
+#: config/settings/base.py:442
 msgid "News posts"
 msgstr "Wpisy z aktualnościami"
 
-#: config/settings/base.py:400 config/settings/base.py:402
+#: config/settings/base.py:446 config/settings/base.py:448
 msgid "Audit log"
 msgstr "Dziennik audytu"
 
-#: moderation/admin.py:33 templates/moderation/mod/queue.html:28
+#: moderation/admin.py:35 templates/moderation/mod/queue.html:28
 msgid "Type"
 msgstr "Typ"
 
-#: moderation/admin.py:35 templates/moderation/mod/act.html:11
+#: moderation/admin.py:37 templates/moderation/mod/act.html:11
 #: templates/moderation/mod/queue.html:31
 #: templates/moderation/mod/queue.html:51
 msgid "Project"
 msgstr "Projekt"
 
-#: moderation/admin.py:35 templates/moderation/mod/act.html:11
+#: moderation/admin.py:37 templates/moderation/mod/act.html:11
 #: templates/moderation/mod/queue.html:33
 #: templates/moderation/mod/queue.html:51
 msgid "Build-log entry"
 msgstr "Wpis w dzienniku zmian"
 
-#: moderation/admin.py:37
+#: moderation/admin.py:39
 msgid "Target"
 msgstr "Cel"
 
-#: moderation/admin.py:46
+#: moderation/admin.py:49
 #, python-format
 msgid "%(name)s (deleted)"
 msgstr "%(name)s (usunięty)"
 
-#: moderation/admin.py:49
+#: moderation/admin.py:52
 msgid "Resolve selected reports"
 msgstr "Zamknij wybrane zgłoszenia"
 
-#: moderation/admin.py:52
+#: moderation/admin.py:56
 #, python-format
 msgid "Resolved %(count)s report."
 msgid_plural "Resolved %(count)s reports."
@@ -784,39 +901,39 @@ msgstr[0] "Rozpatrzono %(count)s zgłoszenie."
 msgstr[1] "Rozpatrzono %(count)s zgłoszenia."
 msgstr[2] "Rozpatrzono %(count)s zgłoszeń."
 
-#: moderation/admin.py:90
+#: moderation/admin.py:99
 msgid "The end must be after the start."
 msgstr "Koniec musi być po początku."
 
-#: moderation/admin.py:95
+#: moderation/admin.py:105
 msgid "state"
 msgstr "stan"
 
-#: moderation/admin.py:99 moderation/admin.py:159
+#: moderation/admin.py:109 moderation/admin.py:172
 msgid "Active"
 msgstr "Aktywna"
 
-#: moderation/admin.py:99 moderation/admin.py:159 news/admin.py:29
+#: moderation/admin.py:109 moderation/admin.py:172 news/admin.py:32
 msgid "Scheduled"
 msgstr "Zaplanowane"
 
-#: moderation/admin.py:99 moderation/admin.py:159
+#: moderation/admin.py:109 moderation/admin.py:172
 msgid "Expired"
 msgstr "Wygasła"
 
-#: moderation/admin.py:100 moderation/admin.py:160
+#: moderation/admin.py:110 moderation/admin.py:173
 msgid "Revoked"
 msgstr "Cofnięta"
 
-#: moderation/admin.py:157 news/admin.py:25
+#: moderation/admin.py:170 news/admin.py:28
 msgid "State"
 msgstr "Stan"
 
-#: moderation/admin.py:172
+#: moderation/admin.py:186
 msgid "Revoke selected sanctions"
 msgstr "Cofnij wybrane sankcje"
 
-#: moderation/admin.py:175
+#: moderation/admin.py:190
 #, python-format
 msgid "Revoked %(count)s sanction."
 msgid_plural "Revoked %(count)s sanctions."
@@ -824,131 +941,131 @@ msgstr[0] "Cofnięto %(count)s sankcję."
 msgstr[1] "Cofnięto %(count)s sankcje."
 msgstr[2] "Cofnięto %(count)s sankcji."
 
-#: moderation/dashboard.py:48
+#: moderation/dashboard.py:54
 msgid "Signups, last 7 days"
 msgstr "Rejestracje z ostatnich 7 dni"
 
-#: moderation/dashboard.py:49 projects/admin.py:51
+#: moderation/dashboard.py:55 projects/admin.py:55
 msgid "Open reports"
 msgstr "Otwarte zgłoszenia"
 
-#: moderation/dashboard.py:53 pages/explore.py:28 pages/templatetags/ui.py:216
-#: social/feed.py:29
+#: moderation/dashboard.py:59 pages/explore.py:30 pages/templatetags/ui.py:242
+#: social/feed.py:31
 msgid "Repo owner"
 msgstr "Repo owner"
 
-#: moderation/dashboard.py:54 pages/explore.py:28 pages/templatetags/ui.py:217
-#: social/feed.py:29
+#: moderation/dashboard.py:60 pages/explore.py:30 pages/templatetags/ui.py:243
+#: social/feed.py:31
 msgid "Domain verified"
 msgstr "Domain verified"
 
-#: moderation/dashboard.py:55 pages/explore.py:28 pages/templatetags/ui.py:218
-#: social/feed.py:29
+#: moderation/dashboard.py:61 pages/explore.py:30 pages/templatetags/ui.py:244
+#: social/feed.py:31
 msgid "Steady"
 msgstr "Steady"
 
-#: moderation/dashboard.py:63
+#: moderation/dashboard.py:69
 msgid "Unread support messages"
 msgstr "Nieprzeczytane wiadomości do wsparcia"
 
-#: moderation/decisions.py:137
+#: moderation/decisions.py:150
 msgid "picture and cover"
 msgstr "obraz i okładka"
 
-#: moderation/decisions.py:137
+#: moderation/decisions.py:150
 msgid "headline and About"
 msgstr "krótki opis i „O mnie”"
 
-#: moderation/decisions.py:137
+#: moderation/decisions.py:150
 msgid "links"
 msgstr "linki"
 
-#: moderation/decisions.py:165 moderation/decisions.py:249
-#: moderation/sanctions.py:25
+#: moderation/decisions.py:182 moderation/decisions.py:275
+#: moderation/sanctions.py:29
 msgid "You cannot moderate."
 msgstr "Nie możesz moderować."
 
-#: moderation/forms.py:12 templates/community/thread.html:15
-#: templates/community/thread.html:20 templates/includes/account_notices.html:8
+#: moderation/forms.py:14 templates/community/thread.html:16
+#: templates/community/thread.html:21 templates/includes/account_notices.html:8
 #: templates/includes/account_notices.html:26
 #: templates/moderation/banned.html:14 templates/moderation/mod/queue.html:37
-#: templates/projects/detail.html:31
+#: templates/projects/detail.html:34
 msgid "Reason"
 msgstr "Powód"
 
-#: moderation/forms.py:13
+#: moderation/forms.py:15
 msgid "Choose a reason"
 msgstr "Wybierz powód"
 
-#: moderation/forms.py:14
+#: moderation/forms.py:16
 msgid "Choose a reason."
 msgstr "Wybierz powód."
 
-#: moderation/forms.py:17
+#: moderation/forms.py:19
 msgid "Details (optional)"
 msgstr "Szczegóły (opcjonalnie)"
 
-#: moderation/forms.py:21
+#: moderation/forms.py:23
 msgid "What is wrong, and where? Do not include passwords or private data."
 msgstr "Co jest nie tak i gdzie? Nie podawaj haseł ani danych prywatnych."
 
-#: moderation/forms.py:28
+#: moderation/forms.py:31
 msgid "Tell us what is wrong."
 msgstr "Napisz, co jest nie tak."
 
-#: moderation/forms.py:33
+#: moderation/forms.py:36
 msgid "Dismiss: no action"
 msgstr "Odrzuć: bez działań"
 
-#: moderation/forms.py:34
+#: moderation/forms.py:37
 msgid "Remove the project"
 msgstr "Usuń projekt"
 
-#: moderation/forms.py:35
+#: moderation/forms.py:38
 msgid "Clear profile fields"
 msgstr "Wyczyść pola profilu"
 
-#: moderation/forms.py:36
+#: moderation/forms.py:39
 msgid "Remove the thread"
 msgstr "Usuń wątek"
 
-#: moderation/forms.py:37
+#: moderation/forms.py:40
 msgid "Remove the reply"
 msgstr "Usuń odpowiedź"
 
-#: moderation/forms.py:38
+#: moderation/forms.py:41
 msgid "Lock the thread: only moderators can reply"
 msgstr "Zamknij wątek: odpowiadać mogą tylko moderatorzy"
 
-#: moderation/forms.py:39
+#: moderation/forms.py:42
 msgid "Unlock the thread"
 msgstr "Otwórz wątek"
 
-#: moderation/forms.py:40
+#: moderation/forms.py:43
 msgid "Pin the thread"
 msgstr "Przypnij wątek"
 
-#: moderation/forms.py:41
+#: moderation/forms.py:44
 msgid "Unpin the thread"
 msgstr "Odepnij wątek"
 
-#: moderation/forms.py:42 moderation/models.py:181
+#: moderation/forms.py:45 moderation/models.py:195
 msgid "Mute"
 msgstr "Wyciszenie"
 
-#: moderation/forms.py:43 moderation/models.py:182
+#: moderation/forms.py:46 moderation/models.py:196
 msgid "Ban"
 msgstr "Blokada"
 
-#: moderation/forms.py:54 templates/moderation/mod/_action_form.html:8
+#: moderation/forms.py:59 templates/moderation/mod/_action_form.html:8
 msgid "Decision"
 msgstr "Decyzja"
 
-#: moderation/forms.py:56
+#: moderation/forms.py:61
 msgid "Reason (the person sees this)"
 msgstr "Powód (osoba go zobaczy)"
 
-#: moderation/forms.py:58
+#: moderation/forms.py:63
 msgid ""
 "Plain and specific: what was wrong and which rule it breaks. Never name the "
 "reporter."
@@ -956,224 +1073,224 @@ msgstr ""
 "Prosto i konkretnie: co było nie tak i jaką zasadę to łamie. Nigdy nie "
 "podawaj osoby zgłaszającej."
 
-#: moderation/forms.py:59
+#: moderation/forms.py:64
 msgid "Write the reason. The person will see it."
 msgstr "Napisz powód. Osoba go zobaczy."
 
-#: moderation/forms.py:60 support/forms.py:80
+#: moderation/forms.py:65 support/forms.py:91
 msgid "Write at least a short sentence (10 characters)."
 msgstr "Napisz przynajmniej krótkie zdanie (10 znaków)."
 
-#: moderation/forms.py:62
+#: moderation/forms.py:67
 msgid "Report reason"
 msgstr "Powód zgłoszenia"
 
-#: moderation/forms.py:64
+#: moderation/forms.py:69
 msgid "Fields to clear"
 msgstr "Pola do wyczyszczenia"
 
-#: moderation/forms.py:65 templates/accounts/settings.html:36
+#: moderation/forms.py:70 templates/accounts/settings.html:38
 #: templates/moderation/mod/report.html:39
 msgid "Picture and cover"
 msgstr "Obraz i okładka"
 
-#: moderation/forms.py:65
+#: moderation/forms.py:70
 msgid "Headline and About"
 msgstr "Krótki opis i „O mnie”"
 
-#: moderation/forms.py:65 templates/accounts/settings.html:58
+#: moderation/forms.py:70 templates/accounts/settings.html:60
 #: templates/moderation/mod/report.html:38
 msgid "Links"
 msgstr "Linki"
 
-#: moderation/forms.py:67
+#: moderation/forms.py:72
 msgid "Length"
 msgstr "Czas trwania"
 
-#: moderation/forms.py:68
+#: moderation/forms.py:73
 msgid "Unit"
 msgstr "Jednostka"
 
-#: moderation/forms.py:68
+#: moderation/forms.py:73
 msgid "hours"
 msgstr "godziny"
 
-#: moderation/forms.py:68
+#: moderation/forms.py:73
 msgid "days"
 msgstr "dni"
 
-#: moderation/forms.py:70
+#: moderation/forms.py:75
 msgid "Permanent (superusers only)"
 msgstr "Na stałe (tylko superużytkownicy)"
 
-#: moderation/forms.py:102
+#: moderation/forms.py:108
 msgid "Say how long."
 msgstr "Podaj czas trwania."
 
-#: moderation/forms.py:112
+#: moderation/forms.py:118
 msgid "Choose at least one field."
 msgstr "Wybierz przynajmniej jedno pole."
 
-#: moderation/mod_views.py:45
+#: moderation/mod_views.py:48
 msgid "A muted account cannot moderate."
 msgstr "Wyciszone konto nie może moderować."
 
-#: moderation/mod_views.py:152
+#: moderation/mod_views.py:165
 msgid "Too many moderation actions in a short time. Try again later."
 msgstr "Za dużo działań moderacyjnych w krótkim czasie. Spróbuj później."
 
-#: moderation/mod_views.py:157
+#: moderation/mod_views.py:170
 msgid "Report dismissed."
 msgstr "Zgłoszenie odrzucone."
 
-#: moderation/mod_views.py:160
+#: moderation/mod_views.py:173
 msgid "Project removed. The owner sees the reason."
 msgstr "Projekt usunięty. Właściciel widzi powód."
 
-#: moderation/mod_views.py:163
+#: moderation/mod_views.py:176
 msgid "Profile fields cleared."
 msgstr "Pola profilu wyczyszczone."
 
-#: moderation/mod_views.py:166
+#: moderation/mod_views.py:179
 msgid "Decision applied."
 msgstr "Decyzja zastosowana."
 
-#: moderation/mod_views.py:169
+#: moderation/mod_views.py:182
 msgid "Muted."
 msgstr "Wyciszono."
 
-#: moderation/mod_views.py:169
+#: moderation/mod_views.py:182
 msgid "Banned."
 msgstr "Zablokowano."
 
-#: moderation/mod_views.py:171
+#: moderation/mod_views.py:184
 msgid "You cannot do this."
 msgstr "Nie możesz tego zrobić."
 
-#: moderation/mod_views.py:204
+#: moderation/mod_views.py:220
 msgid "This report is closed."
 msgstr "To zgłoszenie jest zamknięte."
 
-#: moderation/mod_views.py:238
+#: moderation/mod_views.py:257
 msgid "There is nothing to decide here."
 msgstr "Tu nie ma nic do zdecydowania."
 
-#: moderation/models.py:63
+#: moderation/models.py:70
 msgid "Spam or advertising"
 msgstr "Spam lub reklama"
 
-#: moderation/models.py:64
+#: moderation/models.py:71
 msgid "Fake or misleading proof"
 msgstr "Fałszywy lub wprowadzający w błąd dowód"
 
-#: moderation/models.py:65
+#: moderation/models.py:72
 msgid "Impersonation"
 msgstr "Podszywanie się"
 
-#: moderation/models.py:66
+#: moderation/models.py:73
 msgid "Offensive or illegal content"
 msgstr "Treści obraźliwe lub nielegalne"
 
-#: moderation/models.py:67
+#: moderation/models.py:74
 msgid "Copyright or stolen work"
 msgstr "Prawa autorskie lub skradziona praca"
 
-#: moderation/models.py:68
+#: moderation/models.py:75
 msgid "Something else"
 msgstr "Coś innego"
 
-#: moderation/models.py:71 templates/moderation/mod/queue.html:17
+#: moderation/models.py:78 templates/moderation/mod/queue.html:17
 msgid "Open"
 msgstr "Otwarte"
 
-#: moderation/models.py:72
+#: moderation/models.py:79
 msgid "In review"
 msgstr "W trakcie"
 
-#: moderation/models.py:73 templates/moderation/mod/queue.html:18
+#: moderation/models.py:80 templates/moderation/mod/queue.html:18
 msgid "Resolved"
 msgstr "Zamknięte"
 
-#: moderation/models.py:74 templates/moderation/mod/queue.html:19
+#: moderation/models.py:81 templates/moderation/mod/queue.html:19
 msgid "Dismissed"
 msgstr "Odrzucone"
 
-#: moderation/models.py:77
+#: moderation/models.py:84
 msgid "User report"
 msgstr "Zgłoszenie użytkownika"
 
-#: moderation/models.py:186
+#: moderation/models.py:200
 msgid "Shown to the user."
 msgstr "Widoczne dla użytkownika."
 
-#: moderation/models.py:188
+#: moderation/models.py:202
 msgid "Empty: permanent (superusers only)."
 msgstr "Puste: na stałe (tylko superużytkownicy)."
 
-#: moderation/models.py:210
+#: moderation/models.py:224
 msgid "sanction"
 msgstr "sankcja"
 
-#: moderation/models.py:211
+#: moderation/models.py:225
 msgid "sanctions"
 msgstr "sankcje"
 
-#: moderation/models.py:261
+#: moderation/models.py:279
 msgid "banned identity"
 msgstr "zablokowana tożsamość"
 
-#: moderation/models.py:262
+#: moderation/models.py:280
 msgid "banned identities"
 msgstr "zablokowane tożsamości"
 
-#: moderation/models.py:276
+#: moderation/models.py:296
 msgid "Project removed"
 msgstr "Projekt usunięty"
 
-#: moderation/models.py:277
+#: moderation/models.py:297
 msgid "Project restored"
 msgstr "Projekt przywrócony"
 
-#: moderation/models.py:278
+#: moderation/models.py:298
 msgid "Profile fields cleared"
 msgstr "Wyczyszczone pola profilu"
 
-#: moderation/models.py:279
+#: moderation/models.py:299
 msgid "Report reviewed, no action"
 msgstr "Zgłoszenie rozpatrzone, bez działań"
 
-#: moderation/models.py:280
+#: moderation/models.py:300
 msgid "Report reviewed, action taken"
 msgstr "Zgłoszenie rozpatrzone, podjęto działania"
 
-#: moderation/models.py:281
+#: moderation/models.py:301
 msgid "Thread removed"
 msgstr "Wątek usunięty"
 
-#: moderation/models.py:282
+#: moderation/models.py:302
 msgid "Reply removed"
 msgstr "Odpowiedź usunięta"
 
-#: moderation/models.py:283
+#: moderation/models.py:303
 msgid "Thread locked"
 msgstr "Wątek zamknięty"
 
-#: moderation/models.py:284
+#: moderation/models.py:304
 msgid "Thread pinned"
 msgstr "Wątek przypięty"
 
-#: moderation/models.py:285
+#: moderation/models.py:305
 msgid "Post restored"
 msgstr "Wpis przywrócony"
 
-#: moderation/pages.py:23
+#: moderation/pages.py:27
 msgid ""
 "Your account is muted. You can read and use your settings, but not post."
 msgstr ""
 "Twoje konto jest wyciszone. Możesz czytać i korzystać z ustawień, ale nie "
 "publikować."
 
-#: moderation/pages.py:24
+#: moderation/pages.py:28
 #, python-format
 msgid ""
 "Your account is muted until %(date)s. You can read and use your settings, "
@@ -1182,281 +1299,277 @@ msgstr ""
 "Twoje konto jest wyciszone do %(date)s. Możesz czytać i korzystać z "
 "ustawień, ale nie publikować."
 
-#: moderation/sanctions.py:27
+#: moderation/sanctions.py:31
 msgid "You cannot sanction yourself."
 msgstr "Nie możesz nałożyć sankcji na siebie."
 
-#: moderation/sanctions.py:29
+#: moderation/sanctions.py:33
 msgid "The system account cannot be sanctioned."
 msgstr "Na konto systemowe nie można nałożyć sankcji."
 
-#: moderation/sanctions.py:33
+#: moderation/sanctions.py:37
 msgid "Only a superuser can sanction a superuser."
 msgstr "Tylko superużytkownik może nałożyć sankcję na superużytkownika."
 
-#: moderation/sanctions.py:35
+#: moderation/sanctions.py:39
 msgid "Only a superuser can act on an official account or a moderator."
 msgstr ""
 "Tylko superużytkownik może działać wobec oficjalnego konta lub moderatora."
 
-#: moderation/sanctions.py:42
+#: moderation/sanctions.py:48
 msgid "Only a superuser can issue a permanent sanction."
 msgstr "Tylko superużytkownik może nałożyć stałą sankcję."
 
-#: moderation/sanctions.py:45
+#: moderation/sanctions.py:51
 msgid "Choose a length above zero."
 msgstr "Wybierz czas większy od zera."
 
-#: moderation/sanctions.py:52
+#: moderation/sanctions.py:58
 #, python-format
 msgid "Moderators can ban for at most %(days)s days."
 msgstr "Moderatorzy mogą blokować najwyżej na %(days)s dni."
 
-#: moderation/sanctions.py:54
+#: moderation/sanctions.py:60
 #, python-format
 msgid "Moderators can mute for at most %(days)s days."
 msgstr "Moderatorzy mogą wyciszać najwyżej na %(days)s dni."
 
-#: moderation/views.py:39
+#: moderation/views.py:43
 msgid "Too many reports in a short time. Try again later."
 msgstr "Zbyt wiele zgłoszeń w krótkim czasie. Spróbuj ponownie później."
 
-#: moderation/views.py:42
+#: moderation/views.py:46
 msgid "You already reported this. We will look at it."
 msgstr "To zgłoszenie już od Ciebie mamy. Przyjrzymy się sprawie."
 
-#: moderation/views.py:53
+#: moderation/views.py:57
 msgid "Thank you. We will review your report."
 msgstr "Dziękujemy. Sprawdzimy Twoje zgłoszenie."
 
-#: moderation/views.py:71 moderation/views.py:101
+#: moderation/views.py:77 moderation/views.py:111
 msgid "You cannot report your own project."
 msgstr "Nie możesz zgłosić własnego projektu."
 
-#: moderation/views.py:75
+#: moderation/views.py:81
 #, python-format
 msgid "Report %(name)s"
 msgstr "Zgłoś: %(name)s"
 
-#: moderation/views.py:86
+#: moderation/views.py:95
 msgid "You cannot report yourself."
 msgstr "Nie możesz zgłosić samego siebie."
 
-#: moderation/views.py:90
+#: moderation/views.py:99
 #, python-format
 msgid "Report @%(username)s"
 msgstr "Zgłoś @%(username)s"
 
-#: moderation/views.py:106
+#: moderation/views.py:116
 #, python-format
 msgid "Report an update on %(name)s"
 msgstr "Zgłoś wpis w %(name)s"
 
-#: moderation/views.py:119 moderation/views.py:138
+#: moderation/views.py:130 moderation/views.py:150
 msgid "You cannot report your own post."
 msgstr "Nie możesz zgłosić własnego wpisu."
 
-#: moderation/views.py:123
+#: moderation/views.py:134
 #, python-format
 msgid "Report the thread “%(name)s”"
 msgstr "Zgłoś wątek „%(name)s”"
 
-#: moderation/views.py:142
+#: moderation/views.py:154
 #, python-format
 msgid "Report a reply in “%(name)s”"
 msgstr "Zgłoś odpowiedź w „%(name)s”"
 
-#: news/admin.py:28 projects/models.py:41
+#: news/admin.py:31 projects/models.py:46
 msgid "Draft"
 msgstr "Szkic"
 
-#: news/admin.py:31 templates/projects/form.html:42
+#: news/admin.py:34 templates/projects/form.html:42
 msgid "Preview"
 msgstr "Podgląd"
 
-#: news/admin.py:34
+#: news/admin.py:37
 msgid "Save to see the preview."
 msgstr "Zapisz, aby zobaczyć podgląd."
 
-#: news/models.py:21
+#: news/models.py:27
 msgid "title"
 msgstr "tytuł"
 
-#: news/models.py:22
+#: news/models.py:28
 msgid "slug"
 msgstr "slug"
 
-#: news/models.py:23
+#: news/models.py:29
 msgid "Part of the address: /news/<slug>/. Do not change it after publishing."
 msgstr "Część adresu: /news/<slug>/. Nie zmieniaj po publikacji."
 
-#: news/models.py:24
+#: news/models.py:30
 msgid "body"
 msgstr "treść"
 
-#: news/models.py:25
+#: news/models.py:31
 msgid "Markdown. Rendered and sanitized like project descriptions; no HTML."
 msgstr "Markdown. Renderowany i oczyszczany jak opisy projektów; bez HTML."
 
-#: news/models.py:26
+#: news/models.py:32
 msgid "published at"
 msgstr "data publikacji"
 
-#: news/models.py:27
+#: news/models.py:33
 msgid "Empty: draft. A time in the future: scheduled."
 msgstr "Puste: szkic. Czas w przyszłości: zaplanowane."
 
-#: news/models.py:28
+#: news/models.py:34
 msgid "pinned"
 msgstr "przypięty"
 
-#: news/models.py:28
+#: news/models.py:34
 msgid "Shown first in the news list."
 msgstr "Wyświetlany jako pierwszy na liście aktualności."
 
-#: news/models.py:31
+#: news/models.py:37
 msgid "created by"
 msgstr "utworzone przez"
 
-#: news/models.py:40
+#: news/models.py:46
 msgid "news post"
 msgstr "wpis z aktualnościami"
 
-#: news/models.py:41
+#: news/models.py:47
 msgid "news posts"
 msgstr "wpisy z aktualnościami"
 
-#: pages/explore.py:27 social/feed.py:28 templates/community/home.html:21
-#: templates/community/thread.html:56
+#: pages/explore.py:29 social/feed.py:30 templates/community/home.html:22
+#: templates/community/thread.html:57
 msgid "Newest"
 msgstr "Najnowsze"
 
-#: pages/explore.py:27
+#: pages/explore.py:29
 msgid "Most liked"
 msgstr "Najbardziej lubiane"
 
-#: pages/explore.py:27
+#: pages/explore.py:29
 msgid "Most proven"
 msgstr "Najlepiej udowodnione"
 
-#: pages/explore.py:28 social/feed.py:29 templates/moderation/mod/queue.html:30
+#: pages/explore.py:30 social/feed.py:31 templates/moderation/mod/queue.html:30
 #: templates/moderation/mod/queue.html:39 templates/social/_filters.html:10
 #: templates/social/_filters.html:12
 msgid "Any"
 msgstr "Dowolny"
 
-#: pages/stats.py:43
+#: pages/stats.py:84
 #, python-format
 msgid "%(n)sK"
 msgstr "%(n)s tys."
 
-#: pages/stats.py:46
+#: pages/stats.py:87
 #, python-format
 msgid "%(n)sM"
 msgstr "%(n)s mln"
 
-#: pages/stats.py:57
+#: pages/stats.py:101
 #, python-format
-msgid "%(count)s person joined"
-msgid_plural "%(count)s people joined"
-msgstr[0] "%(count)s osoba dołączyła"
-msgstr[1] "%(count)s osoby dołączyły"
-msgstr[2] "%(count)s osób dołączyło"
+msgid "%(count)s verified project"
+msgid_plural "%(count)s verified projects"
+msgstr[0] "%(count)s zweryfikowany projekt"
+msgstr[1] "%(count)s zweryfikowane projekty"
+msgstr[2] "%(count)s zweryfikowanych projektów"
 
-#: pages/templatetags/ui.py:87 templates/includes/badge_popover.html:12
-msgid "Official account"
-msgstr "Konto oficjalne"
+#: pages/templatetags/ui.py:96 templates/includes/badge_popover.html:12
+msgid "Verified account"
+msgstr "Konto zweryfikowane"
 
-#: pages/templatetags/ui.py:87
+#: pages/templatetags/ui.py:96 pages/templatetags/ui.py:97
 #, python-format
-msgid "Official since %(date)s"
-msgstr "Oficjalne od %(date)s"
+msgid "Verified since %(date)s"
+msgstr "Zweryfikowano %(date)s"
 
-#: pages/templatetags/ui.py:88
-#, python-format
-msgid "Moderator since %(date)s"
-msgstr "Moderator od %(date)s"
-
-#: pages/templatetags/ui.py:112
+#: pages/templatetags/ui.py:125
 msgid "Moderate this thread"
 msgstr "Moderuj ten wątek"
 
-#: pages/templatetags/ui.py:114
+#: pages/templatetags/ui.py:127
 msgid "Moderate this reply"
 msgstr "Moderuj tę odpowiedź"
 
-#: pages/templatetags/ui.py:116
+#: pages/templatetags/ui.py:129
 msgid "Moderate this update"
 msgstr "Moderuj ten wpis"
 
-#: pages/templatetags/ui.py:118
+#: pages/templatetags/ui.py:131
 msgid "Moderate this project"
 msgstr "Moderuj ten projekt"
 
-#: pages/templatetags/ui.py:122
+#: pages/templatetags/ui.py:135
 #, python-format
 msgid "Moderate the profile @%(username)s"
 msgstr "Moderuj profil @%(username)s"
 
-#: pages/templatetags/ui.py:137
+#: pages/templatetags/ui.py:152
 msgid "just now"
 msgstr "przed chwilą"
 
-#: pages/templatetags/ui.py:138
+#: pages/templatetags/ui.py:153
 #, python-format
 msgid "%(time)s ago"
 msgstr "%(time)s temu"
 
 #
-#: pages/templatetags/ui.py:364 pages/templatetags/ui.py:369
+#: pages/templatetags/ui.py:476 pages/templatetags/ui.py:481
 msgid "For You"
 msgstr "Dla Ciebie"
 
 #
-#: pages/templatetags/ui.py:364 pages/templatetags/ui.py:369
+#: pages/templatetags/ui.py:476 pages/templatetags/ui.py:481
 #: templates/pages/explore.html:4 templates/pages/explore.html:5
-#: templates/pages/explore.html:16 templates/social/feed.html:20
+#: templates/pages/explore.html:16 templates/social/feed.html:21
 msgid "Discover"
 msgstr "Odkrywaj"
 
-#: pages/templatetags/ui.py:369
+#: pages/templatetags/ui.py:481
 msgid "Product"
 msgstr "Produkt"
 
-#: pages/templatetags/ui.py:371
+#: pages/templatetags/ui.py:483
 msgid "Company"
 msgstr "Firma"
 
-#: pages/templatetags/ui.py:371
+#: pages/templatetags/ui.py:483
 msgid "About"
 msgstr "O serwisie"
 
-#: pages/templatetags/ui.py:371 templates/pages/landing.html:293
-#: templates/social/feed.html:106
+#: pages/templatetags/ui.py:483 templates/pages/landing.html:284
+#: templates/social/feed.html:107
 msgid "How proof works"
 msgstr "Jak działa dowód"
 
-#: pages/templatetags/ui.py:373
+#: pages/templatetags/ui.py:485
 msgid "Legal"
 msgstr "Prawne"
 
-#: pages/templatetags/ui.py:373
+#: pages/templatetags/ui.py:485
 msgid "Privacy"
 msgstr "Prywatność"
 
-#: pages/templatetags/ui.py:373
+#: pages/templatetags/ui.py:485
 msgid "Terms"
 msgstr "Regulamin"
 
-#: pages/templatetags/ui.py:374
+#: pages/templatetags/ui.py:486
 msgid "Cookies"
 msgstr "Pliki cookie"
 
-#: pages/test_languages.py:45 templates/pages/explore.html:84
+#: pages/test_languages.py:48 pages/tests.py:138
+#: templates/pages/explore.html:84
 msgid "Show projects"
 msgstr "Pokaż projekty"
 
-#: pages/test_languages.py:72 templates/pages/_person_row.html:11
+#: pages/test_languages.py:76 templates/pages/_person_row.html:11
 #: templates/pages/explore.html:90
 #, python-format
 msgid "%(n)s project"
@@ -1465,31 +1578,31 @@ msgstr[0] "%(n)s projekt"
 msgstr[1] "%(n)s projekty"
 msgstr[2] "%(n)s projektów"
 
-#: projects/admin.py:35
+#: projects/admin.py:38
 msgid "Removed by a moderator"
 msgstr "Usunięte przez moderatora"
 
-#: projects/admin.py:36
+#: projects/admin.py:39
 msgid "Content"
 msgstr "Treść"
 
-#: projects/admin.py:37
+#: projects/admin.py:40
 msgid "Proof"
 msgstr "Dowód"
 
-#: projects/admin.py:38
+#: projects/admin.py:41
 msgid "Dates"
 msgstr "Daty"
 
-#: projects/admin.py:55
+#: projects/admin.py:59
 msgid "Hallmarks (computed now)"
 msgstr "Znaki (obliczone teraz)"
 
-#: projects/admin.py:68
+#: projects/admin.py:73
 msgid "Hide selected projects"
 msgstr "Ukryj wybrane projekty"
 
-#: projects/admin.py:71
+#: projects/admin.py:77
 #, python-format
 msgid "Hid %(count)s project."
 msgid_plural "Hid %(count)s projects."
@@ -1497,11 +1610,11 @@ msgstr[0] "Ukryto %(count)s projekt."
 msgstr[1] "Ukryto %(count)s projekty."
 msgstr[2] "Ukryto %(count)s projektów."
 
-#: projects/admin.py:75
+#: projects/admin.py:81
 msgid "Unhide selected projects"
 msgstr "Pokaż wybrane projekty"
 
-#: projects/admin.py:78
+#: projects/admin.py:85
 #, python-format
 msgid "Made %(count)s project visible again."
 msgid_plural "Made %(count)s projects visible again."
@@ -1509,11 +1622,11 @@ msgstr[0] "%(count)s projekt jest znów widoczny."
 msgstr[1] "%(count)s projekty są znów widoczne."
 msgstr[2] "%(count)s projektów jest znów widocznych."
 
-#: projects/admin.py:82
+#: projects/admin.py:89
 msgid "Restore selected removed projects"
 msgstr "Przywróć wybrane usunięte projekty"
 
-#: projects/admin.py:85
+#: projects/admin.py:93
 #, python-format
 msgid "Restored %(count)s project."
 msgid_plural "Restored %(count)s projects."
@@ -1521,11 +1634,11 @@ msgstr[0] "Przywrócono %(count)s projekt."
 msgstr[1] "Przywrócono %(count)s projekty."
 msgstr[2] "Przywrócono %(count)s projektów."
 
-#: projects/admin.py:89
+#: projects/admin.py:97
 msgid "Purge selected removed projects (deletes them for good)"
 msgstr "Trwale usuń wybrane usunięte projekty"
 
-#: projects/admin.py:92
+#: projects/admin.py:101
 #, python-format
 msgid "Deleted %(count)s removed project for good."
 msgid_plural "Deleted %(count)s removed projects for good."
@@ -1534,19 +1647,19 @@ msgstr[1] "Trwale usunięto %(count)s usunięte projekty."
 msgstr[2] "Trwale usunięto %(count)s usuniętych projektów."
 
 #
-#: projects/forms.py:45
+#: projects/forms.py:51
 msgid "Live URL"
 msgstr "Adres strony"
 
-#: projects/forms.py:48
+#: projects/forms.py:54
 msgid "Up to 5, separated by commas. For example: devtools, webhooks."
 msgstr "Do 5, oddzielone przecinkami. Na przykład: devtools, webhooks."
 
-#: projects/forms.py:51
+#: projects/forms.py:57
 msgid "Add screenshots"
 msgstr "Dodaj zrzuty ekranu"
 
-#: projects/forms.py:52
+#: projects/forms.py:58
 msgid ""
 "Up to 4 images in total, PNG, JPEG or WebP, 5 MB each. You can choose "
 "several at once. The first one is the cover."
@@ -1554,29 +1667,29 @@ msgstr ""
 "Łącznie do 4 obrazów, PNG, JPEG lub WebP, do 5 MB każdy. Możesz wybrać kilka "
 "naraz. Pierwszy jest okładką."
 
-#: projects/forms.py:63
+#: projects/forms.py:69
 msgid "Name"
 msgstr "Nazwa"
 
 #
-#: projects/forms.py:63
+#: projects/forms.py:69
 msgid "Tagline"
 msgstr "Hasło"
 
 #
-#: projects/forms.py:63
+#: projects/forms.py:69
 msgid "Description"
 msgstr "Opis"
 
-#: projects/forms.py:64 templates/pages/landing.html:123
+#: projects/forms.py:70 templates/pages/landing.html:116
 msgid "GitHub repository"
 msgstr "Repozytorium GitHub"
 
-#: projects/forms.py:67
+#: projects/forms.py:73
 msgid "One line, up to 120 characters."
 msgstr "Jedna linijka, do 120 znaków."
 
-#: projects/forms.py:68
+#: projects/forms.py:74
 msgid ""
 "Markdown works. Links, lists, bold and code are allowed; HTML and images are "
 "not."
@@ -1584,32 +1697,32 @@ msgstr ""
 "Markdown działa. Dozwolone są linki, listy, pogrubienie i kod; HTML i obrazy "
 "nie."
 
-#: projects/forms.py:69
+#: projects/forms.py:75
 msgid "The address where people can use it."
 msgstr "Adres, pod którym można z tego korzystać."
 
-#: projects/forms.py:70
+#: projects/forms.py:76
 msgid "Like owner/name, or paste the GitHub link. It is checked later."
 msgstr ""
 "W formie właściciel/nazwa albo wklej link do GitHuba. Sprawdzimy to później."
 
-#: projects/forms.py:71
+#: projects/forms.py:77
 msgid "Self-declared: we do not check this."
 msgstr "Deklaracja autora: tego nie sprawdzamy."
 
-#: projects/forms.py:98
+#: projects/forms.py:105
 msgid "Enter a public web address, like https://example.com."
 msgstr "Podaj publiczny adres WWW, np. https://example.com."
 
-#: projects/forms.py:109 verification/repo.py:280
+#: projects/forms.py:117 verification/repo.py:308
 msgid "Use the form owner/name, for example octocat/hello-world."
 msgstr "Użyj formy właściciel/nazwa, na przykład octocat/hello-world."
 
-#: projects/forms.py:119 projects/views.py:353
+#: projects/forms.py:129 projects/views.py:382
 msgid "A project can have at most 4 screenshots. Remove one first."
 msgstr "Projekt może mieć najwyżej 4 zrzuty ekranu. Najpierw usuń jeden."
 
-#: projects/forms.py:122
+#: projects/forms.py:132
 #, python-format
 msgid ""
 "A project can have at most 4 screenshots. You chose %(chosen)d; you can add "
@@ -1618,7 +1731,7 @@ msgstr ""
 "Projekt może mieć najwyżej 4 zrzuty ekranu. Wybrano: %(chosen)d; możesz "
 "dodać jeszcze: %(left)d."
 
-#: projects/forms.py:142
+#: projects/forms.py:153
 msgid ""
 "Your images were not saved because of the problems above. Choose them again, "
 "then save."
@@ -1626,30 +1739,30 @@ msgstr ""
 "Obrazy nie zostały zapisane z powodu powyższych problemów. Wybierz je "
 "ponownie i zapisz."
 
-#: projects/forms.py:147
+#: projects/forms.py:158
 msgid "Use at most 5 tags."
 msgstr "Użyj co najwyżej 5 tagów."
 
-#: projects/forms.py:183
+#: projects/forms.py:196
 msgid "What changed?"
 msgstr "Co się zmieniło?"
 
-#: projects/forms.py:184
+#: projects/forms.py:197
 msgid ""
 "Up to 500 characters. **Bold**, *italic*, [links](https://…) and `code` work."
 msgstr ""
 "Do 500 znaków. Działają **pogrubienie**, *kursywa*, [linki](https://…) i "
 "`kod`."
 
-#: projects/forms.py:186
+#: projects/forms.py:199
 msgid "Write a few words about the update first."
 msgstr "Najpierw napisz kilka słów o aktualizacji."
 
-#: projects/forms.py:189
+#: projects/forms.py:202
 msgid "This is the launch"
 msgstr "To jest premiera"
 
-#: projects/forms.py:190
+#: projects/forms.py:203
 msgid ""
 "Marks this entry as Launched and sets the project's launch date to today. "
 "Only one per project."
@@ -1657,43 +1770,43 @@ msgstr ""
 "Oznacza ten wpis jako premierę i ustawia datę premiery projektu na dziś. "
 "Tylko jeden na projekt."
 
-#: projects/forms.py:200 projects/forms.py:213
+#: projects/forms.py:214 projects/forms.py:229
 msgid ""
 "This project already has a launch entry. Delete it first to mark another one."
 msgstr ""
 "Ten projekt ma już wpis o premierze. Najpierw go usuń, aby oznaczyć inny."
 
-#: projects/images.py:26 templates/community/_composer.html:7
+#: projects/images.py:30 templates/community/_composer.html:7
 msgid "The image is larger than 5 MB."
 msgstr "Obraz jest większy niż 5 MB."
 
-#: projects/images.py:33 templates/community/_composer.html:7
+#: projects/images.py:37 templates/community/_composer.html:7
 msgid "Use a PNG, JPEG or WebP image."
 msgstr "Użyj obrazu PNG, JPEG lub WebP."
 
 #
-#: projects/images.py:36
+#: projects/images.py:40
 msgid "The image is too big (too many pixels). Use a smaller one."
 msgstr "Obraz jest za duży (za dużo pikseli). Użyj mniejszego."
 
-#: projects/images.py:48
+#: projects/images.py:52
 msgid "We could not open this file as an image."
 msgstr "Nie udało się otworzyć tego pliku jako obrazu."
 
-#: projects/models.py:43
+#: projects/models.py:48
 msgid "Hidden"
 msgstr "Ukryty"
 
-#: projects/models.py:188
+#: projects/models.py:210
 msgid "Update"
 msgstr "Aktualizacja"
 
-#: projects/models.py:189 templates/accounts/profile.html:121
+#: projects/models.py:211 templates/accounts/profile.html:123
 #: templates/projects/_log_entry.html:4
 msgid "Launched"
 msgstr "Premiera"
 
-#: projects/proof.py:27
+#: projects/proof.py:29
 msgid ""
 "The linked public GitHub repository is owned by the author's personal GitHub "
 "account, or holds this project's verification file, which needs write access "
@@ -1704,7 +1817,7 @@ msgstr ""
 "dodania potrzebny jest dostęp do zapisu w repozytorium. Forki nigdy się nie "
 "liczą."
 
-#: projects/proof.py:31
+#: projects/proof.py:33
 msgid ""
 "The author proved control of the project's domain with a DNS record or a "
 "meta tag. It is checked again every 30 days and must be confirmed within 35."
@@ -1713,7 +1826,7 @@ msgstr ""
 "Sprawdzamy to ponownie co 30 dni, a potwierdzenie musi być nie starsze niż "
 "35 dni."
 
-#: projects/proof.py:36
+#: projects/proof.py:38
 #, no-python-format
 msgid ""
 "Domain verified, and at least 95% of uptime checks succeeded over the last "
@@ -1722,66 +1835,66 @@ msgstr ""
 "Domain verified oraz co najmniej 95% udanych sprawdzeń dostępności w "
 "ostatnich 30 dniach, przy co najmniej 40 sprawdzeniach."
 
-#: projects/proof.py:77
+#: projects/proof.py:83
 msgid "No repository linked."
 msgstr "Brak powiązanego repozytorium."
 
-#: projects/proof.py:81 projects/proof.py:92
+#: projects/proof.py:87 projects/proof.py:98
 msgid "The repository check has not passed yet."
 msgstr "Sprawdzenie repozytorium jeszcze nie zakończyło się powodzeniem."
 
-#: projects/proof.py:83
+#: projects/proof.py:89
 msgid "The repository is waiting for a routine manual review."
 msgstr "Repozytorium czeka na rutynową ręczną weryfikację."
 
-#: projects/proof.py:85
+#: projects/proof.py:91
 msgid "The repository is being checked again under the current rules."
 msgstr "Repozytorium jest ponownie sprawdzane według obecnych zasad."
 
-#: projects/proof.py:87
+#: projects/proof.py:93
 #, python-format
 msgid "%(repo)s is owned by the author's GitHub account."
 msgstr "Repozytorium %(repo)s należy do konta autora na GitHubie."
 
-#: projects/proof.py:90
+#: projects/proof.py:96
 #, python-format
 msgid "%(repo)s holds this project's verification file."
 msgstr "%(repo)s zawiera plik weryfikacyjny tego projektu."
 
-#: projects/proof.py:97
+#: projects/proof.py:104
 msgid "No live URL."
 msgstr "Brak adresu strony."
 
-#: projects/proof.py:99
+#: projects/proof.py:106
 msgid "The live URL is not a public domain name, so it cannot be verified."
 msgstr ""
 "Adres strony nie jest publiczną nazwą domeny, więc nie można go zweryfikować."
 
-#: projects/proof.py:102
+#: projects/proof.py:109
 #, python-format
 msgid "Control of %(domain)s confirmed %(date)s."
 msgstr "Kontrola nad %(domain)s potwierdzona %(date)s."
 
-#: projects/proof.py:106
+#: projects/proof.py:113
 msgid "The domain has not been verified yet."
 msgstr "Domena nie została jeszcze zweryfikowana."
 
-#: projects/proof.py:108
+#: projects/proof.py:115
 #, python-format
 msgid "Lost: %(domain)s failed re-verification."
 msgstr "Utracono: %(domain)s nie przeszła ponownej weryfikacji."
 
-#: projects/proof.py:109
+#: projects/proof.py:116
 #, python-format
 msgid "Lost: %(domain)s was not confirmed in the last 35 days."
 msgstr ""
 "Utracono: %(domain)s nie została potwierdzona w ciągu ostatnich 35 dni."
 
-#: projects/proof.py:114
+#: projects/proof.py:122
 msgid "Needs Domain verified first."
 msgstr "Najpierw potrzebny jest Domain verified."
 
-#: projects/proof.py:118
+#: projects/proof.py:126
 #, python-format
 msgid "%(percent)s%% of %(total)s check succeeded in the last 30 days."
 msgid_plural "%(percent)s%% of %(total)s checks succeeded in the last 30 days."
@@ -1789,27 +1902,27 @@ msgstr[0] "%(percent)s%% z %(total)s sprawdzenia udane w ostatnich 30 dniach."
 msgstr[1] "%(percent)s%% z %(total)s sprawdzeń udane w ostatnich 30 dniach."
 msgstr[2] "%(percent)s%% z %(total)s sprawdzeń udane w ostatnich 30 dniach."
 
-#: projects/proof.py:122
+#: projects/proof.py:130
 #, python-format
 msgid "%(total)s of %(min)s uptime checks so far."
 msgstr "Dotąd %(total)s z %(min)s sprawdzeń dostępności."
 
-#: projects/proof.py:125
+#: projects/proof.py:133
 #, python-format
 msgid ""
 "%(percent)s%% of checks succeeded in the last 30 days; %(min)s%% needed."
 msgstr ""
 "%(percent)s%% sprawdzeń udanych w ostatnich 30 dniach; wymagane %(min)s%%."
 
-#: projects/proof.py:165
+#: projects/proof.py:178
 msgid "Repository"
 msgstr "Repozytorium"
 
-#: projects/proof.py:165
+#: projects/proof.py:178
 msgid "History"
 msgstr "Historia"
 
-#: projects/proof.py:170
+#: projects/proof.py:183
 #, python-format
 msgid ""
 "%(repo)s passed the ownership check on %(date)s and is waiting for a routine "
@@ -1818,7 +1931,7 @@ msgstr ""
 "%(repo)s przeszło sprawdzenie właściciela %(date)s i czeka na rutynową "
 "ręczną weryfikację."
 
-#: projects/proof.py:173
+#: projects/proof.py:186
 #, python-format
 msgid ""
 "%(repo)s is owned by the author's GitHub account, matched by account id. "
@@ -1827,7 +1940,7 @@ msgstr ""
 "%(repo)s należy do konta GitHub autora, dopasowanego po identyfikatorze "
 "konta. Sprawdzono %(date)s."
 
-#: projects/proof.py:176
+#: projects/proof.py:189
 #, python-format
 msgid ""
 "%(repo)s holds this project's verification file, which needs write access. "
@@ -1836,40 +1949,40 @@ msgstr ""
 "%(repo)s zawiera plik weryfikacyjny tego projektu, do którego dodania "
 "potrzebny jest dostęp do zapisu. Sprawdzono %(date)s."
 
-#: projects/proof.py:177
+#: projects/proof.py:190
 msgid "Not a fork."
 msgstr "Nie jest forkiem."
 
-#: projects/proof.py:179
+#: projects/proof.py:192
 #, python-format
 msgid "Repository created on GitHub %(date)s."
 msgstr "Repozytorium utworzone na GitHubie %(date)s."
 
-#: projects/proof.py:182
+#: projects/proof.py:195
 #, python-format
 msgid "First commit in its history: %(date)s."
 msgstr "Pierwszy commit w historii: %(date)s."
 
-#: projects/proof.py:185
+#: projects/proof.py:198
 #, python-format
 msgid "Commits by the author: %(count)s, from %(first)s to %(last)s."
 msgstr "Commity autora: %(count)s, od %(first)s do %(last)s."
 
-#: projects/proof.py:189
+#: projects/proof.py:202
 #, python-format
 msgid "Weeks with code changes by the author: %(weeks)s."
 msgstr "Tygodnie ze zmianami kodu autora: %(weeks)s."
 
-#: projects/proof.py:193
+#: projects/proof.py:206
 msgid "No other project here has the same history."
 msgstr "Żaden inny projekt tutaj nie ma tej samej historii."
 
-#: projects/proof.py:195
+#: projects/proof.py:208
 #, python-format
 msgid "%(repo)s is not verified. It is the author's own link."
 msgstr "%(repo)s nie jest zweryfikowane. To link podany przez autora."
 
-#: projects/proof.py:201
+#: projects/proof.py:214
 #, python-format
 msgid ""
 "Control of %(domain)s proven with a meta tag on %(first)s, last confirmed "
@@ -1877,7 +1990,7 @@ msgid ""
 msgstr ""
 "Kontrolę nad %(domain)s potwierdzono metatagiem %(first)s, ostatnio %(last)s."
 
-#: projects/proof.py:203
+#: projects/proof.py:216
 #, python-format
 msgid ""
 "Control of %(domain)s proven with a DNS record on %(first)s, last confirmed "
@@ -1886,17 +1999,17 @@ msgstr ""
 "Kontrolę nad %(domain)s potwierdzono rekordem DNS %(first)s, ostatnio "
 "%(last)s."
 
-#: projects/proof.py:204 projects/proof.py:207 projects/proof.py:210
-#: templates/pages/landing.html:75
+#: projects/proof.py:217 projects/proof.py:220 projects/proof.py:223
+#: templates/pages/landing.html:73
 msgid "Domain"
 msgstr "Domena"
 
-#: projects/proof.py:207
+#: projects/proof.py:220
 #, python-format
 msgid "The repository's website field on GitHub points to %(domain)s."
 msgstr "Pole Website repozytorium na GitHubie wskazuje na %(domain)s."
 
-#: projects/proof.py:211
+#: projects/proof.py:224
 #, python-format
 msgid ""
 "The repository holds this project's verification file, and %(domain)s is "
@@ -1905,11 +2018,11 @@ msgstr ""
 "Repozytorium zawiera plik weryfikacyjny tego projektu, a %(domain)s jest "
 "zweryfikowana dla tego samego projektu."
 
-#: projects/proof.py:215 templates/projects/detail.html:108
+#: projects/proof.py:228 templates/projects/detail.html:111
 msgid "Uptime"
 msgstr "Dostępność"
 
-#: projects/proof.py:216
+#: projects/proof.py:229
 #, python-format
 msgid ""
 "%(ok)s of %(total)s checks in the last 30 days got an answer from %(domain)s."
@@ -1918,28 +2031,28 @@ msgstr ""
 "%(domain)s."
 
 #
-#: projects/tags.py:19
+#: projects/tags.py:23
 msgid ""
 "Tags can use letters, numbers, spaces and + # . - (up to 30 characters)."
 msgstr "Tagi mogą zawierać litery, cyfry, spacje oraz + # . - (do 30 znaków)."
 
-#: projects/views.py:69
+#: projects/views.py:74
 msgid "Moderators removed this project. It cannot be changed."
 msgstr "Moderatorzy usunęli ten projekt. Nie można go zmienić."
 
-#: projects/views.py:126
+#: projects/views.py:138
 msgid "Draft saved."
 msgstr "Szkic zapisany."
 
-#: projects/views.py:126
+#: projects/views.py:138
 msgid "Draft saved. Add screenshots, then publish."
 msgstr "Szkic zapisany. Dodaj zrzuty ekranu, a potem opublikuj."
 
-#: projects/views.py:147 projects/views.py:308
+#: projects/views.py:161 projects/views.py:332
 msgid "Published."
 msgstr "Opublikowano."
 
-#: projects/views.py:151
+#: projects/views.py:165
 #, python-format
 msgid "Changes saved. %(count)d screenshot added."
 msgid_plural "Changes saved. %(count)d screenshots added."
@@ -1947,15 +2060,15 @@ msgstr[0] "Zmiany zapisane. Dodano %(count)d zrzut ekranu."
 msgstr[1] "Zmiany zapisane. Dodano %(count)d zrzuty ekranu."
 msgstr[2] "Zmiany zapisane. Dodano %(count)d zrzutów ekranu."
 
-#: projects/views.py:154
+#: projects/views.py:168
 msgid "Changes saved."
 msgstr "Zmiany zapisane."
 
-#: projects/views.py:180
+#: projects/views.py:196
 msgid "The description is too long."
 msgstr "Opis jest za długi."
 
-#: projects/views.py:198
+#: projects/views.py:215
 #, python-format
 msgid ""
 "%(repo)s was checked a moment ago. You can check it again in %(count)d "
@@ -1973,15 +2086,15 @@ msgstr[2] ""
 "%(repo)s było sprawdzane przed chwilą. Możesz sprawdzić je ponownie za "
 "%(count)d minut."
 
-#: projects/views.py:217
+#: projects/views.py:237
 msgid "Add a GitHub repository and save the project first."
 msgstr "Najpierw dodaj repozytorium GitHub i zapisz projekt."
 
-#: projects/views.py:219
+#: projects/views.py:239
 msgid "Sign in with GitHub to check a repository."
 msgstr "Zaloguj się przez GitHub, aby sprawdzić repozytorium."
 
-#: projects/views.py:229
+#: projects/views.py:249
 #, python-format
 msgid ""
 "That is enough checks for this hour. You can check again in %(count)d minute."
@@ -1999,17 +2112,17 @@ msgstr[2] ""
 "minut."
 
 #
-#: projects/views.py:239
+#: projects/views.py:259
 msgid "Repository checked. You earned Repo owner."
 msgstr "Repozytorium sprawdzone. Masz znak Repo owner."
 
-#: projects/views.py:241
+#: projects/views.py:261
 msgid "Repository checked. Repo owner will appear after a short manual review."
 msgstr ""
 "Repozytorium sprawdzone. Repo owner pojawi się po krótkiej ręcznej "
 "weryfikacji."
 
-#: projects/views.py:243
+#: projects/views.py:263
 msgid ""
 "This repository is a fork. Forks cannot earn Repo owner; link the original "
 "repository."
@@ -2017,7 +2130,7 @@ msgstr ""
 "To repozytorium jest forkiem. Forki nie mogą zdobyć Repo owner; podaj "
 "oryginalne repozytorium."
 
-#: projects/views.py:245
+#: projects/views.py:265
 msgid ""
 "This repository is not owned by your personal GitHub account, and its "
 "verification file was not found."
@@ -2025,41 +2138,41 @@ msgstr ""
 "To repozytorium nie należy do Twojego osobistego konta GitHub i nie "
 "znaleziono w nim pliku weryfikacyjnego."
 
-#: projects/views.py:283
+#: projects/views.py:307
 msgid "Too many checks. Wait a few minutes, then verify again."
 msgstr "Zbyt wiele sprawdzeń. Odczekaj kilka minut i zweryfikuj ponownie."
 
 #
-#: projects/views.py:292
+#: projects/views.py:316
 msgid "Verified. Your domain is confirmed again."
 msgstr "Zweryfikowano. Domena została ponownie potwierdzona."
 
 #
-#: projects/views.py:292
+#: projects/views.py:316
 msgid "Verified. You earned Domain verified."
 msgstr "Zweryfikowano. Masz znak Domain verified."
 
-#: projects/views.py:318
+#: projects/views.py:343
 msgid "Moved back to drafts."
 msgstr "Przeniesiono z powrotem do szkiców."
 
-#: projects/views.py:328
+#: projects/views.py:355
 msgid "Project deleted."
 msgstr "Projekt usunięty."
 
-#: projects/views.py:342
+#: projects/views.py:371
 msgid "Choose an image first."
 msgstr "Najpierw wybierz obraz."
 
-#: projects/views.py:355
+#: projects/views.py:384
 msgid "Screenshot added."
 msgstr "Zrzut ekranu dodany."
 
-#: projects/views.py:373
+#: projects/views.py:404
 msgid "Screenshot removed."
 msgstr "Zrzut ekranu usunięty."
 
-#: projects/views.py:421
+#: projects/views.py:457
 #, python-format
 msgid ""
 "A project can get at most %(n)s build log entries a day. Try again tomorrow."
@@ -2067,105 +2180,107 @@ msgstr ""
 "Projekt może dostać najwyżej %(n)s wpisów dziennika rozwoju dziennie. "
 "Spróbuj jutro."
 
-#: projects/views.py:434
+#: projects/views.py:470
 msgid "Posted. Launch date set to today."
 msgstr "Opublikowano. Data premiery ustawiona na dziś."
 
-#: projects/views.py:434
+#: projects/views.py:470
 msgid "Posted."
 msgstr "Opublikowano."
 
-#: projects/views.py:460 projects/views.py:461
+#: projects/views.py:498 projects/views.py:499
 msgid "Entry deleted."
 msgstr "Wpis usunięty."
 
-#: social/feed.py:26 templates/community/home.html:38
+#: social/feed.py:28 templates/community/home.html:39
 msgid "All time"
 msgstr "Cały czas"
 
-#: social/feed.py:26
+#: social/feed.py:28
 msgid "Last 24 hours"
 msgstr "Ostatnie 24 godziny"
 
-#: social/feed.py:26
+#: social/feed.py:28
 msgid "Last 7 days"
 msgstr "Ostatnie 7 dni"
 
-#: social/feed.py:26
+#: social/feed.py:28
 msgid "Last 30 days"
 msgstr "Ostatnie 30 dni"
 
-#: social/feed.py:28
+#: social/feed.py:30
 msgid "Popular"
 msgstr "Popularne"
 
-#: social/views.py:90
+#: social/views.py:98
 msgid "You cannot follow yourself."
 msgstr "Nie możesz obserwować samego siebie."
 
-#: social/views.py:93
+#: social/views.py:101
 #, python-format
 msgid "Following @%(username)s."
 msgstr "Obserwujesz @%(username)s."
 
-#: social/views.py:96
+#: social/views.py:104
 #, python-format
 msgid "Unfollowed @%(username)s."
 msgstr "Przestano obserwować @%(username)s."
 
-#: social/views.py:125
+#: social/views.py:136
 msgid "You cannot like your own project."
 msgstr "Nie możesz polubić własnego projektu."
 
-#: social/views.py:128
+#: social/views.py:139
 msgid "Liked."
 msgstr "Polubiono."
 
-#: social/views.py:131
+#: social/views.py:142
 msgid "Like removed."
 msgstr "Cofnięto polubienie."
 
-#: support/admin.py:49
+#: support/admin.py:52
 msgid "Handling"
 msgstr "Obsługa"
 
-#: support/admin.py:61
+#: support/admin.py:65
 msgid ""
 "New messages do not reach the support mailbox. Run “python manage.py "
 "send_test_email” on the server for details."
-msgstr "Nowe wiadomości nie trafiają do skrzynki wsparcia. Szczegóły: uruchom „python manage.py send_test_email” na serwerze."
+msgstr ""
+"Nowe wiadomości nie trafiają do skrzynki wsparcia. Szczegóły: uruchom "
+"„python manage.py send_test_email” na serwerze."
 
-#: support/admin.py:68
+#: support/admin.py:72
 msgid "Subject"
 msgstr "Temat"
 
-#: support/admin.py:72 templates/accounts/settings.html:102
+#: support/admin.py:76 templates/accounts/settings.html:104
 msgid "Account"
 msgstr "Konto"
 
-#: support/admin.py:75
+#: support/admin.py:80
 msgid "Not signed in"
 msgstr "Niezalogowany"
 
-#: support/admin.py:79
+#: support/admin.py:84
 msgid "Files"
 msgstr "Pliki"
 
-#: support/admin.py:83
+#: support/admin.py:88
 msgid "Attachments"
 msgstr "Załączniki"
 
-#: support/admin.py:94 templates/moderation/mod/act.html:11
+#: support/admin.py:100 templates/moderation/mod/act.html:11
 #: templates/moderation/mod/queue.html:35
 #: templates/moderation/mod/queue.html:51
 msgid "Reply"
 msgstr "Odpowiedź"
 
-#: support/admin.py:97
+#: support/admin.py:103
 msgid "Reply by email"
 msgstr "Odpowiedz e-mailem"
 
-#: support/admin.py:132
+#: support/admin.py:142
 #, python-format
 msgid "Updated %(count)d message."
 msgid_plural "Updated %(count)d messages."
@@ -2173,76 +2288,76 @@ msgstr[0] "Zaktualizowano %(count)d wiadomość."
 msgstr[1] "Zaktualizowano %(count)d wiadomości."
 msgstr[2] "Zaktualizowano %(count)d wiadomości."
 
-#: support/admin.py:135
+#: support/admin.py:145
 msgid "Mark as read"
 msgstr "Oznacz jako przeczytane"
 
-#: support/admin.py:139
+#: support/admin.py:149
 msgid "Mark as answered"
 msgstr "Oznacz jako z odpowiedzią"
 
-#: support/admin.py:143 templates/community/_lightbox.html:7
-#: templates/community/_picker.html:5 templates/includes/badge_popover.html:6
+#: support/admin.py:153 templates/community/_lightbox.html:7
+#: templates/includes/badge_popover.html:7
 #: templates/includes/site_header.html:20 templates/includes/toast.html:1
 msgid "Close"
 msgstr "Zamknij"
 
-#: support/forms.py:45 support/forms.py:48
+#: support/forms.py:53 support/forms.py:56
 msgid "A text file can be at most 200 KB."
 msgstr "Plik tekstowy może mieć najwyżej 200 KB."
 
-#: support/forms.py:51
+#: support/forms.py:59
 msgid "This does not look like a text file."
 msgstr "To nie wygląda na plik tekstowy."
 
-#: support/forms.py:63
+#: support/forms.py:73
 msgid "Attach PNG, JPEG or WebP images, or .txt and .log files."
 msgstr "Dołącz obrazy PNG, JPEG lub WebP albo pliki .txt i .log."
 
-#: support/forms.py:68
+#: support/forms.py:79
 msgid "What is it about?"
 msgstr "Czego to dotyczy?"
 
-#: support/forms.py:68
+#: support/forms.py:79
 msgid "Choose a topic"
 msgstr "Wybierz temat"
 
-#: support/forms.py:69
+#: support/forms.py:80
 msgid "Choose a topic."
 msgstr "Wybierz temat."
 
-#: support/forms.py:72
+#: support/forms.py:83
 msgid "Subject (optional)"
 msgstr "Temat (opcjonalnie)"
 
-#: support/forms.py:76
+#: support/forms.py:87
 msgid "Message"
 msgstr "Wiadomość"
 
-#: support/forms.py:78
+#: support/forms.py:89
 msgid ""
 "What happened, where, and what you expected. Never send passwords or keys."
 msgstr ""
 "Co się stało, gdzie i czego się spodziewałeś. Nigdy nie wysyłaj haseł ani "
 "kluczy."
 
-#: support/forms.py:79
+#: support/forms.py:90
 msgid "Write your message."
 msgstr "Napisz wiadomość."
 
-#: support/forms.py:83
+#: support/forms.py:94
 msgid "Your email"
 msgstr "Twój e-mail"
 
-#: support/forms.py:85
+#: support/forms.py:96
 msgid "Used only to reply to this message."
 msgstr "Tylko do odpowiedzi na tę wiadomość."
 
-#: support/forms.py:88
+#: support/forms.py:99
 msgid "Attachments (optional)"
 msgstr "Załączniki (opcjonalnie)"
 
-#: support/forms.py:90
+#: support/forms.py:101
 msgid ""
 "Up to 3 files: PNG, JPEG or WebP images up to 5 MB, or .txt and .log files "
 "up to 200 KB."
@@ -2250,19 +2365,19 @@ msgstr ""
 "Do 3 plików: obrazy PNG, JPEG lub WebP do 5 MB albo pliki .txt i .log do 200 "
 "KB."
 
-#: support/forms.py:95
+#: support/forms.py:106
 msgid "Leave this empty"
 msgstr "Zostaw puste"
 
-#: support/forms.py:103
+#: support/forms.py:114
 msgid "From your account; used only to reply. You can change it here."
 msgstr "Z Twojego konta; tylko do odpowiedzi. Możesz go tu zmienić."
 
-#: support/forms.py:106 support/forms.py:119
+#: support/forms.py:117 support/forms.py:131
 msgid "Add your email, so we can reply."
 msgstr "Dodaj e-mail, żebyśmy mogli odpowiedzieć."
 
-#: support/forms.py:130
+#: support/forms.py:143
 #, python-format
 msgid "Attach at most %(count)d file."
 msgid_plural "Attach at most %(count)d files."
@@ -2270,107 +2385,111 @@ msgstr[0] "Dołącz najwyżej %(count)d plik."
 msgstr[1] "Dołącz najwyżej %(count)d pliki."
 msgstr[2] "Dołącz najwyżej %(count)d plików."
 
-#: support/forms.py:148
+#: support/forms.py:162
 msgid "That was quick. Check your message and send it again."
 msgstr "To było szybkie. Sprawdź wiadomość i wyślij ją jeszcze raz."
 
-#: support/forms.py:152
+#: support/forms.py:166
 msgid "The form was open too long. Send it again."
 msgstr "Formularz był otwarty zbyt długo. Wyślij jeszcze raz."
 
-#: support/models.py:20 templates/support/form.html:31
+#: support/models.py:22 templates/support/form.html:31
+msgid "Bug"
+msgstr "Bug"
+
+#: support/models.py:23 templates/support/form.html:32
 msgid "Idea or feedback"
 msgstr "Pomysł lub opinia"
 
-#: support/models.py:21 templates/support/form.html:32
+#: support/models.py:24 templates/support/form.html:33
 msgid "Praise"
 msgstr "Pochwała"
 
-#: support/models.py:22 templates/support/form.html:33
+#: support/models.py:25 templates/support/form.html:34
 msgid "Account or privacy"
 msgstr "Konto lub prywatność"
 
-#: support/models.py:26 templates/community/notifications.html:21
+#: support/models.py:29 templates/community/notifications.html:21
 msgid "New"
 msgstr "Nowe"
 
-#: support/models.py:27
+#: support/models.py:30
 msgid "Read"
 msgstr "Przeczytana"
 
-#: support/models.py:28
+#: support/models.py:31
 msgid "Answered"
 msgstr "Z odpowiedzią"
 
-#: support/models.py:29
+#: support/models.py:32
 msgid "Closed"
 msgstr "Zamknięta"
 
-#: support/models.py:35
+#: support/models.py:38
 msgid "email"
 msgstr "e-mail"
 
-#: support/models.py:35
+#: support/models.py:38
 msgid "Used only to reply."
 msgstr "Tylko do odpowiedzi."
 
-#: support/models.py:36
+#: support/models.py:39
 msgid "category"
 msgstr "kategoria"
 
-#: support/models.py:37
+#: support/models.py:40
 msgid "subject"
 msgstr "temat"
 
-#: support/models.py:38
+#: support/models.py:41
 msgid "message"
 msgstr "wiadomość"
 
-#: support/models.py:40
+#: support/models.py:43
 msgid "reference"
 msgstr "numer referencyjny"
 
-#: support/models.py:41
+#: support/models.py:44
 msgid "status"
 msgstr "status"
 
-#: support/models.py:42
+#: support/models.py:45
 msgid "internal note"
 msgstr "notatka wewnętrzna"
 
-#: support/models.py:42
+#: support/models.py:45
 msgid "Only staff see this."
 msgstr "Widzi to tylko personel."
 
-#: support/models.py:43
+#: support/models.py:46
 msgid "sent"
 msgstr "wysłano"
 
-#: support/models.py:48
+#: support/models.py:51
 msgid "support message"
 msgstr "wiadomość do wsparcia"
 
-#: support/models.py:49
+#: support/models.py:52
 msgid "support messages"
 msgstr "wiadomości do wsparcia"
 
-#: support/models.py:64
+#: support/models.py:70
 msgid "Image"
 msgstr "Obraz"
 
-#: support/models.py:70
+#: support/models.py:76
 msgid "original name"
 msgstr "pierwotna nazwa"
 
-#: support/models.py:76
+#: support/models.py:82
 msgid "attachment"
 msgstr "załącznik"
 
-#: support/models.py:77
+#: support/models.py:83
 msgid "attachments"
 msgstr "załączniki"
 
-#: support/views.py:31
+#: support/views.py:34
 msgid ""
 "You have sent several messages already. Please wait an hour and try again."
 msgstr "Wysłałeś już kilka wiadomości. Odczekaj godzinę i spróbuj ponownie."
@@ -2385,11 +2504,11 @@ msgid "Part of it was missing or broken. Go back and try again."
 msgstr "Czegoś brakowało albo coś było uszkodzone. Wróć i spróbuj ponownie."
 
 #
-#: templates/403.html:3 templates/403.html:7
+#: templates/403.html:3 templates/403.html:8
 msgid "You cannot open this page"
 msgstr "Nie możesz otworzyć tej strony"
 
-#: templates/403.html:8
+#: templates/403.html:9
 msgid ""
 "Your account is not allowed to open this page. If you have another account, "
 "sign in with that one."
@@ -2410,11 +2529,11 @@ msgstr ""
 "wylogowaniem. Wróć, odśwież stronę i wyślij go ponownie."
 
 #
-#: templates/404.html:3 templates/404.html:7
+#: templates/404.html:3 templates/404.html:8
 msgid "Page not found"
 msgstr "Nie znaleziono strony"
 
-#: templates/404.html:8
+#: templates/404.html:9
 msgid ""
 "We looked, and there is nothing at this address. The link may be mistyped, "
 "the page may have moved, or it is not public."
@@ -2434,7 +2553,7 @@ msgstr ""
 "To nie Twoja wina. Zapisaliśmy informację o błędzie. Spróbuj ponownie za "
 "minutę."
 
-#: templates/accounts/_github_form.html:8 templates/socialaccount/login.html:15
+#: templates/accounts/_github_form.html:8 templates/socialaccount/login.html:17
 msgid "Continue with GitHub"
 msgstr "Kontynuuj przez GitHub"
 
@@ -2447,33 +2566,33 @@ msgstr ""
 msgid "Updated Terms"
 msgstr "Zaktualizowany Regulamin"
 
-#: templates/accounts/accept_terms.html:10
+#: templates/accounts/accept_terms.html:12
 msgid "We updated the Terms"
 msgstr "Zaktualizowaliśmy Regulamin"
 
-#: templates/accounts/accept_terms.html:11
+#: templates/accounts/accept_terms.html:13
 msgid "To keep using your account, read the new version and accept it."
 msgstr "Aby dalej korzystać z konta, przeczytaj nową wersję i ją zaakceptuj."
 
-#: templates/accounts/accept_terms.html:14
-#: templates/socialaccount/signup.html:22
+#: templates/accounts/accept_terms.html:16
+#: templates/socialaccount/signup.html:24
 msgid "Read the Terms"
 msgstr "Przeczytaj Regulamin"
 
-#: templates/accounts/accept_terms.html:14
-#: templates/socialaccount/signup.html:22
+#: templates/accounts/accept_terms.html:16
+#: templates/socialaccount/signup.html:24
 msgid "Read the Privacy policy"
 msgstr "Przeczytaj Politykę prywatności"
 
-#: templates/accounts/accept_terms.html:19
+#: templates/accounts/accept_terms.html:21
 msgid "I accept the updated Terms"
 msgstr "Akceptuję zaktualizowany Regulamin"
 
-#: templates/accounts/accept_terms.html:21
+#: templates/accounts/accept_terms.html:23
 msgid "Accept and continue"
 msgstr "Zaakceptuj i kontynuuj"
 
-#: templates/accounts/accept_terms.html:23
+#: templates/accounts/accept_terms.html:25
 msgid ""
 "If you do not accept, you can sign out, or download your data and delete "
 "your account."
@@ -2481,39 +2600,39 @@ msgstr ""
 "Jeśli nie zaakceptujesz, możesz się wylogować albo pobrać swoje dane i "
 "usunąć konto."
 
-#: templates/accounts/accept_terms.html:26
-#: templates/accounts/delete_account.html:41
-#: templates/accounts/settings.html:115
+#: templates/accounts/accept_terms.html:28
+#: templates/accounts/delete_account.html:43
+#: templates/accounts/settings.html:117
 msgid "Download my data"
 msgstr "Pobierz moje dane"
 
-#: templates/accounts/accept_terms.html:27
+#: templates/accounts/accept_terms.html:29
 #: templates/accounts/delete_account.html:4
-#: templates/accounts/delete_account.html:11
-#: templates/accounts/settings.html:120 templates/accounts/settings.html:122
+#: templates/accounts/delete_account.html:13
+#: templates/accounts/settings.html:122 templates/accounts/settings.html:124
 msgid "Delete account"
 msgstr "Usuń konto"
 
-#: templates/accounts/accept_terms.html:28 templates/accounts/logout.html:4
-#: templates/accounts/logout.html:14 templates/accounts/settings.html:107
+#: templates/accounts/accept_terms.html:30 templates/accounts/logout.html:4
+#: templates/accounts/logout.html:16 templates/accounts/settings.html:109
 #: templates/includes/site_nav.html:25 templates/includes/site_nav.html:39
 msgid "Sign out"
 msgstr "Wyloguj się"
 
-#: templates/accounts/delete_account.html:12
+#: templates/accounts/delete_account.html:14
 msgid "This cannot be undone."
 msgstr "Tego nie można cofnąć."
 
-#: templates/accounts/delete_account.html:12
+#: templates/accounts/delete_account.html:14
 msgid "We cannot restore a deleted account, not even on request."
 msgstr "Usuniętego konta nie możemy przywrócić, nawet na prośbę."
 
-#: templates/accounts/delete_account.html:17
+#: templates/accounts/delete_account.html:19
 msgid "What is deleted"
 msgstr "Co zostanie usunięte"
 
 #
-#: templates/accounts/delete_account.html:19
+#: templates/accounts/delete_account.html:21
 msgid ""
 "Your profile: username, display name, headline, About, links, picture, "
 "cover, language, and the email address and GitHub details we received at "
@@ -2523,7 +2642,7 @@ msgstr ""
 "mnie”, linki, zdjęcie, okładka, język oraz adres e-mail i dane z GitHuba "
 "otrzymane przy logowaniu."
 
-#: templates/accounts/delete_account.html:20
+#: templates/accounts/delete_account.html:22
 msgid ""
 "All your projects, drafts included, with their screenshots, build log, "
 "hallmarks, domain and repository checks, uptime history and likes."
@@ -2532,15 +2651,15 @@ msgstr ""
 "rozwoju, znakami, sprawdzeniami domeny i repozytorium, historią dostępności "
 "i polubieniami."
 
-#: templates/accounts/delete_account.html:21
+#: templates/accounts/delete_account.html:23
 msgid "Your likes and follows."
 msgstr "Twoje polubienia i obserwowania."
 
-#: templates/accounts/delete_account.html:22
+#: templates/accounts/delete_account.html:24
 msgid "Your support messages and their attachments."
 msgstr "Twoje wiadomości do pomocy technicznej i ich załączniki."
 
-#: templates/accounts/delete_account.html:23
+#: templates/accounts/delete_account.html:25
 msgid ""
 "In the community: your images, your upvotes, and threads nobody else replied "
 "to."
@@ -2548,7 +2667,7 @@ msgstr ""
 "W społeczności: Twoje obrazy, głosy i wątki, na które nikt inny nie "
 "odpowiedział."
 
-#: templates/accounts/delete_account.html:24
+#: templates/accounts/delete_account.html:26
 msgid ""
 "Your badges stop showing hallmarks, and links to your profile and projects "
 "stop working."
@@ -2556,17 +2675,17 @@ msgstr ""
 "Twoje plakietki przestaną pokazywać znaki, a linki do Twojego profilu i "
 "projektów przestaną działać."
 
-#: templates/accounts/delete_account.html:29
+#: templates/accounts/delete_account.html:31
 msgid "What is kept"
 msgstr "Co zostaje"
 
-#: templates/accounts/delete_account.html:31
+#: templates/accounts/delete_account.html:33
 msgid "Reports you made stay for moderation, without your name."
 msgstr ""
 "Wysłane przez Ciebie zgłoszenia zostają na potrzeby moderacji, bez Twojego "
 "imienia."
 
-#: templates/accounts/delete_account.html:32
+#: templates/accounts/delete_account.html:34
 msgid ""
 "Your community replies, and threads other people replied to, stay without "
 "your name. They show as “[deleted]”."
@@ -2574,7 +2693,7 @@ msgstr ""
 "Twoje odpowiedzi w społeczności i wątki, na które odpowiedzieli inni, "
 "zostają bez Twojego imienia. Widać je jako „[usunięto]”."
 
-#: templates/accounts/delete_account.html:33
+#: templates/accounts/delete_account.html:35
 msgid ""
 "Our audit log records that an account was deleted, without your username or "
 "email."
@@ -2582,15 +2701,15 @@ msgstr ""
 "Nasz dziennik audytu zapisuje, że konto zostało usunięte, bez Twojej nazwy "
 "użytkownika i adresu e-mail."
 
-#: templates/accounts/delete_account.html:34
+#: templates/accounts/delete_account.html:36
 msgid "Your username becomes free, and someone else can take it."
 msgstr "Twoja nazwa użytkownika zostaje zwolniona i ktoś inny może ją zająć."
 
-#: templates/accounts/delete_account.html:40
+#: templates/accounts/delete_account.html:42
 msgid "Want a copy first?"
 msgstr "Chcesz najpierw kopię?"
 
-#: templates/accounts/delete_account.html:47
+#: templates/accounts/delete_account.html:49
 #, python-format
 msgid ""
 "To confirm, type your username: <strong class=\"mono\">%(username)s</strong>"
@@ -2598,11 +2717,11 @@ msgstr ""
 "Aby potwierdzić, wpisz swoją nazwę użytkownika: <strong "
 "class=\"mono\">%(username)s</strong>"
 
-#: templates/accounts/delete_account.html:50
+#: templates/accounts/delete_account.html:52
 msgid "Delete my account"
 msgstr "Usuń moje konto"
 
-#: templates/accounts/delete_account.html:51
+#: templates/accounts/delete_account.html:53
 #: templates/community/confirm_delete.html:15
 #: templates/community/reply_form.html:20
 #: templates/community/thread_form.html:29 templates/moderation/report.html:19
@@ -2610,12 +2729,12 @@ msgstr "Usuń moje konto"
 msgid "Cancel"
 msgstr "Anuluj"
 
-#: templates/accounts/login.html:4 templates/accounts/login.html:10
+#: templates/accounts/login.html:4 templates/accounts/login.html:12
 #: templates/socialaccount/login.html:4
 msgid "Sign in"
 msgstr "Zaloguj się"
 
-#: templates/accounts/login.html:11
+#: templates/accounts/login.html:13
 #, python-format
 msgid ""
 "%(name)s uses your GitHub account to sign in. There are no passwords to "
@@ -2624,7 +2743,7 @@ msgstr ""
 "%(name)s używa Twojego konta GitHub do logowania. Nie musisz pamiętać "
 "żadnych haseł."
 
-#: templates/accounts/login.html:13
+#: templates/accounts/login.html:15
 msgid ""
 "We ask GitHub only for your public profile and your email address. We never "
 "get access to your code."
@@ -2632,62 +2751,62 @@ msgstr ""
 "Prosimy GitHub tylko o Twój publiczny profil i adres e-mail. Nigdy nie mamy "
 "dostępu do Twojego kodu."
 
-#: templates/accounts/logout.html:10
+#: templates/accounts/logout.html:12
 msgid "Sign out?"
 msgstr "Wylogować się?"
 
-#: templates/accounts/logout.html:11
+#: templates/accounts/logout.html:13
 #, python-format
 msgid "You are signed in as %(name)s."
 msgstr "Jesteś zalogowany jako %(name)s."
 
-#: templates/accounts/logout.html:15
+#: templates/accounts/logout.html:17
 msgid "Stay signed in"
 msgstr "Zostań zalogowany"
 
-#: templates/accounts/profile.html:8 templates/accounts/profile.html:13
+#: templates/accounts/profile.html:8 templates/accounts/profile.html:12
 msgid "Projects shipped and verified on"
 msgstr "Projekty wypuszczone w świat i zweryfikowane na"
 
-#: templates/accounts/profile.html:33 templates/moderation/mod/_history.html:6
+#: templates/accounts/profile.html:35 templates/moderation/mod/_history.html:6
 #, python-format
 msgid "Joined %(date)s"
 msgstr "Data dołączenia: %(date)s"
 
-#: templates/accounts/profile.html:44 templates/accounts/profile.html:146
+#: templates/accounts/profile.html:46 templates/accounts/profile.html:148
 msgid "Edit profile"
 msgstr "Edytuj profil"
 
-#: templates/accounts/profile.html:46 templates/community/_reply.html:29
-#: templates/community/thread.html:44 templates/moderation/mod/report.html:3
+#: templates/accounts/profile.html:48 templates/community/_reply.html:28
+#: templates/community/thread.html:45 templates/moderation/mod/report.html:3
 #: templates/moderation/mod/report.html:17 templates/projects/_log_entry.html:9
-#: templates/projects/detail.html:67
+#: templates/projects/detail.html:70
 msgid "Report"
 msgstr "Zgłoś"
 
-#: templates/accounts/profile.html:54
+#: templates/accounts/profile.html:56
 msgid "Hallmarks"
 msgstr "Znaki"
 
-#: templates/accounts/profile.html:55
+#: templates/accounts/profile.html:57
 msgid "Followers"
 msgstr "Obserwujący"
 
-#: templates/accounts/profile.html:60 templates/community/_thread_card.html:8
-#: templates/community/home.html:46 templates/community/thread.html:30
+#: templates/accounts/profile.html:62 templates/community/_thread_card.html:8
+#: templates/community/home.html:47 templates/community/thread.html:31
 #: templates/news/_card.html:6
 msgid "Pinned"
 msgstr "Przypięte"
 
-#: templates/accounts/profile.html:65
+#: templates/accounts/profile.html:67
 msgid "Profile sections"
 msgstr "Sekcje profilu"
 
-#: templates/accounts/profile.html:81
+#: templates/accounts/profile.html:83
 msgid "No projects yet"
 msgstr "Brak projektów"
 
-#: templates/accounts/profile.html:83
+#: templates/accounts/profile.html:85
 msgid ""
 "Add something you shipped. It gets its first hallmark when you link the "
 "repository."
@@ -2695,72 +2814,72 @@ msgstr ""
 "Dodaj coś, co udało się wypuścić. Pierwszy znak pojawi się po powiązaniu "
 "repozytorium."
 
-#: templates/accounts/profile.html:85
+#: templates/accounts/profile.html:87
 msgid "Add your first project"
 msgstr "Dodaj pierwszy projekt"
 
-#: templates/accounts/profile.html:87
+#: templates/accounts/profile.html:89
 #, python-format
 msgid "%(name)s has not published a project yet."
 msgstr "%(name)s nie ma jeszcze opublikowanych projektów."
 
-#: templates/accounts/profile.html:95
+#: templates/accounts/profile.html:97
 msgid "Your drafts"
 msgstr "Twoje szkice"
 
-#: templates/accounts/profile.html:96
+#: templates/accounts/profile.html:98
 msgid "Only you see these."
 msgstr "Widzisz je tylko Ty."
 
-#: templates/accounts/profile.html:105 templates/projects/detail.html:34
+#: templates/accounts/profile.html:107 templates/projects/detail.html:37
 #: templates/projects/form.html:4 templates/projects/form.html:12
 msgid "Edit project"
 msgstr "Edytuj projekt"
 
-#: templates/accounts/profile.html:131
+#: templates/accounts/profile.html:133
 msgid "No updates yet"
 msgstr "Brak aktualizacji"
 
-#: templates/accounts/profile.html:132
+#: templates/accounts/profile.html:134
 msgid "Write short updates on a project page. They collect here, newest first."
 msgstr ""
 "Pisz krótkie aktualizacje na stronie projektu. Zbierają się tutaj, najnowsze "
 "na górze."
 
-#: templates/accounts/profile.html:132
+#: templates/accounts/profile.html:134
 #, python-format
 msgid "%(name)s has not posted a build-log update yet."
 msgstr ""
 "%(name)s nie opublikował(a) jeszcze żadnej aktualizacji w dzienniku zmian."
 
-#: templates/accounts/profile.html:144 templates/social/feed.html:51
+#: templates/accounts/profile.html:146 templates/social/feed.html:52
 msgid "Nothing here yet"
 msgstr "Na razie nic"
 
-#: templates/accounts/profile.html:145
+#: templates/accounts/profile.html:147
 msgid "Tell people what you build and what you are looking for."
 msgstr "Opowiedz, co tworzysz i czego szukasz."
 
-#: templates/accounts/profile.html:145
+#: templates/accounts/profile.html:147
 #, python-format
 msgid "%(name)s has not written anything here yet."
 msgstr "%(name)s nie napisał(a) tu jeszcze niczego."
 
-#: templates/accounts/profile.html:154 templates/projects/detail.html:159
+#: templates/accounts/profile.html:156 templates/projects/detail.html:147
 #: templates/projects/form.html:52
 msgid "Built with (self-declared)"
 msgstr "Zbudowano z (deklaracja autora)"
 
-#: templates/accounts/settings.html:4 templates/accounts/settings.html:12
+#: templates/accounts/settings.html:4 templates/accounts/settings.html:14
 #: templates/includes/site_nav.html:24 templates/includes/site_nav.html:38
 msgid "Settings"
 msgstr "Ustawienia"
 
-#: templates/accounts/settings.html:14
+#: templates/accounts/settings.html:16
 msgid "Profile preview"
 msgstr "Podgląd profilu"
 
-#: templates/accounts/settings.html:24
+#: templates/accounts/settings.html:26
 msgid ""
 "This is how your profile card looks. It updates as you type; nothing is "
 "saved until you press Save settings."
@@ -2768,7 +2887,7 @@ msgstr ""
 "Tak wygląda karta Twojego profilu. Aktualizuje się w trakcie pisania; nic "
 "nie jest zapisywane, dopóki nie klikniesz „Zapisz ustawienia”."
 
-#: templates/accounts/settings.html:33
+#: templates/accounts/settings.html:35
 msgid ""
 "Your account is muted, so your public profile cannot be changed right now. "
 "You can still change the language."
@@ -2776,15 +2895,15 @@ msgstr ""
 "Twoje konto jest wyciszone, więc publicznego profilu nie można teraz "
 "zmienić. Nadal możesz zmienić język."
 
-#: templates/accounts/settings.html:42
+#: templates/accounts/settings.html:44
 msgid "Your current cover image"
 msgstr "Twój obecny obraz w tle"
 
-#: templates/accounts/settings.html:48
+#: templates/accounts/settings.html:50
 msgid "About you"
 msgstr "O Tobie"
 
-#: templates/accounts/settings.html:59
+#: templates/accounts/settings.html:61
 msgid ""
 "Up to 6. Addresses must start with http:// or https://. GitHub, X, LinkedIn "
 "and Telegram links must point to those sites."
@@ -2792,66 +2911,62 @@ msgstr ""
 "Do 6. Adresy muszą zaczynać się od http:// lub https://. Linki GitHub, X, "
 "LinkedIn i Telegram muszą prowadzić do tych serwisów."
 
-#: templates/accounts/settings.html:64
+#: templates/accounts/settings.html:66
 #, python-format
 msgid "Link %(n)s: kind"
 msgstr "Link %(n)s: rodzaj"
 
-#: templates/accounts/settings.html:65
+#: templates/accounts/settings.html:67
 #, python-format
 msgid "Link %(n)s: address"
 msgstr "Link %(n)s: adres"
 
-#: templates/accounts/settings.html:79
+#: templates/accounts/settings.html:81
 msgid "Publish a project first, then you can pin it here."
 msgstr "Najpierw opublikuj projekt, potem możesz go tu przypiąć."
 
-#: templates/accounts/settings.html:84 templates/includes/site_footer.html:38
+#: templates/accounts/settings.html:86 templates/includes/prefs.html:10
 msgid "Language"
 msgstr "Język"
 
-#: templates/accounts/settings.html:88
+#: templates/accounts/settings.html:90
 msgid "Save settings"
 msgstr "Zapisz ustawienia"
 
-#: templates/accounts/settings.html:92 templates/accounts/settings.html:94
-#: templates/includes/site_footer.html:52
+#: templates/accounts/settings.html:94 templates/accounts/settings.html:96
+#: templates/includes/prefs.html:23
 msgid "Theme"
 msgstr "Motyw"
 
-#: templates/accounts/settings.html:93
+#: templates/accounts/settings.html:95
 msgid "Saved in this browser only."
 msgstr "Zapisane tylko w tej przeglądarce."
 
-#: templates/accounts/settings.html:95 templates/includes/site_footer.html:53
+#: templates/accounts/settings.html:97 templates/includes/prefs.html:24
 msgid "System"
 msgstr "Systemowy"
 
-#: templates/accounts/settings.html:96 templates/includes/site_footer.html:54
+#: templates/accounts/settings.html:98 templates/includes/prefs.html:25
 msgid "Light"
 msgstr "Jasny"
 
-#: templates/accounts/settings.html:97 templates/includes/site_footer.html:55
+#: templates/accounts/settings.html:99 templates/includes/prefs.html:26
 msgid "Dark"
 msgstr "Ciemny"
 
-#: templates/accounts/settings.html:104 templates/pages/_people.html:10
-msgid "Username"
-msgstr "Nazwa użytkownika"
-
-#: templates/accounts/settings.html:111
+#: templates/accounts/settings.html:113
 msgid "Your data"
 msgstr "Twoje dane"
 
 #
-#: templates/accounts/settings.html:112
+#: templates/accounts/settings.html:114
 msgid ""
 "One file (JSON) with your profile, projects, build log, likes and follows."
 msgstr ""
 "Jeden plik (JSON) z Twoim profilem, projektami, dziennikiem rozwoju, "
 "polubieniami i obserwowanymi."
 
-#: templates/accounts/settings.html:121
+#: templates/accounts/settings.html:123
 msgid "Removes your profile and all your projects. This cannot be undone."
 msgstr "Usuwa Twój profil i wszystkie projekty. Tego nie można cofnąć."
 
@@ -2871,12 +2986,25 @@ msgstr "Najnowsze otwarte zgłoszenia"
 msgid "No open reports."
 msgstr "Brak otwartych zgłoszeń."
 
-#: templates/base.html:50
+#: templates/base.html:7 templates/pages/landing.html:6
+#: templates/pages/landing.html:8
+#, python-format
+msgid ""
+"%(name)s is a public record of projects built with AI tools and actually "
+"shipped. Each project earns marks from facts we check: who owns the "
+"repository, who controls the domain, and whether the site stays up."
+msgstr ""
+"%(name)s to publiczny rejestr projektów zbudowanych z narzędziami AI i "
+"naprawdę wypuszczonych w świat. Każdy projekt zdobywa znaki na podstawie "
+"sprawdzonych faktów: do kogo należy repozytorium, kto kontroluje domenę i "
+"czy strona działa bez przerw."
+
+#: templates/base.html:53
 msgid "Skip to content"
 msgstr "Przejdź do treści"
 
 #: templates/community/_author.html:2 templates/community/_reply.html:8
-#: templates/community/_thread_card.html:12 templates/community/thread.html:34
+#: templates/community/_thread_card.html:12 templates/community/thread.html:35
 msgid "[deleted]"
 msgstr "[usunięto]"
 
@@ -2899,16 +3027,16 @@ msgstr "nowe"
 msgid "Community rules"
 msgstr "Zasady społeczności"
 
-#: templates/community/_boards.html:15 templates/community/home.html:15
-#: templates/community/home.html:66 templates/community/thread_form.html:4
+#: templates/community/_boards.html:15 templates/community/home.html:16
+#: templates/community/home.html:67 templates/community/thread_form.html:4
 #: templates/community/thread_form.html:11
 msgid "New thread"
 msgstr "Nowy wątek"
 
-#: templates/community/_boards.html:17 templates/community/thread.html:89
+#: templates/community/_boards.html:17 templates/community/thread.html:90
 #: templates/includes/site_header.html:15 templates/includes/site_nav.html:44
 #: templates/pages/_sign_in.html:10 templates/pages/_sign_in.html:13
-#: templates/social/feed.html:25 templates/socialaccount/login.html:10
+#: templates/social/feed.html:26 templates/socialaccount/login.html:12
 msgid "Sign in with GitHub"
 msgstr "Zaloguj się przez GitHub"
 
@@ -2920,21 +3048,21 @@ msgstr[0] "Możesz dodać najwyżej %(counter)s obraz."
 msgstr[1] "Możesz dodać najwyżej %(counter)s obrazy."
 msgstr[2] "Możesz dodać najwyżej %(counter)s obrazów."
 
-#: templates/community/_composer.html:12
+#: templates/community/_composer.html:13
+msgid "Add images"
+msgstr "Dodaj obrazy"
+
+#: templates/community/_composer.html:16
 msgid "Drop images here"
 msgstr "Upuść obrazy tutaj"
 
-#: templates/community/_composer.html:13
+#: templates/community/_composer.html:17
 msgid "Chosen images"
 msgstr "Wybrane obrazy"
 
-#: templates/community/_composer.html:13
+#: templates/community/_composer.html:17
 msgid "Remove image"
 msgstr "Usuń obraz"
-
-#: templates/community/_composer.html:21
-msgid "Add images"
-msgstr "Dodaj obrazy"
 
 #: templates/community/_layout.html:21
 msgid "About the community"
@@ -2966,26 +3094,26 @@ msgctxt "thread author"
 msgid "Author"
 msgstr "Autor"
 
-#: templates/community/_reply.html:14 templates/community/thread.html:28
+#: templates/community/_reply.html:14 templates/community/thread.html:29
 msgid "edited"
 msgstr "edytowano"
 
-#: templates/community/_reply.html:24
+#: templates/community/_reply.html:23
 msgctxt "verb"
 msgid "Reply"
 msgstr "Odpowiedz"
 
-#: templates/community/_reply.html:26 templates/community/thread.html:41
+#: templates/community/_reply.html:25 templates/community/thread.html:42
 msgid "Edit"
 msgstr "Edytuj"
 
-#: templates/community/_reply.html:27
+#: templates/community/_reply.html:26
 #: templates/community/confirm_delete.html:14
-#: templates/community/thread.html:42
+#: templates/community/thread.html:43
 msgid "Delete"
 msgstr "Usuń"
 
-#: templates/community/_reply.html:36 templates/community/_reply.html:37
+#: templates/community/_reply.html:35 templates/community/_reply.html:36
 #, python-format
 msgid "Hide %(counter)s reply"
 msgid_plural "Hide %(counter)s replies"
@@ -2993,7 +3121,7 @@ msgstr[0] "Ukryj %(counter)s odpowiedź"
 msgstr[1] "Ukryj %(counter)s odpowiedzi"
 msgstr[2] "Ukryj %(counter)s odpowiedzi"
 
-#: templates/community/_reply.html:37
+#: templates/community/_reply.html:36
 #, python-format
 msgid "Show %(counter)s reply"
 msgid_plural "Show %(counter)s replies"
@@ -3041,8 +3169,8 @@ msgstr "Odpowiedzi mają do trzech poziomów."
 msgid "Every post has a Report link. Moderators always give a reason."
 msgstr "Każdy post ma link „Zgłoś”. Moderatorzy zawsze podają powód."
 
-#: templates/community/_thread_card.html:16 templates/community/thread.html:39
-#: templates/community/thread.html:52
+#: templates/community/_thread_card.html:16 templates/community/thread.html:40
+#: templates/community/thread.html:53
 #, python-format
 msgid "%(counter)s reply"
 msgid_plural "%(counter)s replies"
@@ -3095,92 +3223,92 @@ msgstr ""
 "Tekst i obrazy zostaną usunięte na zawsze. Jeśli ktoś już odpowiedział, te "
 "odpowiedzi zostaną, a Twój wpis będzie widoczny jako „[usunięto]”."
 
-#: templates/community/home.html:6 templates/community/home.html:13
+#: templates/community/home.html:6 templates/community/home.html:14
 msgid "Ask for help, show what you shipped, find people to build with."
 msgstr "Proś o pomoc, pokazuj, co wypuściłeś, szukaj ludzi do wspólnej pracy."
 
-#: templates/community/home.html:18
+#: templates/community/home.html:19
 msgid "Sort threads"
 msgstr "Sortowanie wątków"
 
-#: templates/community/home.html:20
+#: templates/community/home.html:21
 msgid "Hot"
 msgstr "Gorące"
 
-#: templates/community/home.html:22
+#: templates/community/home.html:23
 msgid "Most upvoted"
 msgstr "Najwięcej głosów"
 
-#: templates/community/home.html:27
+#: templates/community/home.html:28
 msgid "Search threads"
 msgstr "Szukaj wątków"
 
-#: templates/community/home.html:30 templates/community/home.html:31
+#: templates/community/home.html:31 templates/community/home.html:32
 msgid "Search threads by title"
 msgstr "Szukaj wątków po tytule"
 
-#: templates/community/home.html:32 templates/includes/people_search.html:11
+#: templates/community/home.html:33 templates/includes/people_search.html:11
 #: templates/includes/people_search.html:22 templates/pages/_people.html:14
 #: templates/pages/explore.html:40
 msgid "Search"
 msgstr "Szukaj"
 
-#: templates/community/home.html:35
+#: templates/community/home.html:36
 msgid "Period (for Most upvoted)"
 msgstr "Okres (dla „Najwięcej głosów”)"
 
-#: templates/community/home.html:36 templates/pages/landing.html:197
+#: templates/community/home.html:37 templates/pages/landing.html:189
 msgid "This week"
 msgstr "W tym tygodniu"
 
-#: templates/community/home.html:37
+#: templates/community/home.html:38
 msgid "This month"
 msgstr "W tym miesiącu"
 
-#: templates/community/home.html:41
+#: templates/community/home.html:42
 #, python-format
 msgid "Threads with “%(q)s” in the title"
 msgstr "Wątki z „%(q)s” w tytule"
 
-#: templates/community/home.html:41 templates/community/home.html:62
+#: templates/community/home.html:42 templates/community/home.html:63
 msgid "Clear search"
 msgstr "Wyczyść wyszukiwanie"
 
-#: templates/community/home.html:56 templates/community/notifications.html:29
-#: templates/community/thread.html:63 templates/moderation/mod/queue.html:59
-#: templates/news/list.html:20 templates/pages/_people.html:39
-#: templates/pages/explore.html:97 templates/social/feed.html:74
+#: templates/community/home.html:57 templates/community/notifications.html:29
+#: templates/community/thread.html:64 templates/moderation/mod/queue.html:59
+#: templates/news/list.html:21 templates/pages/_people.html:39
+#: templates/pages/explore.html:97 templates/social/feed.html:75
 msgid "Pages"
 msgstr "Strony"
 
-#: templates/community/home.html:57 templates/community/notifications.html:30
-#: templates/community/thread.html:64 templates/pages/_people.html:40
+#: templates/community/home.html:58 templates/community/notifications.html:30
+#: templates/community/thread.html:65 templates/pages/_people.html:40
 #: templates/pages/explore.html:98
 msgid "Previous page"
 msgstr "Poprzednia strona"
 
-#: templates/community/home.html:58 templates/community/thread.html:65
-#: templates/social/feed.html:76
+#: templates/community/home.html:59 templates/community/thread.html:66
+#: templates/social/feed.html:77
 msgid "Could not load more. Try again."
 msgstr "Nie udało się wczytać więcej. Spróbuj ponownie."
 
-#: templates/community/home.html:58 templates/social/feed.html:76
+#: templates/community/home.html:59 templates/social/feed.html:77
 msgid "Load more"
 msgstr "Wczytaj więcej"
 
-#: templates/community/home.html:62
+#: templates/community/home.html:63
 msgid "No threads match this search"
 msgstr "Żaden wątek nie pasuje do wyszukiwania"
 
-#: templates/community/home.html:62
+#: templates/community/home.html:63
 msgid "Try another word from the title."
 msgstr "Spróbuj innego słowa z tytułu."
 
-#: templates/community/home.html:66
+#: templates/community/home.html:67
 msgid "No threads here yet"
 msgstr "Nie ma tu jeszcze wątków"
 
-#: templates/community/home.html:66
+#: templates/community/home.html:67
 msgid "Start the first one."
 msgstr "Załóż pierwszy."
 
@@ -3239,87 +3367,87 @@ msgstr "Edytuj odpowiedź"
 msgid "Save changes"
 msgstr "Zapisz zmiany"
 
-#: templates/community/rules.html:15
+#: templates/community/rules.html:16
 msgid "Questions"
 msgstr "Pytania"
 
-#: templates/community/rules.html:17
+#: templates/community/rules.html:18
 #, python-format
 msgid "Appeals and questions: <a href=\"mailto:%(email)s\">%(email)s</a>"
 msgstr "Odwołania i pytania: <a href=\"mailto:%(email)s\">%(email)s</a>"
 
-#: templates/community/thread.html:14
+#: templates/community/thread.html:15
 msgid ""
 "Moderators removed this thread. Only the author and moderators can see it."
 msgstr "Moderatorzy usunęli ten wątek. Widzą go tylko autor i moderatorzy."
 
-#: templates/community/thread.html:54
+#: templates/community/thread.html:55
 msgid "Sort replies"
 msgstr "Sortowanie odpowiedzi"
 
-#: templates/community/thread.html:55
+#: templates/community/thread.html:56
 msgid "Best"
 msgstr "Najlepsze"
 
-#: templates/community/thread.html:65
+#: templates/community/thread.html:66
 msgid "More replies"
 msgstr "Więcej odpowiedzi"
 
-#: templates/community/thread.html:69
+#: templates/community/thread.html:70
 msgid "No replies yet. Be the first to answer."
 msgstr "Brak odpowiedzi. Bądź pierwszy."
 
-#: templates/community/thread.html:69
+#: templates/community/thread.html:70
 msgid "No replies yet."
 msgstr "Brak odpowiedzi."
 
-#: templates/community/thread.html:78
+#: templates/community/thread.html:79
 msgid "Reply to the thread"
 msgstr "Odpowiedz w wątku"
 
-#: templates/community/thread.html:78
+#: templates/community/thread.html:79
 #, python-format
 msgid "Reply to %%(name)s"
 msgstr "Odpowiedz %%(name)s"
 
-#: templates/community/thread.html:78
+#: templates/community/thread.html:79
 msgid "Reply to a reply"
 msgstr "Odpowiedz na odpowiedź"
 
-#: templates/community/thread.html:78
+#: templates/community/thread.html:79
 #, python-format
 msgid "Reply to @%(name)s"
 msgstr "Odpowiedz @%(name)s"
 
-#: templates/community/thread.html:79
+#: templates/community/thread.html:80
 msgid "Reply to the thread instead"
 msgstr "Zamiast tego odpowiedz w wątku"
 
-#: templates/community/thread.html:84
+#: templates/community/thread.html:85
 msgid "Send reply"
 msgstr "Wyślij odpowiedź"
 
-#: templates/community/thread.html:88
+#: templates/community/thread.html:89
 msgid "Sign in to reply and vote."
 msgstr "Zaloguj się, aby odpowiadać i głosować."
 
-#: templates/community/thread.html:97
+#: templates/community/thread.html:98
 msgid "About this thread"
 msgstr "O tym wątku"
 
-#: templates/community/thread.html:100
+#: templates/community/thread.html:101
 msgid "This thread"
 msgstr "Ten wątek"
 
-#: templates/community/thread.html:103
+#: templates/community/thread.html:104
 msgid "Started"
 msgstr "Rozpoczęty"
 
-#: templates/community/thread.html:104
+#: templates/community/thread.html:105
 msgid "Last reply"
 msgstr "Ostatnia odpowiedź"
 
-#: templates/community/thread.html:105
+#: templates/community/thread.html:106
 msgid "Upvotes"
 msgstr "Głosy"
 
@@ -3371,7 +3499,7 @@ msgstr "Konta młodsze niż 24 godziny: jeden link w poście, bez obrazów."
 msgid "Error"
 msgstr "Błąd"
 
-#: templates/errors/_body.html:17 templates/social/feed.html:53
+#: templates/errors/_body.html:17 templates/social/feed.html:54
 #: templates/support/sent.html:22
 msgid "See projects for you"
 msgstr "Zobacz projekty dla Ciebie"
@@ -3424,7 +3552,7 @@ msgstr ""
 "nie tworzyć, edytować, publikować, polubiać, obserwować ani zgłaszać."
 
 #: templates/includes/account_notices.html:9
-#: templates/includes/account_notices.html:28 templates/projects/detail.html:32
+#: templates/includes/account_notices.html:28 templates/projects/detail.html:35
 #, python-format
 msgid "Questions or an appeal: <a href=\"mailto:%(email)s\">%(email)s</a>"
 msgstr "Pytania lub odwołanie: <a href=\"mailto:%(email)s\">%(email)s</a>"
@@ -3492,8 +3620,8 @@ msgstr "Rozumiem"
 
 #: templates/includes/badge_popover.html:14
 #, python-format
-msgid "This account is operated by the %(site)s team."
-msgstr "To konto prowadzi zespół %(site)s."
+msgid "This account is verified and operated by the %(site)s team."
+msgstr "To konto jest zweryfikowane i prowadzone przez zespół %(site)s."
 
 #: templates/includes/badge_popover.html:16
 #, python-format
@@ -3501,23 +3629,33 @@ msgid "Affiliated with %(site)s"
 msgstr "Powiązane z %(site)s"
 
 #: templates/includes/badge_popover.html:19
-#: templates/includes/badge_popover.html:31
+#: templates/includes/badge_popover.html:30
 msgid "How badges work"
 msgstr "Jak działają plakietki"
 
-#: templates/includes/badge_popover.html:27
-#, python-format
-msgid "This person helps moderate %(site)s. Moderators can review reports."
-msgstr ""
-"Ta osoba pomaga moderować %(site)s. Moderatorzy mogą rozpatrywać zgłoszenia."
+#: templates/includes/badge_popover.html:26
+msgid "Moderators can review reports."
+msgstr "Moderatorzy mogą rozpatrywać zgłoszenia."
 
 #: templates/includes/form_errors.html:5
 msgid "Please fix these problems and try again."
 msgstr "Popraw te błędy i spróbuj ponownie."
 
-#: templates/includes/hallmark.html:1
+#: templates/includes/hallmark.html:1 templates/includes/hallmark_stamp.html:5
 msgid "Not yet"
 msgstr "Jeszcze nie"
+
+#: templates/includes/hallmark_stamp.html:5
+msgid "Earned"
+msgstr "Zdobyto"
+
+#: templates/includes/hallmark_stamp.html:5
+msgid "Last confirmed"
+msgstr "Ostatnio potwierdzono"
+
+#: templates/includes/mod_count.html:1
+msgid "open reports"
+msgstr "otwarte zgłoszenia"
 
 #: templates/includes/people_search.html:6
 #: templates/includes/people_search.html:9
@@ -3532,18 +3670,18 @@ msgstr "Znajdź ludzi"
 msgid "Find people by username"
 msgstr "Znajdź ludzi po nazwie użytkownika"
 
+#: templates/includes/prefs.html:20
+msgid "Change"
+msgstr "Zmień"
+
 #: templates/includes/site_footer.html:10 templates/includes/site_header.html:6
 #, python-format
 msgid "%(name)s home"
 msgstr "Strona główna %(name)s"
 
-#: templates/includes/site_footer.html:48
-msgid "Change"
-msgstr "Zmień"
-
 #: templates/includes/site_header.html:14 templates/includes/site_nav.html:16
 #: templates/projects/form.html:4 templates/projects/form.html:12
-#: templates/social/feed.html:23
+#: templates/social/feed.html:24
 msgid "New project"
 msgstr "Nowy projekt"
 
@@ -3556,13 +3694,9 @@ msgid "Main"
 msgstr "Główna"
 
 #: templates/includes/site_nav.html:21 templates/includes/site_nav.html:35
-#: templates/social/feed.html:22
+#: templates/social/feed.html:23
 msgid "Your profile"
 msgstr "Twój profil"
-
-#: templates/includes/site_nav.html:23 templates/includes/site_nav.html:37
-msgid "open reports"
-msgstr "otwarte zgłoszenia"
 
 #: templates/includes/site_nav.html:30
 #, python-format
@@ -3575,8 +3709,8 @@ msgid "Account menu for %(name)s"
 msgstr "Menu konta: %(name)s"
 
 #: templates/includes/user_count.html:5
-msgid "Registered accounts"
-msgstr "Zarejestrowane konta"
+msgid "Published projects with at least one earned hallmark"
+msgstr "Opublikowane projekty z co najmniej jednym zdobytym znakiem"
 
 #: templates/moderation/_menu.html:3 templates/moderation/mod/act.html:3
 #: templates/moderation/mod/act.html:11
@@ -3703,8 +3837,8 @@ msgstr "Stan zgłoszeń"
 msgid "All"
 msgstr "Wszystkie"
 
-#: templates/moderation/mod/queue.html:25 templates/social/feed.html:42
-#: templates/social/feed.html:84
+#: templates/moderation/mod/queue.html:25 templates/social/feed.html:43
+#: templates/social/feed.html:85
 msgid "Filters"
 msgstr "Filtry"
 
@@ -3720,8 +3854,8 @@ msgstr "Usunięte"
 msgid "by a moderator"
 msgstr "od moderatora"
 
-#: templates/moderation/mod/queue.html:60 templates/news/list.html:21
-#: templates/social/feed.html:75
+#: templates/moderation/mod/queue.html:60 templates/news/list.html:22
+#: templates/social/feed.html:76
 msgid "Newer"
 msgstr "Nowsze"
 
@@ -3787,11 +3921,11 @@ msgid "deleted by the author"
 msgstr "usunięte przez autora"
 
 #: templates/moderation/mod/report.html:48
-#: templates/moderation/mod/report.html:53
+#: templates/moderation/mod/report.html:52
 msgid "Open the thread"
 msgstr "Otwórz wątek"
 
-#: templates/moderation/mod/report.html:55
+#: templates/moderation/mod/report.html:54
 msgid "The reported item was deleted."
 msgstr "Zgłoszony element został usunięty."
 
@@ -3811,7 +3945,7 @@ msgstr "Wyślij zgłoszenie"
 msgid "Read the post"
 msgstr "Przeczytaj wpis"
 
-#: templates/news/detail.html:20 templates/social/feed.html:96
+#: templates/news/detail.html:19 templates/social/feed.html:97
 msgid "All news"
 msgstr "Wszystkie aktualności"
 
@@ -3820,7 +3954,7 @@ msgstr "Wszystkie aktualności"
 msgid "Official news from %(name)s."
 msgstr "Oficjalne aktualności %(name)s."
 
-#: templates/news/list.html:15
+#: templates/news/list.html:16
 msgid ""
 "What changed, what is next, and how proof works. Written by the team, nobody "
 "else can post here."
@@ -3828,17 +3962,43 @@ msgstr ""
 "Co się zmieniło, co dalej i jak działa dowód. Pisze zespół, nikt inny nie "
 "może tu publikować."
 
-#: templates/news/list.html:22
+#: templates/news/list.html:23
 msgid "Older"
 msgstr "Starsze"
 
-#: templates/news/list.html:26 templates/social/feed.html:57
+#: templates/news/list.html:27 templates/social/feed.html:58
 msgid "No news yet"
 msgstr "Brak aktualności"
 
-#: templates/news/list.html:26 templates/social/feed.html:58
+#: templates/news/list.html:27 templates/social/feed.html:59
 msgid "Announcements from the team appear here."
 msgstr "Tu pojawiają się ogłoszenia od zespołu."
+
+#: templates/pages/_example_uptime.html:8
+msgid "30-day uptime"
+msgstr "Dostępność z 30 dni"
+
+#: templates/pages/_example_uptime.html:9
+#: templates/projects/_uptime_bars.html:5
+#: templates/projects/_uptime_bars.html:10
+msgid "Example data"
+msgstr "Dane przykładowe"
+
+#: templates/pages/_example_uptime.html:9
+#: templates/projects/_uptime_bars.html:5
+#, python-format
+msgid ""
+"Uptime over the last 30 days: %(percent)s%% across %(total)s checks. Days "
+"fully up: %(up)s. Days with some failed checks: %(partial)s. Days down: "
+"%(down)s. Days without checks: %(none)s."
+msgstr ""
+"Dostępność w ciągu ostatnich 30 dni: %(percent)s%% z %(total)s kontroli. Dni "
+"bez awarii: %(up)s. Dni z częściowymi awariami: %(partial)s. Dni "
+"niedostępności: %(down)s. Dni bez kontroli: %(none)s."
+
+#: templates/pages/_example_uptime.html:13
+msgid "Example data only. Not a real user or project."
+msgstr "Tylko przykładowe dane. To nie jest prawdziwy użytkownik ani projekt."
 
 #: templates/pages/_people.html:15
 #, python-format
@@ -3914,7 +4074,7 @@ msgstr "Zaloguj się, aby obserwować"
 msgid "People"
 msgstr "Ludzie"
 
-#: templates/pages/explore.html:6 templates/pages/explore.html:9
+#: templates/pages/explore.html:6 templates/pages/explore.html:8
 #: templates/pages/explore.html:20
 msgid ""
 "Projects people shipped with AI tools, with verified hallmarks. Search by "
@@ -3923,7 +4083,7 @@ msgstr ""
 "Projekty zrobione z narzędziami AI, ze zweryfikowanymi znakami. Szukaj po "
 "nazwie albo filtruj po tagu, narzędziu i znaku."
 
-#: templates/pages/explore.html:18
+#: templates/pages/explore.html:8 templates/pages/explore.html:18
 msgid "Find people by their username, open their profile and follow them."
 msgstr ""
 "Znajduj ludzi po nazwie użytkownika, otwieraj ich profile i obserwuj ich."
@@ -3949,9 +4109,9 @@ msgstr "Tag"
 msgid "Any tag"
 msgstr "Dowolny tag"
 
-#: templates/pages/explore.html:56 templates/pages/landing.html:67
-#: templates/pages/landing.html:206 templates/pages/landing.html:228
-#: templates/pages/landing.html:250 templates/social/_filters.html:11
+#: templates/pages/explore.html:56 templates/pages/landing.html:66
+#: templates/pages/landing.html:198 templates/pages/landing.html:220
+#: templates/pages/landing.html:242 templates/social/_filters.html:11
 msgid "Built with"
 msgstr "Zbudowano z"
 
@@ -3968,7 +4128,7 @@ msgid "Sort by"
 msgstr "Sortuj według"
 
 #: templates/pages/explore.html:85 templates/pages/explore.html:105
-#: templates/social/_filters.html:15 templates/social/feed.html:64
+#: templates/social/_filters.html:15 templates/social/feed.html:65
 msgid "Clear filters"
 msgstr "Wyczyść filtry"
 
@@ -3984,35 +4144,23 @@ msgstr "Żaden opublikowany projekt nie pasuje do tych filtrów."
 msgid "Nothing has been published yet."
 msgstr "Nic jeszcze nie zostało opublikowane."
 
-#: templates/pages/landing.html:6 templates/pages/landing.html:9
-#, python-format
-msgid ""
-"%(name)s is a public record of projects built with AI tools and actually "
-"shipped. Each project earns marks from facts we check: who owns the "
-"repository, who controls the domain, and whether the site stays up."
-msgstr ""
-"%(name)s to publiczny rejestr projektów zbudowanych z narzędziami AI i "
-"naprawdę wypuszczonych w świat. Każdy projekt zdobywa znaki na podstawie "
-"sprawdzonych faktów: do kogo należy repozytorium, kto kontroluje domenę i "
-"czy strona działa bez przerw."
-
-#: templates/pages/landing.html:16
+#: templates/pages/landing.html:15
 msgid "Submit your project"
 msgstr "Dodaj swój projekt"
 
-#: templates/pages/landing.html:22
+#: templates/pages/landing.html:21
 msgid "For builders who ship with AI"
 msgstr "Dla twórców, którzy wydają projekty z AI"
 
-#: templates/pages/landing.html:23
+#: templates/pages/landing.html:22
 msgid "Less claim."
 msgstr "Mniej deklaracji."
 
-#: templates/pages/landing.html:23
+#: templates/pages/landing.html:22
 msgid "More shipped."
 msgstr "Więcej premier."
 
-#: templates/pages/landing.html:24
+#: templates/pages/landing.html:23
 #, python-format
 msgid ""
 "Show what you shipped with AI. %(name)s verifies your domain and repository "
@@ -4021,160 +4169,156 @@ msgstr ""
 "Pokaż, co udało Ci się wydać z pomocą AI. %(name)s weryfikuje Twoją domenę i "
 "repozytorium oraz pokazuje historię dostępności Twojej strony."
 
-#: templates/pages/landing.html:27
+#: templates/pages/landing.html:26
 msgid "Built with AI. Backed by evidence."
 msgstr "Zbudowane z AI. Poparte dowodami."
 
-#: templates/pages/landing.html:30
+#: templates/pages/landing.html:29
 msgid "GitHub shows the code. LinkedIn tells the story."
 msgstr "GitHub pokazuje kod. LinkedIn opowiada historię."
 
-#: templates/pages/landing.html:31
+#: templates/pages/landing.html:30
 #, python-format
 msgid "%(name)s checks what actually shipped."
 msgstr "%(name)s sprawdza, co naprawdę zostało wypuszczone."
 
-#: templates/pages/landing.html:39
+#: templates/pages/landing.html:38
 #, python-format
 msgid "%(name)s / Project record"
 msgstr "%(name)s / Karta projektu"
 
-#: templates/pages/landing.html:44
+#: templates/pages/landing.html:43
 msgid "your team, in sync"
 msgstr "zespół w jednym rytmie"
 
-#: templates/pages/landing.html:47
+#: templates/pages/landing.html:46
 msgid "Workspace"
 msgstr "Przestrzeń robocza"
 
-#: templates/pages/landing.html:48
+#: templates/pages/landing.html:47
 msgid "Overview"
 msgstr "Przegląd"
 
-#: templates/pages/landing.html:51
+#: templates/pages/landing.html:50
 msgid "Activity"
 msgstr "Aktywność"
 
-#: templates/pages/landing.html:54
+#: templates/pages/landing.html:53
 msgid "A little less chaos."
 msgstr "Mniej chaosu."
 
-#: templates/pages/landing.html:56
+#: templates/pages/landing.html:55
 msgid "In progress"
 msgstr "W toku"
 
-#: templates/pages/landing.html:56
+#: templates/pages/landing.html:55
 msgid "New onboarding"
 msgstr "Nowy onboarding"
 
-#: templates/pages/landing.html:56
+#: templates/pages/landing.html:55
 msgid "API handoff"
 msgstr "Przekazanie API"
 
-#: templates/pages/landing.html:57
+#: templates/pages/landing.html:56
 msgid "Up next"
 msgstr "Następne"
 
-#: templates/pages/landing.html:57
+#: templates/pages/landing.html:56
 msgid "Design review"
 msgstr "Przegląd designu"
 
-#: templates/pages/landing.html:57
+#: templates/pages/landing.html:56
 msgid "Invite the team"
 msgstr "Zaproś zespół"
 
-#: templates/pages/landing.html:58
+#: templates/pages/landing.html:57
 msgid "Shipped"
 msgstr "Wypuszczone"
 
-#: templates/pages/landing.html:58
+#: templates/pages/landing.html:57
 msgid "Workspace v2"
 msgstr "Przestrzeń robocza v2"
 
-#: templates/pages/landing.html:58
+#: templates/pages/landing.html:57
 msgid "Billing fixes"
 msgstr "Poprawki płatności"
 
-#: templates/pages/landing.html:65 templates/pages/landing.html:204
+#: templates/pages/landing.html:64 templates/pages/landing.html:196
 msgid "Calm project management for tiny teams."
 msgstr "Spokojne zarządzanie projektami dla małych zespołów."
 
-#: templates/pages/landing.html:67 templates/pages/landing.html:206
-#: templates/pages/landing.html:228 templates/pages/landing.html:250
+#: templates/pages/landing.html:66 templates/pages/landing.html:198
+#: templates/pages/landing.html:220 templates/pages/landing.html:242
 msgid "self-declared"
 msgstr "deklaracja autora"
 
-#: templates/pages/landing.html:70 templates/projects/detail.html:100
+#: templates/pages/landing.html:69 templates/projects/detail.html:103
 msgid "Checked, not self-reported"
 msgstr "Sprawdzone, nie zadeklarowane"
 
-#: templates/pages/landing.html:72
+#: templates/pages/landing.html:71
 msgid "Repo ownership"
 msgstr "Własność repozytorium"
 
-#: templates/pages/landing.html:72 templates/pages/landing.html:73
+#: templates/pages/landing.html:71 templates/pages/landing.html:72
 msgid "confirmed"
 msgstr "potwierdzone"
 
-#: templates/pages/landing.html:73 templates/pages/landing.html:124
+#: templates/pages/landing.html:72 templates/pages/landing.html:117
 msgid "Domain control"
 msgstr "Kontrola domeny"
 
-#: templates/pages/landing.html:74
-msgid "30-day uptime"
-msgstr "Dostępność z 30 dni"
-
-#: templates/pages/landing.html:83
+#: templates/pages/landing.html:78
 msgid "Illustrative project · real verification rules"
 msgstr "Przykładowy projekt · prawdziwe zasady sprawdzania"
 
-#: templates/pages/landing.html:89
+#: templates/pages/landing.html:84
 msgid "How the marks behave"
 msgstr "Jak działają znaki"
 
-#: templates/pages/landing.html:91
+#: templates/pages/landing.html:86
 msgid "No self-awarded marks."
 msgstr "Żadnych znaków przyznanych samemu sobie."
 
-#: templates/pages/landing.html:92
+#: templates/pages/landing.html:87
 msgid "Checks keep running."
 msgstr "Sprawdzenia trwają cały czas."
 
-#: templates/pages/landing.html:93
+#: templates/pages/landing.html:88
 msgid "Proof can expire."
 msgstr "Dowód może wygasnąć."
 
-#: templates/pages/landing.html:102
+#: templates/pages/landing.html:96
 msgid "Three marks. Zero shortcuts."
 msgstr "Trzy znaki. Zero skrótów."
 
-#: templates/pages/landing.html:103
+#: templates/pages/landing.html:97
 msgid "A mark is earned by a check, not a checkbox."
 msgstr "Znak zdobywa się sprawdzeniem, nie odhaczeniem pola."
 
-#: templates/pages/landing.html:117
+#: templates/pages/landing.html:110
 msgid "Linked to your GitHub account."
 msgstr "Powiązane z Twoim kontem GitHub."
 
-#: templates/pages/landing.html:118
+#: templates/pages/landing.html:111
 msgid "Not a demo. A destination."
 msgstr "Nie demo. Prawdziwy adres."
 
-#: templates/pages/landing.html:119
+#: templates/pages/landing.html:112
 msgid "Shipping is just day one."
 msgstr "Premiera to dopiero pierwszy dzień."
 
-#: templates/pages/landing.html:125
+#: templates/pages/landing.html:118
 #, python-format
 msgid "30-day uptime ≥ 95%%"
 msgstr "Dostępność z 30 dni ≥ 95%%"
 
-#: templates/pages/landing.html:131
+#: templates/pages/landing.html:124
 msgid "Marks are never permanent. If checks start failing, the marks come off."
 msgstr ""
 "Znaki nie są wieczne. Jeśli sprawdzenia zaczną się nie udawać, znaki znikają."
 
-#: templates/pages/landing.html:133
+#: templates/pages/landing.html:126
 msgid ""
 "The AI tools a project was built with are declared by its author and labeled "
 "as self-declared."
@@ -4182,35 +4326,35 @@ msgstr ""
 "Narzędzia AI, z którymi zbudowano projekt, deklaruje jego autor, a my "
 "oznaczamy je jako deklarację autora."
 
-#: templates/pages/landing.html:134
+#: templates/pages/landing.html:127
 msgid "Read the full rules"
 msgstr "Przeczytaj pełne zasady"
 
-#: templates/pages/landing.html:144
+#: templates/pages/landing.html:136
 msgid "Less pitch. More product."
 msgstr "Mniej pitchu. Więcej produktu."
 
-#: templates/pages/landing.html:145
+#: templates/pages/landing.html:137
 msgid "A few things people actually put on the internet."
 msgstr "Kilka rzeczy, które ludzie naprawdę wypuścili do sieci."
 
 #
-#: templates/pages/landing.html:146
+#: templates/pages/landing.html:138
 msgid "Discover projects"
 msgstr "Odkryj projekty"
 
-#: templates/pages/landing.html:165 templates/pages/landing.html:207
-#: templates/pages/landing.html:229 templates/pages/landing.html:251
+#: templates/pages/landing.html:157 templates/pages/landing.html:199
+#: templates/pages/landing.html:221 templates/pages/landing.html:243
 #, python-format
 msgid "by %(name)s"
 msgstr "autor: %(name)s"
 
 #
-#: templates/pages/landing.html:177
+#: templates/pages/landing.html:169
 msgid "Your project here"
 msgstr "Tu może być Twój projekt"
 
-#: templates/pages/landing.html:178
+#: templates/pages/landing.html:170
 msgid ""
 "Shipped something with AI? Link the repository and the domain, and it shows "
 "up on this page."
@@ -4218,93 +4362,93 @@ msgstr ""
 "Projekt zrobiony z AI już działa? Podłącz repozytorium i domenę, a pojawi "
 "się na tej stronie."
 
-#: templates/pages/landing.html:185 templates/pages/landing.html:258
+#: templates/pages/landing.html:177 templates/pages/landing.html:250
 msgid "Steady is earned over time, not on launch day."
 msgstr "Steady zdobywa się z czasem, nie w dniu premiery."
 
-#: templates/pages/landing.html:193
+#: templates/pages/landing.html:185
 msgid "workspace"
 msgstr "przestrzeń robocza"
 
-#: templates/pages/landing.html:194
+#: templates/pages/landing.html:186
 msgid "Make room for good work."
 msgstr "Zrób miejsce na dobrą pracę."
 
-#: templates/pages/landing.html:196
+#: templates/pages/landing.html:188
 msgid "Today"
 msgstr "Dziś"
 
-#: templates/pages/landing.html:196 templates/pages/landing.html:197
-#: templates/pages/landing.html:198
+#: templates/pages/landing.html:188 templates/pages/landing.html:189
+#: templates/pages/landing.html:190
 msgid "Website refresh"
 msgstr "Odświeżenie strony"
 
-#: templates/pages/landing.html:196 templates/pages/landing.html:197
-#: templates/pages/landing.html:198
+#: templates/pages/landing.html:188 templates/pages/landing.html:189
+#: templates/pages/landing.html:190
 msgid "Product updates"
 msgstr "Nowości w produkcie"
 
-#: templates/pages/landing.html:198
+#: templates/pages/landing.html:190
 msgid "Done"
 msgstr "Gotowe"
 
-#: templates/pages/landing.html:215
+#: templates/pages/landing.html:207
 msgid "your reading room"
 msgstr "Twoja czytelnia"
 
-#: templates/pages/landing.html:216
+#: templates/pages/landing.html:208
 msgid "One more chapter."
 msgstr "Jeszcze jeden rozdział."
 
-#: templates/pages/landing.html:218
+#: templates/pages/landing.html:210
 msgid "Slow mornings"
 msgstr "Powolne poranki"
 
-#: templates/pages/landing.html:219
+#: templates/pages/landing.html:211
 msgid "Small rooms"
 msgstr "Małe pokoje"
 
-#: templates/pages/landing.html:220
+#: templates/pages/landing.html:212
 msgid "Field notes"
 msgstr "Notatki z terenu"
 
-#: templates/pages/landing.html:226
+#: templates/pages/landing.html:218
 msgid "Turn your reading habit into a little ritual."
 msgstr "Zamień czytanie w mały rytuał."
 
-#: templates/pages/landing.html:237
+#: templates/pages/landing.html:229
 msgid "form studio"
 msgstr "studio formularzy"
 
-#: templates/pages/landing.html:239
+#: templates/pages/landing.html:231
 msgid "Your next big thing"
 msgstr "Twoja następna wielka rzecz"
 
-#: templates/pages/landing.html:240
+#: templates/pages/landing.html:232
 msgid "Get on the list."
 msgstr "Zapisz się na listę."
 
-#: templates/pages/landing.html:242
+#: templates/pages/landing.html:234
 msgid "Count me in"
 msgstr "Wchodzę w to"
 
-#: templates/pages/landing.html:248
+#: templates/pages/landing.html:240
 msgid "A tiny form builder. No big subscription."
 msgstr "Mały kreator formularzy. Bez dużej subskrypcji."
 
-#: templates/pages/landing.html:257
+#: templates/pages/landing.html:249
 msgid "Illustrative projects"
 msgstr "Przykładowe projekty"
 
-#: templates/pages/landing.html:271
+#: templates/pages/landing.html:262
 msgid "Show your work."
 msgstr "Pokaż swoją pracę."
 
-#: templates/pages/landing.html:271
+#: templates/pages/landing.html:262
 msgid "Take your proof with you."
 msgstr "Zabierz dowody ze sobą."
 
-#: templates/pages/landing.html:272
+#: templates/pages/landing.html:263
 #, python-format
 msgid ""
 "Keep a short public build log. Then put a live %(name)s badge right in your "
@@ -4313,58 +4457,62 @@ msgstr ""
 "Prowadź krótki publiczny dziennik rozwoju. A w README na GitHubie umieść "
 "aktualną plakietkę %(name)s."
 
-#: templates/pages/landing.html:273
+#: templates/pages/landing.html:264
 msgid "Small updates. A visible track record."
 msgstr "Małe aktualizacje. Widoczna historia."
 
-#: templates/pages/landing.html:282
+#: templates/pages/landing.html:273
 msgid "Nov 08"
 msgstr "08 lis"
 
-#: templates/pages/landing.html:282
+#: templates/pages/landing.html:273
 msgid "Shipped team invites. Finally."
 msgstr "Wypuściliśmy zaproszenia do zespołu. Wreszcie."
 
-#: templates/pages/landing.html:283
+#: templates/pages/landing.html:274
 msgid "Nov 06"
 msgstr "06 lis"
 
-#: templates/pages/landing.html:283
+#: templates/pages/landing.html:274
 msgid "Fixed sync. Cut load time in half."
 msgstr "Naprawiliśmy synchronizację. Ładowanie dwa razy szybsze."
 
-#: templates/pages/landing.html:286
+#: templates/pages/landing.html:277
 msgid "In your README"
 msgstr "W Twoim README"
 
-#: templates/pages/landing.html:289
+#: templates/pages/landing.html:280
 #, python-format
 msgid "Example %(name)s badge: Repo owner, Domain verified, Steady"
 msgstr "Przykładowa plakietka %(name)s: Repo owner, Domain verified, Steady"
 
-#: templates/pages/landing.html:297
+#: templates/pages/landing.html:288
 msgid "Illustrative project"
 msgstr "Przykładowy projekt"
 
-#: templates/pages/landing.html:307
+#: templates/pages/landing.html:298
 msgid "Less talk. More receipts."
 msgstr "Mniej gadania. Więcej dowodów."
 
-#: templates/pages/landing.html:308
+#: templates/pages/landing.html:299
 msgid "You shipped it."
 msgstr "Projekt już działa."
 
-#: templates/pages/landing.html:308
+#: templates/pages/landing.html:299
 msgid "Now put your mark on it."
 msgstr "Teraz postaw na nim swój znak."
 
-#: templates/pages/landing.html:309
+#: templates/pages/landing.html:300
 msgid "Your tools don't define you. What you ship does."
 msgstr "Nie definiują Cię narzędzia. Definiuje Cię to, co wypuszczasz."
 
-#: templates/pages/landing.html:313
+#: templates/pages/landing.html:304
 msgid "GitHub account required"
 msgstr "Wymagane konto GitHub"
+
+#: templates/pages/styleguide.html:23
+msgid "Logo"
+msgstr "Logo"
 
 #: templates/projects/_build_log.html:22
 msgid "Posting…"
@@ -4398,7 +4546,7 @@ msgstr "Weryfikacja domeny"
 msgid "Add a live URL above and save to verify its domain."
 msgstr "Dodaj powyżej adres strony i zapisz, aby zweryfikować jej domenę."
 
-#: templates/projects/_domain.html:7 verification/domain.py:41
+#: templates/projects/_domain.html:7 verification/domain.py:43
 msgid ""
 "This address cannot be verified. Use a domain name, not an IP address or a "
 "local name."
@@ -4630,7 +4778,7 @@ msgstr ""
 "na stronę internetową: wklej tam, gdzie ma się pojawić plakietka, na "
 "przykład w stopce."
 
-#: templates/projects/_hallmark_info.html:5 templates/projects/detail.html:150
+#: templates/projects/_hallmark_info.html:5 templates/projects/detail.html:138
 msgid "What this means"
 msgstr "Co to oznacza"
 
@@ -4693,8 +4841,50 @@ msgstr ""
 msgid "You have reached the limit of 4 screenshots. Remove one to add another."
 msgstr "Osiągnięto limit 4 zrzutów ekranu. Usuń jeden, aby dodać kolejny."
 
+#: templates/projects/_uptime_bars.html:5
+#: templates/projects/_uptime_bars.html:21
+msgid "No checks"
+msgstr "Brak sprawdzeń"
+
+#: templates/projects/_uptime_bars.html:6
+msgid "Daily results, last 30 days"
+msgstr "Wyniki dzienne, ostatnie 30 dni"
+
+#: templates/projects/_uptime_bars.html:10
+#: templates/projects/_uptime_bars.html:11
+msgid "no checks"
+msgstr "brak sprawdzeń"
+
+#: templates/projects/_uptime_bars.html:11
+#, python-format
+msgid "%(ok)s of %(total)s checks up"
+msgstr "%(ok)s z %(total)s sprawdzeń udanych"
+
+#: templates/projects/_uptime_bars.html:16
+msgid "30 days ago"
+msgstr "30 dni temu"
+
+#: templates/projects/_uptime_bars.html:16
+msgctxt "uptime"
+msgid "Today"
+msgstr "Dziś"
+
+#: templates/projects/_uptime_bars.html:18
+msgctxt "uptime"
+msgid "Up"
+msgstr "Działa"
+
+#: templates/projects/_uptime_bars.html:19
+msgid "Some checks failed"
+msgstr "Część sprawdzeń nie powiodła się"
+
+#: templates/projects/_uptime_bars.html:20
+msgctxt "uptime"
+msgid "Down"
+msgstr "Nie działa"
+
 #: templates/projects/delete.html:4 templates/projects/delete.html:15
-#: templates/projects/detail.html:41 templates/projects/form.html:123
+#: templates/projects/detail.html:44 templates/projects/form.html:123
 #: templates/projects/form.html:125
 msgid "Delete project"
 msgstr "Usuń projekt"
@@ -4717,53 +4907,53 @@ msgstr ""
 msgid "Screenshot of %(name)s"
 msgstr "Zrzut ekranu projektu %(name)s"
 
-#: templates/projects/detail.html:22
+#: templates/projects/detail.html:25
 msgid "Owner controls"
 msgstr "Opcje właściciela"
 
-#: templates/projects/detail.html:25
+#: templates/projects/detail.html:28
 msgid "Hidden by moderators. Only you can see this page."
 msgstr "Ukryty przez moderatorów. Tę stronę widzisz tylko Ty."
 
-#: templates/projects/detail.html:26
+#: templates/projects/detail.html:29
 msgid "Removed by moderators. Only you can see this page."
 msgstr "Usunięte przez moderatorów. Tylko Ty widzisz tę stronę."
 
-#: templates/projects/detail.html:27
+#: templates/projects/detail.html:30
 msgid "Draft. Only you can see this page."
 msgstr "Szkic. Tę stronę widzisz tylko Ty."
 
-#: templates/projects/detail.html:37 templates/projects/form.html:111
+#: templates/projects/detail.html:40 templates/projects/form.html:111
 msgid "Publish project"
 msgstr "Opublikuj projekt"
 
-#: templates/projects/detail.html:39 templates/projects/form.html:115
+#: templates/projects/detail.html:42 templates/projects/form.html:115
 msgid "Unpublish project"
 msgstr "Cofnij publikację projektu"
 
-#: templates/projects/detail.html:60
+#: templates/projects/detail.html:63
 msgid "Open live site"
 msgstr "Otwórz działającą stronę"
 
-#: templates/projects/detail.html:61
+#: templates/projects/detail.html:64
 msgid "Unverified link"
 msgstr "Niezweryfikowany link"
 
-#: templates/projects/detail.html:76
+#: templates/projects/detail.html:79
 #, python-format
 msgid "Screenshot 1 of %(name)s"
 msgstr "Zrzut ekranu 1 projektu %(name)s"
 
-#: templates/projects/detail.html:80
+#: templates/projects/detail.html:83
 #, python-format
 msgid "Screenshot %(n)s of %(name)s"
 msgstr "Zrzut ekranu %(n)s projektu %(name)s"
 
-#: templates/projects/detail.html:89
+#: templates/projects/detail.html:92
 msgid "About this project"
 msgstr "O tym projekcie"
 
-#: templates/projects/detail.html:112
+#: templates/projects/detail.html:115
 #, python-format
 msgid "of %(n)s check in the last 30 days"
 msgid_plural "of %(n)s checks in the last 30 days"
@@ -4771,61 +4961,21 @@ msgstr[0] "z %(n)s sprawdzenia w ostatnich 30 dniach"
 msgstr[1] "z %(n)s sprawdzeń w ostatnich 30 dniach"
 msgstr[2] "z %(n)s sprawdzeń w ostatnich 30 dniach"
 
-#: templates/projects/detail.html:115
+#: templates/projects/detail.html:118
 msgid "No checks in the last 30 days yet. The site is checked every few hours."
 msgstr ""
 "Brak sprawdzeń w ostatnich 30 dniach. Strona jest sprawdzana co kilka godzin."
 
-#: templates/projects/detail.html:118
+#: templates/projects/detail.html:121
 #, python-format
 msgid "Last checked %(time)s ago"
 msgstr "Ostatnie sprawdzenie %(time)s temu"
 
-#: templates/projects/detail.html:121
-msgid "Daily results, last 30 days"
-msgstr "Wyniki dzienne, ostatnie 30 dni"
-
-#: templates/projects/detail.html:124
-msgid "no checks"
-msgstr "brak sprawdzeń"
-
-#: templates/projects/detail.html:124
-#, python-format
-msgid "%(ok)s of %(total)s checks up"
-msgstr "%(ok)s z %(total)s sprawdzeń udanych"
-
-#: templates/projects/detail.html:129
-msgid "30 days ago"
-msgstr "30 dni temu"
-
-#: templates/projects/detail.html:129
-msgctxt "uptime"
-msgid "Today"
-msgstr "Dziś"
-
-#: templates/projects/detail.html:131
-msgctxt "uptime"
-msgid "Up"
-msgstr "Działa"
-
 #: templates/projects/detail.html:132
-msgid "Some checks failed"
-msgstr "Część sprawdzeń nie powiodła się"
-
-#: templates/projects/detail.html:133
-msgctxt "uptime"
-msgid "Down"
-msgstr "Nie działa"
-
-#: templates/projects/detail.html:134
-msgid "No checks"
-msgstr "Brak sprawdzeń"
-
-#: templates/projects/detail.html:144
 msgid "What was checked"
 msgstr "Co sprawdzono"
 
-#: templates/projects/detail.html:150
+#: templates/projects/detail.html:138
 msgid ""
 "We check ownership, control of the domain and uptime. We cannot check who "
 "wrote the code."
@@ -4989,8 +5139,8 @@ msgstr "Zakres czasu"
 msgid "Could not save. Try again."
 msgstr "Nie udało się zapisać. Spróbuj ponownie."
 
-#: templates/social/_follow.html:13 templates/social/feed.html:17
-#: templates/social/feed.html:34
+#: templates/social/_follow.html:13 templates/social/feed.html:18
+#: templates/social/feed.html:35
 msgid "Following"
 msgstr "Obserwujesz"
 
@@ -5020,7 +5170,7 @@ msgstr "Lubię"
 
 #
 #: templates/social/feed.html:4 templates/social/feed.html:5
-#: templates/social/feed.html:11
+#: templates/social/feed.html:12
 msgid "For You Page"
 msgstr "Strona Dla Ciebie"
 
@@ -5030,20 +5180,20 @@ msgstr ""
 "Projekty, które ludzie wypuścili, ze zweryfikowanym dowodem, i oficjalne "
 "aktualności."
 
-#: templates/social/feed.html:14
+#: templates/social/feed.html:15
 msgid "Page menu"
 msgstr "Menu strony"
 
-#: templates/social/feed.html:16 templates/social/feed.html:33
+#: templates/social/feed.html:17 templates/social/feed.html:34
 msgid "Recommended"
 msgstr "Polecane"
 
 #
-#: templates/social/feed.html:31
+#: templates/social/feed.html:32
 msgid "Sections"
 msgstr "Sekcje"
 
-#: templates/social/feed.html:52
+#: templates/social/feed.html:53
 msgid ""
 "Projects and updates from people you follow show up here. Follow someone "
 "from their profile."
@@ -5051,55 +5201,55 @@ msgstr ""
 "Projekty i aktualizacje osób, które obserwujesz, pojawiają się tutaj. "
 "Zacznij obserwować kogoś z jego profilu."
 
-#: templates/social/feed.html:62
+#: templates/social/feed.html:63
 msgid "No projects match"
 msgstr "Nic nie pasuje"
 
-#: templates/social/feed.html:63
+#: templates/social/feed.html:64
 msgid "Try a wider time range or fewer filters."
 msgstr "Spróbuj szerszego zakresu czasu lub mniej filtrów."
 
-#: templates/social/feed.html:68
+#: templates/social/feed.html:69
 msgid "No launches yet"
 msgstr "Brak premier"
 
-#: templates/social/feed.html:69
+#: templates/social/feed.html:70
 msgid "Published projects appear here."
 msgstr "Tu pojawiają się opublikowane projekty."
 
-#: templates/social/feed.html:81
+#: templates/social/feed.html:82
 msgid "Filters, news and tips"
 msgstr "Filtry, aktualności i wskazówki"
 
-#: templates/social/feed.html:90
+#: templates/social/feed.html:91
 msgid "Latest news"
 msgstr "Najnowsze aktualności"
 
-#: templates/social/feed.html:100
+#: templates/social/feed.html:101
 msgid "Tips"
 msgstr "Wskazówki"
 
-#: templates/social/feed.html:102
+#: templates/social/feed.html:103
 msgid "Link your GitHub repository to earn Repo owner."
 msgstr "Połącz repozytorium GitHub, aby zdobyć Repo owner."
 
-#: templates/social/feed.html:103
+#: templates/social/feed.html:104
 msgid "Verify your domain to earn Domain verified; steady uptime earns Steady."
 msgstr ""
 "Zweryfikuj domenę, aby zdobyć Domain verified; stabilna dostępność daje "
 "Steady."
 
-#: templates/social/feed.html:104
+#: templates/social/feed.html:105
 msgid "Write a short build-log update when you ship something."
 msgstr "Gdy coś wypuszczasz, napisz krótką aktualizację w dzienniku zmian."
 
 #: templates/socialaccount/authentication_error.html:4
-#: templates/socialaccount/authentication_error.html:10
+#: templates/socialaccount/authentication_error.html:12
 msgid "Sign-in failed"
 msgstr "Logowanie nie powiodło się"
 
 #
-#: templates/socialaccount/authentication_error.html:11
+#: templates/socialaccount/authentication_error.html:13
 msgid ""
 "GitHub did not finish the sign-in, or it took too long. Nothing was changed. "
 "Try again."
@@ -5107,35 +5257,35 @@ msgstr ""
 "GitHub nie dokończył logowania albo trwało to za długo. Nic nie zostało "
 "zmienione. Spróbuj ponownie."
 
-#: templates/socialaccount/authentication_error.html:12
+#: templates/socialaccount/authentication_error.html:14
 msgid "Try again"
 msgstr "Spróbuj ponownie"
 
-#: templates/socialaccount/login.html:11
+#: templates/socialaccount/login.html:13
 msgid "You are about to continue to GitHub to confirm your sign-in."
 msgstr "Zaraz przejdziesz do GitHuba, aby potwierdzić logowanie."
 
 #: templates/socialaccount/login_cancelled.html:4
-#: templates/socialaccount/login_cancelled.html:10
+#: templates/socialaccount/login_cancelled.html:12
 msgid "Sign-in cancelled"
 msgstr "Logowanie anulowane"
 
-#: templates/socialaccount/login_cancelled.html:11
+#: templates/socialaccount/login_cancelled.html:13
 msgid ""
 "You cancelled the sign-in on GitHub. You can try again whenever you like."
 msgstr ""
 "Logowanie na GitHubie zostało anulowane. Możesz spróbować ponownie, kiedy "
 "chcesz."
 
-#: templates/socialaccount/login_cancelled.html:12
+#: templates/socialaccount/login_cancelled.html:14
 msgid "Back to sign in"
 msgstr "Wróć do logowania"
 
-#: templates/socialaccount/signup.html:4 templates/socialaccount/signup.html:10
+#: templates/socialaccount/signup.html:4 templates/socialaccount/signup.html:12
 msgid "Create your account"
 msgstr "Załóż konto"
 
-#: templates/socialaccount/signup.html:11
+#: templates/socialaccount/signup.html:13
 #, python-format
 msgid ""
 "You signed in with GitHub as <strong>%(login)s</strong>. Confirm your "
@@ -5144,11 +5294,11 @@ msgstr ""
 "Zalogowano przez GitHub jako <strong>%(login)s</strong>. Potwierdź nazwę "
 "użytkownika i zaakceptuj Regulamin, aby zakończyć."
 
-#: templates/socialaccount/signup.html:19
+#: templates/socialaccount/signup.html:21
 msgid "I accept the Terms"
 msgstr "Akceptuję Regulamin"
 
-#: templates/socialaccount/signup.html:24
+#: templates/socialaccount/signup.html:26
 msgid "Create account"
 msgstr "Załóż konto"
 
@@ -5156,49 +5306,49 @@ msgstr "Załóż konto"
 msgid "Report a bug, suggest an idea or ask about your account."
 msgstr "Zgłoś błąd, zaproponuj pomysł lub zapytaj o swoje konto."
 
-#: templates/support/form.html:13
+#: templates/support/form.html:14
 msgid "Write to us"
 msgstr "Napisz do nas"
 
-#: templates/support/form.html:14
+#: templates/support/form.html:15
 msgid ""
 "Found a bug, have an idea, or need help with your account? Tell us here."
 msgstr ""
 "Znalazłeś błąd, masz pomysł albo potrzebujesz pomocy z kontem? Napisz tutaj."
 
-#: templates/support/form.html:17
+#: templates/support/form.html:18
 msgid "What happens next"
 msgstr "Co dalej"
 
-#: templates/support/form.html:19
+#: templates/support/form.html:20
 msgid "We read every message."
 msgstr "Czytamy każdą wiadomość."
 
-#: templates/support/form.html:19
+#: templates/support/form.html:20
 msgid "A person on the team reads each one, usually within a few days."
 msgstr "Każdą czyta osoba z zespołu, zwykle w ciągu kilku dni."
 
-#: templates/support/form.html:20
+#: templates/support/form.html:21
 msgid "We cannot promise to reply to all."
 msgstr "Nie możemy obiecać odpowiedzi na wszystkie."
 
-#: templates/support/form.html:20
+#: templates/support/form.html:21
 msgid "Questions about accounts and privacy come first."
 msgstr "Pytania o konta i prywatność mają pierwszeństwo."
 
-#: templates/support/form.html:21
+#: templates/support/form.html:22
 msgid "Your email is used only to reply."
 msgstr "Twój e-mail służy tylko do odpowiedzi."
 
-#: templates/support/form.html:21
+#: templates/support/form.html:22
 msgid "No newsletters, and nobody else sees it."
 msgstr "Żadnych newsletterów i nikt inny go nie widzi."
 
-#: templates/support/form.html:28
+#: templates/support/form.html:29
 msgid "What to write"
 msgstr "Co napisać"
 
-#: templates/support/form.html:30
+#: templates/support/form.html:31
 msgid ""
 "What you did, what happened and what you expected. The page address and a "
 "screenshot help most."
@@ -5206,15 +5356,15 @@ msgstr ""
 "Co zrobiłeś, co się stało i czego się spodziewałeś. Najbardziej pomaga adres "
 "strony i zrzut ekranu."
 
-#: templates/support/form.html:31
+#: templates/support/form.html:32
 msgid "What would make the site better for you, and why."
 msgstr "Co sprawiłoby, że serwis byłby dla Ciebie lepszy, i dlaczego."
 
-#: templates/support/form.html:32
+#: templates/support/form.html:33
 msgid "What worked for you. It tells us what to keep."
 msgstr "Co Ci się sprawdziło. Dzięki temu wiemy, co zostawić."
 
-#: templates/support/form.html:33
+#: templates/support/form.html:34
 msgid ""
 "Sign-in, your data, deleting your account or a moderation decision. Write "
 "from your account if you can."
@@ -5222,7 +5372,7 @@ msgstr ""
 "Logowanie, Twoje dane, usunięcie konta lub decyzja moderatorów. Jeśli "
 "możesz, pisz ze swojego konta."
 
-#: templates/support/form.html:34
+#: templates/support/form.html:35
 msgid ""
 "Anything else. A problem with a project, a person or a post? Use the Report "
 "link on it."
@@ -5230,23 +5380,23 @@ msgstr ""
 "Cokolwiek innego. Problem z projektem, osobą lub postem? Użyj przy nim linku "
 "„Zgłoś”."
 
-#: templates/support/form.html:40
+#: templates/support/form.html:41
 msgid "Your message"
 msgstr "Twoja wiadomość"
 
-#: templates/support/form.html:43
+#: templates/support/form.html:44
 msgid "Reference"
 msgstr "Numer"
 
-#: templates/support/form.html:43
+#: templates/support/form.html:44
 msgid "from the error page; it helps us find what went wrong."
 msgstr "ze strony błędu; pomaga nam znaleźć, co poszło nie tak."
 
-#: templates/support/form.html:55
+#: templates/support/form.html:56
 msgid "Send message"
 msgstr "Wyślij wiadomość"
 
-#: templates/support/form.html:56
+#: templates/support/form.html:57
 #, python-format
 msgid ""
 "How we handle your message is described in the <a "
@@ -5294,38 +5444,38 @@ msgstr "Jeśli odpowiemy, odpowiedź trafi na podany adres e-mail."
 msgid "Write another message"
 msgstr "Napisz kolejną wiadomość"
 
-#: verification/admin.py:34
+#: verification/admin.py:38
 msgid "Approve (the review reasons are fine)"
 msgstr "Zatwierdź (powody weryfikacji są w porządku)"
 
-#: verification/admin.py:37
+#: verification/admin.py:41
 #, python-format
 msgid "Approved %(count)s."
 msgstr "Zatwierdzono: %(count)s."
 
-#: verification/admin.py:39
+#: verification/admin.py:43
 msgid "Revoke Repo owner"
 msgstr "Odbierz Repo owner"
 
-#: verification/admin.py:42 verification/admin.py:105
+#: verification/admin.py:46 verification/admin.py:116
 #, python-format
 msgid "Revoked %(count)s."
 msgstr "Odebrano: %(count)s."
 
-#: verification/admin.py:44
+#: verification/admin.py:48
 msgid "Block the repository and revoke Repo owner"
 msgstr "Zablokuj repozytorium i odbierz Repo owner"
 
-#: verification/admin.py:49 verification/admin.py:112
+#: verification/admin.py:54 verification/admin.py:124
 #, python-format
 msgid "Blocked %(count)s."
 msgstr "Zablokowano: %(count)s."
 
-#: verification/admin.py:51
+#: verification/admin.py:56
 msgid "Re-check on GitHub now"
 msgstr "Sprawdź teraz ponownie na GitHubie"
 
-#: verification/admin.py:61
+#: verification/admin.py:67
 #, python-format
 msgid ""
 "Confirmed %(confirmed)s, needs review %(review)s, removed %(removed)s, retry "
@@ -5334,26 +5484,26 @@ msgstr ""
 "Potwierdzono %(confirmed)s, do weryfikacji %(review)s, usunięto %(removed)s, "
 "ponów później %(kept)s."
 
-#: verification/admin.py:102
+#: verification/admin.py:113
 msgid "Revoke Domain verified"
 msgstr "Odbierz Domain verified"
 
-#: verification/admin.py:107
+#: verification/admin.py:118
 msgid "Block the domain and revoke Domain verified"
 msgstr "Zablokuj domenę i odbierz Domain verified"
 
-#: verification/admin.py:114
+#: verification/admin.py:126
 msgid "Re-run verification now"
 msgstr "Uruchom weryfikację ponownie"
 
-#: verification/admin.py:125
+#: verification/admin.py:138
 #, python-format
 msgid "Confirmed %(confirmed)s, retry later %(kept)s, removed %(removed)s."
 msgstr ""
 "Potwierdzone: %(confirmed)s, ponowna próba później: %(kept)s, usunięte: "
 "%(removed)s."
 
-#: verification/admin.py:127
+#: verification/admin.py:140
 #, python-format
 msgid "%(count)s row skipped: not verified, or over the limit of %(limit)s."
 msgid_plural ""
@@ -5365,11 +5515,11 @@ msgstr[1] ""
 msgstr[2] ""
 "Pominięto %(count)s wierszy: niezweryfikowane lub ponad limit %(limit)s."
 
-#: verification/domain.py:40
+#: verification/domain.py:42
 msgid "Add a live URL and save the project first."
 msgstr "Najpierw dodaj adres strony i zapisz projekt."
 
-#: verification/domain.py:42
+#: verification/domain.py:44
 msgid ""
 "This is the main address of a hosting service shared by many sites, so it "
 "cannot be verified. Use your own address on it (like yourname.github.io) or "
@@ -5379,21 +5529,21 @@ msgstr ""
 "go zweryfikować. Użyj własnego adresu w tym serwisie (np. yourname.github."
 "io) albo własnej domeny."
 
-#: verification/domain.py:44
+#: verification/domain.py:46
 msgid "This domain is already verified for another project."
 msgstr "Ta domena jest już zweryfikowana dla innego projektu."
 
-#: verification/domain.py:45
+#: verification/domain.py:47
 msgid ""
 "This domain cannot be verified. If you think this is a mistake, write to us."
 msgstr ""
 "Tej domeny nie można zweryfikować. Jeśli uważasz, że to błąd, napisz do nas."
 
-#: verification/domain.py:46
+#: verification/domain.py:48
 msgid "This domain does not exist in DNS. Check the spelling of the live URL."
 msgstr "Ta domena nie istnieje w DNS. Sprawdź pisownię adresu strony."
 
-#: verification/domain.py:47
+#: verification/domain.py:49
 msgid ""
 "No TXT records were found on this name yet. DNS changes can take up to an "
 "hour."
@@ -5401,7 +5551,7 @@ msgstr ""
 "Na tej nazwie nie znaleziono jeszcze rekordów TXT. Zmiany w DNS mogą trwać "
 "do godziny."
 
-#: verification/domain.py:48
+#: verification/domain.py:50
 msgid ""
 "TXT records were found, but none has your token. Check the value, character "
 "by character."
@@ -5409,16 +5559,16 @@ msgstr ""
 "Znaleziono rekordy TXT, ale żaden nie zawiera Twojego tokenu. Sprawdź "
 "wartość znak po znaku."
 
-#: verification/domain.py:49
+#: verification/domain.py:51
 msgid "DNS did not answer in time. Try again in a few minutes."
 msgstr "DNS nie odpowiedział na czas. Spróbuj ponownie za kilka minut."
 
-#: verification/domain.py:50
+#: verification/domain.py:52
 msgid "This address points to a private network and cannot be checked."
 msgstr "Ten adres wskazuje na sieć prywatną i nie można go sprawdzić."
 
 #
-#: verification/domain.py:51
+#: verification/domain.py:53
 msgid ""
 "We could not open your homepage (no answer within 5 seconds, or the "
 "connection failed)."
@@ -5426,46 +5576,46 @@ msgstr ""
 "Nie udało się otworzyć Twojej strony głównej (brak odpowiedzi w ciągu 5 "
 "sekund albo połączenie się nie powiodło)."
 
-#: verification/domain.py:52
+#: verification/domain.py:54
 msgid ""
 "Your homepage did not answer with 200 OK. It must be public, without a login."
 msgstr ""
 "Twoja strona główna nie odpowiedziała 200 OK. Musi być publiczna, bez "
 "logowania."
 
-#: verification/domain.py:53
+#: verification/domain.py:55
 msgid ""
 "Your homepage answered with a server error. Try again when the site is up."
 msgstr ""
 "Twoja strona główna zwróciła błąd serwera. Spróbuj ponownie, gdy strona znów "
 "będzie działać."
 
-#: verification/domain.py:54
+#: verification/domain.py:56
 msgid ""
 "Your homepage redirects to another domain. The tag must be on this domain."
 msgstr ""
 "Twoja strona główna przekierowuje na inną domenę. Tag musi być na tej "
 "domenie."
 
-#: verification/domain.py:55
+#: verification/domain.py:57
 msgid "Your homepage is larger than 512 KB. Use the DNS method instead."
 msgstr "Twoja strona główna jest większa niż 512 KB. Użyj metody DNS."
 
-#: verification/domain.py:56
+#: verification/domain.py:58
 msgid "The page loaded, but the meta tag was not found in it."
 msgstr "Strona się wczytała, ale nie znaleziono w niej metatagu."
 
-#: verification/domain.py:57
+#: verification/domain.py:59
 msgid "The meta tag was found, but its token does not match. Copy it again."
 msgstr ""
 "Znaleziono metatag, ale jego token się nie zgadza. Skopiuj go ponownie."
 
 #
-#: verification/repo.py:140
+#: verification/repo.py:150
 msgid "GitHub did not answer as expected. Try again in a few minutes."
 msgstr "GitHub odpowiedział inaczej, niż powinien. Spróbuj za kilka minut."
 
-#: verification/repo.py:153
+#: verification/repo.py:164
 #, python-format
 msgid ""
 "GitHub is limiting our checks right now. Try again in about %(minutes)s min."
@@ -5474,21 +5624,21 @@ msgstr ""
 "%(minutes)s min."
 
 #
-#: verification/repo.py:155
+#: verification/repo.py:166
 msgid "GitHub is limiting our checks right now. Try again later."
 msgstr "GitHub chwilowo ogranicza nasze sprawdzenia. Spróbuj później."
 
-#: verification/repo.py:163
+#: verification/repo.py:175
 msgid "This repository has no commits yet."
 msgstr "To repozytorium nie ma jeszcze commitów."
 
-#: verification/repo.py:166
+#: verification/repo.py:178
 msgid "This repository was renamed or moved. Enter its current name."
 msgstr ""
 "To repozytorium zmieniło nazwę lub zostało przeniesione. Podaj jego aktualną "
 "nazwę."
 
-#: verification/repo.py:171
+#: verification/repo.py:183
 msgid ""
 "Repository not found. Check the spelling. Private repositories cannot be "
 "checked."
@@ -5496,11 +5646,11 @@ msgstr ""
 "Nie znaleziono repozytorium. Sprawdź pisownię. Prywatnych repozytoriów nie "
 "można sprawdzić."
 
-#: verification/repo.py:180
+#: verification/repo.py:192
 msgid "This repository is too large to check automatically."
 msgstr "To repozytorium jest zbyt duże, by sprawdzić je automatycznie."
 
-#: verification/repo.py:285
+#: verification/repo.py:313
 msgid ""
 "This repository cannot be linked. If you think this is a mistake, write to "
 "us."
@@ -5508,127 +5658,42 @@ msgstr ""
 "Tego repozytorium nie można połączyć. Jeśli uważasz, że to błąd, napisz do "
 "nas."
 
-#: verification/repo.py:288
+#: verification/repo.py:316
 msgid "This repository is private. Only public repositories can be checked."
 msgstr ""
 "To repozytorium jest prywatne. Można sprawdzać tylko publiczne repozytoria."
 
-#: verification/repo.py:310 verification/repo.py:516
+#: verification/repo.py:338 verification/repo.py:567
 msgid "This repository is already linked to another project."
 msgstr "To repozytorium jest już powiązane z innym projektem."
 
-#: templates/includes/badge_popover.html pages/templatetags/ui.py
-msgid "Verified account"
-msgstr "Konto zweryfikowane"
-
-#: templates/includes/badge_popover.html pages/templatetags/ui.py
-msgid "Verified since %(date)s"
-msgstr "Zweryfikowano %(date)s"
-
-#: templates/includes/badge_popover.html pages/templatetags/ui.py
-msgid "This account is verified and operated by the %(site)s team."
-msgstr "To konto jest zweryfikowane i prowadzone przez zespół %(site)s."
-
-#: templates/includes/badge_popover.html pages/templatetags/ui.py
-msgid "Moderators can review reports."
-msgstr "Moderatorzy mogą rozpatrywać zgłoszenia."
-
-
-#: community/forms.py
-msgid "Write a message..."
-msgstr "Napisz wiadomość..."
-
-#: templates/pages/styleguide.html
-msgid "Logo"
-msgstr "Logo"
-
-#: templates/projects/_uptime_bars.html
-msgid "Example data"
-msgstr "Dane przykładowe"
-
-#: templates/projects/_uptime_bars.html
 #, python-format
-msgid "Uptime over the last 30 days: %(percent)s%% across %(total)s checks. Days fully up: %(up)s. Days with some failed checks: %(partial)s. Days down: %(down)s. Days without checks: %(none)s."
-msgstr "Dostępność w ciągu ostatnich 30 dni: %(percent)s%% z %(total)s kontroli. Dni bez awarii: %(up)s. Dni z częściowymi awariami: %(partial)s. Dni niedostępności: %(down)s. Dni bez kontroli: %(none)s."
+#~ msgid "%(count)s person joined"
+#~ msgid_plural "%(count)s people joined"
+#~ msgstr[0] "%(count)s osoba dołączyła"
+#~ msgstr[1] "%(count)s osoby dołączyły"
+#~ msgstr[2] "%(count)s osób dołączyło"
 
-#: accounts/admin.py
-msgid "Remove the avatar (show initials)"
-msgstr "Usuń awatar (pokazuj inicjały)"
+#~ msgid "Official account"
+#~ msgstr "Konto oficjalne"
 
-msgid "Example data only. Not a real user or project."
-msgstr "Tylko przykładowe dane. To nie jest prawdziwy użytkownik ani projekt."
+#, python-format
+#~ msgid "Official since %(date)s"
+#~ msgstr "Oficjalne od %(date)s"
 
-msgid "Test data"
-msgstr "Dane testowe"
+#, python-format
+#~ msgid "Moderator since %(date)s"
+#~ msgstr "Moderator od %(date)s"
 
-msgid "Test users"
-msgstr "Użytkownicy testowi"
+#, python-format
+#~ msgid "This account is operated by the %(site)s team."
+#~ msgstr "To konto prowadzi zespół %(site)s."
 
-msgid "Test threads"
-msgstr "Wątki testowe"
+#, python-format
+#~ msgid "This person helps moderate %(site)s. Moderators can review reports."
+#~ msgstr ""
+#~ "Ta osoba pomaga moderować %(site)s. Moderatorzy mogą rozpatrywać "
+#~ "zgłoszenia."
 
-msgid "Test replies"
-msgstr "Odpowiedzi testowe"
-
-msgid "test user"
-msgstr "użytkownik testowy"
-
-msgid "test users"
-msgstr "użytkownicy testowi"
-
-msgid "test thread"
-msgstr "wątek testowy"
-
-msgid "test threads"
-msgstr "wątki testowe"
-
-msgid "test reply"
-msgstr "odpowiedź testowa"
-
-msgid "test replies"
-msgstr "odpowiedzi testowe"
-
-msgid "Skills and links"
-msgstr "Umiejętności i linki"
-
-msgid "Public profile"
-msgstr "Profil publiczny"
-
-msgid "The profile will be at /u/username/. Use small letters, numbers, - and _."
-msgstr "Profil będzie pod adresem /u/username/. Małe litery, cyfry, - i _."
-
-msgid "Author (test account)"
-msgstr "Autor (konto testowe)"
-
-msgid "Thread (test thread)"
-msgstr "Wątek (wątek testowy)"
-
-msgid "Answer to (test reply, optional)"
-msgstr "Odpowiedź na (odpowiedź testową, opcjonalnie)"
-
-msgid "Leave empty to answer the thread. Replies nest up to three levels; deeper answers attach one level up."
-msgstr "Zostaw puste, aby odpowiedzieć w wątku. Odpowiedzi zagnieżdżają się do trzech poziomów; głębsze trafiają poziom wyżej."
-
-msgid "Choose a reply from the same thread."
-msgstr "Wybierz odpowiedź z tego samego wątku."
-
-msgid "Too many images."
-msgstr "Za dużo obrazów."
-
-msgid "Only registered test accounts can be used here."
-msgstr "Tu można używać tylko zarejestrowanych kont testowych."
-
-msgid "This account is protected and cannot be used as a test account."
-msgstr "To konto jest chronione i nie może być kontem testowym."
-
-msgid "Only test posts can be changed here."
-msgstr "Tu można zmieniać tylko testowe wpisy."
-
-msgid "This test account cannot write (suspended, muted or banned)."
-msgstr "To konto testowe nie może pisać (zawieszone, wyciszone lub zbanowane)."
-
-msgid "This thread does not accept replies."
-msgstr "Ten wątek nie przyjmuje odpowiedzi."
-
-msgid "Pinned threads are protected."
-msgstr "Przypięte wątki są chronione."
+#~ msgid "Registered accounts"
+#~ msgstr "Zarejestrowane konta"

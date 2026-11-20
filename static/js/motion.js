@@ -89,6 +89,27 @@ if (!calm.matches && counters.length && "IntersectionObserver" in window) {
   counters.forEach((el) => countObserver.observe(el));
 }
 
+// Удар штампа: кожен зароблений штамп «вибивається» один раз, коли вперше з'являється на екрані.
+// Earned hallmark stamps (.stamp.is-earned) are struck once when they first come into view: html.motion-stamps hides
+// the ones still waiting (motion.css), .is-stamped plays the strike. Stamps in one row follow each other 60 ms apart.
+// Reduced motion or no IntersectionObserver: nothing is hidden, nothing plays.
+const stamps = [...document.querySelectorAll(".stamp.is-earned")];
+if (stamps.length && !calm.matches && "IntersectionObserver" in window) {
+  stamps.forEach((stamp) => {
+    const row = stamp.parentElement ? [...stamp.parentElement.querySelectorAll(":scope > .stamp.is-earned")] : [];
+    stamp.style.setProperty("--stamp-at", `${Math.max(0, row.indexOf(stamp)) * 60}ms`);
+  });
+  const stampObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("is-stamped");
+      observer.unobserve(entry.target);
+    });
+  }, { threshold: 0.4 });
+  stamps.forEach((stamp) => stampObserver.observe(stamp));
+  root.classList.add("motion-stamps");
+}
+
 // Direction is presentation-only: never intercept links, submit forms, or fetch anything.
 try {
   const direction = sessionStorage.getItem("motion-direction");

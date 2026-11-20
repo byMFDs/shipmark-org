@@ -1,9 +1,15 @@
-// Меню на details: Escape і дотик поза меню закривають; «/» відкриває пошук.
-// The phone menu is a <details> element, so it already opens and closes without JS.
-// This adds two expected behaviors: Escape closes it, and so does a tap outside.
+// Меню на details: Escape, дотик поза меню й перехід за посиланням закривають; Tab не виходить з відкритого меню
+// телефону; «/» відкриває пошук.
+// Every menu (the phone menu, the account menu, "Find people", "Moderate") is a <details> element, so it already opens
+// and closes without JS. This adds the expected behaviours:
+// - Escape closes it (focus goes back to its button), and so does a tap or click outside;
+// - choosing a link inside closes it, and a page restored by the Back button never shows it still open;
+// - while the phone menu is open, Tab and Shift+Tab cycle inside it (button, links, controls) instead of wandering
+//   into the page hidden behind it.
 
 const menus = [...document.querySelectorAll("details[data-menu]")];
 
+// Закриває меню; за потреби повертає фокус на його кнопку.
 function close(menu, returnFocus) {
   if (!menu.open) return;
   menu.open = false;
@@ -21,9 +27,50 @@ document.addEventListener("click", (event) => {
   });
 });
 
+// Перехід за посиланням з меню закриває його (видно, якщо посилання веде на цю ж сторінку або назад з кешу).
+menus.forEach((menu) => {
+  menu.addEventListener("click", (event) => {
+    const link = event.target.closest("a[href]");
+    if (link && menu.contains(link) && !link.closest("summary")) close(menu, false);
+  });
+});
+
+// Сторінка, відновлена кнопкою «Назад», не показує меню відкритим.
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) menus.forEach((menu) => close(menu, false));
+});
+
+// Усі елементи меню, на які можна перейти клавішею Tab (лише видимі).
+function focusables(menu) {
+  const selector = "summary, a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])";
+  return [...menu.querySelectorAll(selector)].filter((el) => el.getClientRects().length);
+}
+
+// Пастка фокусу: поки меню телефону відкрите, Tab ходить по колу всередині нього.
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Tab") return;
+  const menu = document.querySelector("details.site-menu[data-menu][open]");
+  if (!menu || !menu.querySelector("summary").getClientRects().length) return;
+  const items = focusables(menu);
+  if (!items.length) return;
+  const first = items[0];
+  const last = items[items.length - 1];
+  if (!menu.contains(document.activeElement)) {
+    event.preventDefault();
+    first.focus();
+  } else if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+});
+
 // "/" jumps to search (Polish-3 3b), unless the person is typing somewhere or holds a modifier key.
 // On Discover it focuses the page's own search field; elsewhere it opens "Find people" in the header
 // (the icon from 80em, the field inside the menu below that). Without JS nothing changes.
+// Чи елемент зараз видно на сторінці.
 function isVisible(element) {
   return Boolean(element && element.getClientRects().length);
 }

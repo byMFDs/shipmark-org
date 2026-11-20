@@ -1,6 +1,6 @@
-{# Футер: бренд, три колонки посилань, мова й тема. #}{% load i18n ui %}{% comment %}One 12-column grid (components.css "Site footer"): brand block and three link columns of 3 each from
-64em, brand across the top and three columns of 4 from 48em, brand + two columns on phones. Bottom bar: copyright left,
-language and theme right. Every control shares --footer-control-h, --radius-btn corners and a --line-strong edge.{% endcomment %}
+{# Футер: бренд, три колонки посилань, «© рік Shipmark», мова й тема. #}{% load i18n ui %}{% comment %}One 12-column grid (components.css "Футер"): brand block and three link columns of 3 each from
+64em, brand across the top and three columns of 4 from 48em, brand + two columns on phones. Bottom bar: "© <year>
+<SITE_NAME>" (never a person's name) left, language and theme right; on phones both controls share one row.{% endcomment %}
 <footer class="site-footer{% if flush %} site-footer--flush{% endif %}">
   <div class="container site-footer__inner" data-reveal>
     <div class="site-footer__brand">
@@ -26,33 +26,12 @@ language and theme right. Every control shares --footer-control-h, --radius-btn 
       </nav>
     {% endfor %}
 
+    {# Нижній рядок: лише назва сайту (жодних імен) і перемикачі мови й теми. #}
     <div class="site-footer__bar">
-      <p class="site-footer__copy">&copy; {{ year }} {{ brand.LEGAL_OWNER_NAME }}</p>
+      <p class="site-footer__copy">&copy; {{ year }} {{ brand.SITE_NAME }}</p>
 
       <div class="site-footer__controls">
-        {% if set_language_url %}
-          <form class="lang-form" action="{{ set_language_url }}" method="post" data-lang-form>
-            {% csrf_token %}
-            <input type="hidden" name="next" value="{{ next_url }}">
-            <label class="visually-hidden" for="footer-language">{% translate "Language" %}</label>
-            <span class="select-wrap lang-form__select">
-              {% icon "globe" %}
-              <select class="select" id="footer-language" name="language" data-autosubmit>
-                {% for code, name in languages %}
-                  <option value="{{ code }}" lang="{{ code }}"{% if code == current_language %} selected{% endif %}>{{ name }}</option>
-                {% endfor %}
-              </select>
-              {% icon "chevron-down" %}
-            </span>
-            <button class="btn btn--secondary lang-form__submit" type="submit">{% translate "Change" %}</button>
-          </form>
-        {% endif %}
-
-        <div class="theme-switch needs-js" role="group" aria-label="{% translate 'Theme' %}">
-          <button type="button" class="theme-switch__option" data-theme-choice="system" aria-pressed="true">{% translate "System" %}</button>
-          <button type="button" class="theme-switch__option" data-theme-choice="light" aria-pressed="false">{% translate "Light" %}</button>
-          <button type="button" class="theme-switch__option" data-theme-choice="dark" aria-pressed="false">{% translate "Dark" %}</button>
-        </div>
+        {% include "includes/prefs.html" with where="footer" %}
       </div>
     </div>
   </div>

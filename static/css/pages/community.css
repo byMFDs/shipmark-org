@@ -1,10 +1,10 @@
 /* Стилі сторінок спільноти: дошки, картки тем, відповіді, форма допису, переглядач. */
 /* Community: boards, thread lists, a thread with nested replies, the composer, image grids, the
    lightbox. The three-column frame is feed.css (.feed-layout, .feed-nav, .feed-side); everything here is community's own.
-   Same rules as the rest of the site: hairlines and surface colour, square records, 10px buttons, terracotta for the
-   primary action only, no shadow except on floating things (lightbox controls). */
+   Same rules as the rest of the site: hairlines and layered surfaces, 14px cards, 10px buttons, lime for the primary
+   action only, a soft shadow only on floating things and hovered cards. */
 
-/* ---------- Frame ---------- */
+/* ---------- Каркас: дошки ліворуч, вміст, бічна панель ---------- */
 
 .community .feed-side { display: grid; }
 .community-main { gap: var(--s-5); }
@@ -22,27 +22,27 @@
   gap: var(--s-3);
   min-height: var(--control-h);
   padding-inline: var(--s-3);
-  border-left: 2px solid transparent;
+  border-radius: var(--radius-btn);
   color: var(--muted);
   font-weight: 500;
   text-decoration: none;
   overflow-wrap: anywhere;
 }
 
-.community-boards__link[aria-current="page"] { color: var(--text); border-left-color: var(--text); background: var(--surface); }
-@media (hover: hover) { .community-boards__link:hover { color: var(--text); } }
+.community-boards__link[aria-current="page"] { color: var(--text); background: var(--tint); }
+@media (hover: hover) { .community-boards__link:hover { color: var(--text); background: var(--tint); } }
 .community-boards__new { width: 100%; margin-top: var(--s-4); }
 
 .community-boards-fold > summary { list-style: none; display: inline-flex; align-items: center; gap: var(--s-2); cursor: pointer; }
 .community-boards-fold > summary::-webkit-details-marker { display: none; }
 .community-boards-fold[open] > summary .icon { transform: rotate(180deg); }
-.community-boards-fold .community-boards { margin-top: var(--s-3); padding: var(--s-4); background: var(--surface); border: 1px solid var(--line); }
+.community-boards-fold .community-boards { margin-top: var(--s-3); padding: var(--s-4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); }
 
 @media (min-width: 72em) {
   .community-boards-fold { display: none; }
 }
 
-/* ---------- Page head inside the middle column ---------- */
+/* ---------- Заголовок сторінки в середній колонці ---------- */
 
 .community-head {
   display: grid;
@@ -53,7 +53,7 @@
 
 .community-head > div > * { margin: 0; }
 .community-head > div { display: grid; gap: var(--s-2); min-width: 0; }
-.community-head h1 { font-size: var(--fs-4); overflow-wrap: anywhere; }
+.community-head h1 { font-size: var(--fs-h1-narrow); overflow-wrap: anywhere; }
 .community-head .lede { color: var(--muted); max-width: 52ch; }
 .community-head__new { justify-self: start; }
 
@@ -64,13 +64,12 @@
 .community-crumbs { margin: 0; color: var(--muted); }
 .community-crumbs a { color: inherit; }
 
-/* ---------- Sort tabs: sticky on phones, like the feed tabs ---------- */
+/* ---------- Вкладки сортування: прилипають угорі на телефоні, як у стрічці ---------- */
 
 .community-tabs {
   position: sticky;
-  top: 0;
+  top: env(safe-area-inset-top, 0px);
   z-index: 10;
-  padding-top: env(safe-area-inset-top);
   background: var(--paper);
   border-bottom: 1px solid var(--line);
 }
@@ -100,13 +99,13 @@
 @media (hover: hover) { .community-tabs__link:hover { color: var(--text); } }
 
 @media (min-width: 48em) {
-  .community-tabs { position: static; padding-top: 0; }
+  .community-tabs { position: static; }
   .community-tabs__list li { flex: 0 0 auto; }
   .community-tabs__link { padding-inline: var(--s-4); }
   .community-tabs__list li:first-child .community-tabs__link { padding-left: 0; }
 }
 
-/* ---------- Search and period ---------- */
+/* ---------- Пошук і період ---------- */
 
 .community-tools { display: grid; gap: var(--s-3); }
 .community-tools > * { margin: 0; }
@@ -129,7 +128,7 @@
 .community-window a[aria-current="page"] { color: var(--text); text-decoration: underline; text-underline-offset: 0.35em; }
 @media (pointer: fine) { .community-window a { min-height: 2rem; } }
 
-/* ---------- Thread cards ---------- */
+/* ---------- Картки тем ---------- */
 
 .thread-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); }
 
@@ -140,12 +139,11 @@
   padding: var(--s-4);
   background: var(--surface);
   border: 1px solid var(--line);
-  transition: none;
+  border-radius: var(--radius-card);
 }
 
 .thread-card:focus-visible { outline-offset: 2px; }
 .thread-card--pinned { border-left: 3px solid var(--text); }
-@media (hover: hover) { .thread-card:hover { border-color: var(--line-strong); } }
 
 .thread-card__body { display: grid; gap: var(--s-1); min-width: 0; align-content: start; }
 .thread-card__body > * { margin: 0; }
@@ -193,6 +191,7 @@
   overflow: hidden;
   background: var(--paper);
   border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
 }
 
 .thread-card__thumb img { width: 100%; height: 100%; object-fit: cover; }
@@ -202,6 +201,7 @@
   right: var(--s-1);
   bottom: var(--s-1);
   padding: 0 var(--s-1);
+  border-radius: var(--radius-xs);
   background: var(--surface);
   color: var(--text);
   font-size: var(--fs--2);
@@ -216,8 +216,9 @@
   display: inline-flex;
   align-items: center;
   gap: 0.25em;
-  padding: 0 0.4em;
+  padding: 0 0.5em;
   border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
   color: var(--text);
   font-family: var(--font-mono);
   font-size: var(--fs--2);
@@ -228,7 +229,7 @@
 
 .thread-chip .icon { width: 1.1em; height: 1.1em; } /* follows the chip's text */
 
-/* ---------- Upvote ---------- */
+/* ---------- Голос «вгору» ---------- */
 
 .vote { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; margin: 0; min-width: 2.75rem; }
 .thread-post__actions .vote,
@@ -274,7 +275,7 @@
   100% { transform: none; }
 }
 
-/* ---------- Thread page ---------- */
+/* ---------- Сторінка теми ---------- */
 
 .thread-post { display: grid; }
 .thread-post__head { display: grid; gap: var(--s-2); padding: var(--s-5) var(--s-5) 0; }
@@ -283,7 +284,7 @@
 .thread-post__by a { color: var(--text); }
 .thread-post__chips { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 .thread-post__chips:empty { display: none; }
-.thread-post__title { font-size: var(--fs-3); line-height: 1.2; overflow-wrap: anywhere; }
+.thread-post__title { font-size: var(--fs-h1-narrow); line-height: 1.2; overflow-wrap: anywhere; }
 .thread-post__body { display: grid; gap: var(--s-4); padding: var(--s-4) var(--s-5) var(--s-5); min-width: 0; overflow-wrap: anywhere; }
 
 .thread-post__actions,
@@ -297,9 +298,6 @@
 .thread-post__actions { padding: var(--s-3) var(--s-5); border-top: 1px solid var(--line); }
 .thread-post__actions > .btn .icon, .reply__action .icon { width: var(--icon-s); height: var(--icon-s); }
 
-@media (min-width: 48em) {
-  .thread-post__title { font-size: var(--fs-4); }
-}
 
 .community-facts { margin: 0; padding: 0 var(--s-5) var(--s-5); display: grid; gap: var(--s-3); }
 /* Label beside its value when the column is wide enough, above it in the narrow side column (values like
@@ -310,11 +308,11 @@
 
 .community-rules-list { margin: 0; padding: 0 var(--s-5) var(--s-4) calc(var(--s-5) + 1.2em); display: grid; gap: var(--s-2); font-size: var(--fs--1); }
 
-/* ---------- Replies: nested up to three levels, a hairline shows the branch ---------- */
+/* ---------- Відповіді: до трьох рівнів, гілку показує тонка лінія ---------- */
 
 .community-replies { display: grid; gap: var(--s-4); }
 .community-replies__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-2) var(--s-4); }
-.community-replies__title { margin: 0; font-size: var(--fs-2); }
+.community-replies__title { margin: 0; font-size: var(--fs-h3); }
 .community-replies__none { margin: 0; }
 
 .replies { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); }
@@ -338,6 +336,7 @@
   padding: var(--s-4);
   background: var(--surface);
   border: 1px solid var(--line);
+  border-radius: var(--radius-card);
   min-width: 0;
 }
 
@@ -382,7 +381,7 @@
   to { opacity: 1; transform: none; }
 }
 
-/* ---------- Image grids: 1 to 4 tiles, one shape per count, no layout shift ---------- */
+/* ---------- Сітки зображень: від 1 до 4 плиток, без зсуву макета ---------- */
 
 .media-grid { display: grid; gap: 4px; min-width: 0; }
 .media-grid--2 { grid-template-columns: 1fr 1fr; }
@@ -396,6 +395,7 @@
   overflow: hidden;
   background: var(--paper);
   border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
   cursor: zoom-in;
 }
 
@@ -422,7 +422,7 @@
   .media-grid--4 .media-grid__tile:hover img { transform: scale(1.03); }
 }
 
-/* ---------- Composer ---------- */
+/* ---------- Форма допису (композер) ---------- */
 
 .composer-form { display: grid; gap: var(--s-4); }
 .community-reply-box.is-inline { margin: var(--s-3) 0 0 var(--s-3); }
@@ -437,8 +437,9 @@
 .composer__box {
   position: relative;
   display: grid;
-  background: var(--surface);
+  background: var(--field);
   border: 1px solid var(--line-strong);
+  border-radius: var(--radius-field);
   transition: none;
 }
 
@@ -473,6 +474,7 @@ html:not(.js) .composer__bar { grid-template-columns: minmax(0, 1fr); }
   justify-content: center;
   gap: var(--s-2);
   margin: 0;
+  border-radius: inherit;
   background: var(--surface);
   color: var(--text);
   font-weight: 500;
@@ -501,7 +503,9 @@ html:not(.js) .composer__tool[for] { display: none; }
   position: relative;
   width: 5.5rem;
   aspect-ratio: 1 / 1;
+  overflow: hidden;
   border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
   background: var(--paper);
 }
 
@@ -515,7 +519,8 @@ html:not(.js) .composer__tool[for] { display: none; }
   .composer__preview { animation: rise 260ms var(--ease-out); }
 }
 
-/* ---------- Lightbox (native <dialog>) ---------- */
+/* ---------- Переглядач зображень (нативний <dialog>), завжди темний ---------- */
+/* .lightbox takes the dark tokens in both themes (tokens.css lists it with .band): pictures read best on dark. */
 
 .lightbox {
   width: 100vw;
@@ -525,12 +530,11 @@ html:not(.js) .composer__tool[for] { display: none; }
   margin: 0;
   padding: 0;
   border: 0;
-  background: #071C1E; /* always the dark paper, whatever the theme: pictures read best on dark */
-  color: #F3F6F7;
-  --focus: #C7F36B;
+  background: var(--paper);
+  color: var(--text);
 }
 
-.lightbox::backdrop { background: rgb(7 28 30 / 0.92); }
+.lightbox::backdrop { background: var(--scrim); }
 .lightbox[open] { display: grid; place-items: center; }
 
 .lightbox__figure {
@@ -545,9 +549,7 @@ html:not(.js) .composer__tool[for] { display: none; }
 
 .lightbox__img { place-self: center; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; touch-action: pan-y pinch-zoom; }
 .lightbox__caption { justify-self: center; max-width: 60ch; text-align: center; font-size: var(--fs--1); overflow-wrap: anywhere; }
-.lightbox__caption .label { color: #B1B9BA; }
-
-.lightbox .btn--secondary { --btn-bg: #15292B; --btn-fg: #F3F6F7; --btn-edge: #7F8E8F; }
+.lightbox__caption .label { color: var(--muted); }
 .lightbox__close { position: absolute; top: calc(var(--s-4) + env(safe-area-inset-top)); right: var(--s-4); }
 .lightbox__nav { position: absolute; top: 50%; transform: translateY(-50%); }
 .lightbox__nav--prev { left: var(--s-3); }
@@ -558,19 +560,20 @@ html:not(.js) .composer__tool[for] { display: none; }
   .lightbox[open] .lightbox__img { animation: rise 220ms var(--ease-out); }
 }
 
-/* ---------- Empty states, notifications, sign-in ---------- */
+/* ---------- Порожні стани, сповіщення, вхід ---------- */
 
 .community-empty {
   display: grid;
   justify-items: start;
   gap: var(--s-3);
-  padding: var(--s-6) var(--s-5);
+  padding: var(--s-5) var(--s-4);
   background: var(--surface);
   border: 1px solid var(--line);
+  border-radius: var(--radius-card);
 }
 
 .community-empty > * { margin: 0; }
-.community-empty__title { font-size: var(--fs-2); }
+.community-empty__title { font-size: var(--fs-h3); }
 .community-empty__text { color: var(--muted); max-width: 46ch; }
 
 
@@ -581,6 +584,7 @@ html:not(.js) .composer__tool[for] { display: none; }
   padding: var(--s-4);
   background: var(--surface);
   border: 1px solid var(--line);
+  border-radius: var(--radius-card);
 }
 
 .notification--new { border-left: 3px solid var(--text); }
@@ -595,9 +599,10 @@ html:not(.js) .composer__tool[for] { display: none; }
   align-items: center;
   justify-content: space-between;
   gap: var(--s-3);
-  padding: var(--s-5);
+  padding: var(--s-4);
   background: var(--surface);
   border: 1px solid var(--line);
+  border-radius: var(--radius-card);
 }
 
 .community-signin p { margin: 0; }

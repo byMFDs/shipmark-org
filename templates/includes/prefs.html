@@ -1,0 +1,27 @@
+{# Мова й тема: один блок для футера й меню телефону (where = "footer" або "menu"). #}{% load i18n ui %}{% comment %}
+Language: a POST form to set_language. Without JS the select and "Change" are joined; with JS the select sends the form
+on change (language.js). Theme: three buttons with aria-pressed (theme.js), shown only when JS runs. Each option has an
+icon and its name; under 30em the footer shows the icons only (the names stay for screen readers).
+`where` keeps ids unique: the footer's and the menu's controls are on the same page.
+{% endcomment %}{% if set_language_url %}
+<form class="lang-form{% if where != 'footer' %} lang-form--{{ where }}{% endif %}" action="{{ set_language_url }}" method="post" data-lang-form>
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ next_url }}">
+  <label class="visually-hidden" for="{{ where }}-language">{% translate "Language" %}</label>
+  <span class="select-wrap lang-form__select">
+    {% icon "globe" %}
+    <select class="select" id="{{ where }}-language" name="language" data-autosubmit>
+      {% for code, name in languages %}
+        <option value="{{ code }}" lang="{{ code }}"{% if code == current_language %} selected{% endif %}>{{ name }}</option>
+      {% endfor %}
+    </select>
+    {% icon "chevron-down" %}
+  </span>
+  <button class="btn btn--secondary lang-form__submit" type="submit">{% translate "Change" %}</button>
+</form>
+{% endif %}
+<div class="theme-switch{% if where != 'footer' %} theme-switch--{{ where }}{% endif %} needs-js" role="group" aria-label="{% translate 'Theme' %}">
+  <button type="button" class="theme-switch__option" data-theme-choice="system" aria-pressed="true">{% icon "monitor" %}<span class="theme-switch__label">{% translate "System" %}</span></button>
+  <button type="button" class="theme-switch__option" data-theme-choice="light" aria-pressed="false">{% icon "sun" %}<span class="theme-switch__label">{% translate "Light" %}</span></button>
+  <button type="button" class="theme-switch__option" data-theme-choice="dark" aria-pressed="false">{% icon "moon" %}<span class="theme-switch__label">{% translate "Dark" %}</span></button>
+</div>

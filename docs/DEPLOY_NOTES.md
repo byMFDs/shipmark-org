@@ -28,7 +28,9 @@ Set them in the real environment or in `/srv/shipmark/.env` (gitignored; real va
 | `SUPPORT_ROOT` | dev only | Private local attachments, outside MEDIA_ROOT; production uses the private S3 `support/` prefix |
 | `CLIENT_IP_HEADER` | **yes on Heroku** | `HTTP_X_FORWARDED_FOR`. The router appends the real address, so the rightmost entry is trusted and a value a client writes on the left is ignored (`support/antispam.client_ip`). Empty: `REMOTE_ADDR` only (safe, but behind the router every visitor shares one rate limit; `check --deploy` warns `config.W001`). Historical nginx: overwritten `HTTP_X_REAL_IP` |
 | `TRUSTED_PROXY_COUNT` | no | Proxies of your own that append to `X-Forwarded-For`. Default 1 (Heroku router). The client is that many entries from the right; a shorter chain or a value that is not an IP falls back to `REMOTE_ADDR` |
-| `PUBLIC_USER_COUNT_MIN` | no | Hide "<n> people joined" in the header until there are more accounts than this. Default 0 |
+| `PUBLIC_VERIFIED_COUNT_MIN` | no | "<n> verified projects" in the header appears only once at least this many published projects have an earned hallmark. Default 9 |
+| `LEGAL_OPERATOR_NAME` | before launch | Who runs the site, as Privacy and Terms name it (a person or a company). Default `Shipmark`. Nowhere else on the site; the footer says only "© <year> Shipmark" |
+| `LEGAL_CONTACT_EMAIL` | no | Address for privacy and legal requests in Privacy and Terms. Default `CONTACT_EMAIL` from `config/branding.py` |
 | `COMMUNITY_ENABLED` | no | `true` switches the community on (`/community/`, the header link). Default **false** in prod: every community route is 404. See "Community: switching it on" |
 | `SECURE_HSTS_SECONDS` | no | Default 3600. Raise to 31536000 after HTTPS has worked for a few days |
 | `SECURE_HSTS_INCLUDE_SUBDOMAINS`, `SECURE_HSTS_PRELOAD` | no | Default true |
@@ -494,7 +496,7 @@ Accounts and secrets
 - [ ] After a few days on HTTPS: `SECURE_HSTS_SECONDS=31536000`. Do not use hstspreload.org until you are sure.
 
 Content and law
-- [ ] `config/branding.py`: real site name, `CONTACT_EMAIL`, `LEGAL_OWNER_NAME`; logo files in `static/brand/` replaced.
+- [ ] `config/branding.py`: real site name and `CONTACT_EMAIL`; Config Vars `LEGAL_OPERATOR_NAME` and `LEGAL_CONTACT_EMAIL` set (Privacy and Terms); logo files in `static/brand/` replaced.
 - [ ] Privacy, terms and cookies texts reviewed by a lawyer. Verify the approved proxy access-log retention (see
       `docs/DATA_INVENTORY.md`): the approved launch policy is the short Heroku log stream (up to approximately one week), no drain/add-on, Cloudflare DNS-only, and 14-day retention for every backup copy. The texts were updated on 2026-11-12 (profile data, pictures,
       moderator access, appeals, language cookie) without bumping `TERMS_VERSION`, because the site is not public yet.

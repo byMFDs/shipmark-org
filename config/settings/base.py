@@ -167,11 +167,17 @@ MODERATION_ACTIONS_PER_HOUR = 30  # per moderator
 # Off by default; dev.py turns it on. Production: leave it off until moderators are ready (docs/COMMUNITY_PLAN.md).
 COMMUNITY_ENABLED = env.bool("COMMUNITY_ENABLED", default=False)
 
-# "<n> people joined" in the header (pages/stats.py). Hidden while the number is not above PUBLIC_USER_COUNT_MIN,
-# so a young site can wait until the number means something. Off in the test run (an extra query once a minute
-# would make the exact query-count tests of other pages depend on the cache); the counter's own tests switch it on.
-PUBLIC_USER_COUNT_MIN = env.int("PUBLIC_USER_COUNT_MIN", default=0)
-PUBLIC_USER_COUNT_ENABLED = not TESTING
+# "<n> verified projects" in the header (pages/stats.py): published projects with at least one earned hallmark.
+# Shown only once there are at least PUBLIC_VERIFIED_COUNT_MIN of them, so a young site shows nothing rather than a
+# small number. Off in the test run (the extra queries every 5 minutes would make the exact query-count tests of
+# other pages depend on the cache); the counter's own tests switch it on.
+PUBLIC_VERIFIED_COUNT_MIN = env.int("PUBLIC_VERIFIED_COUNT_MIN", default=9)
+PUBLIC_HEADER_STAT_ENABLED = not TESTING
+
+# Who runs the site, as Privacy and Terms name it (content/*/privacy.md, terms.md: {{ legal_operator_name }} and
+# {{ legal_contact_email }}, filled by pages/content.py). No personal name appears anywhere else on the site.
+LEGAL_OPERATOR_NAME = env.str("LEGAL_OPERATOR_NAME", default="") or "Shipmark"
+LEGAL_CONTACT_EMAIL = env.str("LEGAL_CONTACT_EMAIL", default="")  # empty: branding.CONTACT_EMAIL (pages/content.py)
 
 # Secret for the ban-evasion hash of a GitHub id (moderation/bans.py). Its own key, not SECRET_KEY, so rotating
 # SECRET_KEY cannot free banned people. Production requires it (prod.py); dev.py fills in an insecure default.
@@ -301,7 +307,7 @@ TRUSTED_PROXY_COUNT = max(1, env.int("TRUSTED_PROXY_COUNT", default=1))
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# --- Admin look (django-unfold). Name, logo and colors come from branding.py and tokens.css. ---
+# --- Admin look (django-unfold). Name and logo from branding.py; colours mirror tokens.css (admin-palette.css). ---
 from config import branding  # noqa: E402
 from django.templatetags.static import static  # noqa: E402
 from django.urls import reverse_lazy  # noqa: E402
@@ -323,23 +329,26 @@ UNFOLD = {
     "SITE_FAVICONS": [{"rel": "icon", "sizes": "32x32", "type": "image/png", "href": lambda request: static("brand/favicon.png")}],
     "SHOW_HISTORY": True,
     "SHOW_VIEW_ON_SITE": True,
-    "BORDER_RADIUS": "0px",  # square corners, as on the site (tokens.css --radius)
-    # Palette-only admin styles; no behaviour or template changes.
+    "BORDER_RADIUS": "8px",  # fields and buttons, as on the site (tokens.css --radius-field); cards get 14px in admin-palette.css
+    # Palette-only admin styles (light and graphite dark, the site's tokens); no behaviour or template changes.
     "STYLES": [lambda request: static("css/admin-palette.css")],
     "COLORS": {
+        # One scale for both themes, light to dark: the site's paper, hairline and muted tones, then the graphite
+        # levels of the dark theme (900 surface, 950 page). admin-palette.css maps the roles on top of it.
         "base": {
             "50": "#F3F6F7",
-            "100": "#F3F6F7",
-            "200": "#F3F6F7",
-            "300": "#B1B9BA",
-            "400": "#B1B9BA",
-            "500": "#20383A",
+            "100": "#E6EDF3",
+            "200": "#D3DBDC",
+            "300": "#9AA4AE",
+            "400": "#6B7785",
+            "500": "#4A5560",
             "600": "#20383A",
-            "700": "#20383A",
-            "800": "#233638",
-            "900": "#15292B",
-            "950": "#071C1E",
+            "700": "#323A41",
+            "800": "#22282E",
+            "900": "#1A1F24",
+            "950": "#0F1316",
         },
+        # Lime is the action colour (with ink text, admin-palette.css); teal and ink for the deeper steps.
         "primary": {
             "50": "#C7F36B",
             "100": "#C7F36B",

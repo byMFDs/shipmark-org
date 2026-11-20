@@ -1,7 +1,8 @@
 /* Шрифти, типові стилі елементів, макет і утиліти. */
 /* Fonts, element defaults, layout and utilities. Tokens live in tokens.css. */
 
-/* ---------- Fonts (self-hosted, OFL: static/fonts/OFL.txt) ---------- */
+/* ---------- Шрифти: власні файли, без сторонніх серверів ---------- */
+/* Fonts (self-hosted, OFL: static/fonts/OFL.txt). */
 /* Inter and Manrope are variable (one file per script covers every weight). The browser
    downloads Cyrillic or Latin Extended only when a page uses those letters. */
 
@@ -78,6 +79,7 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
+/* Запасні шрифти з тими самими метриками: текст не стрибає, коли вантажиться справжній. */
 /* Fallbacks shown until the real fonts load. Arial (Liberation Sans on Linux) is scaled to the
    metrics of each font, so text keeps its size and line breaks when the real font swaps in.
    Values computed with fontTools from the font files (frequency-weighted average glyph width). */
@@ -117,7 +119,7 @@
   line-gap-override: 0%;
 }
 
-/* ---------- Element defaults ---------- */
+/* ---------- Типові стилі елементів ---------- */
 
 *,
 *::before,
@@ -166,9 +168,10 @@ h1, h2, h3 {
 h1, h2 { line-height: var(--lh-tight); }
 h3 { line-height: var(--lh-snug); letter-spacing: -0.02em; }
 
-h1 { font-size: var(--fs-4); }
-h2 { font-size: var(--fs-3); }
-h3 { font-size: var(--fs-1); }
+/* Розміри заголовків ростуть разом з екраном (tokens.css): на телефоні h1 близько 30px, на ноутбуці 52px. */
+h1 { font-size: var(--fs-h1); }
+h2 { font-size: var(--fs-h2); }
+h3 { font-size: var(--fs-h3); }
 
 /* Long words (German "Nutzungsbedingungen", Polish "odpowiedzialność") must never push the page
    wider than a 360px phone. Hyphenation needs <html lang>, which base.html sets. */
@@ -182,12 +185,6 @@ h1, h2, h3, .prose {
   h1, h2, h3 { hyphens: manual; }
 }
 
-@media (min-width: 48em) {
-  h1 { font-size: var(--fs-5); }
-  h2 { font-size: var(--fs-4); }
-  h3 { font-size: var(--fs-2); }
-}
-
 h4 {
   font-size: var(--fs-0);
   font-weight: 600;
@@ -196,6 +193,7 @@ h4 {
 
 p { text-wrap: pretty; }
 
+/* Посилання: тихе підкреслення, що стає чіткішим при наведенні. */
 /* Links are text with a quiet underline that firms up on hover. Color is never the only cue. */
 a {
   color: inherit;
@@ -257,6 +255,7 @@ hr {
   color: var(--paper);
 }
 
+/* Менше руху: кожен елемент одразу в кінцевому стані. */
 /* Reduced motion: every element shows its final, static state. */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -268,7 +267,7 @@ hr {
   }
 }
 
-/* ---------- Layout ---------- */
+/* ---------- Макет: контейнер і головна частина ---------- */
 
 .container {
   width: 100%;
@@ -282,17 +281,22 @@ hr {
   flex: 1 0 auto;
 }
 
-/* ---------- Page shell: every page below the header (docs/DESIGN.md "Layout") ----------
+/* ---------- Оболонка сторінки: відступи під шапкою й над футером ---------- */
+/* Page shell: every page below the header (docs/DESIGN.md "Layout").
    <div class="container shell [shell--narrow|shell--card]">
      <header class="page-head"> eyebrow, h1, lede, actions </header>   (components.css)
      content: one column, a .sheet (aside 4 + main 8) or a page grid of its own
    </div>
    Widths are centred in the 1200px container, so a narrow page sits in the middle, never against the left edge.
-   Text inside stays left-aligned. */
+   Text inside stays left-aligned. Phones: 24px above and 48px below (was 32 / 64); 48em: 32 / 64; 64em: 48 / 96. */
 
 .shell {
-  padding-top: var(--s-6);
-  padding-bottom: var(--s-8);
+  padding-top: var(--s-5);
+  padding-bottom: var(--s-7);
+}
+
+@media (min-width: 48em) {
+  .shell { padding-top: var(--s-6); padding-bottom: var(--s-8); }
 }
 
 /* Reading width: legal and content pages, a news post, confirmations, errors. */
@@ -306,7 +310,7 @@ hr {
   .shell--card { padding-top: var(--s-8); }
 }
 
-/* ---------- Utilities ---------- */
+/* ---------- Утиліти: великий заголовок, мітки, лід, приховане ---------- */
 
 /* Largest headline (landing hero, closing band). */
 .display {
@@ -348,7 +352,7 @@ hr {
 }
 
 @media (max-width: 47.99em) {
-  .lede { font-size: 1.125rem; }
+  .lede { font-size: 1.0625rem; }
 }
 
 .prose { max-width: var(--measure); }
@@ -384,6 +388,7 @@ hr {
   padding: 0 var(--s-4);
   background: var(--text);
   color: var(--paper);
+  border-radius: var(--radius-btn);
   text-decoration: none;
   transform: translateY(-200%);
 }
@@ -393,23 +398,28 @@ hr {
 /* Controls that only work with JavaScript. The "js" class is set in <head> before paint. */
 html:not(.js) .needs-js { display: none !important; }
 
+/* Цитати, код і таблиці в довгих текстах: м'які кути, тонкі лінії. */
 /* Notes inside long pages, e.g. "Draft, last updated ..." at the top of the legal pages. */
 .prose blockquote {
   padding: var(--s-3) var(--s-4);
-  border-left: 2px solid var(--line-strong);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--line-strong);
+  border-radius: var(--radius-field);
   background: var(--surface);
 }
 
 .prose code {
   padding: 0.1em 0.3em;
+  border-radius: var(--radius-xs);
   background: var(--tint);
 }
 
 .prose pre {
   padding: var(--s-3) var(--s-4);
   overflow-x: auto;
-  background: var(--surface);
+  background: var(--field);
   border: 1px solid var(--line);
+  border-radius: var(--radius-field);
 }
 
 .prose pre code { padding: 0; background: none; }

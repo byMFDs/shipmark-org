@@ -4,12 +4,14 @@
 
 .embed__hint { max-width: 60ch; font-size: var(--fs--1); }
 
+/* Бейдж на «папері», як він виглядатиме в README. */
 /* The badge is shown on paper, as it will look in a README. */
 .embed__preview {
   margin: var(--s-4) 0 var(--s-5);
   padding: var(--s-4);
   background: var(--paper);
   border: 1px solid var(--line);
+  border-radius: var(--radius-field);
 }
 
 .embed__preview img { display: block; max-width: 100%; height: 28px; width: auto; }
@@ -24,6 +26,7 @@
   margin: var(--s-2) 0 0;
 }
 
+/* «Як використати»: рядок на кожен формат коду. */
 /* "How to use": one line per snippet, the format named in a mono label. */
 .embed__how {
   display: grid;

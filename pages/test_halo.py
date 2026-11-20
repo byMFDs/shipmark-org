@@ -74,9 +74,16 @@ class HaloTests(SimpleTestCase):
         self.assertIn("--halo-base: var(--halo-track)", halo)
         self.assertIn("--halo-light: var(--halo-tint)", halo)
         self.assertIn("--halo-spark: var(--halo-tint)", halo)
+        # Part 2: a primary button keeps its ink edge as the ring and the light over it is teal.
         primary = block(self.components, ".btn--halo.btn--primary {")
-        self.assertIn("--halo-base: var(--halo-track)", primary)
-        self.assertIn("--halo-spark: var(--halo-tint)", primary)
+        self.assertIn("--halo-base: var(--focus-edge)", primary)
+        self.assertIn("--halo-light: var(--accent-hover)", primary)
+        self.assertIn("--halo-spark: var(--accent-hover)", primary)
+        for theme, t in self.themes.items():
+            with self.subTest(theme=theme):
+                self.assertGreaterEqual(contrast(t["accent-hover"], t["focus-edge"]), 3.0)
+                self.assertGreaterEqual(contrast(t["halo-track"], t["paper"]), 3.0)  # the resting ring is a 3:1 edge
+                self.assertGreaterEqual(contrast(t["halo-track"], t["surface"]), 3.0)
         gradient = block(self.components, ".btn--halo::before {")
         self.assertNotIn("transparent", gradient)  # would show the page through the ring
         self.assertNotIn("--paper", gradient)  # paper on a paper page is invisible

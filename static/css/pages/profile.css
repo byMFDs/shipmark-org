@@ -1,10 +1,12 @@
 /* Стилі публічного профілю. */
 /* Public profile: mobile first. One framed card: optional cover, avatar, name, headline, status, links.
-   Avatar above the text on phones, beside it from 48em. */
+   Avatar above the text on phones, beside it from 48em. The card clips the cover to its 14px corners. */
 
+/* Картка профілю з обкладинкою. */
 .profile-card {
   background: var(--surface);
   border: 1px solid var(--line);
+  border-radius: var(--radius-card);
   overflow: hidden;
 }
 
@@ -18,21 +20,24 @@
 
 .profile-card__body {
   display: grid;
-  gap: var(--s-4);
+  gap: var(--s-3);
   justify-items: start;
-  padding: var(--s-5);
+  padding: var(--s-4);
 }
 
-/* With a cover the avatar overlaps its lower edge (half of its 8rem). */
-.has-cover .profile-card__avatar { margin-top: calc(-4rem - var(--s-5)); }
+/* Телефон: аватар 96px (128px з 48em), щоб картка не займала весь перший екран. */
+.profile-card__avatar .avatar--128 { --size: 6rem; }
+
+/* With a cover the avatar overlaps its lower edge (half of its size). */
+.has-cover .profile-card__avatar { margin-top: calc(-3rem - var(--s-4)); }
 .has-cover .profile-card__avatar .avatar { box-shadow: 0 0 0 4px var(--surface), 0 0 0 5px var(--line); }
 .profile-card__avatar .avatar { display: grid; }
 
 .profile-card__text { min-width: 0; display: grid; gap: var(--s-3); justify-items: start; }
 .profile-card__titles { display: grid; gap: var(--s-1); min-width: 0; }
-.profile-head__name { font-size: var(--fs-4); overflow-wrap: anywhere; }
+.profile-head__name { font-size: var(--fs-h1); overflow-wrap: anywhere; }
 .profile-head__handle { margin: 0; font-family: var(--font-mono); font-size: var(--fs--1); }
-.profile-head__headline { max-width: 52ch; margin: 0; font-size: var(--fs-1); line-height: 1.4; overflow-wrap: anywhere; }
+.profile-head__headline { max-width: 52ch; margin: 0; font-size: 1.0625rem; line-height: 1.4; overflow-wrap: anywhere; }
 
 .profile-meta {
   display: flex;
@@ -71,16 +76,17 @@
 
 .profile-head__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); margin-top: var(--s-2); }
 
-/* Three counts in one framed row, split by hairlines. */
+/* Три лічильники в одній рамці, розділені тонкими лініями; на телефоні компактні. */
 .profile-stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: var(--s-6) 0 var(--s-7);
+  margin: var(--s-4) 0 var(--s-5);
   background: var(--surface);
   border: 1px solid var(--line);
+  border-radius: var(--radius-card);
 }
 
-.profile-stats > div { padding: var(--s-4) var(--s-4) var(--s-5); min-width: 0; }
+.profile-stats > div { padding: var(--s-3) var(--s-3) var(--s-4); min-width: 0; }
 .profile-stats > div + div { border-left: 1px solid var(--line); }
 
 .profile-stats dt {
@@ -93,20 +99,20 @@
 }
 
 .profile-stats dd {
-  margin: var(--s-2) 0 0;
+  margin: var(--s-1) 0 0;
   font-family: var(--font-display);
-  font-size: var(--fs-3);
+  font-size: var(--fs-2);
   font-weight: 500;
   line-height: 1;
   letter-spacing: var(--track-display);
   font-variant-numeric: tabular-nums;
 }
 
-/* Sections under the tabs: a clear gap between projects, drafts and the badge. */
+/* Секції під вкладками: проєкти, чернетки, бейдж. */
 .profile-projects + .profile-projects,
-.profile-projects + .embed { margin-top: var(--s-7); }
+.profile-projects + .embed { margin-top: var(--s-6); }
 
-.profile-projects__title { font-size: var(--fs-2); margin-bottom: var(--s-4); }
+.profile-projects__title { font-size: var(--fs-h3); margin-bottom: var(--s-4); }
 .profile-projects__note { margin: calc(-1 * var(--s-2)) 0 var(--s-4); }
 
 .profile-row__main { min-width: 0; }
@@ -114,7 +120,7 @@
 @media (min-width: 48em) { .profile .plate-row > :nth-child(3):not(.plate-row__marks) { grid-column: auto; justify-self: end; } }
 
 
-.profile-pinned { margin-bottom: var(--s-6); }
+.profile-pinned { margin-bottom: var(--s-5); }
 .profile-tabs { margin-bottom: var(--s-5); }
 
 .profile-log { list-style: none; margin: 0; padding: 0; }
@@ -128,8 +134,12 @@
 
 @media (min-width: 48em) {
   .profile-card__body { grid-template-columns: auto minmax(0, 1fr); gap: var(--s-6); align-items: start; padding: var(--s-6); }
+  .profile-card__avatar .avatar--128 { --size: 8rem; }
   .has-cover .profile-card__avatar { margin-top: calc(-4rem - var(--s-6)); }
-  .profile-head__name { font-size: var(--fs-5); }
-  .profile-stats > div { padding-inline: var(--s-5); }
-  .profile-stats dd { font-size: var(--fs-4); }
+  .profile-head__headline { font-size: var(--fs-1); }
+  .profile-stats { margin: var(--s-6) 0 var(--s-7); }
+  .profile-stats > div { padding: var(--s-4) var(--s-5) var(--s-5); }
+  .profile-stats dd { margin-top: var(--s-2); font-size: var(--fs-4); }
+  .profile-projects + .profile-projects,
+  .profile-projects + .embed { margin-top: var(--s-7); }
 }
