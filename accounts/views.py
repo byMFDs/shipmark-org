@@ -8,9 +8,11 @@ from django.contrib.auth.decorators import login_required
 from django.http import Http404, HttpResponse, HttpResponseForbidden
 from django.shortcuts import redirect, render
 from django.utils import timezone, translation
+from django.urls import reverse
+from django.utils.encoding import iri_to_uri
 from django.utils.html import strip_tags
 from django.utils.http import url_has_allowed_host_and_scheme
-from django.utils.translation import gettext as _
+from django.utils.translation import gettext as _, ngettext
 from django.views.decorators.http import require_http_methods
 
 from community import flags as community_flags
@@ -24,21 +26,25 @@ from social.queries import is_following
 from config import branding
 from config.site import absolute_url
 
+from .contact import public_contact
 from .deletion import delete_account
 from .export import build_export
-from .forms import AcceptTermsForm, DeleteAccountForm, SettingsForm
+from .forms import POPULAR_SKILLS, SETTINGS_SECTIONS, AcceptTermsForm, DeleteAccountForm, SettingsForm
 from .models import User
 from .links import safe_links
-from .profile import (TABS, profile_built_with, profile_drafts, profile_log, profile_pinned, profile_projects,
+from .shipweek import last_weeks, shipped_weeks, streak
+from .profile import (TABS, completion_steps, proof_wall, profile_built_with, profile_drafts, profile_log, profile_pinned, profile_projects,
                       profile_stats)
 
 
+# Дозволяє повернення лише на адресу цього сайту.
 def _safe_next(request):
     target = request.POST.get("next") or request.GET.get("next") or ""
     ok = url_has_allowed_host_and_scheme(target, allowed_hosts={request.get_host()}, require_https=request.is_secure())
     return target if ok else ""
 
 
+# Сторінка входу з кнопкою GitHub.
 def login_page(request):
     """Сторінка входу з кнопкою GitHub.
 
@@ -51,6 +57,7 @@ def login_page(request):
     })
 
 
+# GET питає «Вийти?», POST виходить.
 @require_http_methods(["GET", "POST"])
 def logout_page(request):
     """GET питає «Вийти?», POST виходить.
@@ -65,6 +72,7 @@ def logout_page(request):
     return render(request, "accounts/logout.html")
 
 
+# Налаштування поточного користувача.
 @login_required
 @require_http_methods(["GET", "POST"])
 def settings_page(request):
@@ -72,23 +80,37 @@ def settings_page(request):
 
     Edit your own settings. There is no user id in the URL, so only request.user can be edited."""
     user = request.user
+    editable = can_write(user)
+    requested = request.POST.get("section", request.GET.get("section"))
+    section = requested if requested in SETTINGS_SECTIONS else "profile"
+    settings_url = reverse("accounts:settings")
     if request.method == "POST":
         if user.is_suspended:
             return HttpResponseForbidden(_("Your account is suspended."))
-        form = SettingsForm(request.POST, request.FILES, instance=user, can_edit_profile=can_write(user))
+        if (requested is not None and requested not in SETTINGS_SECTIONS) or section == "share":
+            raise Http404
+        form = SettingsForm(request.POST, request.FILES, instance=user, can_edit_profile=editable,
+                            section=section if requested else None)
         if is_limited("settings", user.pk, limit=30, window=600):
             form.add_error(None, _("Too many changes in a short time. Try again in a few minutes."))
         elif form.is_valid():
             user = form.save()
-            # Write the message in the language the page will have after the redirect.
             with translation.override(user.preferred_language or translation.get_language()):
-                messages.success(request, _("Settings saved."))
-            return redirect("accounts:settings")
+                messages.success(request, _("Saved"))
+            return redirect(settings_url if section == "profile" else f"{settings_url}?section={section}")
+        if not requested:
+            section = "all"
     else:
-        form = SettingsForm(instance=user, can_edit_profile=can_write(user))
-    return render(request, "accounts/settings.html", {"form": form, "can_edit_profile": can_write(user)})
+        form = SettingsForm(instance=user, can_edit_profile=editable, section=section)
+    return render(request, "accounts/settings.html", {
+        "form": form, "can_edit_profile": editable, "section": section, "sections": SETTINGS_SECTIONS,
+        "popular_skills": POPULAR_SKILLS, "embed": embed_snippets(user, style="builder") if section == "share" else None,
+        "classic_embed": embed_snippets(user) if section == "share" else None,
+        "profile_url": absolute_url(reverse("accounts:profile", args=[user.username])),
+    })
 
 
+# Згода з новою версією умов.
 @login_required
 @require_http_methods(["GET", "POST"])
 def accept_terms(request):
@@ -107,6 +129,7 @@ def accept_terms(request):
     return render(request, "accounts/accept_terms.html", {"form": form, "next": _safe_next(request)})
 
 
+# Віддає JSON з даними користувача (лише POST).
 @login_required
 @require_http_methods(["POST"])
 def export_data(request):
@@ -127,6 +150,7 @@ def export_data(request):
     return response
 
 
+# Пояснення й підтвердження видалення акаунта.
 @login_required
 @require_http_methods(["GET", "POST"])
 def delete_account_page(request):
@@ -149,39 +173,87 @@ def delete_account_page(request):
     return render(request, "accounts/delete_account.html", {"form": form, "community_enabled": community_flags.enabled()})
 
 
+# Публічний профіль; невідомі й призупинені дають однаковий 404.
 def profile(request, username):
     """Публічний профіль; невідомі й призупинені дають однаковий 404.
 
     Public profile. Unknown and suspended users give the same 404: no hint that the account exists.
     The system account (the official author of news and notices) has no profile page for anyone, also not for
     superusers: it is edited in the admin."""
-    try:
-        person = visible_users(User.objects.filter(is_system_account=False)).get(username__iexact=username)
-    except User.DoesNotExist:
-        raise Http404
-    if person.username != username:  # /u/Taras/ -> /u/taras/
+    person = public_person(username)
+    if person.username != username:
         return redirect("accounts:profile", username=person.username, permanent=True)
     is_me = request.user.pk == person.pk
-    projects = profile_projects(person)
-    about_html = render_user_markdown(person.about) if person.about else ""
-    tab = request.GET.get("tab") if request.GET.get("tab") in TABS else "projects"
+    tab = request.GET.get("tab")
+    tab = tab if tab in TABS else "projects"
+    projects = profile_projects(person, history=tab == "proof")
+    pinned = profile_pinned(person, projects) if tab == "projects" else []
+    pinned_ids = {p.pk for p in pinned}
+    now = timezone.now()
+    weeks = shipped_weeks(person.pk)
+    stats = profile_stats(person, projects)
+    about_html = render_user_markdown(person.about) if person.about and (tab == "about" or not person.headline) else ""
+    about_excerpt = " ".join(strip_tags(about_html).split())[:160]
+    description = ngettext("%(count)s verified project", "%(count)s verified projects", stats["verified"])
+    description %= {"count": stats["verified"]}
     context = {
         "person": person,
         "is_me": is_me,
         "tab": tab,
-        "links": safe_links(person),  # only http(s), whatever is stored
-        "stats": profile_stats(person, projects),
+        "links": safe_links(person),
+        "stats": stats,
         "projects": projects,
-        "pinned": profile_pinned(person, projects),
-        "about_html": about_html,
-        "about_text": " ".join(strip_tags(about_html).split())[:300],  # for the page description: no markup
+        "other_projects": [p for p in projects if p.pk not in pinned_ids],
+        "pinned": pinned,
+        "contact": public_contact(person),
+        "profile_url_absolute": absolute_url(reverse("accounts:profile", args=[person.username])),
+        "description": " · ".join(filter(None, (person.headline or about_excerpt, person.get_status_display(), description))),
         "following": is_following(request.user, person),
-        "drafts": profile_drafts(person) if is_me and tab == "projects" else [],  # drafts are private to the owner
-        "embed": embed_snippets(person) if is_me and tab == "projects" else None,
+        "drafts": profile_drafts(person) if is_me and tab == "projects" else [],
+        "shipping_streak": streak(weeks, now),
+        "ship_weeks": last_weeks(weeks, now),
+        "has_shipped": bool(weeks),
     }
-    if tab == "log":
+    if is_me and not person.completion_dismissed and can_write(request.user):
+        steps = completion_steps(person, projects)
+        finished = sum(done for _, done, _ in steps)
+        if finished < len(steps):
+            context.update(completion=steps, completed=finished)
+    if tab == "proof":
+        context["proof_groups"] = proof_wall(projects)
+    elif tab == "log":
         context["log_entries"] = profile_log(person)
     elif tab == "about":
+        context["about_html"] = about_html
         context["skills"] = list(person.skills.all())
         context["built_with"] = profile_built_with(person)
     return render(request, "accounts/profile.html", context)
+
+
+# Повертає профіль, який можна показувати публічно.
+def public_person(username):
+    try:
+        return visible_users(User.objects.filter(is_system_account=False)).get(username__iexact=username)
+    except User.DoesNotExist as exc:
+        raise Http404 from exc
+
+
+# Відкриває лише збережену контактну адресу видимого профілю.
+@require_http_methods(["GET", "HEAD"])
+def contact_redirect(request, username):
+    url = public_contact(public_person(username))
+    if not url:
+        raise Http404
+    response = HttpResponse(status=302, headers={"Location": iri_to_uri(url), "Cache-Control": "no-store",
+                                                 "Referrer-Policy": "no-referrer"})
+    return response
+
+
+# Ховає підказки заповнення лише для власника акаунта.
+@login_required
+@require_http_methods(["POST"])
+def dismiss_completion(request):
+    if not can_write(request.user):
+        return HttpResponseForbidden()
+    User.objects.filter(pk=request.user.pk).update(completion_dismissed=True)
+    return redirect("accounts:profile", username=request.user.username)

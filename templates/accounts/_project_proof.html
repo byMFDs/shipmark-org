@@ -1,0 +1,7 @@
+{# Компактні штампи та посилання на сайт проєкту. #}{% load i18n ui %}
+<div class="profile-project-actions">
+  <ul class="profile-stamps">
+    {% for mark in project.hallmarks %}<li>{% hallmark_stamp mark.kind "compact" mark.earned %}</li>{% endfor %}
+  </ul>
+  {% if project.safe_live_url %}<a class="btn btn--secondary" href="{{ project.safe_live_url }}" rel="nofollow ugc noopener">{% translate "Visit live" %} {% icon "arrow-up-right" %}</a>{% endif %}
+</div>

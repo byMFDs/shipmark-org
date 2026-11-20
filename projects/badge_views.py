@@ -5,12 +5,15 @@ Public SVG badges. No login, no session, no cookies.
 Unknown, draft, hidden and suspended all give the same neutral badge with status 200, so a README
 never shows a broken image and the badge does not reveal which of those cases it was.
 """
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.http import HttpResponse
+from django.utils import timezone, translation
 from django.utils.cache import patch_cache_control
 from django.views.decorators.http import require_safe
 
 from accounts.profile import profile_projects
+from accounts.shipweek import shipped_weeks, streak
 from moderation.visibility import visible_owner, visible_users
 from verification.uptime import with_uptime
 
@@ -30,6 +33,7 @@ def _svg(svg, max_age):
     return response
 
 
+# Повертає публічний SVG опублікованого проєкту.
 @require_safe
 def project_badge(request, username, slug):
     """Бейдж проєкту; невідомий чи прихований дає нейтральний бейдж."""
@@ -44,11 +48,24 @@ def project_badge(request, username, slug):
     return _svg(badges.project_badge(project.name, earned), FOUND_MAX_AGE)
 
 
+# Повертає класичний або локалізований бейдж білдера.
 @require_safe
 def profile_badge(request, username):
     """Бейдж профілю з кількістю марок."""
     person = visible_users(get_user_model().objects.filter(is_system_account=False)).filter(username__iexact=username).first()
     if person is None:
         return _svg(badges.not_found_badge(), NOT_FOUND_MAX_AGE)
-    count = sum(project.hallmarks.earned_count for project in profile_projects(person))
-    return _svg(badges.profile_badge(person.username, count), FOUND_MAX_AGE)
+    counts = [project.hallmarks.earned_count for project in profile_projects(person)]
+    if request.GET.get("style") != "builder":
+        return _svg(badges.profile_badge(person.username, sum(counts)), FOUND_MAX_AGE)
+
+    language = request.GET.get("lang", "en")
+    if language not in dict(settings.LANGUAGES):
+        language = "en"
+    weeks = shipped_weeks(person.pk)
+    builder = (sum(bool(count) for count in counts), streak(weeks, timezone.now()))
+    with translation.override(language):
+        svg = badges.profile_badge(person.username, sum(counts), builder=builder)
+    response = _svg(svg, FOUND_MAX_AGE)
+    response["Content-Language"] = language
+    return response

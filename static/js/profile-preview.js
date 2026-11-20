@@ -6,16 +6,20 @@
 const card = document.querySelector("[data-profile-preview]");
 
 if (card) {
+  // Знаходить поле форми за іменем.
   const field = (name) => document.getElementById(`id_${name}`);
+  // Знаходить місце даних у картці перегляду.
   const slot = (name) => card.querySelector(`[data-pv="${name}"]`);
   const avatarSlot = card.querySelector("[data-pv-avatar]");
   const nameSlot = slot("display_name");
 
+  // Будує ініціали з видимого імені.
   function initials(text) {
     const parts = text.split(/[\s_.-]+/).filter(Boolean);
     return (parts.slice(0, 2).map((p) => p[0]).join("") || "?").toUpperCase();
   }
 
+  // Оновлює підпис без вставлення HTML.
   function setText(name, value) {
     const el = slot(name);
     if (!el) return;
@@ -23,9 +27,11 @@ if (card) {
     el.hidden = value === "";
   }
 
+  // Синхронізує поле з карткою при введенні.
   function bind(name, read) {
     const input = field(name);
     if (!input) return;
+    // Передає актуальне значення у відповідний підпис.
     const update = () => setText(name, read(input).trim());
     input.addEventListener("input", update);
     input.addEventListener("change", update);
@@ -34,6 +40,7 @@ if (card) {
   // Name: falls back to the username while the field is empty.
   const nameInput = field("display_name");
   const username = nameSlot?.dataset.fallback || "";
+  // Показує ім’я або логін, якщо ім’я порожнє.
   const showName = () => {
     const value = nameInput.value.trim() || username;
     nameSlot.textContent = value;
@@ -46,6 +53,7 @@ if (card) {
     });
   }
 
+  // Замінює зображення ініціалами.
   function showInitials() {
     const span = document.createElement("span");
     span.className = "avatar avatar--96 avatar--initials";
@@ -80,4 +88,25 @@ if (card) {
   remove?.addEventListener("change", () => {
     if (remove.checked) showInitials();
   });
+}
+
+// Додає запропонований тег у звичайне поле навичок.
+function addSkill(event) {
+  const input = document.getElementById("id_skills_text");
+  const skill = event.currentTarget.dataset.addSkill;
+  const values = input.value.split(",").map((value) => value.trim()).filter(Boolean);
+  if (values.length < 10 && !values.some((value) => value.toLowerCase() === skill)) {
+    values.push(skill);
+    input.value = values.join(", ");
+    input.focus();
+  }
+}
+
+document.querySelectorAll("[data-add-skill]").forEach((button) => button.addEventListener("click", addSkill));
+
+// Прокручує активний розділ у межах мобільної панелі.
+const settingsNav = document.querySelector(".settings-nav");
+const settingsSection = settingsNav?.querySelector('[aria-current="page"]');
+if (settingsSection && settingsNav.scrollWidth > settingsNav.clientWidth) {
+  settingsSection.scrollIntoView({block: "nearest", inline: "nearest"});
 }

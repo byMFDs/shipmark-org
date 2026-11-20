@@ -12,11 +12,13 @@
 
 .profile-card__cover {
   aspect-ratio: 3 / 1;
+  max-height: 11rem;
+  position: relative;
   background: var(--paper);
   border-bottom: 1px solid var(--line);
 }
 
-.profile-card__cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.profile-card__cover img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
 
 .profile-card__body {
   display: grid;
@@ -76,10 +78,10 @@
 
 .profile-head__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); margin-top: var(--s-2); }
 
-/* Три лічильники в одній рамці, розділені тонкими лініями; на телефоні компактні. */
+/* Чотири лічильники в одній рамці з тонкими роздільниками. */
 .profile-stats {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   margin: var(--s-4) 0 var(--s-5);
   background: var(--surface);
   border: 1px solid var(--line);
@@ -142,4 +144,89 @@
   .profile-stats dd { margin-top: var(--s-2); font-size: var(--fs-4); }
   .profile-projects + .profile-projects,
   .profile-projects + .embed { margin-top: var(--s-7); }
+}
+
+/* Компактні дії та чотири показники профілю. */
+.profile-head__actions { flex-wrap: nowrap; gap: var(--s-2); max-width: 100%; }
+.profile-head__actions .btn { white-space: nowrap; }
+.profile-meta { gap: var(--s-2); }
+.profile-report { display: flex; gap: var(--s-2); align-items: center; margin-top: var(--s-5); }
+
+@media (max-width: 36em) {
+  .profile-card__avatar .avatar--128 { --size: 4rem; }
+  .has-cover .profile-card__avatar { margin-top: calc(-2rem - var(--s-4)); }
+  .profile-card__cover { aspect-ratio: 4 / 1; }
+  .profile-copy__label { display: none; }
+  .profile-stats > div { padding: var(--s-2); }
+  .profile-stats dt { text-transform: none; letter-spacing: 0; }
+}
+
+/* Серія релізів і позначки ISO-тижнів. */
+.ship-week { margin-bottom: var(--s-5); display: grid; gap: var(--s-3); }
+.ship-week__head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-2); flex-wrap: wrap; }
+.ship-week__head h2 { font-size: var(--fs-h3); }
+.ship-week__head p, .ship-week > p { margin: 0; }
+.ship-week__head strong { font-family: var(--font-display); font-size: var(--fs-h3); }
+.ship-week__cells { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 4px; padding: 0; margin: 0; list-style: none; }
+.ship-week__cells li {
+  display: grid; place-items: center; min-height: 1.75rem; padding-block: 2px;
+  border: 1px solid var(--line); border-radius: var(--radius-field);
+  background: var(--field); color: var(--muted); font: .625rem var(--font-mono);
+}
+.ship-week__cells li.is-shipped { background: var(--proof-bg); color: var(--proof); border-color: var(--proof); }
+
+/* Обкладинки закріплених проєктів і компактні штампи. */
+.profile-pins {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3);
+  list-style: none; padding: 0; margin: 0;
+}
+.profile-pin { overflow: hidden; min-width: 0; }
+.profile-pin__cover { display: grid; place-items: center; aspect-ratio: 2 / 1; background: var(--field); color: var(--muted); overflow: hidden; }
+.profile-pin__cover img { width: 100%; height: 100%; object-fit: cover; }
+.profile-pin__body { padding: var(--s-3); }
+.profile-pin__body h3, .profile-pin__body p { overflow-wrap: anywhere; }
+.profile-stamps { display: flex; flex-wrap: wrap; gap: var(--s-2); list-style: none; margin: 0; padding: 0; }
+.profile-project-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+.profile .plate-row > .profile-project-actions { justify-self: start; }
+@media (max-width: 47.99em) {
+  .profile-pins { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(81%, 24rem); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: var(--s-2); }
+  .profile-pin { scroll-snap-align: start; }
+}
+
+/* Групи Proof wall і прогрес заповнення власного профілю. */
+.proof-wall { display: grid; gap: var(--s-3); }
+.proof-wall__project { display: grid; gap: var(--s-3); }
+.proof-wall__project h3 { overflow-wrap: anywhere; }
+.profile-completion { margin-top: var(--s-5); }
+.profile-completion summary { display: flex; justify-content: space-between; align-items: center; gap: var(--s-2); min-height: var(--control-h); cursor: pointer; font-weight: 600; }
+.profile-completion progress { width: 100%; accent-color: var(--accent-text); }
+.profile-completion ul { padding-inline-start: 1.25rem; }
+.profile-completion li a { display: inline-flex; align-items: center; min-height: var(--control-h); }
+
+/* Ущільнює шапку, щоб на першому екрані було видно початок проєктів. */
+.profile-head__links { gap: 0 var(--s-3); }
+.profile-head__links .with-icon { display: inline-flex; align-items: center; gap: var(--s-1); }
+@media (max-width: 47.99em) {
+  .profile-card__body { grid-template-columns: auto minmax(0, 1fr); gap: var(--s-2) var(--s-3); }
+  .profile-card__text { display: contents; }
+  .profile-card__titles { align-self: center; }
+  .profile-card__text > :not(.profile-card__titles) { grid-column: 1 / -1; }
+  .has-cover .profile-card__avatar { margin-top: calc(-1rem - var(--s-4)); }
+  .profile-stats { margin-bottom: var(--s-3); }
+  .profile-stats dt { min-height: 2.65em; font: .6875rem/1.3 var(--font-sans); }
+  .ship-week { gap: var(--s-2); margin-bottom: var(--s-3); }
+  .profile-head__actions .btn { padding-inline: var(--s-3); }
+}
+@media (min-width: 48em) {
+  .profile-card__avatar .avatar--128 { --size: 6rem; }
+  .has-cover .profile-card__avatar { margin-top: calc(-3rem - var(--s-6)); }
+  .profile-stats { margin: var(--s-4) 0; }
+  .profile-stats > div { padding-block: var(--s-3); }
+}
+
+/* Залишає місце для проєктів на першому екрані телефону. */
+@media (max-width: 36em) {
+  .profile-card__cover { max-height: 4rem; }
+  .profile-meta li.chip { font-family: var(--font-sans); padding-inline: var(--s-2); }
+  .profile-tabs, .profile-projects__title { margin-bottom: var(--s-2); }
 }

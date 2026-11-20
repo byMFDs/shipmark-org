@@ -87,3 +87,21 @@
 .preview-card__headline { margin: 0; overflow-wrap: anywhere; }
 .preview-card__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); margin: 0; font-size: var(--fs--1); }
 .preview-card [hidden] { display: none; }
+
+/* Бічна навігація налаштувань переходить у горизонтальний ряд на телефоні. */
+.settings-layout { display: grid; gap: var(--s-5); align-items: start; min-width: 0; }
+.settings-content { min-width: 0; display: grid; gap: var(--s-4); overflow-wrap: anywhere; }
+.settings-nav {
+  display: flex; gap: var(--s-2); overflow-x: auto; padding: var(--s-1);
+  border-bottom: 1px solid var(--line);
+}
+.settings-nav a {
+  display: flex; align-items: center; flex: 0 0 auto; min-height: var(--control-h);
+  padding-inline: var(--s-3); white-space: nowrap; text-decoration: none; border-radius: var(--radius-btn);
+}
+.settings-nav a[aria-current="page"] { background: var(--proof-bg); color: var(--proof); font-weight: 600; }
+@media (min-width: 48em) {
+  .settings-layout { grid-template-columns: minmax(10rem, 14rem) minmax(0, 43rem); }
+  .settings-nav { flex-direction: column; overflow: visible; border-bottom: 0; }
+}
+.skill-suggestions { display: flex; flex-wrap: wrap; gap: var(--s-2); }

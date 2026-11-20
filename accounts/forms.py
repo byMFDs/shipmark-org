@@ -15,14 +15,34 @@ from projects.tags import parse_tag_names
 
 from . import avatars
 from .avatars import download_github_avatar, github_avatar_url
+from .contact import clean_contact
 from .links import MAX_LINKS, clean_link
 from .models import PinnedProject, ProfileLink, User
 from .usernames import is_taken, validate_display_name, validate_username
 
 MAX_SKILLS = 10
 MAX_PINNED = 3
+POPULAR_SKILLS = ("python", "django", "typescript", "react", "cursor", "claude code")
+SETTINGS_SECTIONS = {
+    "profile": _("Profile"),
+    "hiring": _("Hiring"),
+    "skills": _("Skills & links"),
+    "pinned": _("Pinned projects"),
+    "share": _("Share & badge"),
+    "account": _("Account"),
+}
+SECTION_FIELDS = {
+    "profile": ("avatar_file", "use_github_avatar", "remove_avatar", "cover_file", "remove_cover",
+                "display_name", "headline", "location", "about"),
+    "hiring": ("status", "specialization", "contact_url"),
+    "skills": ("skills_text", *(f"link{i}_{part}" for i in range(MAX_LINKS) for part in ("kind", "url"))),
+    "pinned": ("pinned",),
+    "share": (),
+    "account": ("preferred_language",),
+}
 
 
+# Додає нашим полям CSS-класи та атрибути доступності.
 class StyledFormMixin:
     """Додає нашим полям CSS-класи та атрибути доступності.
 
@@ -30,6 +50,7 @@ class StyledFormMixin:
 
     WIDGET_CLASSES = {"textarea": "textarea", "select": "select", "checkbox": "checkbox"}
 
+    # Підключає дані й атрибути полів форми.
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         for name, field in self.fields.items():
@@ -40,6 +61,7 @@ class StyledFormMixin:
             if field.help_text:
                 widget.attrs["aria-describedby"] = f"{self[name].auto_id}_hint"
 
+    # Позначає поля з помилками aria-invalid і зв'язує їх з текстом помилки.
     def full_clean(self):
         """Позначає поля з помилками aria-invalid і зв'язує їх з текстом помилки."""
         super().full_clean()
@@ -51,6 +73,7 @@ class StyledFormMixin:
                 attrs["aria-describedby"] = described
 
 
+# Крок після першого входу через GitHub: ім'я користувача й згода з умовами.
 class SignupConfirmForm(StyledFormMixin, SignupForm):
     """Крок після першого входу через GitHub: ім'я користувача й згода з умовами.
 
@@ -61,6 +84,7 @@ class SignupConfirmForm(StyledFormMixin, SignupForm):
         error_messages={"required": _("You need to accept the Terms to create an account.")},
     )
 
+    # Підключає дані й атрибути полів форми.
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         # The email comes from GitHub and is private; the user is not asked for it.
@@ -68,6 +92,7 @@ class SignupConfirmForm(StyledFormMixin, SignupForm):
         self.fields["username"].help_text = _("Your profile will be at /u/username/. Use small letters, numbers, - and _.")
         self.fields["username"].widget.attrs.update({"autocapitalize": "none", "autocorrect": "off", "spellcheck": "false"})
 
+    # Перевіряє правила й зайнятість імені користувача.
     def clean_username(self):
         """Перевіряє правила й зайнятість імені користувача."""
         value = self.cleaned_data["username"].strip().lower()
@@ -76,6 +101,7 @@ class SignupConfirmForm(StyledFormMixin, SignupForm):
             raise ValidationError(User._meta.get_field("username").error_messages["unique"], code="unique")
         return value
 
+    # Зберігає версію прийнятих умов і час згоди.
     def save(self, request):
         """Зберігає версію прийнятих умов і час згоди."""
         user = self.sociallogin.user
@@ -84,6 +110,7 @@ class SignupConfirmForm(StyledFormMixin, SignupForm):
         return super().save(request)
 
 
+# Уся сторінка налаштувань, яка зберігається однією кнопкою.
 class SettingsForm(StyledFormMixin, forms.ModelForm):
     """Уся сторінка налаштувань, яка зберігається однією кнопкою.
 
@@ -108,8 +135,12 @@ class SettingsForm(StyledFormMixin, forms.ModelForm):
     )
     remove_cover = forms.BooleanField(required=False, label=_("Remove the cover image"))
     skills_text = forms.CharField(
-        required=False, max_length=400, label=_("Skills"),
-        help_text=_("Up to 10, separated by commas. For example: python, django, design."),
+        required=False, max_length=400, label=_("Skills and tools"),
+        help_text=_("Languages, frameworks and AI tools you use, e.g. python, django, cursor, claude code"),
+    )
+    contact_url = forms.CharField(
+        required=False, max_length=200, strip=False, label=_("Contact address"),
+        help_text=_("Public on your profile. Use mailto: for email or http:// or https:// for a link."),
     )
     pinned = forms.ModelMultipleChoiceField(
         queryset=Project.objects.none(), required=False, widget=forms.CheckboxSelectMultiple,
@@ -122,13 +153,14 @@ class SettingsForm(StyledFormMixin, forms.ModelForm):
         choices=[("", _("Automatic (browser language)"))] + list(settings.LANGUAGES),
     )
 
+    # Визначає поля форми користувача.
     class Meta:
         model = User
-        fields = ["display_name", "headline", "location", "status", "about", "preferred_language"]
+        fields = ["display_name", "headline", "location", "status", "specialization", "contact_url", "about", "preferred_language"]
         widgets = {"about": forms.Textarea(attrs={"rows": 6, "maxlength": 1000})}
         labels = {
             "display_name": _("Your name"), "headline": _("Headline"), "location": _("Location"), "status": _("Status"),
-            "about": pgettext_lazy("profile", "About"),
+            "about": pgettext_lazy("profile", "About"), "specialization": _("Specialization"),
         }
         help_texts = {
             "display_name": _("Shown instead of your username. Optional."),
@@ -138,16 +170,19 @@ class SettingsForm(StyledFormMixin, forms.ModelForm):
             "about": _("Markdown works: links, lists, bold and code. Up to 1000 characters. HTML and images are not allowed."),
         }
 
-    def __init__(self, *args, can_edit_profile=True, **kwargs):
+    # Підключає дані й атрибути полів форми.
+    def __init__(self, *args, can_edit_profile=True, section=None, **kwargs):
         super().__init__(*args, **kwargs)
         # A muted person keeps the language setting only: every public profile field is read-only (shown, not
         # editable) and the server ignores whatever is posted for them (see clean() and save()).
         self.can_edit_profile = can_edit_profile
+        self.section = section
         user = self.instance
         self.avatar_content = self.cover_content = None
         self.avatar_source = ""
         self.fields["status"].choices = [("", _("No status")), *User.Status.choices]
         self.fields["status"].required = False
+        self.fields["specialization"].choices = [("", _("Not specified")), *User.Specialization.choices]
         for name in ("avatar_file", "cover_file"):
             self.fields[name].widget.attrs["class"] = "input input--file"
         for name in ("use_github_avatar", "remove_avatar", "remove_cover"):
@@ -180,32 +215,45 @@ class SettingsForm(StyledFormMixin, forms.ModelForm):
         if user.pk:
             self.fields["skills_text"].initial = ", ".join(t.name for t in user.skills.all())
             self.fields["pinned"].initial = [pin.project_id for pin in user.pins.all()]
+        if section:
+            self.fields = {name: field for name, field in self.fields.items() if name in SECTION_FIELDS[section]}
         if not can_edit_profile:
             for name, field in self.fields.items():
                 if name != "preferred_language":
                     field.disabled = True  # rendered as disabled; the posted value is ignored, the saved one is used
 
+    # Групує поля посилань у рядки.
     @property
     def link_rows(self):
         return [(self[f"link{i}_kind"], self[f"link{i}_url"]) for i in range(MAX_LINKS)]
 
+    # Нормалізує видиме ім’я.
     def clean_display_name(self):
         value = " ".join(self.cleaned_data["display_name"].split())
         validate_display_name(value, self.instance)
         return value
 
+    # Прибирає зайві пробіли в короткому описі.
     def clean_headline(self):
         return " ".join(self.cleaned_data["headline"].split())
 
+    # Нормалізує текст локації.
     def clean_location(self):
         return " ".join(self.cleaned_data["location"].split())
 
+    # Нормалізує переноси рядків опису.
     def clean_about(self):
         return self.cleaned_data["about"].replace("\r\n", "\n").strip()
 
+    # Перевіряє і нормалізує окремо вказаний публічний контакт.
+    def clean_contact_url(self):
+        return clean_contact(self.cleaned_data["contact_url"])
+
+    # Перевіряє список навичок і ліміт тегів.
     def clean_skills_text(self):
         return parse_tag_names(self.cleaned_data["skills_text"], MAX_SKILLS, _("Use at most 10 skills."))
 
+    # Не більше трьох закріплених проєктів.
     def clean_pinned(self):
         """Не більше трьох закріплених проєктів."""
         pinned = self.cleaned_data["pinned"]
@@ -213,6 +261,7 @@ class SettingsForm(StyledFormMixin, forms.ModelForm):
             raise ValidationError(_("Pin at most 3 projects."))
         return list(pinned)
 
+    # Пропускає завантажену картинку через спільний конвеєр зображень.
     def _image(self, field, cleaner, limit_name):
         """Пропускає завантажену картинку через спільний конвеєр зображень.
 
@@ -229,6 +278,7 @@ class SettingsForm(StyledFormMixin, forms.ModelForm):
                 self.add_error(field, error)
         return None
 
+    # Перевіряє картинки й посилання; приглушеній людині змінює лише мову.
     def clean(self):
         """Перевіряє картинки й посилання; приглушеній людині змінює лише мову."""
         data = super().clean()
@@ -266,13 +316,15 @@ class SettingsForm(StyledFormMixin, forms.ModelForm):
                 self.links_clean.append((kind, url))
         return data
 
+    # Зберігає профіль, картинки, посилання й закріплені проєкти в одній транзакції.
     def save(self, commit=True):
         """Зберігає профіль, картинки, посилання й закріплені проєкти в одній транзакції."""
         user = super().save(commit=False)
         data = self.cleaned_data
         if not self.can_edit_profile:
             # Muted: only the language is written, and only that column, whatever else was posted.
-            user.save(update_fields=["preferred_language"])
+            if "preferred_language" in self.fields:
+                user.save(update_fields=["preferred_language"])
             return user
         with transaction.atomic():
             if self.avatar_content is not None:
@@ -283,19 +335,32 @@ class SettingsForm(StyledFormMixin, forms.ModelForm):
                 avatars.set_cover(user, self.cover_content)
             elif data.get("remove_cover"):
                 avatars.remove_cover(user)
-            user.save()
-            tags = [Tag.objects.get_or_create(slug=slug, defaults={"name": name})[0]
-                    for slug, name in data["skills_text"].items()]
-            user.skills.set(tags)
-            user.links.all().delete()
-            ProfileLink.objects.bulk_create(
-                [ProfileLink(user=user, kind=kind, url=url, order=i) for i, (kind, url) in enumerate(self.links_clean)])
-            user.pins.all().delete()
-            PinnedProject.objects.bulk_create(
-                [PinnedProject(user=user, project=project, order=i) for i, project in enumerate(data["pinned"])])
+            if self.section and user.pk:
+                fields = [name for name in self.Meta.fields if name in self.fields]
+                if self.section == "profile":
+                    fields += ["avatar", "avatar_source", "cover"]
+                user.save(update_fields=fields)
+            else:
+                user.save()
+            if "skills_text" in self.fields:
+                tags = [Tag.objects.get_or_create(slug=slug, defaults={"name": name})[0]
+                        for slug, name in data["skills_text"].items()]
+                user.skills.set(tags)
+                user.links.all().delete()
+                ProfileLink.objects.bulk_create([
+                    ProfileLink(user=user, kind=kind, url=url, order=i)
+                    for i, (kind, url) in enumerate(self.links_clean)
+                ])
+            if "pinned" in self.fields:
+                user.pins.all().delete()
+                PinnedProject.objects.bulk_create([
+                    PinnedProject(user=user, project=project, order=i)
+                    for i, project in enumerate(data["pinned"])
+                ])
         return user
 
 
+# Згода з новою версією умов після зміни TERMS_VERSION.
 class AcceptTermsForm(StyledFormMixin, forms.Form):
     """Згода з новою версією умов після зміни TERMS_VERSION.
 
@@ -306,12 +371,14 @@ class AcceptTermsForm(StyledFormMixin, forms.Form):
         error_messages={"required": _("Accept the updated Terms to keep using your account.")},
     )
 
+    # Зберігає перевірені зміни цього розділу.
     def save(self, user):
         user.terms_version_accepted = settings.TERMS_VERSION
         user.terms_accepted_at = timezone.now()
         user.save(update_fields=["terms_version_accepted", "terms_accepted_at"])
 
 
+# Підтвердження видалення: людина вводить своє ім'я користувача.
 class DeleteAccountForm(StyledFormMixin, forms.Form):
     """Підтвердження видалення: людина вводить своє ім'я користувача.
 
@@ -319,12 +386,14 @@ class DeleteAccountForm(StyledFormMixin, forms.Form):
 
     confirm = forms.CharField(label=_("Type your username to confirm"), max_length=60)
 
+    # Підключає дані й атрибути полів форми.
     def __init__(self, *args, user, **kwargs):
         self.user = user
         super().__init__(*args, **kwargs)
         widget = self.fields["confirm"].widget
         widget.attrs.update({"autocomplete": "off", "autocapitalize": "none", "autocorrect": "off", "spellcheck": "false"})
 
+    # Введене ім'я має збігатися з іменем акаунта.
     def clean_confirm(self):
         """Введене ім'я має збігатися з іменем акаунта."""
         value = self.cleaned_data["confirm"].strip().lower()

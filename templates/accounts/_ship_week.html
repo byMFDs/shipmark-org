@@ -1,0 +1,20 @@
+{# Серія релізів і тринадцять останніх ISO-тижнів. #}{% load i18n %}
+<section class="panel ship-week" aria-labelledby="ship-week-title">
+  <div class="ship-week__head">
+    <h2 id="ship-week-title">{% translate "Ship Week" %}</h2>
+    <p><strong data-count>{{ shipping_streak }}</strong> {% translate "Weeks shipping" %}</p>
+  </div>
+  <ol class="ship-week__cells">
+    {% for week, shipped in ship_weeks %}
+      {% if shipped %}
+        {% blocktranslate asvar week_label %}Week {{ week }} · shipped{% endblocktranslate %}
+      {% else %}
+        {% blocktranslate asvar week_label %}Week {{ week }} · no release{% endblocktranslate %}
+      {% endif %}
+      <li class="{% if shipped %}is-shipped{% endif %}" title="{{ week_label }}"><span aria-hidden="true">{{ week }}</span><span class="visually-hidden">{{ week_label }}</span></li>
+    {% endfor %}
+  </ol>
+  {% if not has_shipped %}
+    <p class="muted"><strong>{% translate "No shipped weeks yet" %}</strong> · {% translate "Publish a project or post an update in its build log to mark a week." %}</p>
+  {% endif %}
+</section>

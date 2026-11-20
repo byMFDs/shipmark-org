@@ -1,0 +1,14 @@
+{# Велика картка закріпленого проєкту зі скриншотом. #}{% load i18n ui %}
+<li class="card profile-pin">
+  <a class="profile-pin__cover" href="{{ project.get_absolute_url }}" tabindex="-1" aria-hidden="true">
+    {% with shot=project.cover %}
+      {% if shot %}<img src="{{ shot.list_image.url }}" width="{{ shot.list_width }}" height="{{ shot.list_height }}" alt="" loading="lazy">
+      {% else %}{% icon "image" %}{% endif %}
+    {% endwith %}
+  </a>
+  <div class="profile-pin__body">
+    <h3><a href="{{ project.get_absolute_url }}">{{ project.name }}</a></h3>
+    <p class="muted">{{ project.tagline }}</p>
+    {% include "accounts/_project_proof.html" %}
+  </div>
+</li>

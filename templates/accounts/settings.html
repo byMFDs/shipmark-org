@@ -4,14 +4,20 @@
 {% block title %}{% translate "Settings" %} · {{ brand.SITE_NAME }}{% endblock %}
 {% block canonical %}{% endblock %}
 {% block meta %}<meta name="robots" content="noindex">{% endblock %}
-{% block styles %}<link rel="stylesheet" href="{% static 'css/pages/account.css' %}">{% endblock %}
-{% block scripts %}<script type="module" src="{% static 'js/profile-preview.js' %}"></script>{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/pages/account.css' %}">{% if embed %}<link rel="stylesheet" href="{% static 'css/pages/embed.css' %}">{% endif %}{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'js/profile-preview.js' %}"></script>{% if embed %}<script type="module" src="{% static 'js/copy.js' %}"></script>{% endif %}{% endblock %}
 
 {% block content %}
   <div class="container shell">
-    <div class="sheet">
-      <header class="sheet__intro">
-        <h1>{% translate "Settings" %}</h1>
+    <header class="page-head"><h1>{% translate "Settings" %}</h1></header>
+    <div class="settings-layout">
+      {# Навігація між незалежними формами налаштувань. #}
+      <nav class="settings-nav" aria-label="{% translate 'Settings' %}">
+        {% for key, label in sections.items %}<a href="{% url 'accounts:settings' %}{% if key != 'profile' %}?section={{ key }}{% endif %}"{% if key == section %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+      </nav>
+      <div class="settings-content">
+        {# Живий перегляд змін основного профілю. #}
+        {% if section == "profile" or section == "all" %}
         <section class="record preview-card" data-profile-preview aria-labelledby="preview-title">
           <div class="record__head"><h2 class="label" id="preview-title">{% translate "Profile preview" %}</h2></div>
           <div class="preview-card__body">
@@ -20,20 +26,35 @@
             <p class="muted mono preview-card__handle">@{{ user.username }}</p>
             <p class="preview-card__headline" data-pv="headline"{% if not form.headline.value %} hidden{% endif %}>{{ form.headline.value|default:"" }}</p>
             <p class="preview-card__meta">
-              <span class="status-chip" data-pv="status"{% if not form.status.value %} hidden{% endif %}>{% if form.status.value %}{{ form.status.value|status_label }}{% endif %}</span>
+              <span class="status-chip" data-pv="status"{% if not user.status %} hidden{% endif %}>{% if user.status %}{{ user.status|status_label }}{% endif %}</span>
               <span class="preview-card__place" data-pv="location"{% if not form.location.value %} hidden{% endif %}>{{ form.location.value|default:"" }}</span>
             </p>
             <p class="field__hint">{% translate "This is how your profile card looks. It updates as you type; nothing is saved until you press Save settings." %}</p>
           </div>
         </section>
-      </header>
-
-      <div class="sheet__body">
+        {% endif %}
+        {# Бейджі й посилання для поширення власного профілю. #}
+        {% if section == "share" %}
+          <section class="panel stack">
+            <h2>{% translate "Share & badge" %}</h2>
+            <p><a id="share-profile-link" href="{{ profile_url }}">{{ profile_url }}</a></p>
+            <div><button class="btn btn--secondary needs-js" type="button" data-copy="share-profile-link" data-copied="{% translate 'Copied' %}">{% icon "copy" %}{% translate "Copy profile link" %}</button></div>
+          </section>
+          {% include "projects/_embed_badge.html" with builder_badge=True %}
+          <details class="panel stack">
+            <summary>{% translate "Classic profile badge" %}</summary>
+            {% include "projects/_embed_badge.html" with embed=classic_embed embed_id="classic" %}
+          </details>
+        {% else %}
+        {# Форма активного розділу з помилками під полями. #}
         <form method="post" enctype="multipart/form-data" class="settings-form" novalidate>
           {% csrf_token %}
+          {% if section != "all" %}<input type="hidden" name="section" value="{{ section }}">{% endif %}
           {% include "includes/form_errors.html" %}
           {% if not can_edit_profile %}<p class="notice notice--sanction" role="status">{% translate "Your account is muted, so your public profile cannot be changed right now. You can still change the language." %}</p>{% endif %}
 
+          {# Зображення та текст профілю. #}
+          {% if section == "profile" or section == "all" %}
           <section class="panel stack" aria-labelledby="pic-title">
             <h2 id="pic-title">{% translate "Picture and cover" %}</h2>
             {% include "includes/form_field.html" with field=form.avatar_file %}
@@ -51,9 +72,30 @@
             {% include "includes/form_field.html" with field=form.display_name %}
             {% include "includes/form_field.html" with field=form.headline %}
             {% include "includes/form_field.html" with field=form.location %}
-            {% include "includes/form_field.html" with field=form.status %}
             {% include "includes/form_field.html" with field=form.about %}
+          </section>
+          {% endif %}
+
+          {# Публічний статус, спеціалізація та контакт. #}
+          {% if section == "hiring" or section == "all" %}
+          <section class="panel stack">
+            <h2>{% translate "Hiring" %}</h2>
+            <p class="field__hint">{% translate "Add a status or specialization to show up in Builders." %}</p>
+            {% include "includes/form_field.html" with field=form.status %}
+            {% include "includes/form_field.html" with field=form.specialization %}
+            {% include "includes/form_field.html" with field=form.contact_url %}
+          </section>
+          {% endif %}
+
+          {# Теги навичок і рядки публічних посилань. #}
+          {% if section == "skills" or section == "all" %}
+          <section class="panel stack">
+            <h2>{% translate "Skills and tools" %}</h2>
             {% include "includes/form_field.html" with field=form.skills_text %}
+            <p class="field__hint">{% translate "Up to 10, separated by commas." %}</p>
+            {% if can_edit_profile %}<div class="skill-suggestions needs-js">
+              {% for skill in popular_skills %}<button type="button" class="btn btn--quiet" data-add-skill="{{ skill }}">+ {{ skill }}</button>{% endfor %}
+            </div>{% endif %}
           </section>
 
           <section class="panel stack" aria-labelledby="links-title">
@@ -71,6 +113,10 @@
             </div>
           </section>
 
+          {% endif %}
+
+          {# Вибір проєктів для закріплення. #}
+          {% if section == "pinned" or section == "all" %}
           <section class="panel stack" aria-labelledby="pins-title">
             <h2 id="pins-title">{{ form.pinned.label }}</h2>
             <p class="field__hint">{{ form.pinned.help_text }}</p>
@@ -82,14 +128,23 @@
             {% endif %}
           </section>
 
+          {% endif %}
+
+          {# Мова акаунта. #}
+          {% if section == "account" or section == "all" %}
           <section class="panel stack" aria-labelledby="lang-title">
             <h2 id="lang-title">{% translate "Language" %}</h2>
             {% include "includes/form_field.html" with field=form.preferred_language %}
           </section>
 
-          <div class="settings-form__actions"><button class="btn btn--primary" type="submit">{% translate "Save settings" %}</button></div>
+          {% endif %}
+          {% if can_edit_profile or section == "account" or section == "all" %}<div class="settings-form__actions"><button class="btn btn--primary" type="submit">{% translate "Save settings" %}</button></div>{% endif %}
         </form>
 
+        {% endif %}
+
+        {# Вигляд сайту, вихід, експорт і видалення акаунта. #}
+        {% if section == "account" or section == "all" %}
         <section class="panel stack needs-js">
           <h2>{% translate "Theme" %}</h2>
           <p class="field__hint">{% translate "Saved in this browser only." %}</p>
@@ -123,6 +178,7 @@
           <p>{% translate "Removes your profile and all your projects. This cannot be undone." %}</p>
           <div><a class="btn btn--danger" href="{% url 'accounts:delete' %}">{% translate "Delete account" %}</a></div>
         </section>
+        {% endif %}
       </div>
     </div>
   </div>

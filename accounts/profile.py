@@ -2,22 +2,27 @@
 
 Data for the public profile page."""
 from django.db.models import Count
+from django.urls import reverse
+from django.utils.translation import gettext_lazy as _
+
+from .contact import public_contact
 
 from projects.models import BuildLogEntry, Project, Tool
 from social.queries import follower_count
 from verification.uptime import with_uptime
 
 
-def profile_projects(person):
+def profile_projects(person, *, history=False):
     """Опубліковані проєкти людини, нові спершу.
 
     Published projects of `person`, newest first. Others' drafts and hidden ones never appear."""
-    return list(with_uptime(
+    rows = with_uptime(
         Project.objects.filter(owner=person, status=Project.Status.PUBLISHED)
         .prefetch_related("screenshots", "domain_verifications")
         .select_related("owner", "repo_link")
         .order_by("-launched_at", "-created_at")
-    ))
+    )
+    return list(rows.prefetch_related("hallmark_records") if history else rows)
 
 
 def profile_drafts(person):
@@ -42,10 +47,11 @@ def profile_stats(person, projects=None):
     if projects is None:
         projects = profile_projects(person)
     hallmarks = sum(p.hallmarks.earned_count for p in projects)
-    return {"projects": len(projects), "hallmarks": hallmarks, "followers": follower_count(person)}
+    return {"projects": len(projects), "hallmarks": hallmarks, "followers": follower_count(person),
+            "verified": sum(bool(p.hallmarks.earned_count) for p in projects)}
 
 
-TABS = ("projects", "log", "about")
+TABS = ("projects", "proof", "log", "about")
 LOG_SHOWN = 30
 BUILT_WITH_SHOWN = 6
 
@@ -77,3 +83,49 @@ def profile_built_with(person):
         Tool.objects.filter(projects__owner=person, projects__status=Project.Status.PUBLISHED)
         .annotate(n=Count("projects")).order_by("-n", "name")[:BUILT_WITH_SHOWN]
     )
+
+
+# Поєднує зароблені зараз штампи з датами історії.
+def proof_wall(projects):
+    from verification.domain import current_row
+
+    groups = []
+    for project in projects:
+        records = {row.kind: row for row in project.hallmark_records.all()}
+        marks = []
+        for mark in project.hallmarks:
+            if not mark.earned:
+                continue
+            row = records.get(mark.kind)
+            evidence = (getattr(project, "repo_link", None) if mark.kind == "authored"
+                        else current_row(project) if mark.kind == "live" else None)
+            checked = getattr(evidence, "checked_at", None) or getattr(evidence, "last_confirmed_at", None)
+            marks.append({
+                "kind": mark.kind,
+                "first": row.first_earned_at if row else mark.earned_at,
+                "confirmed": row.last_confirmed_at if row else checked,
+            })
+        if marks:
+            groups.append((project, marks))
+    return groups
+
+
+# Повертає вісім кроків заповнення та посилання на потрібні дії.
+def completion_steps(person, projects):
+    settings_url = reverse("accounts:settings")
+    new = reverse("projects:new")
+    candidate = next((p for p in projects if p.safe_live_url), projects[0] if projects else None)
+    domain = new
+    if candidate:
+        anchor = "#domain-title" if candidate.safe_live_url else "#id_live_url"
+        domain = reverse("projects:edit", args=[person.username, candidate.slug]) + anchor
+    return [
+        (_("Profile picture"), bool(person.avatar), settings_url + "#id_avatar_file"),
+        (_("Headline"), bool(person.headline), settings_url + "#id_headline"),
+        (_("Status"), bool(person.status), settings_url + "?section=hiring#id_status"),
+        (_("Specialization"), bool(person.specialization), settings_url + "?section=hiring#id_specialization"),
+        (_("Skills and tools"), person.skills.exists(), settings_url + "?section=skills#id_skills_text"),
+        (_("Contact address"), bool(public_contact(person)), settings_url + "?section=hiring#id_contact_url"),
+        (_("Publish your first project"), bool(projects), new),
+        (_("Verify your first domain"), any(p.hallmarks["live"].earned for p in projects), domain),
+    ]

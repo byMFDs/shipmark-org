@@ -16,8 +16,10 @@ import re
 import unicodedata
 from functools import lru_cache
 
+from django.conf import settings
 from django.contrib.staticfiles import finders
 from django.utils.html import escape
+from django.utils.translation import get_language, ngettext
 
 from config import branding
 from pages.templatetags.ui import hallmark_geometry
@@ -45,11 +47,13 @@ HALLMARK_LABELS = {"authored": "Repo owner", "live": "Domain verified", "steady"
 _UNSAFE = re.compile("[\x00-\x1f\x7f-\x9f​-‏‪-‮⁦-⁩﻿￾￿]")
 
 
+# Форматує координату для SVG.
 def _n(value):
     text = f"{value:.2f}".rstrip("0").rstrip(".")
     return text or "0"
 
 
+# Очищає керівні символи та пробіли у підписі.
 def clean_text(text):
     text = unicodedata.normalize("NFC", _UNSAFE.sub("", str(text))).strip()
     return re.sub(r"\s+", " ", text)
@@ -61,6 +65,7 @@ _NARROW = set("il.,:;|'!1jIft()[]-/\\` ")
 _WIDE = set("mwMW@%")
 
 
+# Ширина символу в em для оцінки довжини тексту.
 def _char_em(ch):
     """Ширина символу в em для оцінки довжини тексту."""
     if ch in _NARROW:
@@ -76,10 +81,12 @@ def _char_em(ch):
     return 0.57
 
 
+# Обчислює приблизну ширину підпису.
 def text_width(text, size=FONT_SIZE, bold=False):
     return sum(_char_em(ch) for ch in text) * size * (1.06 if bold else 1.0)
 
 
+# Обрізає текст з трикрапкою, якщо він задовгий.
 def fit_text(text, max_width, bold=False):
     """Обрізає текст з трикрапкою, якщо він задовгий.
 
@@ -97,6 +104,7 @@ def fit_text(text, max_width, bold=False):
 
 # ---------- Site mark ----------
 
+# Знак сайту з файлу logo-mark для бейджа.
 @lru_cache(maxsize=1)
 def _site_mark():
     """Знак сайту з файлу logo-mark для бейджа.
@@ -116,20 +124,24 @@ def _site_mark():
 
 # ---------- Layout ----------
 
+# Збирає частини SVG зліва направо.
 class _Badge:
     """Збирає частини SVG зліва направо.
 
     Collects SVG pieces left to right. Call `finish()` for the document."""
 
+    # Готує частини нового SVG.
     def __init__(self, title):
         self.title = title
         self.parts = []
         self.x = 0.0
         self.halves = []  # (x, width, fill): backgrounds, drawn first
 
+    # Додає тло для наступної частини SVG.
     def background(self, width, fill):
         self.halves.append((self.x, width, fill))
 
+    # Додає текстовий блок.
     def text(self, x, text, fill, bold=False):
         """Додає текстовий блок."""
         width = text_width(text, bold=bold)
@@ -139,6 +151,7 @@ class _Badge:
         )
         return width
 
+    # Темна ліва половина: знак і назва сайту.
     def site_half(self):
         """Темна ліва половина: знак і назва сайту.
 
@@ -154,6 +167,7 @@ class _Badge:
         self.text(text_x, name, PLATE, bold=True)
         self.x = text_x + width + PAD
 
+    # Готовий SVG-документ.
     def finish(self):
         """Готовий SVG-документ."""
         total = _n(self.x)
@@ -172,10 +186,12 @@ class _Badge:
         )
 
 
+# Вибирає форму підпису для числа.
 def _plural(count, one, many):
     return f"{count} {one if count == 1 else many}"
 
 
+# Бейдж проєкту: назва й зароблені марки.
 def project_badge(name, earned_kinds):
     """Бейдж проєкту: назва й зароблені марки.
 
@@ -206,13 +222,21 @@ def project_badge(name, earned_kinds):
     return badge.finish()
 
 
-def profile_badge(username, hallmark_count):
+# Бейдж профілю: @ім'я й кількість марок.
+def profile_badge(username, hallmark_count, *, builder=None):
     """Бейдж профілю: @ім'я й кількість марок.
 
     Badge for a profile: site mark, @username, number of hallmarks over published projects."""
     username = clean_text(username)
     site = clean_text(branding.SITE_NAME)
     count_text = _plural(hallmark_count, "hallmark", "hallmarks")
+    if builder is not None:
+        verified, weeks = builder
+        count_text = ngettext(
+            "%(verified)s verified · %(weeks)s week shipping",
+            "%(verified)s verified · %(weeks)s weeks shipping",
+            weeks,
+        ) % {"verified": verified, "weeks": weeks}
     badge = _Badge(f"{site}: @{username}, {count_text}")
     badge.site_half()
     x = badge.x + PAD
@@ -224,6 +248,7 @@ def profile_badge(username, hallmark_count):
     return badge.finish()
 
 
+# Нейтральний бейдж, який не каже, чому проєкту не видно.
 def not_found_badge():
     """Нейтральний бейдж, який не каже, чому проєкту не видно.
 
@@ -238,7 +263,8 @@ def not_found_badge():
 
 # ---------- Embed snippets ----------
 
-def embed_snippets(person, project=None):
+# Markdown і HTML для вставки бейджа.
+def embed_snippets(person, project=None, *, style=""):
     """Markdown і HTML для вставки бейджа.
 
     Markdown and HTML snippets plus the badge URL, for the "Embed badge" panel.
@@ -252,6 +278,11 @@ def embed_snippets(person, project=None):
     site = clean_text(branding.SITE_NAME)
     if project is None:
         badge_path = reverse("projects:badge_profile", args=[person.username])
+        if style == "builder":
+            badge_path += "?style=builder"
+            language = get_language()
+            if language in dict(settings.LANGUAGES) and language != "en":
+                badge_path += f"&lang={language}"
         page_path = reverse("accounts:profile", args=[person.username])
         alt = f"{site}: @{person.username}"
     else:
