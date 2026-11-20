@@ -28,6 +28,8 @@ Wir fragen GitHub nur nach zwei Berechtigungen: `read:user` und `user:email`. Ü
 
 **Deine Projekte.** Alles, was du eingibst: Name, Slogan, Beschreibung, Links, Tags, die KI-Tools, die du nach eigener Aussage genutzt hast (als selbst angegeben angezeigt), Screenshots und Build-Log-Einträge. Veröffentlichte Projekte sind öffentlich; Entwürfe sind nur für dich und unser Team sichtbar. Screenshots werden beim Hochladen neu kodiert, wodurch versteckte Metadaten wie Kameradetails oder GPS-Standort entfernt werden.
 
+Du kannst Angaben zum Bau deines Projekts veröffentlichen: das gelöste Problem, den Einsatz von KI, die größte Herausforderung und die Entwicklungszeit. Wir kennzeichnen sie als Eigenangaben. Wir speichern die Gesamtzahl der Commits auf dem Standardbranch und das Prüfdatum, um den Anteil deines GitHub-Kontos anzuzeigen. Wenn das Team ein Projekt empfiehlt, erfassen wir die Auswahl und das Datum. Vorschaubilder zum Teilen werden aus öffentlichen Projekt- und Profildaten erzeugt und zwischengespeichert. Beim Löschen des Projekts oder Kontos entfernen wir diese Dateien.
+
 **Nachweis-Prüfungen.** Um Prüfzeichen zu vergeben, prüfen wir Fakten selbst (unser berechtigtes Interesse an Nachweisen, denen man vertrauen kann):
 
 - *Repo owner:* Wir fragen die öffentliche API von GitHub nach dem Repository, das du verknüpfst, und prüfen es jede Woche erneut. Die Liste der anderen Mitwirkenden auf GitHub lesen wir bei der Prüfung und speichern sie nicht. Wir speichern:

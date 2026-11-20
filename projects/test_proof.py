@@ -249,16 +249,17 @@ class ListTests(ProofTestCase):
         self.link(is_owner=True)
         html = self.client.get(reverse("accounts:profile", args=[self.owner.username])).content.decode()
         self.assertIn("stamp--compact is-earned", html)
-        self.assertEqual(html.count("stamp--compact is-unearned"), 2)
+        self.assertEqual(html.count("stamp--compact is-unearned"), 0)
 
 
 class PageTests(ProofTestCase):
     """Марки на сторінці проєкту."""
+    # Перевіряє пояснення кожного повного штампа.
     def test_project_page_explains_each_mark(self):
         self.link(is_owner=True)
         response = self.client.get(self.project.get_absolute_url())
         self.assertContains(response, 'class="hallmark-info"', count=3)
-        self.assertContains(response, "ann/tally is owned by the author&#x27;s GitHub account.")
+        self.assertContains(response, "ann/tally is owned by the project owner&#x27;s GitHub account.")
         self.assertContains(response, "Needs Domain verified first.")
         self.assertContains(response, "needs write access to the repository")  # the rule
         self.assertContains(response, 'href="/how-proof-works/#live"')
@@ -316,6 +317,7 @@ class WhatWasCheckedTests(ProofTestCase):
 
         return [fact.text for fact in checked_facts(self.fresh())]
 
+    # Перевіряє публічні факти репозиторію й домену з датами.
     def test_verified_repo_and_domain_facts_with_dates(self):
         self.verify()
         self.link(is_owner=True, user_commit_count=12, first_commit_at=self.now - timedelta(days=90),
@@ -324,7 +326,7 @@ class WhatWasCheckedTests(ProofTestCase):
                   homepage="https://example.com/")
         joined = " | ".join(self.texts())
         for part in ("matched by account id", "Not a fork.", "Repository created on GitHub", "First commit in its history",
-                     "Commits by the author: 12", "Weeks with code changes by the author: 7",
+                     "Commits from this account: 12", "Weeks with code changes from this account: 7",
                      "No other project here has the same history", "proven with a DNS record",
                      "website field on GitHub points to example.com"):
             self.assertIn(part, joined)
@@ -332,8 +334,9 @@ class WhatWasCheckedTests(ProofTestCase):
         self.assertContains(response, "What was checked")
         self.assertContains(response, "We cannot check who wrote the code.")
 
+    # Зберігає приватною причину ручного розгляду.
     def test_unverified_link_and_review_never_name_the_reason(self):
-        self.assertEqual(self.texts(), ["ann/tally is not verified. It is the author's own link."])
+        self.assertEqual(self.texts(), ["ann/tally is not verified. The project owner supplied the link."])
         self.link(is_owner=True, review_state=RepoLink.Review.NEEDS_REVIEW, review_reasons=["imported_history"])
         joined = " ".join(self.texts())
         self.assertIn("routine manual review", joined)

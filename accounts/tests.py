@@ -344,6 +344,7 @@ class PublicProfileTests(TestCase):
     def url(self, name="alice"):
         return reverse("accounts:profile", args=[name])
 
+    # Перевіряє дані профілю разом із метаданими поширення.
     def test_public_page_shows_profile_data(self):
         response = self.client.get(self.url())
         self.assertContains(response, "Alice A")
@@ -351,7 +352,7 @@ class PublicProfileTests(TestCase):
         self.assertContains(response, "https://github.com/alice-gh")
         self.assertContains(response, 'rel="nofollow ugc noopener"')
         self.assertContains(response, 'property="og:title"')
-        self.assertContains(response, "og-default.png")
+        self.assertContains(response, "/u/alice/og/")
 
     def test_unknown_user_is_404(self):
         self.assertEqual(self.client.get(self.url("nobody")).status_code, 404)

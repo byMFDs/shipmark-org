@@ -8,35 +8,33 @@ from django.utils.translation import gettext_lazy as _
 from .contact import public_contact
 
 from projects.models import BuildLogEntry, Project, Tool
-from social.queries import follower_count
+from social.queries import follower_count, project_rows
 from verification.uptime import with_uptime
 
 
 # Опубліковані проєкти людини, нові спершу.
-def profile_projects(person, *, history=False):
+def profile_projects(person, *, history=False, card_user=None):
     """Опубліковані проєкти людини, нові спершу.
 
     Published projects of `person`, newest first. Others' drafts and hidden ones never appear."""
+    public = Project.objects.filter(owner=person, status=Project.Status.PUBLISHED).order_by("-launched_at", "-created_at")
+    if card_user is not None:
+        return list(project_rows(public, card_user))
     rows = with_uptime(
-        Project.objects.filter(owner=person, status=Project.Status.PUBLISHED)
+        public
         .prefetch_related("screenshots", "domain_verifications")
         .select_related("owner", "repo_link")
-        .order_by("-launched_at", "-created_at")
     )
     return list(rows.prefetch_related("hallmark_records") if history else rows)
 
 
 # Чернетки й приховані проєкти (лише для власника).
-def profile_drafts(person):
+def profile_drafts(person, user):
     """Чернетки й приховані проєкти (лише для власника).
 
     Unpublished and hidden projects. Shown to the owner only (the view checks that)."""
-    return list(
-        Project.objects.filter(owner=person).exclude(status=Project.Status.PUBLISHED)
-        .prefetch_related("screenshots")
-        .select_related("owner")
-        .order_by("-updated_at")
-    )
+    drafts = Project.objects.filter(owner=person).exclude(status=Project.Status.PUBLISHED)
+    return list(project_rows(drafts, user).order_by("-updated_at", "-pk"))
 
 
 # Лічильники під іменем: проєкти, марки, підписники.
@@ -91,26 +89,32 @@ def profile_built_with(person):
     )
 
 
-# Поєднує зароблені зараз штампи з датами історії.
-def proof_wall(projects):
+# Поєднує чинні штампи з датами історії для профілю та проєкту.
+def dated_marks(project, include_unearned=False):
     from verification.domain import current_row
 
-    groups = []
-    for project in projects:
-        records = {row.kind: row for row in project.hallmark_records.all()}
-        marks = []
-        for mark in project.hallmarks:
-            if not mark.earned:
-                continue
-            row = records.get(mark.kind)
+    records = {row.kind: row for row in project.hallmark_records.all()}
+    marks = []
+    for mark in project.hallmarks:
+        if not (mark.earned or include_unearned):
+            continue
+        row = records.get(mark.kind)
+        first, confirmed = None, None
+        if mark.earned:
             evidence = (getattr(project, "repo_link", None) if mark.kind == "authored"
                         else current_row(project) if mark.kind == "live" else None)
             checked = getattr(evidence, "checked_at", None) or getattr(evidence, "last_confirmed_at", None)
-            marks.append({
-                "kind": mark.kind,
-                "first": row.first_earned_at if row else mark.earned_at,
-                "confirmed": row.last_confirmed_at if row else checked,
-            })
+            first = row.first_earned_at if row else mark.earned_at
+            confirmed = row.last_confirmed_at if row else checked
+        marks.append({"kind": mark.kind, "earned": mark.earned, "first": first, "confirmed": confirmed, "mark": mark})
+    return marks
+
+
+# Групує чинні штампи за проєктами для стіни доказів.
+def proof_wall(projects):
+    groups = []
+    for project in projects:
+        marks = dated_marks(project)
         if marks:
             groups.append((project, marks))
     return groups

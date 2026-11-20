@@ -1,0 +1,40 @@
+{# Докази проєкту, дати штампів, частка комітів і перевірки аптайму. #}{% load i18n ui %}
+<section class="record proofs strike" aria-labelledby="proofs-title" data-loop>
+  <div class="record__head"><h2 class="label" id="proofs-title">{% translate "Proof" %}</h2></div>
+  <div class="record__body">
+    {# Штамп відкриває пояснення й посилання на повні правила. #}
+    <div class="project__hallmarks">{% for row in dated_marks %}{% include "projects/_hallmark_info.html" with h=row.mark %}{% endfor %}</div>
+    {% if commit_share %}
+      {# Частка супроводжується датою успішної перевірки GitHub. #}
+      <div class="commit-share"><p><strong>{{ commit_share.label }}</strong></p><p class="muted">{{ commit_share.text }}</p></div>
+    {% endif %}
+    {% if uptime %}
+      {# Нові проєкти спершу показують кількість перевірок і прогрес. #}
+      <section class="uptime" aria-labelledby="uptime-title">
+        <h3 id="uptime-title" class="uptime__title label">{% translate "Uptime" %}</h3>
+        {% if uptime.total < steady_checks %}
+          <p id="uptime-progress">{% blocktranslate with total=uptime.total minimum=steady_checks trimmed %}Collecting data · {{ total }} of {{ minimum }} checks so far{% endblocktranslate %}</p>
+          <progress value="{{ uptime.total }}" max="{{ steady_checks }}" aria-labelledby="uptime-progress"></progress>
+        {% else %}
+          <p class="uptime__figure">
+            <strong class="uptime__percent numeric">{{ uptime.percent|floatformat:"-1" }}%</strong>
+            <span class="uptime__of">{% blocktranslate count n=uptime.total trimmed %}of {{ n }} check in the last 30 days{% plural %}of {{ n }} checks in the last 30 days{% endblocktranslate %}</span>
+          </p>
+          {% include "projects/_uptime_bars.html" with summary=uptime %}
+        {% endif %}
+        {% if uptime.last_checked_at %}<p class="uptime__last">{% blocktranslate with time=uptime.last_checked_at|timesince trimmed %}Last checked {{ time }} ago{% endblocktranslate %}</p>{% endif %}
+      </section>
+    {% elif project.safe_live_url %}
+      <p class="muted">{% translate "Uptime checks start after domain verification." %}</p>
+    {% endif %}
+    {% if checked %}
+      {# Додаткові факти займають місце лише після розгортання. #}
+      <details class="checked">
+        <summary>{% translate "What was checked" %}</summary>
+        <dl class="checked__list">{% for fact in checked %}<div><dt class="label muted">{{ fact.label }}</dt><dd>{{ fact.text }}</dd></div>{% endfor %}</dl>
+        <p class="muted">{% translate "We check ownership, control of the domain and uptime. We cannot check who wrote the code." %}
+          <a href="{% url 'pages:how_proof_works' %}#limits">{% translate "What this means" %}</a></p>
+      </details>
+    {% endif %}
+  </div>
+</section>

@@ -1,9 +1,9 @@
 """Рахує тижні публікацій та оновлень за ISO в UTC."""
 from collections import defaultdict
-from datetime import UTC, timedelta
+from datetime import UTC, datetime, time, timedelta
 
 from django.core.cache import cache
-from django.db.models import DateTimeField, F
+from django.db.models import Case, DateTimeField, F, OuterRef, Q, Subquery, When
 from django.db.models.functions import TruncWeek
 
 from projects.models import BuildLogEntry, Project
@@ -65,3 +65,23 @@ def weeks_from_projects(published):
     for pk, moment in launches.union(logs):
         observed[pk].add(week_start(moment))
     return {pk: frozenset(weeks) for pk, weeks in observed.items()}
+
+
+# Вибирає видимі запуски й оновлення поточного ISO-тижня по одному на проєкт.
+def shipped_this_week(user, now, limit=6):
+    from social.queries import project_rows, published_projects
+
+    monday = week_start(now)
+    start = datetime.combine(monday, time.min, UTC)
+    end = start + WEEK
+    launched = Q(launched_at__gte=start, launched_at__lt=end)
+    latest = BuildLogEntry.objects.filter(
+        project=OuterRef("pk"), created_at__gte=start, created_at__lt=end,
+    ).order_by("-created_at", "-pk").values("created_at")[:1]
+    projects = project_rows(published_projects(), user).annotate(week_update=Subquery(latest)).filter(
+        launched | Q(week_update__isnull=False),
+    ).annotate(
+        week_event_at=Case(When(launched, then=F("launched_at")), default=F("week_update")),
+        week_launched=Case(When(launched, then=True), default=False),
+    ).order_by("-week_event_at", "-pk")
+    return monday.isocalendar().week, list(projects[:limit])

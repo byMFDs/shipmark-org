@@ -1,10 +1,10 @@
 /* Стилі стрічки: вкладки, картки, фільтри, сторінки. */
 /* Feed: left navigation, the feed, a right panel. One column on phones (sticky tabs, folded filters), two from
    48em (feed + panel), three from 72em (navigation + feed + panel, symmetrical sides around a 640px feed).
-   Rows (.feed-item) below are shared with Explore and the landing page. */
+   The project cards share styles in components.css. */
 
 .feed-layout { display: grid; gap: var(--s-5); grid-template-columns: minmax(0, 1fr); }
-.feed-main { min-width: 0; display: grid; gap: var(--s-4); align-content: start; }
+.feed-main { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); align-content: start; }
 .feed-nav { display: none; }
 .feed-side { display: grid; gap: var(--s-4); align-content: start; min-width: 0; }
 .feed-side .feed-side__filters { display: none; }
@@ -95,15 +95,6 @@
 
 .feed-card:focus-visible { outline-offset: 2px; }
 
-.feed-card__cover {
-  display: block;
-  overflow: hidden;
-  border-bottom: 1px solid var(--line);
-  border-radius: calc(var(--radius-card) - 1px) calc(var(--radius-card) - 1px) 0 0;
-  background: var(--paper);
-}
-.feed-card__cover img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
-
 .feed-card__body { display: grid; gap: var(--s-3); padding: var(--s-4); min-width: 0; align-content: start; }
 
 .feed-card__head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--s-3); }
@@ -113,12 +104,7 @@
 .feed-card__who { display: flex; align-items: center; gap: var(--s-1); min-width: 0; }
 .feed-card__owner { font-weight: 500; overflow-wrap: anywhere; }
 .feed-card__handle { font-size: var(--fs--1); overflow-wrap: anywhere; }
-.feed-card__name { font-size: var(--fs-h3); line-height: 1.2; overflow-wrap: anywhere; }
-.feed-card__name a { color: inherit; text-decoration: none; }
-.feed-card__name a:hover { text-decoration: underline; }
 .feed-card__tagline { margin: 0; overflow-wrap: anywhere; }
-/* The marks reuse the list-row class, whose column placement belongs to rows: in a card they are one more line. */
-.feed-card .plate-row__marks { grid-column: auto; justify-content: flex-start; }
 
 .feed-card__update { display: grid; gap: var(--s-1); padding-left: var(--s-3); border-left: 2px solid var(--line); min-width: 0; }
 .feed-card__update .label { margin: 0; color: var(--muted); }
@@ -130,7 +116,6 @@
   overflow: hidden;
 }
 
-.feed-card__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); }
 .feed-news { min-width: 0; }
 .feed-news:focus-visible { outline-offset: 2px; }
 
@@ -150,32 +135,6 @@
   .feed-tabs { display: none; }
 }
 
-/* A row here has a cover and a body (the base .plate-row has a third column for marks). */
-.feed-item {
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
-  gap: var(--s-3) var(--s-4);
-  padding-block: var(--s-5);
-}
-
-.feed-item:focus-visible { outline-offset: 2px; }
-.feed-item__body { min-width: 0; display: grid; gap: var(--s-1); }
-.feed-item__by { margin: 0; font-size: var(--fs--1); overflow-wrap: anywhere; }
-
-.feed-item__foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s-3);
-  margin-top: var(--s-3);
-}
-
-@media (min-width: 48em) {
-  .feed-item { gap: var(--s-3) var(--s-5); }
-  .project-thumb { width: 7rem; height: 4.5rem; }
-}
-
 .pager {
   display: flex;
   flex-wrap: wrap;
@@ -190,6 +149,7 @@
 
 .next-steps__item {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s-3);
   justify-items: start;
   padding-block: var(--s-4);
@@ -203,3 +163,16 @@
 @media (min-width: 30em) {
   .next-steps__item { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s-4); }
 }
+
+/* Добірка цього тижня гортається в межах центральної колонки. */
+.feed-week { min-width: 0; }
+.feed-week h2 { font-size: var(--fs-1); }
+.project-grid--week {
+  grid-auto-flow: column;
+  grid-auto-columns: min(82%, 18rem);
+  grid-template-columns: none;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding: var(--s-1) var(--s-1) var(--s-2);
+}
+.project-grid--week > li { scroll-snap-align: start; }

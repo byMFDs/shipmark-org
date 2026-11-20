@@ -352,7 +352,7 @@ class FeedTests(SocialTestCase):
         self.assertEqual((item.like_count, item.liked), (1, True))
 
 
-FOLLOWING_QUERIES = 13  # + the community switch (upgrade part 3)
+FOLLOWING_QUERIES = 14  # adds the card tool prefetch
 
 
 @override_settings(MEDIA_ROOT=TEMP_MEDIA)  # make_shot stores real files
@@ -391,18 +391,19 @@ class FeedQueryCountTests(SocialTestCase):
         self.populate(15)
         self.assertEqual(self.count_queries({"tab": "following"}), few)
 
+    # Фіксує кількість запитів For You і Following.
     def test_exact_query_counts(self):
         Follow.objects.create(follower=self.me, following=self.ana)
         self.populate(5)
         self.client.force_login(self.me)
         # Signed in: session, user, the user's active sanctions (ban check) | projects, screenshots, domain checks,
         # owners' badges | tags, tools (filter panel), latest news | the user's badges and unread notices (header) |
-        # the community switch and "does the person have a project yet" (Next steps, upgrade part 3).
-        with self.assertNumQueries(14):
+        # the community switch, Next steps, the cards’ tools, and the five batched queries for Ship Week.
+        with self.assertNumQueries(20):
             self.client.get(reverse("social:feed"), {"tab": "latest"})
         # Following: no filter panel (no tags, tools), but build-log entries and their owners' badges.
         with self.assertNumQueries(FOLLOWING_QUERIES):
             self.client.get(reverse("social:feed"), {"tab": "following"})
         self.client.logout()
-        with self.assertNumQueries(8):  # no session, user, sanctions, header badges, notices; + the community switch
+        with self.assertNumQueries(14):  # excludes the six signed-in queries
             self.client.get(reverse("social:feed"))

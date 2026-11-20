@@ -14,6 +14,7 @@ if (form && toggle && panel && textarea) {
   let timer;
   let request = 0;
 
+  // Запитує очищене прев’ю опису та відкидає застарілі відповіді.
   async function render() {
     const current = ++request;
     try {
@@ -31,6 +32,7 @@ if (form && toggle && panel && textarea) {
     }
   }
 
+  // Розгортає або ховає прев’ю.
   toggle.addEventListener("click", () => {
     const open = panel.hidden;
     panel.hidden = !open;
@@ -38,6 +40,7 @@ if (form && toggle && panel && textarea) {
     if (open) render();
   });
 
+  // Оновлює відкрите прев’ю після паузи у введенні.
   textarea.addEventListener("input", () => {
     if (panel.hidden) return;
     clearTimeout(timer);
@@ -55,6 +58,7 @@ if (form && shotInput && shotStatus) {
   const max = Number(shotStatus.dataset.max) - Number(shotStatus.dataset.existing);
   let warned = false;
 
+  // Показує кількість вибраних скриншотів і перевищений ліміт.
   shotInput.addEventListener("change", () => {
     const count = shotInput.files.length;
     warned = false;
@@ -65,6 +69,7 @@ if (form && shotInput && shotStatus) {
       : shotStatus.dataset.chosen.replace("%(count)s", String(count));
   });
 
+  // Попереджає про файли перед відправленням іншої форми.
   document.addEventListener("submit", (event) => {
     if (event.target === form || event.defaultPrevented || !shotInput.files.length || warned) return;
     event.preventDefault(); // once: the second press goes through
@@ -72,3 +77,22 @@ if (form && shotInput && shotStatus) {
     showToast(form.dataset.unsaved, { kind: "error" });
   });
 }
+
+// Показує довжину тексту й ліміт без озвучування кожного натискання.
+function attachCharacterCount(field) {
+  const output = document.createElement("span");
+  output.className = "field__hint project-form__count";
+  output.id = field.id + "_count";
+  field.after(output);
+  const describedBy = field.getAttribute("aria-describedby");
+  field.setAttribute("aria-describedby", [describedBy, output.id].filter(Boolean).join(" "));
+
+  // Оновлює число після зміни поля й при першому завантаженні.
+  function update() {
+    output.textContent = `${field.value.length} / ${field.maxLength}`;
+  }
+  field.addEventListener("input", update);
+  update();
+}
+
+form?.querySelectorAll("[data-character-count]").forEach(attachCharacterCount);

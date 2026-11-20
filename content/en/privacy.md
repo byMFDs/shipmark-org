@@ -26,6 +26,8 @@ We ask GitHub for only two permissions, `read:user` and `user:email`. Through yo
 
 **Your projects.** Everything you enter: name, tagline, description, links, tags, the AI tools you say you used (shown as self-declared), screenshots and build log entries. Published projects are public; drafts are visible only to you and staff. Screenshots are re-encoded when you upload them, which removes hidden metadata such as camera details or GPS location.
 
+You can optionally publish how you built a project, including its problem, AI use, the hardest part and development time. We label these details as self-declared. We store the total commit count for the default branch together with the check date, so we can show the share associated with your GitHub account. When staff feature a project, we record the selection and its date. We cache sharing images made from public project and profile details, and remove those files after you delete the project or account.
+
 **Proof checks.** To award hallmarks we check facts ourselves (our legitimate interest in showing proof that can be trusted):
 
 - *Repo owner:* we ask GitHub's public API about the repository you link, and check it again every week. GitHub's list of other contributors is read during the check and not stored. We store:

@@ -36,66 +36,26 @@
 
     {# Фільтри проєктів, що працюють через параметри URL. #}
     {# A plain GET form: every filter ends up in the URL, so a view can be shared and works without JS. #}
-    <form class="record explore-filters" method="get" action="{% url 'pages:explore' %}" role="search" aria-label="{% translate 'Search and filter projects' %}">
-      <div class="record__head"><span class="label">{% translate "Search and filter projects" %}</span></div>
-      <div class="explore-filters__grid">
-      <div class="field explore-filters__search">
-        <label class="field__label" for="explore-q">{% translate "Search" %}</label>
-        <input class="input" type="search" id="explore-q" aria-keyshortcuts="/" name="q" value="{{ params.q }}" maxlength="100"
-               placeholder="{% translate 'Project name or tagline' %}" enterkeyhint="search" autocomplete="off">
-      </div>
+    <div class="explore-filters-desktop">{% include "pages/_project_filters.html" %}</div>
+    <details class="explore-filters-mobile"{% if filtered or filter_count %} open{% endif %}>
+      <summary class="btn btn--secondary">{% icon "chevron-down" %}{% translate "Filters" %}{% if filter_count %} <span class="label">{{ filter_count }}</span>{% endif %}</summary>
+      {% include "pages/_project_filters.html" with suffix="-mobile" %}
+    </details>
 
-      <div class="field">
-        <label class="field__label" for="explore-tag">{% translate "Tag" %}</label>
-        <span class="select-wrap">
-          <select class="select" id="explore-tag" name="tag">
-            <option value="">{% translate "Any tag" %}</option>
-            {% for tag in tags %}<option value="{{ tag.slug }}"{% if tag.slug == params.tag %} selected{% endif %}>{{ tag.name }}</option>{% endfor %}
-          </select>{% icon "chevron-down" %}
-        </span>
-      </div>
-
-      <div class="field">
-        <label class="field__label" for="explore-tool">{% translate "Built with" %}</label>
-        <span class="select-wrap">
-          <select class="select" id="explore-tool" name="tool">
-            <option value="">{% translate "Any tool" %}</option>
-            {% for tool in tools %}<option value="{{ tool.slug }}"{% if tool.slug == params.tool %} selected{% endif %}>{{ tool.name }}</option>{% endfor %}
-          </select>{% icon "chevron-down" %}
-        </span>
-      </div>
-
-      <div class="field">
-        <label class="field__label" for="explore-hallmark">{% translate "Hallmark" %}</label>
-        <span class="select-wrap">
-          <select class="select" id="explore-hallmark" name="hallmark">
-            {% for value, label in hallmarks %}<option value="{{ value }}"{% if value == params.hallmark %} selected{% endif %}>{{ label }}</option>{% endfor %}
-          </select>{% icon "chevron-down" %}
-        </span>
-      </div>
-
-      <div class="field">
-        <label class="field__label" for="explore-sort">{% translate "Sort by" %}</label>
-        <span class="select-wrap">
-          <select class="select" id="explore-sort" name="sort">
-            {% for value, label in sorts %}<option value="{{ value }}"{% if value == params.sort %} selected{% endif %}>{{ label }}</option>{% endfor %}
-          </select>{% icon "chevron-down" %}
-        </span>
-      </div>
-
-      <div class="explore-filters__actions">
-        <button class="btn btn--primary" type="submit">{% translate "Show projects" %}</button>
-        {% if filtered %}<a class="btn btn--quiet" href="{% url 'pages:explore' %}">{% translate "Clear filters" %}</a>{% endif %}
-      </div>
-      </div>
-    </form>
+    {# Добірка команди позначена окремо над результатами. #}
+    {% if featured %}
+      <section class="explore-featured" aria-labelledby="featured-title">
+        <h2 id="featured-title">{% translate "Featured by the team" %}</h2>
+        <ul class="project-grid project-grid--scroll">{% for project in featured %}<li>{% include "projects/_card.html" with variant="compact" %}</li>{% endfor %}</ul>
+      </section>
+    {% endif %}
 
     {# Результати фільтрації проєктів і пагінація. #}
     <p class="label explore__count">{% blocktranslate count n=total trimmed %}{{ n }} project{% plural %}{{ n }} projects{% endblocktranslate %}{% if params.sort == "proven" %} · {% translate "most hallmarks first, then newest" %}{% endif %}</p>
 
     {% if projects %}
-      <ul class="plate-list explore__list">
-        {% for project in projects %}{% include "pages/_project_row.html" with with_like=True %}{% endfor %}
+      <ul class="project-grid explore__list">
+        {% for project in projects %}<li>{% include "projects/_card.html" with with_like=True %}</li>{% endfor %}
       </ul>
       {% if params.page > 1 or has_next %}
         <nav class="pager" aria-label="{% translate 'Pages' %}">

@@ -98,14 +98,16 @@ class LandingTests(Facts, TestCase):
         self.assertNotIn("Recently shipped", html)  # no real projects: the block is left out, not shown empty
         self.assertNotIn("/badge/ann", html)
 
+    # Зберігає приклад героя без проєктів із доказами.
     def test_projects_without_marks_keep_the_example(self):
         for name in ("One", "Two", "Three"):
             make_project(self.ann, name=name)
         response = self.client.get("/")
         self.assertIsNone(response.context["hero"])
         self.assertContains(response, "proof-card--example")
-        self.assertContains(response, "Recently shipped")  # three real projects: the block is shown
+        self.assertContains(response, "Shipped this week")  # three launches in the current week
 
+    # Перевіряє картку героя з найбільшою кількістю штампів.
     def test_hero_is_the_real_project_with_the_most_marks(self):
         one = make_project(self.ann, name="One mark", repo_full_name="ann/one")
         self.make_authored(one)
@@ -118,12 +120,12 @@ class LandingTests(Facts, TestCase):
         self.assertEqual(response.context["hero"].name, "Two marks")
         html = response.content.decode()
         self.assertNotIn("proof-card--example", html)
-        self.assertIn("A real project with the most marks right now", html)
-        self.assertIn("2 of 3 marks", html)
+        self.assertIn("Verified project", html)
         self.assertIn("two.example.com", html)
-        self.assertIn('href="https://two.example.com/" rel="nofollow ugc noopener"', html)  # Visit live
-        self.assertIn(reverse("projects:badge_project", args=["ann", two.slug]), html)  # its live README badge
-        self.assertEqual(html.count('class="stamp stamp--compact is-unearned"'), 1)  # Steady: "Not yet"
+        visit = reverse("projects:visit_live", args=["ann", two.slug])
+        self.assertIn(f'href="{visit}" target="_blank" rel="nofollow ugc noopener noreferrer"', html)
+        self.assertIn(reverse("projects:badge_project", args=["ann", two.slug]), html)
+        self.assertNotIn('class="stamp stamp--compact is-unearned"', html)
 
     def test_hero_ignores_hidden_drafts_and_suspended_owners(self):
         for status in (Project.Status.DRAFT, Project.Status.HIDDEN):
@@ -133,6 +135,7 @@ class LandingTests(Facts, TestCase):
         self.make_authored(banned)
         self.assertIsNone(self.client.get("/").context["hero"])
 
+    # Перевіряє тижневу добірку й запасний список на головній.
     def test_recent_needs_three_visible_projects(self):
         make_project(self.ann, name="Shown")
         make_project(self.ann, name="Draft one", status=Project.Status.DRAFT)
@@ -145,21 +148,30 @@ class LandingTests(Facts, TestCase):
         make_project(self.ann, name="Third")
         response = self.client.get("/")
         self.assertEqual([p.name for p in response.context["recent"]], ["Third", "Second", "Shown"])
-        self.assertContains(response, "Recently shipped")
+        self.assertContains(response, "Shipped this week")
+        now = timezone.now()
+        Project.objects.filter(owner=self.ann).update(launched_at=now - timedelta(days=8))
+        self.assertContains(self.client.get("/"), "Recently shipped")
         for name in ("Fourth", "Fifth"):
-            make_project(self.ann, name=name)
-        self.assertEqual(len(self.client.get("/").context["recent"]), 3)  # 5 published: one row of three
-        make_project(self.ann, name="Sixth")
-        make_project(self.ann, name="Seventh")
-        self.assertEqual(len(self.client.get("/").context["recent"]), 6)  # never more than six
+            project = make_project(self.ann, name=name)
+            Project.objects.filter(pk=project.pk).update(launched_at=now - timedelta(days=8))
+        self.assertEqual(len(self.client.get("/").context["recent"]), 3)
+        for name in ("Sixth", "Seventh"):
+            project = make_project(self.ann, name=name)
+            Project.objects.filter(pk=project.pk).update(launched_at=now - timedelta(days=8))
+        self.assertEqual(len(self.client.get("/").context["recent"]), 6)
 
     def test_faq_numbers_come_from_the_rules(self):
         html = self.client.get("/").content.decode()
         self.assertIn("at least 95% of checks to succeed over the last 30 days, with at least 40 checks", html)
         self.assertIn("confirmed for 35 days", html)
 
+    # Перевіряє сталу кількість запитів за однакового складу секцій.
     def test_query_count_does_not_grow_with_projects(self):
         self.make_authored(make_project(self.ann, name="One", repo_full_name="ann/one"))
+        for i in range(2):
+            make_project(self.ann, name=f"Weekly {i}")
+        self.client.get("/")
         with CaptureQueriesContext(connection) as few:
             self.client.get("/")
         for i in range(8):
@@ -333,16 +345,14 @@ class OpenGraphTests(TestCase):
             for prop in ("og:title", "og:description", "og:url", "og:type", "og:image"):
                 self.og(url, prop)
 
-    def test_project_uses_first_screenshot(self):
+    # Зображення поширення має власну адресу, незалежну від скриншотів.
+    def test_project_og_uses_content_addressed_png(self):
+        before = self.client.get(self.project.get_absolute_url()).context["share_image_url"]
         shot = make_shot(self.project)
-        make_shot(self.project, order=1)
         html = self.og(self.project.get_absolute_url(), "og:image")
-        self.assertIn(f'<meta property="og:image" content="{settings.SITE_URL}{shot.image.url}">', html)
-        self.assertIn(f'<meta property="og:image:width" content="{shot.width}">', html)
-
-    def test_project_without_screenshot_uses_default(self):
-        html = self.og(self.project.get_absolute_url(), "og:image")
-        self.assertIn("brand/og-default.png", html)
+        self.assertIn(f'<meta property="og:image" content="{before}">', html)
+        self.assertIn('<meta property="og:image:width" content="1200">', html)
+        self.assertNotIn(f'<meta property="og:image" content="{settings.SITE_URL}{shot.image.url}">', html)
         self.assertIn('<meta property="og:description" content="A tagline">', html)
 
     # Додає число перевірених проєктів до опису картки поширення.
@@ -350,3 +360,23 @@ class OpenGraphTests(TestCase):
         html = self.og(reverse("accounts:profile", args=["ann"]), "og:type")
         self.assertIn('<meta property="og:type" content="profile">', html)
         self.assertIn('<meta property="og:description" content="I build small tools. · 0 verified projects">', html)
+
+
+# Перевіряє пакетне завантаження спільної картки в результатах і добірці.
+class ProjectCardQueriesTests(TestCase):
+    # Порівнює кількість запитів Discover з двома і п'ятнадцятьма проєктами.
+    def test_featured_and_results_use_fixed_query_count(self):
+        tool = Tool.objects.get(name="Cursor")
+        for index in range(15):
+            owner = make_user(f"builder{index}")
+            project = make_project(owner, f"Tool {index}", featured_at=timezone.now())
+            project.built_with.add(tool)
+            if index == 1:
+                with CaptureQueriesContext(connection) as few:
+                    response = self.client.get(EXPLORE)
+                    self.assertContains(response, "Featured by the team")
+                    self.assertEqual(len(response.context["projects"]), 2)
+        with self.assertNumQueries(len(few)):
+            response = self.client.get(EXPLORE)
+            self.assertEqual(len(response.context["projects"]), 15)
+            self.assertContains(response, "Cursor")

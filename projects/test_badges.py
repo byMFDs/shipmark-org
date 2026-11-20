@@ -150,7 +150,7 @@ class EmbedPanelTests(TestCase):
         self.assertIn(f'<img src="/badge/ana/{self.project.slug}.svg"', html)
         self.assertIn(f'<link rel="canonical" href="https://shipmark.org{self.project.get_absolute_url()}">', html)
         self.assertIn(f'<meta property="og:url" content="https://shipmark.org{self.project.get_absolute_url()}">', html)
-        self.assertIn('<meta property="og:image" content="https://shipmark.org/static/brand/og-default.png?v=', html)
+        self.assertIn(f'<meta property="og:image" content="https://shipmark.org/u/ana/{self.project.slug}/og/', html)
         self.assertIn("for a GitHub README", html)
 
     def test_others_and_drafts_get_no_panel(self):

@@ -67,10 +67,13 @@
         {% if tab == "foryou" %}
           {# Phones only: the same filters, folded. From 48em they sit in the right column. #}
           <details class="feed-filters-fold"{% if has_filters %} open{% endif %}>
-            <summary class="btn btn--secondary">{% icon "chevron-down" %}{% translate "Filters" %}</summary>
+            <summary class="btn btn--secondary">{% icon "chevron-down" %}{% translate "Filters" %}{% if filter_count %} <span class="label">{{ filter_count }}</span>{% endif %}</summary>
             {% include "social/_filters.html" with prefix="m" %}
           </details>
         {% endif %}
+
+        {# Запуски й оновлення поточного тижня. #}
+        {% if shipped %}{% include "includes/shipped_week.html" %}{% endif %}
 
         {% if items %}
           <ul class="feed-list" data-feed-list>{% include "social/_items.html" %}</ul>

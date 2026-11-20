@@ -20,25 +20,30 @@ MAX_TAGS = 5
 REPO_RE = re.compile(r"^[A-Za-z0-9_.-]{1,39}/[A-Za-z0-9_.-]{1,100}$")
 
 
+# Поле вибору кількох картинок.
 class MultipleImageInput(forms.FileInput):
     """Поле вибору кількох картинок."""
     allow_multiple_selected = True
 
 
+# Кілька файлів з одного input; повертає список.
 class ScreenshotsField(forms.FileField):
     """Кілька файлів з одного input; повертає список.
 
     Several files from one <input type=file multiple>. Returns a list (empty when nothing was chosen)."""
 
+    # Готує вибір кількох дозволених форматів.
     def __init__(self, **kwargs):
         kwargs.setdefault("widget", MultipleImageInput(attrs={"accept": "image/png,image/jpeg,image/webp"}))
         super().__init__(**kwargs)
 
+    # Перевіряє кожний вибраний файл.
     def clean(self, data, initial=None):
         files = data if isinstance(data, (list, tuple)) else [data]
         return [super(ScreenshotsField, self).clean(f, initial) for f in files if f]
 
 
+# Створення й редагування проєкту (статус і власника задають view).
 class ProjectForm(StyledFormMixin, forms.ModelForm):
     """Створення й редагування проєкту (статус і власника задають view).
 
@@ -58,16 +63,23 @@ class ProjectForm(StyledFormMixin, forms.ModelForm):
         help_text=_("Up to 4 images in total, PNG, JPEG or WebP, 5 MB each. You can choose several at once. The first one is the cover."),
     )
 
+    # Описує порядок полів і обмеження.
     class Meta:
         model = Project
-        fields = ["name", "tagline", "description", "live_url", "repo_full_name", "built_with"]
+        fields = ["name", "tagline", "description", "live_url", "repo_full_name", "built_with",
+                  "problem", "ai_usage", "hardest_part", "build_time", "build_time_unit"]
         widgets = {
             "description": forms.Textarea(attrs={"rows": 10, "maxlength": 5000}),
             "built_with": forms.CheckboxSelectMultiple,
+            "problem": forms.Textarea(attrs={"rows": 3}),
+            "ai_usage": forms.Textarea(attrs={"rows": 4}),
+            "hardest_part": forms.Textarea(attrs={"rows": 3}),
         }
         labels = {
             "name": _("Name"), "tagline": _("Tagline"), "description": _("Description"),
             "repo_full_name": _("GitHub repository"),
+            "problem": _("Problem"), "ai_usage": _("How AI was used"), "hardest_part": _("Hardest part"),
+            "build_time": _("Build time"), "build_time_unit": _("Unit"),
         }
         help_texts = {
             "tagline": _("One line, up to 120 characters."),
@@ -77,6 +89,7 @@ class ProjectForm(StyledFormMixin, forms.ModelForm):
             "built_with": _("Self-declared: we do not check this."),
         }
 
+    # Готує поля, підказки й наявні теги.
     def __init__(self, *args, existing_screenshots=0, **kwargs):
         super().__init__(*args, **kwargs)
         self.existing_screenshots = existing_screenshots
@@ -87,13 +100,33 @@ class ProjectForm(StyledFormMixin, forms.ModelForm):
         self.fields["tags_text"].widget.attrs["class"] = "input"
         if self.instance.pk:
             self.fields["tags_text"].initial = ", ".join(t.name for t in self.instance.tags.all())
+        for name in ("tagline", "description", "problem", "ai_usage", "hardest_part"):
+            field = self.fields[name]
+            field.widget.attrs.update({"maxlength": field.max_length, "data-character-count": ""})
 
+    # Перевіряє число й одиницю часу разом перед збереженням.
+    def clean(self):
+        data = super().clean()
+        if "build_time" not in data or "build_time_unit" not in data:
+            return data
+        value, unit = data["build_time"], data["build_time_unit"]
+        if value is None and unit:
+            self.add_error("build_time", _("Enter how long the project took."))
+        elif value is not None and not unit:
+            self.add_error("build_time_unit", _("Choose hours or days."))
+        elif value is not None and value > (8760 if unit == Project.BuildTimeUnit.HOURS else 365):
+            self.add_error("build_time", _("Enter at most 8,760 hours or 365 days."))
+        return data
+
+    # Нормалізує пробіли в назві.
     def clean_name(self):
         return " ".join(self.cleaned_data["name"].split())
 
+    # Зводить слоган до одного рядка.
     def clean_tagline(self):
         return " ".join(self.cleaned_data["tagline"].split())
 
+    # Лише http(s)-адреса сайту.
     def clean_live_url(self):
         """Лише http(s)-адреса сайту."""
         url = self.cleaned_data["live_url"]
@@ -105,6 +138,7 @@ class ProjectForm(StyledFormMixin, forms.ModelForm):
             raise ValidationError(_("Enter a public web address, like https://example.com."))
         return url
 
+    # Нормалізує «власник/репозиторій» і перевіряє формат.
     def clean_repo_full_name(self):
         """Нормалізує «власник/репозиторій» і перевіряє формат."""
         value = self.cleaned_data["repo_full_name"].strip()
@@ -117,6 +151,7 @@ class ProjectForm(StyledFormMixin, forms.ModelForm):
             raise ValidationError(_("Use the form owner/name, for example octocat/hello-world."))
         return value
 
+    # Перекодовані картинки; кількість ще раз перевіряє view.
     def clean_screenshots(self):
         """Перекодовані картинки; кількість ще раз перевіряє view.
 
@@ -144,6 +179,7 @@ class ProjectForm(StyledFormMixin, forms.ModelForm):
             raise ValidationError(errors)
         return images
 
+    # Перевіряє теги й інструменти після основної валідації.
     def _post_clean(self):
         """Перевіряє теги й інструменти після основної валідації."""
         super()._post_clean()
@@ -154,9 +190,11 @@ class ProjectForm(StyledFormMixin, forms.ModelForm):
                 code="not_saved",
             ))
 
+    # Розбирає імена тегів та перевіряє їх кількість.
     def clean_tags_text(self):
         return parse_tag_names(self.cleaned_data["tags_text"], MAX_TAGS, _("Use at most 5 tags."))
 
+    # Зберігає проєкт з власником, slug, тегами й інструментами.
     def save(self, owner=None):
         """Зберігає проєкт з власником, slug, тегами й інструментами."""
         project = super().save(commit=False)
@@ -190,6 +228,7 @@ class ProjectForm(StyledFormMixin, forms.ModelForm):
         return project
 
 
+# Форма запису журналу збірки.
 class BuildLogForm(StyledFormMixin, forms.Form):
     """Форма запису журналу збірки."""
     text = forms.CharField(
@@ -203,10 +242,12 @@ class BuildLogForm(StyledFormMixin, forms.Form):
         help_text=_("Marks this entry as Launched and sets the project's launch date to today. Only one per project."),
     )
 
+    # Запам’ятовує проєкт для нового запису.
     def __init__(self, *args, project, **kwargs):
         super().__init__(*args, **kwargs)
         self.project = project
 
+    # Позначка «запуск» можлива лише один раз.
     def clean_is_launch(self):
         """Позначка «запуск» можлива лише один раз."""
         is_launch = self.cleaned_data["is_launch"]
@@ -214,6 +255,7 @@ class BuildLogForm(StyledFormMixin, forms.Form):
             raise ValidationError(_("This project already has a launch entry. Delete it first to mark another one."))
         return is_launch
 
+    # Створює запис; запуск також ставить дату запуску.
     def save(self):
         """Створює запис; запуск також ставить дату запуску.
 

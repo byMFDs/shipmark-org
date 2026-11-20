@@ -1,0 +1,71 @@
+{# Спільна картка проєкту для головної, стрічки, каталогу, профілю й добірок. #}{% load i18n ui %}
+<article class="card project-card project-card--{{ variant|default:'default' }}{% if variant == 'hero' %} proof-card{% endif %}">
+  {# Обкладинка, редакційна позначка й тип події тижня. #}
+  {% if variant != "hero" %}
+    <a class="project-card__cover" href="{{ project.get_absolute_url }}" tabindex="-1" aria-hidden="true">
+      {% with cover=project.cover %}
+        {% if cover %}<img src="{{ cover.list_image.url }}" width="{{ cover.list_width }}" height="{{ cover.list_height }}" alt="" loading="lazy" decoding="async">
+        {% else %}<span class="project-card__initial" aria-hidden="true">{{ project.name|slice:":1"|upper }}</span>{% endif %}
+      {% endwith %}
+    </a>
+  {% endif %}
+  <div class="project-card__body">
+    {# Назва, власник і короткий підпис завжди в однаковому порядку. #}
+    {% if project.featured_at and project.is_published or weekly or variant == "hero" %}
+      <p class="project-card__eyebrow label">
+        {% if project.featured_at and project.is_published %}<span class="project-card__featured">{% translate "Featured" %}</span>{% endif %}
+        {% if weekly %}<span>{% if project.week_launched %}{% translate "Launched" %}{% else %}{% translate "Updated" %}{% endif %}</span>{% endif %}
+        {% if variant == "hero" %}<span>{% translate "Verified project" %}</span>{% endif %}
+      </p>
+    {% endif %}
+    {% if variant == "hero" %}<h2 class="project-card__title"><a href="{{ project.get_absolute_url }}">{{ project.name }}</a></h2>
+    {% else %}<h3 class="project-card__title"><a href="{{ project.get_absolute_url }}">{{ project.name }}</a></h3>{% endif %}
+    <p class="project-card__tagline">{{ project.tagline }}</p>
+    <div class="project-card__by">
+      {% user_avatar project.owner 24 %}
+      <a href="{% url 'accounts:profile' project.owner.username %}">{{ project.owner.display_name|default:project.owner.username }}</a>
+      {% user_marks project.owner "s" %}
+      {% if feed_card %}<span class="muted">@{{ project.owner.username }} · <time datetime="{{ project.event_at|date:'c' }}" title="{{ project.event_at|date:'DATETIME_FORMAT' }}">{{ project.event_at|ago }}</time></span>{% include "social/_follow.html" with person=project.owner following=project.owner_followed %}{% endif %}
+    </div>
+    {# Лише зароблені штампи в одному рядку. #}
+    {% if project.hallmarks.earned_count %}
+      <div class="project-card__marks{% if variant == 'hero' %} proof-card__stamps{% endif %}" role="group" aria-label="{% translate 'Proof' %}">{% for h in project.hallmarks %}{% if h.earned %}{% hallmark_stamp h.kind "compact" %}{% endif %}{% endfor %}</div>
+    {% endif %}
+    {# Самостійно вказані інструменти. #}
+    {% with tools=project.built_with.all|slice:":3" %}
+      {% if tools %}
+        <div class="project-card__tools">
+          <ul class="chip-list" aria-label="{% translate 'Built with (self-declared)' %}">{% for tool in tools %}<li class="chip">{{ tool.name }}</li>{% endfor %}</ul>
+          <span class="muted label">{% translate "self-declared" %}</span>
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% if variant == "hero" %}
+      {# Факти перевірок для великої картки на головній. #}
+      <dl class="checks">
+        {% if hero_facts.repo %}<div class="checks__row"><dt>{% translate "Repository" %}</dt><dd>{{ hero_facts.repo }}{% icon "check" "checks__ok" %}</dd></div>{% endif %}
+        {% if hero_facts.domain %}<div class="checks__row"><dt>{% translate "Domain" %}</dt><dd>{{ hero_facts.domain }}{% icon "check" "checks__ok" %}</dd></div>{% endif %}
+        {% if hero_facts.uptime is not None %}<div class="checks__row"><dt>{% translate "30-day uptime" %}</dt><dd class="numeric">{{ hero_facts.uptime|floatformat:"-1" }}%</dd></div>{% endif %}
+      </dl>
+    {% endif %}
+    {% if feed_card and project.update_text %}
+      {# Стислий останній запис журналу в стрічці. #}
+      <div class="feed-card__update">
+        <p class="label">{% translate "Latest update" %} · <time datetime="{{ project.update_at|date:'c' }}">{{ project.update_at|ago }}</time></p>
+        <div class="feed-card__update-text">{{ project.update_text|log_html }}</div>
+      </div>
+    {% endif %}
+    {# Вподобання й перехід до опублікованого сайту або редагування чернетки. #}
+    <footer class="project-card__actions">
+      {% if project.is_published %}
+        {% if with_like %}{% include "social/_like.html" with count=project.like_count liked=project.liked show_zero=True %}
+        {% else %}<span class="muted">{% blocktranslate count n=project.like_count trimmed %}{{ n }} like{% plural %}{{ n }} likes{% endblocktranslate %}</span>{% endif %}
+        {% include "projects/_visit_live.html" %}
+        {% if feed_card %}{% moderate_menu project=project %}{% endif %}
+      {% else %}
+        <span class="muted">{{ project.get_status_display }}</span>
+        <a class="btn btn--secondary btn--sm" href="{% url 'projects:edit' project.owner.username project.slug %}">{% translate "Edit project" %}</a>
+      {% endif %}
+    </footer>
+  </div>
+</article>

@@ -188,17 +188,13 @@
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3);
   list-style: none; padding: 0; margin: 0;
 }
-.profile-pin { overflow: hidden; min-width: 0; }
-.profile-pin__cover { display: grid; place-items: center; aspect-ratio: 2 / 1; background: var(--field); color: var(--muted); overflow: hidden; }
-.profile-pin__cover img { width: 100%; height: 100%; object-fit: cover; }
-.profile-pin__body { padding: var(--s-3); }
-.profile-pin__body h3, .profile-pin__body p { overflow-wrap: anywhere; }
+.profile-pins > li { min-width: 0; }
 .profile-stamps { display: flex; flex-wrap: wrap; gap: var(--s-2); list-style: none; margin: 0; padding: 0; }
 .profile-project-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
 .profile .plate-row > .profile-project-actions { justify-self: start; }
 @media (max-width: 47.99em) {
   .profile-pins { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(81%, 24rem); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: var(--s-2); }
-  .profile-pin { scroll-snap-align: start; }
+  .profile-pins > li { scroll-snap-align: start; }
 }
 
 /* Групи Proof wall і прогрес заповнення власного профілю. */

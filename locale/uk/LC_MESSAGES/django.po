@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shipmark\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 21:18+0000\n"
+"POT-Creation-Date: 2026-11-20 22:45+0000\n"
 "PO-Revision-Date: 2026-11-10 18:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: Ukrainian\n"
@@ -62,7 +62,7 @@ msgstr ""
 msgid "Remove the cover image"
 msgstr "Прибрати обкладинку"
 
-#: accounts/admin.py:159 moderation/admin.py:37
+#: accounts/admin.py:186 accounts/forms.py:27 moderation/admin.py:37
 #: templates/moderation/mod/act.html:11 templates/moderation/mod/queue.html:32
 #: templates/moderation/mod/queue.html:51
 msgid "Profile"
@@ -153,14 +153,6 @@ msgstr "Натомість використати моє зображення з
 msgid "Remove my picture (show initials)"
 msgstr "Прибрати моє зображення (показувати ініціали)"
 
-#: accounts/forms.py:111 templates/accounts/profile.html:152
-msgid "Skills"
-msgstr "Навички"
-
-#: accounts/forms.py:112
-msgid "Up to 10, separated by commas. For example: python, django, design."
-msgstr "До 10, через кому. Наприклад: python, django, design."
-
 #: accounts/forms.py:116
 msgid "Pinned projects"
 msgstr "Закріплені проєкти"
@@ -181,7 +173,8 @@ msgstr "Автоматично (мова браузера)"
 msgid "Your name"
 msgstr "Ваше ім’я"
 
-#: accounts/forms.py:130 templates/moderation/mod/report.html:36
+#: accounts/forms.py:162 accounts/profile.py:134
+#: templates/moderation/mod/report.html:36
 msgid "Headline"
 msgstr "Короткий опис"
 
@@ -189,7 +182,8 @@ msgstr "Короткий опис"
 msgid "Location"
 msgstr "Місце"
 
-#: accounts/forms.py:130
+#: accounts/forms.py:162 accounts/profile.py:135
+#: templates/pages/_people.html:16
 msgid "Status"
 msgstr "Статус"
 
@@ -277,7 +271,7 @@ msgstr ""
 "Це не схоже на адресу %(kind)s. Для будь-якого іншого сайту виберіть тип "
 "«Інше»."
 
-#: accounts/links.py:55
+#: accounts/contact.py:18 accounts/links.py:55
 msgid "The address is too long (200 characters at most)."
 msgstr "Адреса задовга (не більше 200 символів)."
 
@@ -285,17 +279,9 @@ msgstr "Адреса задовга (не більше 200 символів)."
 msgid "Open to work"
 msgstr "Шукаю роботу"
 
-#: accounts/models.py:29
-msgid "Open to collaborate"
-msgstr "Відкритий до співпраці"
-
-#: accounts/models.py:30
+#: accounts/forms.py:28 templates/accounts/settings.html:82
 msgid "Hiring"
 msgstr "Наймаю"
-
-#: accounts/models.py:31
-msgid "Building in public"
-msgstr "Будую відкрито"
 
 #: accounts/models.py:34
 msgid "Initials"
@@ -391,10 +377,6 @@ msgstr "Це імʼя зарезервоване для офіційних ак�
 msgid "Your account is suspended."
 msgstr "Ваш акаунт призупинено."
 
-#: accounts/views.py:85
-msgid "Settings saved."
-msgstr "Налаштування збережено."
-
 #: accounts/views.py:105
 msgid "Thank you. You accepted the updated Terms."
 msgstr "Дякуємо. Ви прийняли оновлені Умови."
@@ -424,8 +406,7 @@ msgstr "Відновлено: %(count)s."
 msgid "Restore selected replies (superusers)"
 msgstr "Відновити вибрані відповіді (лише superuser)"
 
-#: community/admin_testdata.py:172 templates/accounts/settings.html:106
-#: templates/pages/_people.html:10
+#: community/admin_testdata.py:172 templates/accounts/settings.html:161
 msgid "Username"
 msgstr "Імʼя користувача"
 
@@ -1116,7 +1097,7 @@ msgstr "Посилання"
 msgid "Length"
 msgstr "Тривалість"
 
-#: moderation/forms.py:73
+#: moderation/forms.py:73 projects/forms.py:82
 msgid "Unit"
 msgstr "Одиниця"
 
@@ -1478,21 +1459,14 @@ msgid "%(state)s (COMMUNITY_ENABLED in the environment: %(env)s)"
 msgstr "%(state)s (COMMUNITY_ENABLED у змінних оточення: %(env)s)"
 
 #: pages/explore.py:29 social/feed.py:30 templates/community/home.html:22
-#: templates/community/thread.html:57
+#: templates/community/thread.html:57 templates/pages/_people.html:40
 msgid "Newest"
 msgstr "Найновіші"
 
-#: pages/explore.py:29
-msgid "Most liked"
-msgstr "Найбільше вподобань"
-
-#: pages/explore.py:29
-msgid "Most proven"
-msgstr "Найбільше доказів"
-
 #: pages/explore.py:30 social/feed.py:31 templates/moderation/mod/queue.html:30
-#: templates/moderation/mod/queue.html:39 templates/social/_filters.html:10
-#: templates/social/_filters.html:12
+#: templates/moderation/mod/queue.html:39 templates/pages/_people.html:18
+#: templates/pages/_people.html:25 templates/pages/_people.html:32
+#: templates/social/_filters.html:10 templates/social/_filters.html:12
 msgid "Any"
 msgstr "Будь-яка"
 
@@ -1538,7 +1512,7 @@ msgstr "%(n)s тис."
 msgid "%(n)sM"
 msgstr "%(n)s млн"
 
-#: pages/stats.py:101
+#: accounts/views.py:198 pages/stats.py:101 templates/pages/_person_row.html:27
 #, python-format
 msgid "%(count)s verified project"
 msgid_plural "%(count)s verified projects"
@@ -1610,8 +1584,8 @@ msgstr "Компанія"
 msgid "About"
 msgstr "Про проєкт"
 
-#: pages/templatetags/ui.py:484 templates/pages/landing.html:89
-#: templates/social/feed.html:134
+#: pages/templatetags/ui.py:484 templates/accounts/_proof_wall.html:14
+#: templates/pages/landing.html:89 templates/social/feed.html:137
 msgid "How proof works"
 msgstr "Як працюють підтвердження"
 
@@ -1632,7 +1606,7 @@ msgid "Cookies"
 msgstr "Файли cookie"
 
 #: pages/test_languages.py:48 pages/tests.py:138
-#: templates/pages/explore.html:84
+#: templates/pages/_project_filters.html:50
 msgid "Show projects"
 msgstr "Показати проєкти"
 
@@ -1654,7 +1628,9 @@ msgstr "Вилучено модератором"
 msgid "Content"
 msgstr "Вміст"
 
-#: projects/admin.py:40
+#: accounts/admin.py:187 projects/admin.py:62
+#: templates/accounts/profile.html:75 templates/projects/_card.html:32
+#: templates/projects/_proof.html:3
 msgid "Proof"
 msgstr "Підтвердження"
 
@@ -1870,29 +1846,10 @@ msgstr "Приховано"
 msgid "Update"
 msgstr "Оновлення"
 
-#: projects/models.py:211 templates/accounts/profile.html:123
-#: templates/projects/_log_entry.html:4
+#: projects/models.py:272 templates/accounts/profile.html:130
+#: templates/projects/_card.html:17 templates/projects/_log_entry.html:4
 msgid "Launched"
 msgstr "Запуск"
-
-#: projects/proof.py:29
-msgid ""
-"The linked public GitHub repository is owned by the author's personal GitHub "
-"account, or holds this project's verification file, which needs write access "
-"to the repository. Forks never count."
-msgstr ""
-"Прив'язаний публічний репозиторій на GitHub належить особистому акаунту "
-"автора або містить файл підтвердження цього проєкту, для якого потрібен "
-"доступ на запис до репозиторію. Форки не зараховуються."
-
-#: projects/proof.py:33
-msgid ""
-"The author proved control of the project's domain with a DNS record or a "
-"meta tag. It is checked again every 30 days and must be confirmed within 35."
-msgstr ""
-"Автор довів, що контролює домен проєкту, через DNS-запис або meta-тег. "
-"Повторна перевірка — кожні 30 днів, підтвердження має бути не давніше 35 "
-"днів."
 
 #: projects/proof.py:38
 #, no-python-format
@@ -1918,11 +1875,6 @@ msgstr "Репозиторій чекає на звичайну ручну пе�
 #: projects/proof.py:91
 msgid "The repository is being checked again under the current rules."
 msgstr "Репозиторій перевіряється знову за чинними правилами."
-
-#: projects/proof.py:93
-#, python-format
-msgid "%(repo)s is owned by the author's GitHub account."
-msgstr "%(repo)s належить акаунту автора на GitHub."
 
 #: projects/proof.py:96
 #, python-format
@@ -1981,8 +1933,8 @@ msgid ""
 msgstr ""
 "%(percent)s%% успішних перевірок за останні 30 днів; потрібно %(min)s%%."
 
-#: projects/proof.py:178 templates/pages/_hero_card.html:23
-#: templates/pages/_hero_card.html:48
+#: projects/proof.py:207 templates/pages/_hero_card.html:27
+#: templates/projects/_card.html:41 templates/projects/detail.html:60
 msgid "Repository"
 msgstr "Репозиторій"
 
@@ -1998,15 +1950,6 @@ msgid ""
 msgstr ""
 "%(repo)s пройшов перевірку власника %(date)s і чекає на звичайну ручну "
 "перевірку."
-
-#: projects/proof.py:186
-#, python-format
-msgid ""
-"%(repo)s is owned by the author's GitHub account, matched by account id. "
-"Checked %(date)s."
-msgstr ""
-"%(repo)s належить акаунту автора на GitHub, звірено за id акаунта. "
-"Перевірено %(date)s."
 
 #: projects/proof.py:189
 #, python-format
@@ -2031,24 +1974,9 @@ msgstr "Репозиторій створено на GitHub %(date)s."
 msgid "First commit in its history: %(date)s."
 msgstr "Перший коміт в історії: %(date)s."
 
-#: projects/proof.py:198
-#, python-format
-msgid "Commits by the author: %(count)s, from %(first)s to %(last)s."
-msgstr "Комітів автора: %(count)s, з %(first)s до %(last)s."
-
-#: projects/proof.py:202
-#, python-format
-msgid "Weeks with code changes by the author: %(weeks)s."
-msgstr "Тижнів зі змінами коду від автора: %(weeks)s."
-
 #: projects/proof.py:206
 msgid "No other project here has the same history."
 msgstr "Жоден інший проєкт тут не має такої самої історії."
-
-#: projects/proof.py:208
-#, python-format
-msgid "%(repo)s is not verified. It is the author's own link."
-msgstr "%(repo)s не перевірено. Це посилання від самого автора."
 
 #: projects/proof.py:214
 #, python-format
@@ -2068,8 +1996,8 @@ msgstr ""
 "Контроль над %(domain)s доведено DNS-записом %(first)s, востаннє "
 "підтверджено %(last)s."
 
-#: projects/proof.py:217 projects/proof.py:220 projects/proof.py:223
-#: templates/pages/_hero_card.html:24 templates/pages/_hero_card.html:49
+#: projects/proof.py:246 projects/proof.py:249 projects/proof.py:252
+#: templates/pages/_hero_card.html:28 templates/projects/_card.html:42
 msgid "Domain"
 msgstr "Домен"
 
@@ -2087,7 +2015,7 @@ msgstr ""
 "Репозиторій містить файл підтвердження цього проєкту, і %(domain)s "
 "підтверджено для того самого проєкту."
 
-#: projects/proof.py:228 templates/projects/detail.html:111
+#: projects/proof.py:257 templates/projects/_proof.html:14
 msgid "Uptime"
 msgstr "Доступність"
 
@@ -2277,7 +2205,7 @@ msgstr "Останні 7 днів"
 msgid "Last 30 days"
 msgstr "Останні 30 днів"
 
-#: social/feed.py:30
+#: pages/explore.py:29 social/feed.py:30
 msgid "Popular"
 msgstr "Популярні"
 
@@ -2323,7 +2251,8 @@ msgstr ""
 msgid "Subject"
 msgstr "Тема"
 
-#: support/admin.py:76 templates/accounts/settings.html:104
+#: accounts/forms.py:32 support/admin.py:76
+#: templates/accounts/settings.html:159
 msgid "Account"
 msgstr "Акаунт"
 
@@ -2366,7 +2295,7 @@ msgstr "Позначити прочитаним"
 msgid "Mark as answered"
 msgstr "Позначити як відповіли"
 
-#: support/admin.py:153 templates/community/_lightbox.html:7
+#: support/admin.py:153 templates/includes/_lightbox.html:7
 #: templates/includes/badge_popover.html:7
 #: templates/includes/site_header.html:20 templates/includes/toast.html:1
 msgid "Close"
@@ -2837,10 +2766,6 @@ msgstr "Ви увійшли як %(name)s."
 msgid "Stay signed in"
 msgstr "Залишитися в акаунті"
 
-#: templates/accounts/profile.html:8 templates/accounts/profile.html:12
-msgid "Projects shipped and verified on"
-msgstr "Проєкти з підтвердженням на"
-
 #: templates/accounts/profile.html:35 templates/moderation/mod/_history.html:6
 #, python-format
 msgid "Joined %(date)s"
@@ -2857,10 +2782,6 @@ msgstr "Редагувати профіль"
 #: templates/projects/detail.html:70
 msgid "Report"
 msgstr "Поскаржитися"
-
-#: templates/accounts/profile.html:56
-msgid "Hallmarks"
-msgstr "Позначки"
 
 #: templates/accounts/profile.html:57
 msgid "Followers"
@@ -2905,7 +2826,7 @@ msgstr "Ваші чернетки"
 msgid "Only you see these."
 msgstr "Їх бачите лише ви."
 
-#: templates/accounts/profile.html:107 templates/projects/detail.html:37
+#: templates/projects/_card.html:62 templates/projects/detail.html:33
 #: templates/projects/form.html:4 templates/projects/form.html:12
 msgid "Edit project"
 msgstr "Редагувати проєкт"
@@ -2938,8 +2859,8 @@ msgstr "Розкажіть, що ви робите і що шукаєте."
 msgid "%(name)s has not written anything here yet."
 msgstr "%(name)s ще нічого тут не написав(ла)."
 
-#: templates/accounts/profile.html:156 templates/projects/detail.html:147
-#: templates/projects/form.html:52
+#: templates/accounts/profile.html:164 templates/projects/_card.html:36
+#: templates/projects/form.html:84
 msgid "Built with (self-declared)"
 msgstr "Створено з (зазначено автором)"
 
@@ -3140,15 +3061,15 @@ msgstr "Прибрати зображення"
 msgid "About the community"
 msgstr "Про спільноту"
 
-#: templates/community/_lightbox.html:2
+#: templates/includes/_lightbox.html:2
 msgid "Image viewer"
 msgstr "Перегляд зображень"
 
-#: templates/community/_lightbox.html:8
+#: templates/includes/_lightbox.html:8
 msgid "Previous image"
 msgstr "Попереднє зображення"
 
-#: templates/community/_lightbox.html:9
+#: templates/includes/_lightbox.html:9
 msgid "Next image"
 msgstr "Наступне зображення"
 
@@ -3327,8 +3248,8 @@ msgid "Search threads by title"
 msgstr "Пошук тредів за заголовком"
 
 #: templates/community/home.html:33 templates/includes/people_search.html:11
-#: templates/includes/people_search.html:22 templates/pages/_people.html:14
-#: templates/pages/explore.html:40
+#: templates/includes/people_search.html:22 templates/pages/_people.html:9
+#: templates/pages/_project_filters.html:6
 msgid "Search"
 msgstr "Пошук"
 
@@ -3723,11 +3644,11 @@ msgstr "Виправте ці помилки та спробуйте ще раз
 msgid "Not yet"
 msgstr "Ще ні"
 
-#: templates/includes/hallmark_stamp.html:5
+#: accounts/admin.py:293 templates/includes/hallmark_stamp.html:5
 msgid "Earned"
 msgstr "Отримано"
 
-#: templates/includes/hallmark_stamp.html:5
+#: accounts/admin.py:294 templates/includes/hallmark_stamp.html:5
 msgid "Last confirmed"
 msgstr "Востаннє підтверджено"
 
@@ -3738,8 +3659,7 @@ msgstr "відкритих скарг"
 #: templates/includes/people_search.html:6
 #: templates/includes/people_search.html:9
 #: templates/includes/people_search.html:15
-#: templates/includes/people_search.html:16 templates/pages/_people.html:5
-#: templates/pages/_people.html:7
+#: templates/includes/people_search.html:16
 msgid "Find people"
 msgstr "Знайти людей"
 
@@ -3912,12 +3832,14 @@ msgstr "Стан скарг"
 msgid "All"
 msgstr "Усі"
 
-#: templates/moderation/mod/queue.html:25 templates/social/feed.html:70
-#: templates/social/feed.html:112
+#: templates/moderation/mod/queue.html:25 templates/pages/_people.html:13
+#: templates/pages/explore.html:41 templates/social/feed.html:70
+#: templates/social/feed.html:115
 msgid "Filters"
 msgstr "Фільтри"
 
-#: templates/moderation/mod/queue.html:42 templates/social/_filters.html:14
+#: templates/moderation/mod/queue.html:42 templates/pages/_people.html:46
+#: templates/social/_filters.html:14
 msgid "Apply filters"
 msgstr "Застосувати фільтри"
 
@@ -4049,7 +3971,7 @@ msgstr "Новин ще немає"
 msgid "Announcements from the team appear here."
 msgstr "Тут зʼявляються оголошення від команди."
 
-#: templates/pages/_example_uptime.html:8 templates/pages/_hero_card.html:25
+#: templates/pages/_example_uptime.html:8 templates/projects/_card.html:43
 msgid "30-day uptime"
 msgstr "Доступність за 30 днів"
 
@@ -4075,31 +3997,18 @@ msgstr ""
 msgid "Example data only. Not a real user or project."
 msgstr "Лише приклад даних. Це не справжній користувач і не справжній проєкт."
 
-#: templates/pages/_hero_card.html:12 templates/pages/_hero_card.html:37
+#: templates/pages/_hero_card.html:12 templates/pages/_hero_card.html:16
+#: templates/projects/_card.html:18
 msgid "Verified project"
 msgstr "Перевірений проєкт"
 
-#: templates/pages/_hero_card.html:13
-#, python-format
-msgid "%(n)s of 3 marks"
-msgstr "%(n)s з 3 позначок"
-
-#: templates/pages/_hero_card.html:21 templates/pages/_hero_card.html:46
-#: templates/projects/detail.html:103
+#: templates/pages/_hero_card.html:25
 msgid "Checked, not self-reported"
 msgstr "Перевірено, а не заявлено"
 
-#: templates/pages/_hero_card.html:28
-msgid "View project"
-msgstr "Переглянути проєкт"
-
-#: templates/pages/_hero_card.html:29 templates/pages/_recently_shipped.html:29
+#: templates/projects/_visit_live.html:4
 msgid "Visit live"
 msgstr "Відкрити сайт"
-
-#: templates/pages/_hero_card.html:33
-msgid "A real project with the most marks right now"
-msgstr "Справжній проєкт, що зараз має найбільше позначок"
 
 #: templates/pages/_hero_card.html:38 templates/pages/landing.html:135
 msgid "Example"
@@ -4109,23 +4018,18 @@ msgstr "Приклад"
 msgid "Calm project management for tiny teams."
 msgstr "Спокійне керування проєктами для маленьких команд."
 
-#: templates/pages/_hero_card.html:52 templates/pages/explore.html:56
-#: templates/social/_filters.html:11
+#: templates/pages/_hero_card.html:31 templates/pages/_project_filters.html:22
+#: templates/projects/_case.html:8 templates/social/_filters.html:11
 msgid "Built with"
 msgstr "Створено з"
 
-#: templates/pages/_hero_card.html:52
+#: templates/pages/_hero_card.html:31 templates/projects/_case.html:4
 msgid "self-declared"
 msgstr "зазначено автором"
 
 #: templates/pages/_hero_card.html:55
 msgid "Example project · real verification rules"
 msgstr "Приклад проєкту · справжні правила перевірки"
-
-#: templates/pages/_people.html:15
-#, python-format
-msgid "At least %(n)s characters. Only usernames are searched."
-msgstr "Щонайменше %(n)s символи. Шукаємо лише за іменем користувача."
 
 #: templates/pages/_people.html:21
 msgid "Too many searches"
@@ -4135,80 +4039,17 @@ msgstr "Забагато пошуків"
 msgid "Wait a few minutes, then search again."
 msgstr "Зачекайте кілька хвилин і шукайте знову."
 
-#: templates/pages/_people.html:25
-#, python-format
-msgid "Type at least %(n)s characters of a username."
-msgstr "Введіть щонайменше %(n)s символи імені користувача."
-
-#: templates/pages/_people.html:27
-msgid "A username has only letters, numbers, - and _. Check what you typed."
-msgstr ""
-"Ім’я користувача складається лише з латинських літер, цифр, - і _. "
-"Перевірте, що ви ввели."
-
-#: templates/pages/_people.html:30
-msgid "Find someone by their username"
-msgstr "Знайдіть людину за іменем користувача"
-
-#: templates/pages/_people.html:31
-msgid ""
-"Type a username or its first letters. Open the profile, or follow right from "
-"the list."
-msgstr ""
-"Введіть ім’я користувача або його перші літери. Відкрийте профіль або "
-"підпишіться просто зі списку."
-
-#: templates/pages/_people.html:34
-#, python-format
-msgid "People with “%(q)s” in their username"
-msgstr "Люди з «%(q)s» в імені користувача"
-
-#: templates/pages/_people.html:46
-#, python-format
-msgid "No one has “%(q)s” in their username"
-msgstr "Ні в кого немає «%(q)s» в імені користувача"
-
-#: templates/pages/_people.html:47
-msgid "Check the spelling, or type only the first letters."
-msgstr "Перевірте написання або введіть лише перші літери."
-
-#: templates/pages/_person_row.html:11
-#, python-format
-msgid "%(n)s hallmark"
-msgid_plural "%(n)s hallmarks"
-msgstr[0] "%(n)s позначка"
-msgstr[1] "%(n)s позначки"
-msgstr[2] "%(n)s позначок"
-msgstr[3] "%(n)s позначки"
-
 #: templates/pages/_person_row.html:15
 msgid "You"
 msgstr "Це ви"
 
-#: templates/pages/_person_row.html:19
-msgid "Sign in to follow"
-msgstr "Увійдіть, щоб підписатися"
-
-#: templates/pages/_recently_shipped.html:10
+#: templates/includes/shipped_week.html:8
 msgid "Recently shipped"
 msgstr "Нещодавно запущені"
 
-#: templates/pages/_recently_shipped.html:11
+#: templates/includes/shipped_week.html:10
 msgid "Discover projects"
 msgstr "Знайти проєкти"
-
-#: templates/pages/_recently_shipped.html:13
-msgid "Recently shipped projects"
-msgstr "Нещодавно запущені проєкти"
-
-#: templates/pages/_recently_shipped.html:28
-#, python-format
-msgid "by %(name)s"
-msgstr "від %(name)s"
-
-#: templates/pages/explore.html:4 templates/pages/explore.html:27
-msgid "People"
-msgstr "Люди"
 
 #: templates/pages/explore.html:6 templates/pages/explore.html:8
 #: templates/pages/explore.html:20
@@ -4219,46 +4060,42 @@ msgstr ""
 "Проєкти, які люди випустили за допомогою ШІ, з перевіреними позначками. "
 "Шукайте за назвою або фільтруйте за тегом, інструментом і позначкою."
 
-#: templates/pages/explore.html:8 templates/pages/explore.html:18
-msgid "Find people by their username, open their profile and follow them."
-msgstr ""
-"Знаходьте людей за іменем користувача, відкривайте їхні профілі й "
-"підписуйтеся."
-
 #: templates/pages/explore.html:24
 msgid "What to discover"
 msgstr "Що шукати"
 
-#: templates/pages/explore.html:36 templates/pages/explore.html:37
+#: templates/pages/_project_filters.html:2
+#: templates/pages/_project_filters.html:3
 msgid "Search and filter projects"
 msgstr "Пошук і фільтри проєктів"
 
-#: templates/pages/explore.html:42
+#: templates/pages/_project_filters.html:8
 msgid "Project name or tagline"
 msgstr "Назва або опис проєкту"
 
-#: templates/pages/explore.html:46 templates/social/_filters.html:9
+#: templates/pages/_project_filters.html:12 templates/social/_filters.html:9
 msgid "Tag"
 msgstr "Тег"
 
-#: templates/pages/explore.html:49
+#: templates/pages/_project_filters.html:15
 msgid "Any tag"
 msgstr "Будь-який тег"
 
-#: templates/pages/explore.html:59
+#: templates/pages/_project_filters.html:25
 msgid "Any tool"
 msgstr "Будь-який інструмент"
 
-#: templates/pages/explore.html:66 templates/social/_filters.html:7
+#: templates/pages/_project_filters.html:32 templates/social/_filters.html:7
 msgid "Hallmark"
 msgstr "Позначка"
 
-#: templates/pages/explore.html:75
+#: templates/pages/_people.html:37 templates/pages/_project_filters.html:41
 msgid "Sort by"
 msgstr "Сортувати"
 
-#: templates/pages/explore.html:85 templates/pages/explore.html:105
-#: templates/social/_filters.html:15 templates/social/feed.html:92
+#: templates/pages/_people.html:47 templates/pages/_people.html:74
+#: templates/pages/_project_filters.html:51 templates/pages/explore.html:69
+#: templates/social/_filters.html:15 templates/social/feed.html:95
 msgid "Clear filters"
 msgstr "Скинути фільтри"
 
@@ -4412,11 +4249,13 @@ msgstr "Зазначено автором, не перевіряється"
 msgid "Built with (AI tools)"
 msgstr "Створено з (AI-інструменти)"
 
-#: templates/pages/landing.html:84
+#: projects/forms.py:82 templates/pages/landing.html:84
+#: templates/projects/_case.html:11
 msgid "Build time"
 msgstr "Час розробки"
 
-#: templates/pages/landing.html:85
+#: templates/pages/landing.html:85 templates/projects/_case.html:4
+#: templates/projects/form.html:72
 msgid "How it was built"
 msgstr "Як це створювалось"
 
@@ -4684,9 +4523,11 @@ msgstr "Додайте новий запис типу TXT:"
 msgid "Name (Host)"
 msgstr "Ім'я (Host)"
 
+#: templates/accounts/profile.html:53 templates/accounts/settings.html:41
 #: templates/projects/_domain.html:26 templates/projects/_domain.html:28
-#: templates/projects/_domain.html:51 templates/projects/_embed_badge.html:15
-#: templates/projects/_embed_badge.html:20 templates/projects/form.html:91
+#: templates/projects/_domain.html:51 templates/projects/_embed_badge.html:17
+#: templates/projects/_embed_badge.html:22 templates/projects/detail.html:65
+#: templates/projects/form.html:138
 msgid "Copied"
 msgstr "Скопійовано"
 
@@ -4868,14 +4709,9 @@ msgid ""
 "footer."
 msgstr "для сайту: вставте там, де має бути бейдж, наприклад у футері."
 
-#: templates/projects/_hallmark_info.html:5 templates/projects/detail.html:138
+#: templates/projects/_hallmark_info.html:5 templates/projects/_proof.html:36
 msgid "What this means"
 msgstr "Що це означає"
-
-#: templates/projects/_hallmark_info.html:9
-#, python-format
-msgid "Earned %(date)s"
-msgstr "Отримано %(date)s"
 
 #: templates/projects/_hallmark_info.html:11
 msgid "How it is checked and how it can be lost"
@@ -4991,11 +4827,6 @@ msgid ""
 msgstr ""
 "«%(name)s» і його скріншоти буде видалено назавжди. Це не можна скасувати."
 
-#: templates/projects/detail.html:12
-#, python-format
-msgid "Screenshot of %(name)s"
-msgstr "Скріншот %(name)s"
-
 #: templates/projects/detail.html:25
 msgid "Owner controls"
 msgstr "Керування проєктом"
@@ -5020,20 +4851,16 @@ msgstr "Опублікувати проєкт"
 msgid "Unpublish project"
 msgstr "Зняти з публікації"
 
-#: templates/projects/detail.html:63
-msgid "Open live site"
-msgstr "Відкрити сайт"
-
-#: templates/projects/detail.html:64
+#: templates/projects/detail.html:69
 msgid "Unverified link"
 msgstr "Неперевірене посилання"
 
-#: templates/projects/detail.html:79
+#: templates/projects/_gallery.html:6
 #, python-format
 msgid "Screenshot 1 of %(name)s"
 msgstr "Скріншот 1 з %(name)s"
 
-#: templates/projects/detail.html:83
+#: templates/projects/_gallery.html:14
 #, python-format
 msgid "Screenshot %(n)s of %(name)s"
 msgstr "Скріншот %(n)s з %(name)s"
@@ -5042,7 +4869,7 @@ msgstr "Скріншот %(n)s з %(name)s"
 msgid "About this project"
 msgstr "Про цей проєкт"
 
-#: templates/projects/detail.html:115
+#: templates/projects/_proof.html:21
 #, python-format
 msgid "of %(n)s check in the last 30 days"
 msgid_plural "of %(n)s checks in the last 30 days"
@@ -5051,22 +4878,16 @@ msgstr[1] "з %(n)s перевірок за останні 30 днів"
 msgstr[2] "з %(n)s перевірок за останні 30 днів"
 msgstr[3] "з %(n)s перевірок за останні 30 днів"
 
-#: templates/projects/detail.html:118
-msgid "No checks in the last 30 days yet. The site is checked every few hours."
-msgstr ""
-"За останні 30 днів перевірок ще не було. Сайт перевіряється кожні кілька "
-"годин."
-
-#: templates/projects/detail.html:121
+#: templates/projects/_proof.html:25
 #, python-format
 msgid "Last checked %(time)s ago"
 msgstr "Остання перевірка: %(time)s тому"
 
-#: templates/projects/detail.html:132
+#: templates/projects/_proof.html:33
 msgid "What was checked"
 msgstr "Що перевірено"
 
-#: templates/projects/detail.html:138
+#: templates/projects/_proof.html:35
 msgid ""
 "We check ownership, control of the domain and uptime. We cannot check who "
 "wrote the code."
@@ -5123,7 +4944,7 @@ msgstr[1] "Власник репозиторію: %(name)s, комітів ва�
 msgstr[2] "Власник репозиторію: %(name)s, комітів ваших: %(counter)s."
 msgstr[3] "Власник репозиторію: %(name)s, комітів ваших: %(counter)s."
 
-#: templates/projects/form.html:79
+#: projects/proof.py:193 templates/projects/form.html:126
 #, python-format
 msgid "Checked %(date)s."
 msgstr "Перевірено: %(date)s."
@@ -5191,29 +5012,11 @@ msgstr ""
 msgid "Add a GitHub repository above and save to check it."
 msgstr "Вкажіть репозиторій GitHub вище й збережіть, щоб його перевірити."
 
-#: templates/projects/form.html:107
-msgid "Visibility"
-msgstr "Видимість"
-
-#: templates/projects/form.html:109
-msgid "This project is a draft. Publishing makes the page public."
-msgstr "Цей проєкт — чернетка. Після публікації сторінка стане публічною."
-
-#: templates/projects/form.html:113
-msgid "This project is public."
-msgstr "Цей проєкт публічний."
-
-#: templates/projects/form.html:118
-msgid ""
-"Moderators hid this project. Contact support if you think this is a mistake."
-msgstr ""
-"Модератори приховали цей проєкт. Якщо це помилка, напишіть у підтримку."
-
 #: templates/projects/form.html:124
 msgid "This removes the project and its screenshots for good."
 msgstr "Проєкт і його скріншоти буде видалено назавжди."
 
-#: templates/social/_card.html:24
+#: templates/projects/_card.html:49
 msgid "Latest update"
 msgstr "Останнє оновлення"
 
@@ -5242,7 +5045,7 @@ msgstr "Підписатися"
 msgid "posted an update on"
 msgstr "опублікував(-ла) оновлення в"
 
-#: templates/social/_like.html:3
+#: templates/projects/_card.html:57 templates/social/_like.html:3
 #, python-format
 msgid "%(n)s like"
 msgid_plural "%(n)s likes"
@@ -5267,11 +5070,12 @@ msgstr "Проєкти, які люди запустили, з перевіре�
 msgid "Page menu"
 msgstr "Меню сторінки"
 
-#: templates/social/feed.html:17 templates/social/feed.html:34
+#: templates/pages/_people.html:39 templates/social/feed.html:17
+#: templates/social/feed.html:34
 msgid "Recommended"
 msgstr "Рекомендоване"
 
-#: templates/social/feed.html:32
+#: templates/projects/form.html:22 templates/social/feed.html:32
 msgid "Sections"
 msgstr "Розділи"
 
@@ -5283,7 +5087,8 @@ msgstr "Наступні кроки"
 msgid "Link the repository and the domain. The checks start right away."
 msgstr "Прив'яжіть репозиторій і домен — перевірки почнуться одразу."
 
-#: templates/social/feed.html:57
+#: templates/accounts/_completion.html:4 templates/accounts/_completion.html:5
+#: templates/pages/_people.html:80 templates/social/feed.html:57
 msgid "Complete your profile"
 msgstr "Заповніть профіль"
 
@@ -5755,33 +5560,488 @@ msgstr "Цей репозиторій приватний. Перевіряти �
 msgid "This repository is already linked to another project."
 msgstr "Цей репозиторій уже прив'язано до іншого проєкту."
 
+#: accounts/admin.py:278 templates/accounts/profile.html:64
+msgid "Verified projects"
+msgstr "Перевірені проєкти"
+
+#: accounts/admin.py:283 templates/accounts/_ship_week.html:5
+#: templates/accounts/profile.html:65
+msgid "Weeks shipping"
+msgstr "Тижні релізів поспіль"
+
+#: accounts/admin.py:288
+msgid "Hallmark history"
+msgstr "Історія штампів"
+
+#: accounts/admin.py:295
+msgid "Lost"
+msgstr "Втрачено"
+
+#: accounts/admin.py:304
+msgid "Clear contact addresses"
+msgstr "Очистити контактні адреси"
+
+#: accounts/admin.py:313 accounts/views.py:100
+msgid "Saved"
+msgstr "Збережено"
+
+#: accounts/contact.py:35
+msgid "Enter a valid mailto:, http:// or https:// address."
+msgstr "Вкажіть коректну адресу з mailto:, http:// або https://."
+
+#: accounts/forms.py:29
+msgid "Skills & links"
+msgstr "Навички й посилання"
+
+#: accounts/forms.py:31 templates/accounts/settings.html:39
+msgid "Share & badge"
+msgstr "Поширення й бейдж"
+
+#: accounts/forms.py:138 accounts/profile.py:137
+#: templates/accounts/profile.html:160 templates/accounts/settings.html:93
+msgid "Skills and tools"
+msgstr "Навички й інструменти"
+
+#: accounts/forms.py:139
+msgid ""
+"Languages, frameworks and AI tools you use, e.g. python, django, cursor, "
+"claude code"
+msgstr ""
+"Мови, фреймворки й інструменти ШІ, якими ви користуєтесь, наприклад python, "
+"django, cursor, claude code"
+
+#: accounts/forms.py:142 accounts/profile.py:138
+msgid "Contact address"
+msgstr "Контактна адреса"
+
+#: accounts/forms.py:143
+msgid ""
+"Public on your profile. Use mailto: for email or http:// or https:// for a "
+"link."
+msgstr ""
+"Публічна адреса у вашому профілі. Використайте mailto: для пошти або http:// "
+"чи https:// для посилання."
+
+#: accounts/forms.py:163 accounts/profile.py:136
+#: templates/pages/_people.html:23
+msgid "Specialization"
+msgstr "Спеціалізація"
+
+#: accounts/forms.py:185
+msgid "Not specified"
+msgstr "Не вказано"
+
+#: accounts/models.py:33
+msgid "Available for freelance"
+msgstr "Доступний для фрилансу"
+
+#: accounts/models.py:34
+msgid "Building own products"
+msgstr "Розробляю власні продукти"
+
+#: accounts/models.py:35
+msgid "Not available"
+msgstr "Не беру нову роботу"
+
+#: accounts/models.py:39
+msgid "Full-stack"
+msgstr "Фулстек"
+
+#: accounts/models.py:40
+msgid "Frontend"
+msgstr "Фронтенд"
+
+#: accounts/models.py:41
+msgid "Backend & APIs"
+msgstr "Бекенд і API"
+
+#: accounts/models.py:42
+msgid "Mobile apps"
+msgstr "Мобільні застосунки"
+
+#: accounts/models.py:43
+msgid "AI agents & automation"
+msgstr "Агенти ШІ й автоматизація"
+
+#: accounts/models.py:44
+msgid "No-code & low-code"
+msgstr "Ноукод і лоукод"
+
+#: accounts/models.py:45
+msgid "Product & design"
+msgstr "Продукт і дизайн"
+
+#: accounts/profile.py:133
+msgid "Profile picture"
+msgstr "Фото профілю"
+
+#: accounts/profile.py:139
+msgid "Publish your first project"
+msgstr "Опублікуйте перший проєкт"
+
+#: accounts/profile.py:140
+msgid "Verify your first domain"
+msgstr "Підтвердьте перший домен"
+
+#: templates/accounts/_completion.html:8
+msgid "Completed"
+msgstr "Виконано"
+
+#: templates/accounts/_completion.html:11
+msgid "Dismiss"
+msgstr "Приховати"
+
+#: templates/accounts/_proof_wall.html:3
+msgid "Proof wall"
+msgstr "Стіна доказів"
+
+#: templates/accounts/_proof_wall.html:13
+msgid ""
+"No hallmarks earned yet. Verify a repository or a live domain to earn the "
+"first stamp."
+msgstr ""
+"Штампів ще немає. Підтвердьте репозиторій або домен робочого сайту, щоб "
+"отримати перший штамп."
+
+#: templates/accounts/_ship_week.html:4
+msgid "Ship Week"
+msgstr "Тижні релізів"
+
+#: templates/accounts/_ship_week.html:10
+#, python-format
+msgid "Week %(week)s · shipped"
+msgstr "Тиждень %(week)s · був реліз"
+
+#: templates/accounts/_ship_week.html:12
+#, python-format
+msgid "Week %(week)s · no release"
+msgstr "Тиждень %(week)s · без релізу"
+
+#: templates/accounts/_ship_week.html:18
+msgid "No shipped weeks yet"
+msgstr "Тижнів із релізами ще немає"
+
+#: templates/accounts/_ship_week.html:18
+msgid "Publish a project or post an update in its build log to mark a week."
+msgstr ""
+"Опублікуйте проєкт або додайте оновлення в його журнал, щоб позначити "
+"тиждень."
+
+#: templates/accounts/profile.html:49
+msgid "Share"
+msgstr "Поділитися"
+
+#: templates/accounts/profile.html:52 templates/pages/_person_row.html:37
+msgid "Contact"
+msgstr "Зв’язатися"
+
+#: templates/accounts/profile.html:53 templates/accounts/settings.html:41
+msgid "Copy profile link"
+msgstr "Скопіювати посилання на профіль"
+
+#: templates/accounts/settings.html:45
+msgid "Classic profile badge"
+msgstr "Класичний бейдж профілю"
+
+#: templates/accounts/settings.html:95
+msgid "Up to 10, separated by commas."
+msgstr "До 10, через кому."
+
+#: templates/pages/_people.html:2
+msgid "Search builders"
+msgstr "Шукати білдерів"
+
+#: templates/pages/_people.html:6
+msgid "Name or username"
+msgstr "Ім’я або логін"
+
+#: templates/pages/_people.html:30
+msgid "Skill or tool"
+msgstr "Навичка або інструмент"
+
+#: templates/pages/_people.html:44
+msgid "Available for hire"
+msgstr "Доступні для найму"
+
+#: templates/pages/_people.html:45
+msgid "Has a verified project"
+msgstr "Є перевірений проєкт"
+
+#: templates/pages/_people.html:59
+msgid "Enter at least two characters to search."
+msgstr "Введіть принаймні два символи для пошуку."
+
+#: templates/pages/_people.html:72
+msgid "No builders match your search"
+msgstr "За вашим запитом білдерів не знайдено"
+
+#: templates/pages/_people.html:73
+msgid "Try a different name or remove a filter."
+msgstr "Спробуйте інше ім’я або зніміть фільтр."
+
+#: templates/pages/_people.html:78
+msgid "No builders listed yet"
+msgstr "У каталозі ще немає білдерів"
+
+#: templates/accounts/settings.html:83 templates/pages/_people.html:79
+msgid "Add a status or specialization to show up in Builders."
+msgstr "Додайте статус або спеціалізацію, щоб з’явитися в каталозі білдерів."
+
+#: templates/pages/_person_row.html:28
+#, python-format
+msgid "%(n)s week shipping"
+msgid_plural "%(n)s weeks shipping"
+msgstr[0] "%(n)s тиждень із релізами"
+msgstr[1] "%(n)s тижні з релізами"
+msgstr[2] "%(n)s тижнів із релізами"
+msgstr[3] "%(n)s тижнів із релізами"
+
+#: templates/pages/explore.html:4 templates/pages/explore.html:29
+msgid "Builders"
+msgstr "Білдери"
+
+#: templates/pages/explore.html:8 templates/pages/explore.html:19
+msgid "Find builders by their skills, availability and verified work."
+msgstr "Знаходьте білдерів за навичками, доступністю й перевіреними проєктами."
+
+#: templates/projects/_embed_badge.html:6
+msgid "Shows verified projects and the current shipping streak."
+msgstr "Показує кількість перевірених проєктів і поточну серію релізів."
+
+#: projects/badges.py:236
+#, python-format
+msgid "%(verified)s verified · %(weeks)s week shipping"
+msgid_plural "%(verified)s verified · %(weeks)s weeks shipping"
+msgstr[0] "Перевірено %(verified)s · %(weeks)s тиждень із релізами"
+msgstr[1] "Перевірено %(verified)s · %(weeks)s тижні з релізами"
+msgstr[2] "Перевірено %(verified)s · %(weeks)s тижнів із релізами"
+msgstr[3] "Перевірено %(verified)s · %(weeks)s тижнів із релізами"
+
+#: pages/explore.py:29
+msgid "Most verified"
+msgstr "Найбільше доказів"
+
+#: projects/admin.py:21 projects/admin.py:67 templates/projects/_card.html:16
+msgid "Featured"
+msgstr "Рекомендовано"
+
+#: projects/admin.py:26
+msgid "Yes"
+msgstr "Так"
+
+#: projects/admin.py:26
+msgid "No"
+msgstr "Ні"
+
+#: projects/admin.py:94
+msgid "Feature"
+msgstr "Рекомендувати"
+
+#: projects/admin.py:99
+msgid "Stop featuring"
+msgstr "Прибрати з добірки"
+
+#: projects/forms.py:81 projects/models.py:131
+msgid "Problem"
+msgstr "Проблема"
+
+#: projects/forms.py:81 projects/models.py:131
+msgid "How AI was used"
+msgstr "Як використовувався ШІ"
+
+#: projects/forms.py:81 projects/models.py:131
+msgid "Hardest part"
+msgstr "Найскладніше"
+
+#: projects/forms.py:114
+msgid "Enter how long the project took."
+msgstr "Вкажіть, скільки часу зайняв проєкт."
+
+#: projects/forms.py:116
+msgid "Choose hours or days."
+msgstr "Виберіть години або дні."
+
+#: projects/forms.py:118
+msgid "Enter at most 8,760 hours or 365 days."
+msgstr "Введіть щонайбільше 8 760 годин або 365 днів."
+
+#: projects/models.py:62
+msgid "Hours"
+msgstr "Години"
+
+#: projects/models.py:63
+msgid "Days"
+msgstr "Дні"
+
+#: projects/proof.py:29
+msgid ""
+"The linked public GitHub repository is owned by the project owner's personal "
+"GitHub account, or holds this project's verification file, which needs write "
+"access to the repository. Forks never count."
+msgstr ""
+"Прив’язаний публічний репозиторій належить особистому акаунту власника "
+"проєкту на GitHub або містить файл підтвердження. Щоб додати файл, потрібен "
+"доступ на запис. Форки не зараховуються."
+
+#: projects/proof.py:33
+msgid ""
+"The project owner proved control of the project's domain with a DNS record "
+"or a meta tag. It is checked again every 30 days and must be confirmed "
+"within 35."
+msgstr ""
+"Власник проєкту підтвердив контроль над доменом записом DNS або тегом meta. "
+"Перевірку повторюємо кожні 30 днів, а підтвердження чинне 35 днів."
+
+#: projects/proof.py:100
+#, python-format
+msgid "%(repo)s is owned by the project owner's GitHub account."
+msgstr "Репозиторій %(repo)s належить акаунту власника проєкту на GitHub."
+
+#: projects/proof.py:190
+#, python-format
+msgid "%(percent)s%% of commits from this account"
+msgstr "%(percent)s%% комітів із цього акаунта"
+
+#: projects/proof.py:215
+#, python-format
+msgid ""
+"%(repo)s is owned by the project owner's GitHub account, matched by account "
+"id. Checked %(date)s."
+msgstr ""
+"Репозиторій %(repo)s належить акаунту власника проєкту на GitHub. Звірено за "
+"ідентифікатором акаунта %(date)s."
+
+#: projects/proof.py:227
+#, python-format
+msgid "Commits from this account: %(count)s, from %(first)s to %(last)s."
+msgstr "Коміти з цього акаунта: %(count)s, з %(first)s до %(last)s."
+
+#: projects/proof.py:231
+#, python-format
+msgid "Weeks with code changes from this account: %(weeks)s."
+msgstr "Тижнів зі змінами коду з цього акаунта: %(weeks)s."
+
+#: projects/proof.py:237
+#, python-format
+msgid "%(repo)s is not verified. The project owner supplied the link."
+msgstr "Репозиторій %(repo)s не перевірено. Посилання додав власник проєкту."
+
+#: templates/includes/shipped_week.html:7
+#, python-format
+msgid "Shipped this week · Week %(week)s"
+msgstr "Випущено цього тижня · Тиждень %(week)s"
+
+#: templates/pages/explore.html:48
+msgid "Featured by the team"
+msgstr "Добірка команди"
+
+#: templates/projects/_card.html:17
+msgid "Updated"
+msgstr "Оновлено"
+
+#: templates/projects/_case.html:12
+#, python-format
+msgid "%(n)s day"
+msgid_plural "%(n)s days"
+msgstr[0] "%(n)s день"
+msgstr[1] "%(n)s дні"
+msgstr[2] "%(n)s днів"
+
+#: templates/projects/_case.html:12
+#, python-format
+msgid "%(n)s hour"
+msgid_plural "%(n)s hours"
+msgstr[0] "%(n)s година"
+msgstr[1] "%(n)s години"
+msgstr[2] "%(n)s годин"
+
+#: templates/projects/_case.html:22
+msgid "Tell people how you built it"
+msgstr "Розкажіть, як ви створили проєкт"
+
+#: templates/projects/_owner_checks.html:5
+msgid "Verification status"
+msgstr "Стан перевірок"
+
+#: templates/projects/_owner_checks.html:9
+msgid "Verify your domain"
+msgstr "Підтвердьте свій домен"
+
+#: templates/projects/_owner_checks.html:10
+msgid "Add the live URL to get started."
+msgstr "Для початку додайте адресу сайту."
+
+#: templates/projects/_owner_checks.html:14
+#: templates/projects/_owner_checks.html:15
+msgid "Link your repository"
+msgstr "Прив’яжіть репозиторій"
+
+#: templates/projects/_proof.html:16
+#, python-format
+msgid "Collecting data · %(total)s of %(minimum)s checks so far"
+msgstr "Збираємо дані · %(total)s із %(minimum)s перевірок"
+
+#: templates/projects/_proof.html:28
+msgid "Uptime checks start after domain verification."
+msgstr "Перевірки доступності почнуться після підтвердження домену."
+
+#: templates/projects/detail.html:65
+msgid "Copy link"
+msgstr "Копіювати посилання"
+
+#: templates/projects/detail.html:80
+msgid "Project badge for README"
+msgstr "Бейдж проєкту для README"
+
+#: templates/projects/detail.html:101
+#, python-format
+msgid "More from %(name)s"
+msgstr "Інші проєкти · %(name)s"
+
+#: templates/projects/form.html:23 templates/projects/form.html:39
+msgid "Basics"
+msgstr "Основне"
+
+#: templates/projects/form.html:24 templates/projects/form.html:49
+msgid "Media"
+msgstr "Медіа"
+
+#: templates/projects/form.html:25 templates/projects/form.html:55
+msgid "Story"
+msgstr "Історія"
+
+#: templates/projects/form.html:26 templates/projects/form.html:82
+msgid "Built with & time"
+msgstr "Інструменти й час"
+
+#: templates/projects/form.html:27 templates/projects/form.html:102
+msgid "Publish"
+msgstr "Публікація"
+
+#: templates/projects/form.html:73
+msgid "Optional. Bold, italic, links and inline code work."
+msgstr ""
+"Необов’язково. Можна використовувати жирний, курсив, посилання й код у рядку."
+
+#: templates/projects/form.html:104
+msgid ""
+"Save a draft to keep working privately, or publish when the project is ready "
+"to share."
+msgstr ""
+"Збережіть чернетку, щоб продовжити роботу приватно, або опублікуйте проєкт, "
+"коли будете готові ним поділитися."
+
 #~ msgid "Submit your project"
 #~ msgstr "Додати свій проєкт"
 
 #~ msgid "For builders who ship with AI"
 #~ msgstr "Для тих, хто запускає продукти з ШІ"
 
-#, python-format
-#~ msgid ""
-#~ "Show what you shipped with AI. %(name)s verifies your domain and "
-#~ "repository and shows your site's uptime history."
-#~ msgstr ""
-#~ "Покажіть, що ви запустили з ШІ. %(name)s підтверджує ваш домен і "
-#~ "перевіряє репозиторій, а також показує історію доступності сайту."
-
 #~ msgid "Built with AI. Backed by evidence."
 #~ msgstr "Зроблено з ШІ. Підкріплено доказами."
 
 #~ msgid "GitHub shows the code. LinkedIn tells the story."
 #~ msgstr "GitHub показує код. LinkedIn розповідає історію."
-
-#, python-format
-#~ msgid "%(name)s checks what actually shipped."
-#~ msgstr "%(name)s перевіряє, що справді запущено."
-
-#, python-format
-#~ msgid "%(name)s / Project record"
-#~ msgstr "%(name)s / Картка проєкту"
 
 #~ msgid "your team, in sync"
 #~ msgstr "команда в одному ритмі"
@@ -5860,10 +6120,6 @@ msgstr "Цей репозиторій уже прив'язано до іншог
 
 #~ msgid "Shipping is just day one."
 #~ msgstr "Запуск — лише перший день."
-
-#, python-format
-#~ msgid "30-day uptime ≥ 95%%"
-#~ msgstr "Доступність за 30 днів ≥ 95%%"
 
 #~ msgid ""
 #~ "Marks are never permanent. If checks start failing, the marks come off."
@@ -5948,14 +6204,6 @@ msgstr "Цей репозиторій уже прив'язано до іншог
 #~ msgid "Show your work."
 #~ msgstr "Покажіть роботу."
 
-#, python-format
-#~ msgid ""
-#~ "Keep a short public build log. Then put a live %(name)s badge right in "
-#~ "your GitHub README."
-#~ msgstr ""
-#~ "Ведіть короткий публічний журнал розробки. А в README на GitHub додайте "
-#~ "живий бейдж %(name)s."
-
 #~ msgid "Small updates. A visible track record."
 #~ msgstr "Невеликі оновлення. Видима історія."
 
@@ -5992,214 +6240,8 @@ msgstr "Цей репозиторій уже прив'язано до іншог
 #~ msgid "For You Page"
 #~ msgstr "Сторінка «Для вас»"
 
-#, python-format
-#~ msgid "%(count)s person joined"
-#~ msgid_plural "%(count)s people joined"
-#~ msgstr[0] "%(count)s людина приєдналася"
-#~ msgstr[1] "%(count)s людини приєдналися"
-#~ msgstr[2] "%(count)s людей приєдналися"
-#~ msgstr[3] "%(count)s людини приєдналися"
-
 #~ msgid "Official account"
 #~ msgstr "Офіційний акаунт"
 
-#, python-format
-#~ msgid "Official since %(date)s"
-#~ msgstr "Офіційний з %(date)s"
-
-#, python-format
-#~ msgid "Moderator since %(date)s"
-#~ msgstr "Модератор з %(date)s"
-
-#, python-format
-#~ msgid "This account is operated by the %(site)s team."
-#~ msgstr "Цей акаунт веде команда %(site)s."
-
-#, python-format
-#~ msgid "This person helps moderate %(site)s. Moderators can review reports."
-#~ msgstr ""
-#~ "Ця людина допомагає модерувати %(site)s. Модератори можуть розглядати "
-#~ "скарги."
-
 #~ msgid "Registered accounts"
 #~ msgstr "Зареєстровані акаунти"
-
-msgid "Verified projects"
-msgstr "Перевірені проєкти"
-
-msgid "Weeks shipping"
-msgstr "Тижні релізів поспіль"
-
-msgid "Hallmark history"
-msgstr "Історія штампів"
-
-msgid "Lost"
-msgstr "Втрачено"
-
-msgid "Clear contact addresses"
-msgstr "Очистити контактні адреси"
-
-msgid "Saved"
-msgstr "Збережено"
-
-msgid "Enter a valid mailto:, http:// or https:// address."
-msgstr "Вкажіть коректну адресу з mailto:, http:// або https://."
-
-msgid "Skills & links"
-msgstr "Навички й посилання"
-
-msgid "Share & badge"
-msgstr "Поширення й бейдж"
-
-msgid "Skills and tools"
-msgstr "Навички й інструменти"
-
-msgid "Languages, frameworks and AI tools you use, e.g. python, django, cursor, claude code"
-msgstr "Мови, фреймворки й інструменти ШІ, якими ви користуєтесь, наприклад python, django, cursor, claude code"
-
-msgid "Contact address"
-msgstr "Контактна адреса"
-
-msgid "Public on your profile. Use mailto: for email or http:// or https:// for a link."
-msgstr "Публічна адреса у вашому профілі. Використайте mailto: для пошти або http:// чи https:// для посилання."
-
-msgid "Specialization"
-msgstr "Спеціалізація"
-
-msgid "Not specified"
-msgstr "Не вказано"
-
-msgid "Available for freelance"
-msgstr "Доступний для фрилансу"
-
-msgid "Building own products"
-msgstr "Розробляю власні продукти"
-
-msgid "Not available"
-msgstr "Не беру нову роботу"
-
-msgid "Full-stack"
-msgstr "Фулстек"
-
-msgid "Frontend"
-msgstr "Фронтенд"
-
-msgid "Backend & APIs"
-msgstr "Бекенд і API"
-
-msgid "Mobile apps"
-msgstr "Мобільні застосунки"
-
-msgid "AI agents & automation"
-msgstr "Агенти ШІ й автоматизація"
-
-msgid "No-code & low-code"
-msgstr "Ноукод і лоукод"
-
-msgid "Product & design"
-msgstr "Продукт і дизайн"
-
-msgid "Profile picture"
-msgstr "Фото профілю"
-
-msgid "Publish your first project"
-msgstr "Опублікуйте перший проєкт"
-
-msgid "Verify your first domain"
-msgstr "Підтвердьте перший домен"
-
-msgid "Completed"
-msgstr "Виконано"
-
-msgid "Dismiss"
-msgstr "Приховати"
-
-msgid "Proof wall"
-msgstr "Стіна доказів"
-
-msgid "No hallmarks earned yet. Verify a repository or a live domain to earn the first stamp."
-msgstr "Штампів ще немає. Підтвердьте репозиторій або домен робочого сайту, щоб отримати перший штамп."
-
-msgid "Ship Week"
-msgstr "Тижні релізів"
-
-msgid "Week %(week)s · shipped"
-msgstr "Тиждень %(week)s · був реліз"
-
-msgid "Week %(week)s · no release"
-msgstr "Тиждень %(week)s · без релізу"
-
-msgid "No shipped weeks yet"
-msgstr "Тижнів із релізами ще немає"
-
-msgid "Publish a project or post an update in its build log to mark a week."
-msgstr "Опублікуйте проєкт або додайте оновлення в його журнал, щоб позначити тиждень."
-
-msgid "Share"
-msgstr "Поділитися"
-
-msgid "Contact"
-msgstr "Зв’язатися"
-
-msgid "Copy profile link"
-msgstr "Скопіювати посилання на профіль"
-
-msgid "Classic profile badge"
-msgstr "Класичний бейдж профілю"
-
-msgid "Up to 10, separated by commas."
-msgstr "До 10, через кому."
-
-msgid "Search builders"
-msgstr "Шукати білдерів"
-
-msgid "Name or username"
-msgstr "Ім’я або логін"
-
-msgid "Skill or tool"
-msgstr "Навичка або інструмент"
-
-msgid "Available for hire"
-msgstr "Доступні для найму"
-
-msgid "Has a verified project"
-msgstr "Є перевірений проєкт"
-
-msgid "Enter at least two characters to search."
-msgstr "Введіть принаймні два символи для пошуку."
-
-msgid "No builders match your search"
-msgstr "За вашим запитом білдерів не знайдено"
-
-msgid "Try a different name or remove a filter."
-msgstr "Спробуйте інше ім’я або зніміть фільтр."
-
-msgid "No builders listed yet"
-msgstr "У каталозі ще немає білдерів"
-
-msgid "Add a status or specialization to show up in Builders."
-msgstr "Додайте статус або спеціалізацію, щоб з’явитися в каталозі білдерів."
-
-msgid "%(n)s week shipping"
-msgid_plural "%(n)s weeks shipping"
-msgstr[0] "%(n)s тиждень із релізами"
-msgstr[1] "%(n)s тижні з релізами"
-msgstr[2] "%(n)s тижнів із релізами"
-msgstr[3] "%(n)s тижнів із релізами"
-
-msgid "Builders"
-msgstr "Білдери"
-
-msgid "Find builders by their skills, availability and verified work."
-msgstr "Знаходьте білдерів за навичками, доступністю й перевіреними проєктами."
-
-msgid "Shows verified projects and the current shipping streak."
-msgstr "Показує кількість перевірених проєктів і поточну серію релізів."
-
-#, python-format
-msgid "%(verified)s verified · %(weeks)s week shipping"
-msgid_plural "%(verified)s verified · %(weeks)s weeks shipping"
-msgstr[0] "Перевірено %(verified)s · %(weeks)s тиждень із релізами"
-msgstr[1] "Перевірено %(verified)s · %(weeks)s тижні з релізами"
-msgstr[2] "Перевірено %(verified)s · %(weeks)s тижнів із релізами"
-msgstr[3] "Перевірено %(verified)s · %(weeks)s тижнів із релізами"

@@ -28,6 +28,8 @@ Pedimos ao GitHub só duas permissões: `read:user` e `user:email`. Pela sua con
 
 **Seus projetos.** Tudo o que você preenche: nome, slogan, descrição, links, tags, as ferramentas de IA que você diz ter usado (exibidas como declaradas pelo autor), capturas de tela e entradas do diário de desenvolvimento. Projetos publicados são públicos; rascunhos só são visíveis para você e para a nossa equipe. As capturas de tela são recodificadas no envio, o que remove metadados ocultos, como dados da câmera ou localização por GPS.
 
+Você pode publicar como criou seu projeto: o problema que ele resolve, como usou IA, o que foi mais difícil e o tempo de desenvolvimento. Indicamos que essas informações foram declaradas por você. Armazenamos o total de commits na branch padrão e a data da verificação para mostrar a proporção associada à sua conta do GitHub. Quando a equipe destaca um projeto, registramos a seleção e a data. Armazenamos em cache imagens para compartilhamento criadas a partir de dados públicos do projeto e do perfil. Removemos esses arquivos ao excluir o projeto ou a conta.
+
 **Verificações de comprovação.** Para conceder selos, verificamos os fatos nós mesmos (nosso interesse legítimo em mostrar comprovações confiáveis):
 
 - *Repo owner:* consultamos a API pública do GitHub sobre o repositório que você vincula e o verificamos de novo toda semana. A lista de outros colaboradores do GitHub é lida durante a verificação e não é guardada. Guardamos:

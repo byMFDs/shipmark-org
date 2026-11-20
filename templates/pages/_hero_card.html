@@ -7,30 +7,9 @@ No image: the card is text and stamps, so it never delays the first paint or shi
 {% endcomment %}
 <figure class="hero__figure" aria-labelledby="hero-card-caption">
   {% if hero %}
-    <article class="record proof-card">
-      <div class="record__head">
-        <span class="label">{% translate "Verified project" %}</span>
-        <span class="label proof-card__count">{% blocktranslate with n=hero.hallmarks.earned_count %}{{ n }} of 3 marks{% endblocktranslate %}</span>
-      </div>
-      <div class="record__body proof-card__body">
-        <p class="proof-card__by">{% user_avatar hero.owner 24 %}<a href="{% url 'accounts:profile' hero.owner.username %}">{{ hero.owner.display_name|default:hero.owner.username }}</a>{% user_marks hero.owner "s" %}</p>
-        <p class="proof-card__name"><a href="{{ hero.get_absolute_url }}">{{ hero.name }}</a></p>
-        <p class="proof-card__tagline">{{ hero.tagline }}</p>
-        <div class="stamp-row proof-card__stamps">{% for h in hero.hallmarks %}{% hallmark_stamp h.kind "compact" h.earned %}{% endfor %}</div>
-        <hr class="record__rule">
-        <p class="label proof-card__checked">{% translate "Checked, not self-reported" %}</p>
-        <dl class="checks">
-          {% if hero_facts.repo %}<div class="checks__row"><dt>{% translate "Repository" %}</dt><dd>{{ hero_facts.repo }}{% icon "check" "checks__ok" %}</dd></div>{% endif %}
-          {% if hero_facts.domain %}<div class="checks__row"><dt>{% translate "Domain" %}</dt><dd><span class="pulse-dot" aria-hidden="true"></span>{{ hero_facts.domain }}{% icon "check" "checks__ok" %}</dd></div>{% endif %}
-          {% if hero_facts.uptime is not None %}<div class="checks__row"><dt>{% translate "30-day uptime" %}</dt><dd class="numeric">{{ hero_facts.uptime|floatformat:"-1" }}%</dd></div>{% endif %}
-        </dl>
-        <p class="proof-card__links">
-          <a class="link-arrow" href="{{ hero.get_absolute_url }}"><span>{% translate "View project" %}</span>{% icon "arrow-up-right" "arrow" %}</a>
-          {% if hero.safe_live_url %}<a class="link-arrow" href="{{ hero.safe_live_url }}" rel="nofollow ugc noopener"><span>{% translate "Visit live" %}</span>{% icon "arrow-up-right" "arrow" %}</a>{% endif %}
-        </p>
-      </div>
-    </article>
-    <figcaption class="visually-hidden" id="hero-card-caption">{% translate "A real project with the most marks right now" %}</figcaption>
+    {# Справжній проєкт використовує великий варіант спільної картки. #}
+    {% include "projects/_card.html" with project=hero variant="hero" %}
+    <figcaption class="visually-hidden" id="hero-card-caption">{% translate "Verified project" %}</figcaption>
   {% else %}
     <article class="record proof-card proof-card--example">
       <div class="record__head">

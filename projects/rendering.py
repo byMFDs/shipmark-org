@@ -22,11 +22,13 @@ MAX_LENGTH = 5000
 _HEADING = re.compile(r"<(/?)h([1-6])>")
 
 
+# Знижує рівень заголовків усередині опису.
 def _demote(match):
     level = min(max(int(match.group(2)), 3), 4)
     return f"<{match.group(1)}h{level}>"
 
 
+# Парсер markdown для описів.
 def _parser():
     """Парсер markdown для описів."""
     md = markdown.Markdown(extensions=["fenced_code"])
@@ -35,6 +37,7 @@ def _parser():
     return md
 
 
+# Опис проєкту в очищений HTML (без картинок).
 def render_user_markdown(text, max_length=MAX_LENGTH):
     """Опис проєкту в очищений HTML (без картинок).
 
@@ -61,6 +64,7 @@ _LOG_BLOCKS_OFF = ("indent", "code", "hashheader", "setextheader", "hr", "olist"
 _LOG_INLINE_OFF = ("html", "image_link", "image_reference", "short_image_ref", "automail")
 
 
+# Парсер markdown для журналу збірки.
 def _log_parser():
     """Парсер markdown для журналу збірки."""
     md = markdown.Markdown(extensions=["nl2br"])  # one Enter = a line break in short updates
@@ -72,11 +76,12 @@ def _log_parser():
     return md
 
 
-def render_log_markdown(text):
+# Очищає короткий Markdown журналу або кейсу.
+def render_log_markdown(text, max_length=LOG_MAX_LENGTH):
     """Запис журналу: жирний, курсив, посилання, код.
 
     Bold, italic, links and inline code (build log). Everything else stays text. Same nh3 layer."""
-    text = (text or "")[:LOG_MAX_LENGTH]
+    text = (text or "")[:max_length]
     return nh3.clean(
         _log_parser().convert(text),
         tags=LOG_TAGS,

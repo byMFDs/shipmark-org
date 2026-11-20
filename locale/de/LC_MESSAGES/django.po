@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shipmark\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 21:18+0000\n"
+"POT-Creation-Date: 2026-11-20 22:45+0000\n"
 "PO-Revision-Date: 2026-11-10 21:30+0000\n"
 "Last-Translator: \n"
 "Language-Team: German\n"
@@ -59,7 +59,7 @@ msgstr ""
 msgid "Remove the cover image"
 msgstr "Titelbild entfernen"
 
-#: accounts/admin.py:159 moderation/admin.py:37
+#: accounts/admin.py:186 accounts/forms.py:27 moderation/admin.py:37
 #: templates/moderation/mod/act.html:11 templates/moderation/mod/queue.html:32
 #: templates/moderation/mod/queue.html:51
 msgid "Profile"
@@ -147,15 +147,6 @@ msgstr "Stattdessen mein GitHub-Bild verwenden"
 msgid "Remove my picture (show initials)"
 msgstr "Mein Bild entfernen (Initialen anzeigen)"
 
-#: accounts/forms.py:111 templates/accounts/profile.html:152
-msgid "Skills"
-msgstr "Fähigkeiten"
-
-#: accounts/forms.py:112
-msgid "Up to 10, separated by commas. For example: python, django, design."
-msgstr ""
-"Bis zu 10, durch Kommas getrennt. Zum Beispiel: python, django, design."
-
 #: accounts/forms.py:116
 msgid "Pinned projects"
 msgstr "Angeheftete Projekte"
@@ -178,7 +169,8 @@ msgstr "Automatisch (Browsersprache)"
 msgid "Your name"
 msgstr "Dein Name"
 
-#: accounts/forms.py:130 templates/moderation/mod/report.html:36
+#: accounts/forms.py:162 accounts/profile.py:134
+#: templates/moderation/mod/report.html:36
 msgid "Headline"
 msgstr "Kurzbeschreibung"
 
@@ -186,7 +178,8 @@ msgstr "Kurzbeschreibung"
 msgid "Location"
 msgstr "Ort"
 
-#: accounts/forms.py:130
+#: accounts/forms.py:162 accounts/profile.py:135
+#: templates/pages/_people.html:16
 msgid "Status"
 msgstr "Status"
 
@@ -279,7 +272,7 @@ msgstr ""
 "Das sieht nicht wie eine %(kind)s-Adresse aus. Für jede andere Seite wähle "
 "die Art „Sonstige“."
 
-#: accounts/links.py:55
+#: accounts/contact.py:18 accounts/links.py:55
 msgid "The address is too long (200 characters at most)."
 msgstr "Die Adresse ist zu lang (höchstens 200 Zeichen)."
 
@@ -287,17 +280,9 @@ msgstr "Die Adresse ist zu lang (höchstens 200 Zeichen)."
 msgid "Open to work"
 msgstr "Offen für Jobs"
 
-#: accounts/models.py:29
-msgid "Open to collaborate"
-msgstr "Offen für Zusammenarbeit"
-
-#: accounts/models.py:30
+#: accounts/forms.py:28 templates/accounts/settings.html:82
 msgid "Hiring"
 msgstr "Stellt ein"
-
-#: accounts/models.py:31
-msgid "Building in public"
-msgstr "Baut öffentlich"
 
 #: accounts/models.py:34
 msgid "Initials"
@@ -393,10 +378,6 @@ msgstr "Dieser Name ist offiziellen %(site)s-Konten vorbehalten."
 msgid "Your account is suspended."
 msgstr "Dein Konto ist gesperrt."
 
-#: accounts/views.py:85
-msgid "Settings saved."
-msgstr "Einstellungen gespeichert."
-
 #: accounts/views.py:105
 msgid "Thank you. You accepted the updated Terms."
 msgstr "Danke. Du hast die aktualisierten Nutzungsbedingungen akzeptiert."
@@ -426,8 +407,7 @@ msgstr "Wiederhergestellt: %(count)s."
 msgid "Restore selected replies (superusers)"
 msgstr "Ausgewählte Antworten wiederherstellen (nur Superuser)"
 
-#: community/admin_testdata.py:172 templates/accounts/settings.html:106
-#: templates/pages/_people.html:10
+#: community/admin_testdata.py:172 templates/accounts/settings.html:161
 msgid "Username"
 msgstr "Benutzername"
 
@@ -1119,7 +1099,7 @@ msgstr "Links"
 msgid "Length"
 msgstr "Dauer"
 
-#: moderation/forms.py:73
+#: moderation/forms.py:73 projects/forms.py:82
 msgid "Unit"
 msgstr "Einheit"
 
@@ -1484,21 +1464,14 @@ msgid "%(state)s (COMMUNITY_ENABLED in the environment: %(env)s)"
 msgstr "%(state)s (COMMUNITY_ENABLED in der Umgebung: %(env)s)"
 
 #: pages/explore.py:29 social/feed.py:30 templates/community/home.html:22
-#: templates/community/thread.html:57
+#: templates/community/thread.html:57 templates/pages/_people.html:40
 msgid "Newest"
 msgstr "Neueste"
 
-#: pages/explore.py:29
-msgid "Most liked"
-msgstr "Beliebteste"
-
-#: pages/explore.py:29
-msgid "Most proven"
-msgstr "Am besten belegt"
-
 #: pages/explore.py:30 social/feed.py:31 templates/moderation/mod/queue.html:30
-#: templates/moderation/mod/queue.html:39 templates/social/_filters.html:10
-#: templates/social/_filters.html:12
+#: templates/moderation/mod/queue.html:39 templates/pages/_people.html:18
+#: templates/pages/_people.html:25 templates/pages/_people.html:32
+#: templates/social/_filters.html:10 templates/social/_filters.html:12
 msgid "Any"
 msgstr "Beliebig"
 
@@ -1545,7 +1518,7 @@ msgstr "%(n)s Tsd."
 msgid "%(n)sM"
 msgstr "%(n)s Mio."
 
-#: pages/stats.py:101
+#: accounts/views.py:198 pages/stats.py:101 templates/pages/_person_row.html:27
 #, python-format
 msgid "%(count)s verified project"
 msgid_plural "%(count)s verified projects"
@@ -1615,8 +1588,8 @@ msgstr "Unternehmen"
 msgid "About"
 msgstr "Über uns"
 
-#: pages/templatetags/ui.py:484 templates/pages/landing.html:89
-#: templates/social/feed.html:134
+#: pages/templatetags/ui.py:484 templates/accounts/_proof_wall.html:14
+#: templates/pages/landing.html:89 templates/social/feed.html:137
 msgid "How proof works"
 msgstr "So funktioniert der Nachweis"
 
@@ -1637,7 +1610,7 @@ msgid "Cookies"
 msgstr "Cookies"
 
 #: pages/test_languages.py:48 pages/tests.py:138
-#: templates/pages/explore.html:84
+#: templates/pages/_project_filters.html:50
 msgid "Show projects"
 msgstr "Projekte anzeigen"
 
@@ -1657,7 +1630,9 @@ msgstr "Von einem Moderator entfernt"
 msgid "Content"
 msgstr "Inhalt"
 
-#: projects/admin.py:40
+#: accounts/admin.py:187 projects/admin.py:62
+#: templates/accounts/profile.html:75 templates/projects/_card.html:32
+#: templates/projects/_proof.html:3
 msgid "Proof"
 msgstr "Nachweis"
 
@@ -1866,29 +1841,10 @@ msgstr "Verborgen"
 msgid "Update"
 msgstr "Update"
 
-#: projects/models.py:211 templates/accounts/profile.html:123
-#: templates/projects/_log_entry.html:4
+#: projects/models.py:272 templates/accounts/profile.html:130
+#: templates/projects/_card.html:17 templates/projects/_log_entry.html:4
 msgid "Launched"
 msgstr "Gelauncht"
-
-#: projects/proof.py:29
-msgid ""
-"The linked public GitHub repository is owned by the author's personal GitHub "
-"account, or holds this project's verification file, which needs write access "
-"to the repository. Forks never count."
-msgstr ""
-"Das verknüpfte öffentliche GitHub-Repository gehört dem persönlichen GitHub-"
-"Konto der Person oder enthält die Bestätigungsdatei dieses Projekts, wofür "
-"Schreibzugriff auf das Repository nötig ist. Forks zählen nie."
-
-#: projects/proof.py:33
-msgid ""
-"The author proved control of the project's domain with a DNS record or a "
-"meta tag. It is checked again every 30 days and must be confirmed within 35."
-msgstr ""
-"Der Autor hat die Kontrolle über die Domain des Projekts mit einem DNS-"
-"Eintrag oder einem Meta-Tag nachgewiesen. Das wird alle 30 Tage erneut "
-"geprüft und muss innerhalb von 35 Tagen bestätigt sein."
 
 #: projects/proof.py:38
 #, no-python-format
@@ -1914,11 +1870,6 @@ msgstr "Das Repository wartet auf eine routinemäßige manuelle Prüfung."
 #: projects/proof.py:91
 msgid "The repository is being checked again under the current rules."
 msgstr "Das Repository wird nach den aktuellen Regeln erneut geprüft."
-
-#: projects/proof.py:93
-#, python-format
-msgid "%(repo)s is owned by the author's GitHub account."
-msgstr "%(repo)s gehört dem GitHub-Konto des Autors."
 
 #: projects/proof.py:96
 #, python-format
@@ -1980,8 +1931,8 @@ msgstr ""
 "%(percent)s %% der Prüfungen in den letzten 30 Tagen erfolgreich; nötig sind "
 "%(min)s %%."
 
-#: projects/proof.py:178 templates/pages/_hero_card.html:23
-#: templates/pages/_hero_card.html:48
+#: projects/proof.py:207 templates/pages/_hero_card.html:27
+#: templates/projects/_card.html:41 templates/projects/detail.html:60
 msgid "Repository"
 msgstr "Repository"
 
@@ -1997,15 +1948,6 @@ msgid ""
 msgstr ""
 "%(repo)s hat die Eigentümerprüfung am %(date)s bestanden und wartet auf eine "
 "routinemäßige manuelle Prüfung."
-
-#: projects/proof.py:186
-#, python-format
-msgid ""
-"%(repo)s is owned by the author's GitHub account, matched by account id. "
-"Checked %(date)s."
-msgstr ""
-"%(repo)s gehört dem GitHub-Konto der Person, abgeglichen über die Konto-ID. "
-"Geprüft am %(date)s."
 
 #: projects/proof.py:189
 #, python-format
@@ -2030,24 +1972,9 @@ msgstr "Repository auf GitHub angelegt am %(date)s."
 msgid "First commit in its history: %(date)s."
 msgstr "Erster Commit im Verlauf: %(date)s."
 
-#: projects/proof.py:198
-#, python-format
-msgid "Commits by the author: %(count)s, from %(first)s to %(last)s."
-msgstr "Commits der Person: %(count)s, vom %(first)s bis %(last)s."
-
-#: projects/proof.py:202
-#, python-format
-msgid "Weeks with code changes by the author: %(weeks)s."
-msgstr "Wochen mit Codeänderungen der Person: %(weeks)s."
-
 #: projects/proof.py:206
 msgid "No other project here has the same history."
 msgstr "Kein anderes Projekt hier hat denselben Verlauf."
-
-#: projects/proof.py:208
-#, python-format
-msgid "%(repo)s is not verified. It is the author's own link."
-msgstr "%(repo)s ist nicht geprüft. Es ist ein Link der Person selbst."
 
 #: projects/proof.py:214
 #, python-format
@@ -2067,8 +1994,8 @@ msgstr ""
 "Kontrolle über %(domain)s per DNS-Eintrag belegt am %(first)s, zuletzt "
 "bestätigt am %(last)s."
 
-#: projects/proof.py:217 projects/proof.py:220 projects/proof.py:223
-#: templates/pages/_hero_card.html:24 templates/pages/_hero_card.html:49
+#: projects/proof.py:246 projects/proof.py:249 projects/proof.py:252
+#: templates/pages/_hero_card.html:28 templates/projects/_card.html:42
 msgid "Domain"
 msgstr "Domain"
 
@@ -2086,7 +2013,7 @@ msgstr ""
 "Das Repository enthält die Bestätigungsdatei dieses Projekts, und %(domain)s "
 "ist für dasselbe Projekt bestätigt."
 
-#: projects/proof.py:228 templates/projects/detail.html:111
+#: projects/proof.py:257 templates/projects/_proof.html:14
 msgid "Uptime"
 msgstr "Uptime"
 
@@ -2268,7 +2195,7 @@ msgstr "Letzte 7 Tage"
 msgid "Last 30 days"
 msgstr "Letzte 30 Tage"
 
-#: social/feed.py:30
+#: pages/explore.py:29 social/feed.py:30
 msgid "Popular"
 msgstr "Beliebt"
 
@@ -2314,7 +2241,8 @@ msgstr ""
 msgid "Subject"
 msgstr "Betreff"
 
-#: support/admin.py:76 templates/accounts/settings.html:104
+#: accounts/forms.py:32 support/admin.py:76
+#: templates/accounts/settings.html:159
 msgid "Account"
 msgstr "Konto"
 
@@ -2355,7 +2283,7 @@ msgstr "Als gelesen markieren"
 msgid "Mark as answered"
 msgstr "Als beantwortet markieren"
 
-#: support/admin.py:153 templates/community/_lightbox.html:7
+#: support/admin.py:153 templates/includes/_lightbox.html:7
 #: templates/includes/badge_popover.html:7
 #: templates/includes/site_header.html:20 templates/includes/toast.html:1
 msgid "Close"
@@ -2833,10 +2761,6 @@ msgstr "Du bist als %(name)s angemeldet."
 msgid "Stay signed in"
 msgstr "Angemeldet bleiben"
 
-#: templates/accounts/profile.html:8 templates/accounts/profile.html:12
-msgid "Projects shipped and verified on"
-msgstr "Projekte, die veröffentlicht und verifiziert wurden auf"
-
 #: templates/accounts/profile.html:35 templates/moderation/mod/_history.html:6
 #, python-format
 msgid "Joined %(date)s"
@@ -2853,10 +2777,6 @@ msgstr "Profil bearbeiten"
 #: templates/projects/detail.html:70
 msgid "Report"
 msgstr "Melden"
-
-#: templates/accounts/profile.html:56
-msgid "Hallmarks"
-msgstr "Prüfzeichen"
 
 #: templates/accounts/profile.html:57
 msgid "Followers"
@@ -2901,7 +2821,7 @@ msgstr "Deine Entwürfe"
 msgid "Only you see these."
 msgstr "Nur du siehst sie."
 
-#: templates/accounts/profile.html:107 templates/projects/detail.html:37
+#: templates/projects/_card.html:62 templates/projects/detail.html:33
 #: templates/projects/form.html:4 templates/projects/form.html:12
 msgid "Edit project"
 msgstr "Projekt bearbeiten"
@@ -2934,8 +2854,8 @@ msgstr "Erzähl, was du baust und wonach du suchst."
 msgid "%(name)s has not written anything here yet."
 msgstr "%(name)s hat hier noch nichts geschrieben."
 
-#: templates/accounts/profile.html:156 templates/projects/detail.html:147
-#: templates/projects/form.html:52
+#: templates/accounts/profile.html:164 templates/projects/_card.html:36
+#: templates/projects/form.html:84
 msgid "Built with (self-declared)"
 msgstr "Gebaut mit (selbst angegeben)"
 
@@ -3137,15 +3057,15 @@ msgstr "Bild entfernen"
 msgid "About the community"
 msgstr "Über die Community"
 
-#: templates/community/_lightbox.html:2
+#: templates/includes/_lightbox.html:2
 msgid "Image viewer"
 msgstr "Bildbetrachter"
 
-#: templates/community/_lightbox.html:8
+#: templates/includes/_lightbox.html:8
 msgid "Previous image"
 msgstr "Vorheriges Bild"
 
-#: templates/community/_lightbox.html:9
+#: templates/includes/_lightbox.html:9
 msgid "Next image"
 msgstr "Nächstes Bild"
 
@@ -3315,8 +3235,8 @@ msgid "Search threads by title"
 msgstr "Threads nach Titel durchsuchen"
 
 #: templates/community/home.html:33 templates/includes/people_search.html:11
-#: templates/includes/people_search.html:22 templates/pages/_people.html:14
-#: templates/pages/explore.html:40
+#: templates/includes/people_search.html:22 templates/pages/_people.html:9
+#: templates/pages/_project_filters.html:6
 msgid "Search"
 msgstr "Suchen"
 
@@ -3719,11 +3639,11 @@ msgstr "Bitte behebe diese Probleme und versuch es noch einmal."
 msgid "Not yet"
 msgstr "Noch nicht"
 
-#: templates/includes/hallmark_stamp.html:5
+#: accounts/admin.py:293 templates/includes/hallmark_stamp.html:5
 msgid "Earned"
 msgstr "Erhalten"
 
-#: templates/includes/hallmark_stamp.html:5
+#: accounts/admin.py:294 templates/includes/hallmark_stamp.html:5
 msgid "Last confirmed"
 msgstr "Zuletzt bestätigt"
 
@@ -3734,8 +3654,7 @@ msgstr "offene Meldungen"
 #: templates/includes/people_search.html:6
 #: templates/includes/people_search.html:9
 #: templates/includes/people_search.html:15
-#: templates/includes/people_search.html:16 templates/pages/_people.html:5
-#: templates/pages/_people.html:7
+#: templates/includes/people_search.html:16
 msgid "Find people"
 msgstr "Leute finden"
 
@@ -3908,12 +3827,14 @@ msgstr "Status der Meldungen"
 msgid "All"
 msgstr "Alle"
 
-#: templates/moderation/mod/queue.html:25 templates/social/feed.html:70
-#: templates/social/feed.html:112
+#: templates/moderation/mod/queue.html:25 templates/pages/_people.html:13
+#: templates/pages/explore.html:41 templates/social/feed.html:70
+#: templates/social/feed.html:115
 msgid "Filters"
 msgstr "Filter"
 
-#: templates/moderation/mod/queue.html:42 templates/social/_filters.html:14
+#: templates/moderation/mod/queue.html:42 templates/pages/_people.html:46
+#: templates/social/_filters.html:14
 msgid "Apply filters"
 msgstr "Filter anwenden"
 
@@ -4045,7 +3966,7 @@ msgstr "Noch keine Neuigkeiten"
 msgid "Announcements from the team appear here."
 msgstr "Hier erscheinen Ankündigungen des Teams."
 
-#: templates/pages/_example_uptime.html:8 templates/pages/_hero_card.html:25
+#: templates/pages/_example_uptime.html:8 templates/projects/_card.html:43
 msgid "30-day uptime"
 msgstr "Verfügbarkeit über 30 Tage"
 
@@ -4071,31 +3992,18 @@ msgstr ""
 msgid "Example data only. Not a real user or project."
 msgstr "Nur Beispieldaten. Kein echter Nutzer und kein echtes Projekt."
 
-#: templates/pages/_hero_card.html:12 templates/pages/_hero_card.html:37
+#: templates/pages/_hero_card.html:12 templates/pages/_hero_card.html:16
+#: templates/projects/_card.html:18
 msgid "Verified project"
 msgstr "Geprüftes Projekt"
 
-#: templates/pages/_hero_card.html:13
-#, python-format
-msgid "%(n)s of 3 marks"
-msgstr "%(n)s von 3 Zeichen"
-
-#: templates/pages/_hero_card.html:21 templates/pages/_hero_card.html:46
-#: templates/projects/detail.html:103
+#: templates/pages/_hero_card.html:25
 msgid "Checked, not self-reported"
 msgstr "Geprüft, nicht selbst gemeldet"
 
-#: templates/pages/_hero_card.html:28
-msgid "View project"
-msgstr "Projekt ansehen"
-
-#: templates/pages/_hero_card.html:29 templates/pages/_recently_shipped.html:29
+#: templates/projects/_visit_live.html:4
 msgid "Visit live"
 msgstr "Website öffnen"
-
-#: templates/pages/_hero_card.html:33
-msgid "A real project with the most marks right now"
-msgstr "Ein echtes Projekt mit den meisten Prüfzeichen im Moment"
 
 #: templates/pages/_hero_card.html:38 templates/pages/landing.html:135
 msgid "Example"
@@ -4105,23 +4013,18 @@ msgstr "Beispiel"
 msgid "Calm project management for tiny teams."
 msgstr "Ruhiges Projektmanagement für kleine Teams."
 
-#: templates/pages/_hero_card.html:52 templates/pages/explore.html:56
-#: templates/social/_filters.html:11
+#: templates/pages/_hero_card.html:31 templates/pages/_project_filters.html:22
+#: templates/projects/_case.html:8 templates/social/_filters.html:11
 msgid "Built with"
 msgstr "Gebaut mit"
 
-#: templates/pages/_hero_card.html:52
+#: templates/pages/_hero_card.html:31 templates/projects/_case.html:4
 msgid "self-declared"
 msgstr "selbst angegeben"
 
 #: templates/pages/_hero_card.html:55
 msgid "Example project · real verification rules"
 msgstr "Beispielprojekt · echte Prüfregeln"
-
-#: templates/pages/_people.html:15
-#, python-format
-msgid "At least %(n)s characters. Only usernames are searched."
-msgstr "Mindestens %(n)s Zeichen. Gesucht wird nur im Benutzernamen."
 
 #: templates/pages/_people.html:21
 msgid "Too many searches"
@@ -4131,78 +4034,17 @@ msgstr "Zu viele Suchen"
 msgid "Wait a few minutes, then search again."
 msgstr "Warte ein paar Minuten und such dann noch einmal."
 
-#: templates/pages/_people.html:25
-#, python-format
-msgid "Type at least %(n)s characters of a username."
-msgstr "Gib mindestens %(n)s Zeichen eines Benutzernamens ein."
-
-#: templates/pages/_people.html:27
-msgid "A username has only letters, numbers, - and _. Check what you typed."
-msgstr ""
-"Ein Benutzername hat nur Buchstaben, Zahlen, - und _. Prüf, was du "
-"eingegeben hast."
-
-#: templates/pages/_people.html:30
-msgid "Find someone by their username"
-msgstr "Finde jemanden über den Benutzernamen"
-
-#: templates/pages/_people.html:31
-msgid ""
-"Type a username or its first letters. Open the profile, or follow right from "
-"the list."
-msgstr ""
-"Gib einen Benutzernamen oder seine ersten Buchstaben ein. Öffne das Profil "
-"oder folge direkt aus der Liste."
-
-#: templates/pages/_people.html:34
-#, python-format
-msgid "People with “%(q)s” in their username"
-msgstr "Leute mit „%(q)s“ im Benutzernamen"
-
-#: templates/pages/_people.html:46
-#, python-format
-msgid "No one has “%(q)s” in their username"
-msgstr "Niemand hat „%(q)s“ im Benutzernamen"
-
-#: templates/pages/_people.html:47
-msgid "Check the spelling, or type only the first letters."
-msgstr "Prüf die Schreibweise oder gib nur die ersten Buchstaben ein."
-
-#: templates/pages/_person_row.html:11
-#, python-format
-msgid "%(n)s hallmark"
-msgid_plural "%(n)s hallmarks"
-msgstr[0] "%(n)s Prüfzeichen"
-msgstr[1] "%(n)s Prüfzeichen"
-
 #: templates/pages/_person_row.html:15
 msgid "You"
 msgstr "Das bist du"
 
-#: templates/pages/_person_row.html:19
-msgid "Sign in to follow"
-msgstr "Anmelden zum Folgen"
-
-#: templates/pages/_recently_shipped.html:10
+#: templates/includes/shipped_week.html:8
 msgid "Recently shipped"
 msgstr "Gerade veröffentlicht"
 
-#: templates/pages/_recently_shipped.html:11
+#: templates/includes/shipped_week.html:10
 msgid "Discover projects"
 msgstr "Projekte entdecken"
-
-#: templates/pages/_recently_shipped.html:13
-msgid "Recently shipped projects"
-msgstr "Gerade veröffentlichte Projekte"
-
-#: templates/pages/_recently_shipped.html:28
-#, python-format
-msgid "by %(name)s"
-msgstr "von %(name)s"
-
-#: templates/pages/explore.html:4 templates/pages/explore.html:27
-msgid "People"
-msgstr "Leute"
 
 #: templates/pages/explore.html:6 templates/pages/explore.html:8
 #: templates/pages/explore.html:20
@@ -4214,45 +4056,42 @@ msgstr ""
 "Prüfzeichen. Suche nach dem Namen oder filtere nach Tag, Tool und "
 "Prüfzeichen."
 
-#: templates/pages/explore.html:8 templates/pages/explore.html:18
-msgid "Find people by their username, open their profile and follow them."
-msgstr ""
-"Finde Leute über ihren Benutzernamen, öffne ihr Profil und folge ihnen."
-
 #: templates/pages/explore.html:24
 msgid "What to discover"
 msgstr "Was entdecken"
 
-#: templates/pages/explore.html:36 templates/pages/explore.html:37
+#: templates/pages/_project_filters.html:2
+#: templates/pages/_project_filters.html:3
 msgid "Search and filter projects"
 msgstr "Projekte suchen und filtern"
 
-#: templates/pages/explore.html:42
+#: templates/pages/_project_filters.html:8
 msgid "Project name or tagline"
 msgstr "Projektname oder Slogan"
 
-#: templates/pages/explore.html:46 templates/social/_filters.html:9
+#: templates/pages/_project_filters.html:12 templates/social/_filters.html:9
 msgid "Tag"
 msgstr "Tag"
 
-#: templates/pages/explore.html:49
+#: templates/pages/_project_filters.html:15
 msgid "Any tag"
 msgstr "Beliebiger Tag"
 
-#: templates/pages/explore.html:59
+#: templates/pages/_project_filters.html:25
 msgid "Any tool"
 msgstr "Beliebiges Tool"
 
-#: templates/pages/explore.html:66 templates/social/_filters.html:7
+#: templates/pages/_project_filters.html:32 templates/social/_filters.html:7
 msgid "Hallmark"
 msgstr "Prüfzeichen"
 
-#: templates/pages/explore.html:75
+#: templates/pages/_people.html:37 templates/pages/_project_filters.html:41
 msgid "Sort by"
 msgstr "Sortieren nach"
 
-#: templates/pages/explore.html:85 templates/pages/explore.html:105
-#: templates/social/_filters.html:15 templates/social/feed.html:92
+#: templates/pages/_people.html:47 templates/pages/_people.html:74
+#: templates/pages/_project_filters.html:51 templates/pages/explore.html:69
+#: templates/social/_filters.html:15 templates/social/feed.html:95
 msgid "Clear filters"
 msgstr "Filter zurücksetzen"
 
@@ -4407,11 +4246,13 @@ msgstr "Selbst angegeben, nie geprüft"
 msgid "Built with (AI tools)"
 msgstr "Gebaut mit (KI-Werkzeuge)"
 
-#: templates/pages/landing.html:84
+#: projects/forms.py:82 templates/pages/landing.html:84
+#: templates/projects/_case.html:11
 msgid "Build time"
 msgstr "Entwicklungszeit"
 
-#: templates/pages/landing.html:85
+#: templates/pages/landing.html:85 templates/projects/_case.html:4
+#: templates/projects/form.html:72
 msgid "How it was built"
 msgstr "Wie es entstand"
 
@@ -4679,9 +4520,11 @@ msgstr "Lege einen neuen Eintrag vom Typ TXT an:"
 msgid "Name (Host)"
 msgstr "Name (Host)"
 
+#: templates/accounts/profile.html:53 templates/accounts/settings.html:41
 #: templates/projects/_domain.html:26 templates/projects/_domain.html:28
-#: templates/projects/_domain.html:51 templates/projects/_embed_badge.html:15
-#: templates/projects/_embed_badge.html:20 templates/projects/form.html:91
+#: templates/projects/_domain.html:51 templates/projects/_embed_badge.html:17
+#: templates/projects/_embed_badge.html:22 templates/projects/detail.html:65
+#: templates/projects/form.html:138
 msgid "Copied"
 msgstr "Kopiert"
 
@@ -4868,14 +4711,9 @@ msgstr ""
 "für eine Website: dort einfügen, wo das Badge erscheinen soll, zum Beispiel "
 "im Footer."
 
-#: templates/projects/_hallmark_info.html:5 templates/projects/detail.html:138
+#: templates/projects/_hallmark_info.html:5 templates/projects/_proof.html:36
 msgid "What this means"
 msgstr "Was das bedeutet"
-
-#: templates/projects/_hallmark_info.html:9
-#, python-format
-msgid "Earned %(date)s"
-msgstr "Erhalten am %(date)s"
 
 #: templates/projects/_hallmark_info.html:11
 msgid "How it is checked and how it can be lost"
@@ -4995,11 +4833,6 @@ msgstr ""
 "„%(name)s“ und seine Screenshots werden endgültig entfernt. Das lässt sich "
 "nicht rückgängig machen."
 
-#: templates/projects/detail.html:12
-#, python-format
-msgid "Screenshot of %(name)s"
-msgstr "Screenshot von %(name)s"
-
 #: templates/projects/detail.html:25
 msgid "Owner controls"
 msgstr "Eigentümer-Optionen"
@@ -5024,20 +4857,16 @@ msgstr "Projekt veröffentlichen"
 msgid "Unpublish project"
 msgstr "Veröffentlichung zurücknehmen"
 
-#: templates/projects/detail.html:63
-msgid "Open live site"
-msgstr "Live-Seite öffnen"
-
-#: templates/projects/detail.html:64
+#: templates/projects/detail.html:69
 msgid "Unverified link"
 msgstr "Nicht geprüfter Link"
 
-#: templates/projects/detail.html:79
+#: templates/projects/_gallery.html:6
 #, python-format
 msgid "Screenshot 1 of %(name)s"
 msgstr "Screenshot 1 von %(name)s"
 
-#: templates/projects/detail.html:83
+#: templates/projects/_gallery.html:14
 #, python-format
 msgid "Screenshot %(n)s of %(name)s"
 msgstr "Screenshot %(n)s von %(name)s"
@@ -5046,29 +4875,23 @@ msgstr "Screenshot %(n)s von %(name)s"
 msgid "About this project"
 msgstr "Über dieses Projekt"
 
-#: templates/projects/detail.html:115
+#: templates/projects/_proof.html:21
 #, python-format
 msgid "of %(n)s check in the last 30 days"
 msgid_plural "of %(n)s checks in the last 30 days"
 msgstr[0] "von %(n)s Prüfung in den letzten 30 Tagen"
 msgstr[1] "von %(n)s Prüfungen in den letzten 30 Tagen"
 
-#: templates/projects/detail.html:118
-msgid "No checks in the last 30 days yet. The site is checked every few hours."
-msgstr ""
-"Noch keine Prüfungen in den letzten 30 Tagen. Die Seite wird alle paar "
-"Stunden geprüft."
-
-#: templates/projects/detail.html:121
+#: templates/projects/_proof.html:25
 #, python-format
 msgid "Last checked %(time)s ago"
 msgstr "Zuletzt geprüft vor %(time)s"
 
-#: templates/projects/detail.html:132
+#: templates/projects/_proof.html:33
 msgid "What was checked"
 msgstr "Was geprüft wurde"
 
-#: templates/projects/detail.html:138
+#: templates/projects/_proof.html:35
 msgid ""
 "We check ownership, control of the domain and uptime. We cannot check who "
 "wrote the code."
@@ -5124,7 +4947,7 @@ msgid_plural "Repo owner: %(name)s, %(counter)s commits by you."
 msgstr[0] "Repo owner: %(name)s, %(counter)s Commit von dir."
 msgstr[1] "Repo owner: %(name)s, %(counter)s Commits von dir."
 
-#: templates/projects/form.html:79
+#: projects/proof.py:193 templates/projects/form.html:126
 #, python-format
 msgid "Checked %(date)s."
 msgstr "Geprüft am %(date)s."
@@ -5193,32 +5016,11 @@ msgstr ""
 msgid "Add a GitHub repository above and save to check it."
 msgstr "Füge oben ein GitHub-Repository hinzu und speichere, um es zu prüfen."
 
-#: templates/projects/form.html:107
-msgid "Visibility"
-msgstr "Sichtbarkeit"
-
-#: templates/projects/form.html:109
-msgid "This project is a draft. Publishing makes the page public."
-msgstr ""
-"Dieses Projekt ist ein Entwurf. Mit der Veröffentlichung wird die Seite "
-"öffentlich."
-
-#: templates/projects/form.html:113
-msgid "This project is public."
-msgstr "Dieses Projekt ist öffentlich."
-
-#: templates/projects/form.html:118
-msgid ""
-"Moderators hid this project. Contact support if you think this is a mistake."
-msgstr ""
-"Die Moderation hat dieses Projekt verborgen. Wende dich an den Support, wenn "
-"du das für einen Fehler hältst."
-
 #: templates/projects/form.html:124
 msgid "This removes the project and its screenshots for good."
 msgstr "Das entfernt das Projekt und seine Screenshots endgültig."
 
-#: templates/social/_card.html:24
+#: templates/projects/_card.html:49
 msgid "Latest update"
 msgstr "Letztes Update"
 
@@ -5247,7 +5049,7 @@ msgstr "Folgen"
 msgid "posted an update on"
 msgstr "hat ein Update gepostet zu"
 
-#: templates/social/_like.html:3
+#: templates/projects/_card.html:57 templates/social/_like.html:3
 #, python-format
 msgid "%(n)s like"
 msgid_plural "%(n)s likes"
@@ -5272,11 +5074,12 @@ msgstr ""
 msgid "Page menu"
 msgstr "Seitenmenü"
 
-#: templates/social/feed.html:17 templates/social/feed.html:34
+#: templates/pages/_people.html:39 templates/social/feed.html:17
+#: templates/social/feed.html:34
 msgid "Recommended"
 msgstr "Empfohlen"
 
-#: templates/social/feed.html:32
+#: templates/projects/form.html:22 templates/social/feed.html:32
 msgid "Sections"
 msgstr "Bereiche"
 
@@ -5288,7 +5091,8 @@ msgstr "Nächste Schritte"
 msgid "Link the repository and the domain. The checks start right away."
 msgstr "Verknüpfe Repository und Domain. Die Prüfungen starten sofort."
 
-#: templates/social/feed.html:57
+#: templates/accounts/_completion.html:4 templates/accounts/_completion.html:5
+#: templates/pages/_people.html:80 templates/social/feed.html:57
 msgid "Complete your profile"
 msgstr "Vervollständige dein Profil"
 
@@ -5780,33 +5584,487 @@ msgstr ""
 msgid "This repository is already linked to another project."
 msgstr "Dieses Repository ist bereits mit einem anderen Projekt verknüpft."
 
+#: accounts/admin.py:278 templates/accounts/profile.html:64
+msgid "Verified projects"
+msgstr "Verifizierte Projekte"
+
+#: accounts/admin.py:283 templates/accounts/_ship_week.html:5
+#: templates/accounts/profile.html:65
+msgid "Weeks shipping"
+msgstr "Wochen in Folge veröffentlicht"
+
+#: accounts/admin.py:288
+msgid "Hallmark history"
+msgstr "Verlauf der Prüfsiegel"
+
+#: accounts/admin.py:295
+msgid "Lost"
+msgstr "Verloren"
+
+#: accounts/admin.py:304
+msgid "Clear contact addresses"
+msgstr "Kontaktadressen löschen"
+
+#: accounts/admin.py:313 accounts/views.py:100
+msgid "Saved"
+msgstr "Gespeichert"
+
+#: accounts/contact.py:35
+msgid "Enter a valid mailto:, http:// or https:// address."
+msgstr "Gib eine gültige Adresse mit mailto:, http:// oder https:// ein."
+
+#: accounts/forms.py:29
+msgid "Skills & links"
+msgstr "Kenntnisse und Links"
+
+#: accounts/forms.py:31 templates/accounts/settings.html:39
+msgid "Share & badge"
+msgstr "Teilen und Badge"
+
+#: accounts/forms.py:138 accounts/profile.py:137
+#: templates/accounts/profile.html:160 templates/accounts/settings.html:93
+msgid "Skills and tools"
+msgstr "Kenntnisse und Werkzeuge"
+
+#: accounts/forms.py:139
+msgid ""
+"Languages, frameworks and AI tools you use, e.g. python, django, cursor, "
+"claude code"
+msgstr ""
+"Sprachen, Frameworks und KI-Tools, die du nutzt, z. B. python, django, "
+"cursor, claude code"
+
+#: accounts/forms.py:142 accounts/profile.py:138
+msgid "Contact address"
+msgstr "Kontaktadresse"
+
+#: accounts/forms.py:143
+msgid ""
+"Public on your profile. Use mailto: for email or http:// or https:// for a "
+"link."
+msgstr ""
+"Öffentlich in deinem Profil. Nutze mailto: für E-Mail oder http:// bzw. "
+"https:// für einen Link."
+
+#: accounts/forms.py:163 accounts/profile.py:136
+#: templates/pages/_people.html:23
+msgid "Specialization"
+msgstr "Fachgebiet"
+
+#: accounts/forms.py:185
+msgid "Not specified"
+msgstr "Keine Angabe"
+
+#: accounts/models.py:33
+msgid "Available for freelance"
+msgstr "Verfügbar für Freelance-Aufträge"
+
+#: accounts/models.py:34
+msgid "Building own products"
+msgstr "Entwickle eigene Produkte"
+
+#: accounts/models.py:35
+msgid "Not available"
+msgstr "Nicht verfügbar"
+
+#: accounts/models.py:39
+msgid "Full-stack"
+msgstr "Fullstack"
+
+#: accounts/models.py:40
+msgid "Frontend"
+msgstr "Frontend"
+
+#: accounts/models.py:41
+msgid "Backend & APIs"
+msgstr "Backend und APIs"
+
+#: accounts/models.py:42
+msgid "Mobile apps"
+msgstr "Mobile Apps"
+
+#: accounts/models.py:43
+msgid "AI agents & automation"
+msgstr "KI-Agenten und Automatisierung"
+
+#: accounts/models.py:44
+msgid "No-code & low-code"
+msgstr "No-Code und Low-Code"
+
+#: accounts/models.py:45
+msgid "Product & design"
+msgstr "Produkt und Design"
+
+#: accounts/profile.py:133
+msgid "Profile picture"
+msgstr "Profilbild"
+
+#: accounts/profile.py:139
+msgid "Publish your first project"
+msgstr "Veröffentliche dein erstes Projekt"
+
+#: accounts/profile.py:140
+msgid "Verify your first domain"
+msgstr "Verifiziere deine erste Domain"
+
+#: templates/accounts/_completion.html:8
+msgid "Completed"
+msgstr "Erledigt"
+
+#: templates/accounts/_completion.html:11
+msgid "Dismiss"
+msgstr "Ausblenden"
+
+#: templates/accounts/_proof_wall.html:3
+msgid "Proof wall"
+msgstr "Übersicht der Nachweise"
+
+#: templates/accounts/_proof_wall.html:13
+msgid ""
+"No hallmarks earned yet. Verify a repository or a live domain to earn the "
+"first stamp."
+msgstr ""
+"Noch keine Prüfsiegel. Verifiziere ein Repository oder eine aktive Domain, "
+"um das erste Siegel zu erhalten."
+
+#: templates/accounts/_ship_week.html:4
+msgid "Ship Week"
+msgstr "Veröffentlichungswochen"
+
+#: templates/accounts/_ship_week.html:10
+#, python-format
+msgid "Week %(week)s · shipped"
+msgstr "Woche %(week)s · veröffentlicht"
+
+#: templates/accounts/_ship_week.html:12
+#, python-format
+msgid "Week %(week)s · no release"
+msgstr "Woche %(week)s · keine Veröffentlichung"
+
+#: templates/accounts/_ship_week.html:18
+msgid "No shipped weeks yet"
+msgstr "Noch keine Veröffentlichungswochen"
+
+#: templates/accounts/_ship_week.html:18
+msgid "Publish a project or post an update in its build log to mark a week."
+msgstr ""
+"Veröffentliche ein Projekt oder schreibe ein Update im Projektlog, um die "
+"Woche zu markieren."
+
+#: templates/accounts/profile.html:49
+msgid "Share"
+msgstr "Teilen"
+
+#: templates/accounts/profile.html:52 templates/pages/_person_row.html:37
+msgid "Contact"
+msgstr "Kontakt"
+
+#: templates/accounts/profile.html:53 templates/accounts/settings.html:41
+msgid "Copy profile link"
+msgstr "Profillink kopieren"
+
+#: templates/accounts/settings.html:45
+msgid "Classic profile badge"
+msgstr "Klassisches Profil-Badge"
+
+#: templates/accounts/settings.html:95
+msgid "Up to 10, separated by commas."
+msgstr "Bis zu 10, durch Kommas getrennt."
+
+#: templates/pages/_people.html:2
+msgid "Search builders"
+msgstr "Entwickler finden"
+
+#: templates/pages/_people.html:6
+msgid "Name or username"
+msgstr "Name oder Benutzername"
+
+#: templates/pages/_people.html:30
+msgid "Skill or tool"
+msgstr "Kenntnis oder Werkzeug"
+
+#: templates/pages/_people.html:44
+msgid "Available for hire"
+msgstr "Verfügbar für Stellen oder Aufträge"
+
+#: templates/pages/_people.html:45
+msgid "Has a verified project"
+msgstr "Hat ein verifiziertes Projekt"
+
+#: templates/pages/_people.html:59
+msgid "Enter at least two characters to search."
+msgstr "Gib mindestens zwei Zeichen für die Suche ein."
+
+#: templates/pages/_people.html:72
+msgid "No builders match your search"
+msgstr "Keine passenden Profile gefunden"
+
+#: templates/pages/_people.html:73
+msgid "Try a different name or remove a filter."
+msgstr "Versuche es mit einem anderen Namen oder entferne einen Filter."
+
+#: templates/pages/_people.html:78
+msgid "No builders listed yet"
+msgstr "Noch keine Profile im Verzeichnis"
+
+#: templates/accounts/settings.html:83 templates/pages/_people.html:79
+msgid "Add a status or specialization to show up in Builders."
+msgstr ""
+"Gib einen Status oder ein Fachgebiet an, um im Verzeichnis zu erscheinen."
+
+#: templates/pages/_person_row.html:28
+#, python-format
+msgid "%(n)s week shipping"
+msgid_plural "%(n)s weeks shipping"
+msgstr[0] "%(n)s Woche in Folge"
+msgstr[1] "%(n)s Wochen in Folge"
+
+#: templates/pages/explore.html:4 templates/pages/explore.html:29
+msgid "Builders"
+msgstr "Entwickler"
+
+#: templates/pages/explore.html:8 templates/pages/explore.html:19
+msgid "Find builders by their skills, availability and verified work."
+msgstr ""
+"Finde Entwickler nach Kenntnissen, Verfügbarkeit und verifizierten Projekten."
+
+#: templates/projects/_embed_badge.html:6
+msgid "Shows verified projects and the current shipping streak."
+msgstr "Zeigt verifizierte Projekte und die aktuelle Veröffentlichungsserie."
+
+#: projects/badges.py:236
+#, python-format
+msgid "%(verified)s verified · %(weeks)s week shipping"
+msgid_plural "%(verified)s verified · %(weeks)s weeks shipping"
+msgstr[0] "%(verified)s verifiziert · %(weeks)s Woche in Folge"
+msgstr[1] "%(verified)s verifiziert · %(weeks)s Wochen in Folge"
+
+#: pages/explore.py:29
+msgid "Most verified"
+msgstr "Meiste Nachweise"
+
+#: projects/admin.py:21 projects/admin.py:67 templates/projects/_card.html:16
+msgid "Featured"
+msgstr "Empfohlen"
+
+#: projects/admin.py:26
+msgid "Yes"
+msgstr "Ja"
+
+#: projects/admin.py:26
+msgid "No"
+msgstr "Nein"
+
+#: projects/admin.py:94
+msgid "Feature"
+msgstr "Empfehlen"
+
+#: projects/admin.py:99
+msgid "Stop featuring"
+msgstr "Empfehlung aufheben"
+
+#: projects/forms.py:81 projects/models.py:131
+msgid "Problem"
+msgstr "Problem"
+
+#: projects/forms.py:81 projects/models.py:131
+msgid "How AI was used"
+msgstr "Einsatz von KI"
+
+#: projects/forms.py:81 projects/models.py:131
+msgid "Hardest part"
+msgstr "Größte Herausforderung"
+
+#: projects/forms.py:114
+msgid "Enter how long the project took."
+msgstr "Gib an, wie lange die Entwicklung gedauert hat."
+
+#: projects/forms.py:116
+msgid "Choose hours or days."
+msgstr "Wähle Stunden oder Tage."
+
+#: projects/forms.py:118
+msgid "Enter at most 8,760 hours or 365 days."
+msgstr "Gib höchstens 8.760 Stunden oder 365 Tage ein."
+
+#: projects/models.py:62
+msgid "Hours"
+msgstr "Stunden"
+
+#: projects/models.py:63
+msgid "Days"
+msgstr "Tage"
+
+#: projects/proof.py:29
+msgid ""
+"The linked public GitHub repository is owned by the project owner's personal "
+"GitHub account, or holds this project's verification file, which needs write "
+"access to the repository. Forks never count."
+msgstr ""
+"Das verknüpfte öffentliche GitHub-Repository gehört zum persönlichen Konto "
+"des Projekteigentümers oder enthält die Prüfdatei des Projekts, für die "
+"Schreibzugriff erforderlich ist. Forks zählen nicht."
+
+#: projects/proof.py:33
+msgid ""
+"The project owner proved control of the project's domain with a DNS record "
+"or a meta tag. It is checked again every 30 days and must be confirmed "
+"within 35."
+msgstr ""
+"Der Projekteigentümer hat die Kontrolle über die Domain per DNS-Eintrag oder "
+"Meta-Tag nachgewiesen. Die Prüfung wird alle 30 Tage wiederholt, und die "
+"Bestätigung darf höchstens 35 Tage alt sein."
+
+#: projects/proof.py:100
+#, python-format
+msgid "%(repo)s is owned by the project owner's GitHub account."
+msgstr ""
+"Das Repository %(repo)s gehört zum GitHub-Konto des Projekteigentümers."
+
+#: projects/proof.py:190
+#, python-format
+msgid "%(percent)s%% of commits from this account"
+msgstr "%(percent)s%% der Commits von diesem Konto"
+
+#: projects/proof.py:215
+#, python-format
+msgid ""
+"%(repo)s is owned by the project owner's GitHub account, matched by account "
+"id. Checked %(date)s."
+msgstr ""
+"Das Repository %(repo)s gehört zum GitHub-Konto des Projekteigentümers. "
+"Konto-ID abgeglichen am %(date)s."
+
+#: projects/proof.py:227
+#, python-format
+msgid "Commits from this account: %(count)s, from %(first)s to %(last)s."
+msgstr "Commits von diesem Konto: %(count)s, von %(first)s bis %(last)s."
+
+#: projects/proof.py:231
+#, python-format
+msgid "Weeks with code changes from this account: %(weeks)s."
+msgstr "Wochen mit Codeänderungen von diesem Konto: %(weeks)s."
+
+#: projects/proof.py:237
+#, python-format
+msgid "%(repo)s is not verified. The project owner supplied the link."
+msgstr ""
+"Das Repository %(repo)s ist nicht bestätigt. Der Projekteigentümer hat den "
+"Link angegeben."
+
+#: templates/includes/shipped_week.html:7
+#, python-format
+msgid "Shipped this week · Week %(week)s"
+msgstr "Diese Woche veröffentlicht · Woche %(week)s"
+
+#: templates/pages/explore.html:48
+msgid "Featured by the team"
+msgstr "Vom Team ausgewählt"
+
+#: templates/projects/_card.html:17
+msgid "Updated"
+msgstr "Aktualisiert"
+
+#: templates/projects/_case.html:12
+#, python-format
+msgid "%(n)s day"
+msgid_plural "%(n)s days"
+msgstr[0] "%(n)s Tag"
+msgstr[1] "%(n)s Tage"
+
+#: templates/projects/_case.html:12
+#, python-format
+msgid "%(n)s hour"
+msgid_plural "%(n)s hours"
+msgstr[0] "%(n)s Stunde"
+msgstr[1] "%(n)s Stunden"
+
+#: templates/projects/_case.html:22
+msgid "Tell people how you built it"
+msgstr "Erzähl, wie du das Projekt entwickelt hast"
+
+#: templates/projects/_owner_checks.html:5
+msgid "Verification status"
+msgstr "Prüfstatus"
+
+#: templates/projects/_owner_checks.html:9
+msgid "Verify your domain"
+msgstr "Bestätige deine Domain"
+
+#: templates/projects/_owner_checks.html:10
+msgid "Add the live URL to get started."
+msgstr "Füge zuerst die Adresse der Live-Website hinzu."
+
+#: templates/projects/_owner_checks.html:14
+#: templates/projects/_owner_checks.html:15
+msgid "Link your repository"
+msgstr "Verknüpfe dein Repository"
+
+#: templates/projects/_proof.html:16
+#, python-format
+msgid "Collecting data · %(total)s of %(minimum)s checks so far"
+msgstr "Daten werden gesammelt · bisher %(total)s von %(minimum)s Prüfungen"
+
+#: templates/projects/_proof.html:28
+msgid "Uptime checks start after domain verification."
+msgstr "Die Verfügbarkeitsprüfungen beginnen nach der Domainbestätigung."
+
+#: templates/projects/detail.html:65
+msgid "Copy link"
+msgstr "Link kopieren"
+
+#: templates/projects/detail.html:80
+msgid "Project badge for README"
+msgstr "Projektabzeichen für README"
+
+#: templates/projects/detail.html:101
+#, python-format
+msgid "More from %(name)s"
+msgstr "Mehr von %(name)s"
+
+#: templates/projects/form.html:23 templates/projects/form.html:39
+msgid "Basics"
+msgstr "Grundlagen"
+
+#: templates/projects/form.html:24 templates/projects/form.html:49
+msgid "Media"
+msgstr "Medien"
+
+#: templates/projects/form.html:25 templates/projects/form.html:55
+msgid "Story"
+msgstr "Projektgeschichte"
+
+#: templates/projects/form.html:26 templates/projects/form.html:82
+msgid "Built with & time"
+msgstr "Werkzeuge und Dauer"
+
+#: templates/projects/form.html:27 templates/projects/form.html:102
+msgid "Publish"
+msgstr "Veröffentlichen"
+
+#: templates/projects/form.html:73
+msgid "Optional. Bold, italic, links and inline code work."
+msgstr "Optional. Fett, kursiv, Links und Inline-Code sind möglich."
+
+#: templates/projects/form.html:104
+msgid ""
+"Save a draft to keep working privately, or publish when the project is ready "
+"to share."
+msgstr ""
+"Speichere einen Entwurf, um privat weiterzuarbeiten, oder veröffentliche das "
+"Projekt, sobald du es teilen möchtest."
+
 #~ msgid "Submit your project"
 #~ msgstr "Projekt einreichen"
 
 #~ msgid "For builders who ship with AI"
 #~ msgstr "Für alle, die mit KI bauen und veröffentlichen"
 
-#, python-format
-#~ msgid ""
-#~ "Show what you shipped with AI. %(name)s verifies your domain and "
-#~ "repository and shows your site's uptime history."
-#~ msgstr ""
-#~ "Zeig, was du mit KI veröffentlicht hast. %(name)s prüft deine Domain und "
-#~ "dein Repository und zeigt den Verlauf der Erreichbarkeit deiner Website."
-
 #~ msgid "Built with AI. Backed by evidence."
 #~ msgstr "Mit KI gebaut. Mit Belegen untermauert."
 
 #~ msgid "GitHub shows the code. LinkedIn tells the story."
 #~ msgstr "GitHub zeigt den Code. LinkedIn erzählt die Geschichte."
-
-#, python-format
-#~ msgid "%(name)s checks what actually shipped."
-#~ msgstr "%(name)s prüft, was wirklich veröffentlicht wurde."
-
-#, python-format
-#~ msgid "%(name)s / Project record"
-#~ msgstr "%(name)s / Projektakte"
 
 #~ msgid "your team, in sync"
 #~ msgstr "dein Team im Gleichtakt"
@@ -5886,10 +6144,6 @@ msgstr "Dieses Repository ist bereits mit einem anderen Projekt verknüpft."
 
 #~ msgid "Shipping is just day one."
 #~ msgstr "Der Launch ist erst Tag eins."
-
-#, python-format
-#~ msgid "30-day uptime ≥ 95%%"
-#~ msgstr "Verfügbarkeit über 30 Tage ≥ 95 %%"
 
 #~ msgid ""
 #~ "Marks are never permanent. If checks start failing, the marks come off."
@@ -5974,14 +6228,6 @@ msgstr "Dieses Repository ist bereits mit einem anderen Projekt verknüpft."
 #~ msgid "Show your work."
 #~ msgstr "Zeig deine Arbeit."
 
-#, python-format
-#~ msgid ""
-#~ "Keep a short public build log. Then put a live %(name)s badge right in "
-#~ "your GitHub README."
-#~ msgstr ""
-#~ "Führe ein kurzes öffentliches Build-Log. Und setz ein aktuelles %(name)s-"
-#~ "Badge direkt in dein GitHub-README."
-
 #~ msgid "Small updates. A visible track record."
 #~ msgstr "Kleine Updates. Eine sichtbare Bilanz."
 
@@ -6019,208 +6265,8 @@ msgstr "Dieses Repository ist bereits mit einem anderen Projekt verknüpft."
 #~ msgid "For You Page"
 #~ msgstr "Für-dich-Seite"
 
-#, python-format
-#~ msgid "%(count)s person joined"
-#~ msgid_plural "%(count)s people joined"
-#~ msgstr[0] "%(count)s Person ist dabei"
-#~ msgstr[1] "%(count)s Personen sind dabei"
-
 #~ msgid "Official account"
 #~ msgstr "Offizielles Konto"
 
-#, python-format
-#~ msgid "Official since %(date)s"
-#~ msgstr "Offiziell seit %(date)s"
-
-#, python-format
-#~ msgid "Moderator since %(date)s"
-#~ msgstr "Moderator seit %(date)s"
-
-#, python-format
-#~ msgid "This account is operated by the %(site)s team."
-#~ msgstr "Dieses Konto wird vom %(site)s-Team betrieben."
-
-#, python-format
-#~ msgid "This person helps moderate %(site)s. Moderators can review reports."
-#~ msgstr ""
-#~ "Diese Person hilft beim Moderieren von %(site)s. Moderatoren können "
-#~ "Meldungen prüfen."
-
 #~ msgid "Registered accounts"
 #~ msgstr "Registrierte Konten"
-
-msgid "Verified projects"
-msgstr "Verifizierte Projekte"
-
-msgid "Weeks shipping"
-msgstr "Wochen in Folge veröffentlicht"
-
-msgid "Hallmark history"
-msgstr "Verlauf der Prüfsiegel"
-
-msgid "Lost"
-msgstr "Verloren"
-
-msgid "Clear contact addresses"
-msgstr "Kontaktadressen löschen"
-
-msgid "Saved"
-msgstr "Gespeichert"
-
-msgid "Enter a valid mailto:, http:// or https:// address."
-msgstr "Gib eine gültige Adresse mit mailto:, http:// oder https:// ein."
-
-msgid "Skills & links"
-msgstr "Kenntnisse und Links"
-
-msgid "Share & badge"
-msgstr "Teilen und Badge"
-
-msgid "Skills and tools"
-msgstr "Kenntnisse und Werkzeuge"
-
-msgid "Languages, frameworks and AI tools you use, e.g. python, django, cursor, claude code"
-msgstr "Sprachen, Frameworks und KI-Tools, die du nutzt, z. B. python, django, cursor, claude code"
-
-msgid "Contact address"
-msgstr "Kontaktadresse"
-
-msgid "Public on your profile. Use mailto: for email or http:// or https:// for a link."
-msgstr "Öffentlich in deinem Profil. Nutze mailto: für E-Mail oder http:// bzw. https:// für einen Link."
-
-msgid "Specialization"
-msgstr "Fachgebiet"
-
-msgid "Not specified"
-msgstr "Keine Angabe"
-
-msgid "Available for freelance"
-msgstr "Verfügbar für Freelance-Aufträge"
-
-msgid "Building own products"
-msgstr "Entwickle eigene Produkte"
-
-msgid "Not available"
-msgstr "Nicht verfügbar"
-
-msgid "Full-stack"
-msgstr "Fullstack"
-
-msgid "Frontend"
-msgstr "Frontend"
-
-msgid "Backend & APIs"
-msgstr "Backend und APIs"
-
-msgid "Mobile apps"
-msgstr "Mobile Apps"
-
-msgid "AI agents & automation"
-msgstr "KI-Agenten und Automatisierung"
-
-msgid "No-code & low-code"
-msgstr "No-Code und Low-Code"
-
-msgid "Product & design"
-msgstr "Produkt und Design"
-
-msgid "Profile picture"
-msgstr "Profilbild"
-
-msgid "Publish your first project"
-msgstr "Veröffentliche dein erstes Projekt"
-
-msgid "Verify your first domain"
-msgstr "Verifiziere deine erste Domain"
-
-msgid "Completed"
-msgstr "Erledigt"
-
-msgid "Dismiss"
-msgstr "Ausblenden"
-
-msgid "Proof wall"
-msgstr "Übersicht der Nachweise"
-
-msgid "No hallmarks earned yet. Verify a repository or a live domain to earn the first stamp."
-msgstr "Noch keine Prüfsiegel. Verifiziere ein Repository oder eine aktive Domain, um das erste Siegel zu erhalten."
-
-msgid "Ship Week"
-msgstr "Veröffentlichungswochen"
-
-msgid "Week %(week)s · shipped"
-msgstr "Woche %(week)s · veröffentlicht"
-
-msgid "Week %(week)s · no release"
-msgstr "Woche %(week)s · keine Veröffentlichung"
-
-msgid "No shipped weeks yet"
-msgstr "Noch keine Veröffentlichungswochen"
-
-msgid "Publish a project or post an update in its build log to mark a week."
-msgstr "Veröffentliche ein Projekt oder schreibe ein Update im Projektlog, um die Woche zu markieren."
-
-msgid "Share"
-msgstr "Teilen"
-
-msgid "Contact"
-msgstr "Kontakt"
-
-msgid "Copy profile link"
-msgstr "Profillink kopieren"
-
-msgid "Classic profile badge"
-msgstr "Klassisches Profil-Badge"
-
-msgid "Up to 10, separated by commas."
-msgstr "Bis zu 10, durch Kommas getrennt."
-
-msgid "Search builders"
-msgstr "Entwickler finden"
-
-msgid "Name or username"
-msgstr "Name oder Benutzername"
-
-msgid "Skill or tool"
-msgstr "Kenntnis oder Werkzeug"
-
-msgid "Available for hire"
-msgstr "Verfügbar für Stellen oder Aufträge"
-
-msgid "Has a verified project"
-msgstr "Hat ein verifiziertes Projekt"
-
-msgid "Enter at least two characters to search."
-msgstr "Gib mindestens zwei Zeichen für die Suche ein."
-
-msgid "No builders match your search"
-msgstr "Keine passenden Profile gefunden"
-
-msgid "Try a different name or remove a filter."
-msgstr "Versuche es mit einem anderen Namen oder entferne einen Filter."
-
-msgid "No builders listed yet"
-msgstr "Noch keine Profile im Verzeichnis"
-
-msgid "Add a status or specialization to show up in Builders."
-msgstr "Gib einen Status oder ein Fachgebiet an, um im Verzeichnis zu erscheinen."
-
-msgid "%(n)s week shipping"
-msgid_plural "%(n)s weeks shipping"
-msgstr[0] "%(n)s Woche in Folge"
-msgstr[1] "%(n)s Wochen in Folge"
-
-msgid "Builders"
-msgstr "Entwickler"
-
-msgid "Find builders by their skills, availability and verified work."
-msgstr "Finde Entwickler nach Kenntnissen, Verfügbarkeit und verifizierten Projekten."
-
-msgid "Shows verified projects and the current shipping streak."
-msgstr "Zeigt verifizierte Projekte und die aktuelle Veröffentlichungsserie."
-
-#, python-format
-msgid "%(verified)s verified · %(weeks)s week shipping"
-msgid_plural "%(verified)s verified · %(weeks)s weeks shipping"
-msgstr[0] "%(verified)s verifiziert · %(weeks)s Woche in Folge"
-msgstr[1] "%(verified)s verifiziert · %(weeks)s Wochen in Folge"

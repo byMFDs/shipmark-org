@@ -350,8 +350,9 @@ class CardTests(FeedCase):
         type(shot).objects.filter(pk=shot.pk).update(thumb="", thumb_width=0, thumb_height=0)
         self.assertIn(f'src="{shot.image.url}"', self.get().content.decode())
 
+    # Показує фірмову літеру без завантаженого скриншота.
     def test_no_cover_no_image(self):
-        self.assertNotContains(self.get(), "feed-card__cover")
+        self.assertContains(self.get(), "project-card__initial")
 
     def test_owner_badges_name_tagline_marks_and_time(self):
         badges.grant(self.owner, "official")
@@ -395,21 +396,23 @@ class CardTests(FeedCase):
         self.assertIn(reverse("account_login"), html)
         self.assertNotIn("data-social-form", html)
 
+    # Забирає підписку на себе та залишає лічильник вподобань.
     def test_own_project_has_no_follow_button(self):
         self.client.force_login(self.owner)
         html = self.get().content.decode()
         self.assertNotIn(reverse("social:follow", args=["ann"]), html)
-        self.assertNotIn("social-note", html)  # no likes yet: no "0 likes" (POLISH3 3b)
+        self.assertIn("0 likes", html)
         Like.objects.create(user=make_user("liker"), project=self.p)
         html = self.get().content.decode()
         self.assertIn("social-note", html)  # the like count as text once there is one
 
-    def test_a_zero_like_count_is_hidden(self):
+    # Показує нуль вподобань на картці для гостя й читача з акаунтом.
+    def test_a_zero_like_count_is_visible(self):
         html = self.get().content.decode()
-        self.assertNotIn('<span class="social-btn__count">0</span>', html)
+        self.assertIn('<span class="social-btn__count">0</span>', html)
         self.client.force_login(make_user("viewer"))
         html = self.get().content.decode()
-        self.assertIn("data-hide-zero hidden>0</span>", html)
+        self.assertIn("data-count>0</span>", html)
 
     def test_moderate_menu_only_for_moderators(self):
         act = reverse("moderation:act_project", args=[self.p.pk])

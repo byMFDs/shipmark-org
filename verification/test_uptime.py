@@ -282,9 +282,10 @@ class ProjectPageTests(UptimeTestCase):
         self.assertContains(response, 'class="uptime-bar is-partial uptime-bar--h')
         self.assertContains(response, "39 of 40 checks up")
 
+    # Повідомляє про збір даних без сірих стовпчиків.
     def test_live_without_checks_says_so(self):
         response = self.client.get(self.url())
-        self.assertContains(response, "No checks in the last 30 days yet.")
+        self.assertContains(response, "Collecting data · 0 of 40 checks so far")
 
     def test_hidden_when_not_live_and_never_checked(self):
         project = make_project(self.owner, name="Plain", live_url="https://plain.dev/")
@@ -363,11 +364,12 @@ class BarsPageTests(UptimeTestCase):
     def page(self):
         return self.client.get(reverse("projects:detail", args=[self.owner.username, self.project.slug])).content.decode()
 
-    def test_real_page_with_no_checks_shows_only_empty_bars_and_no_example(self):
+    # Показує справжній нуль зразків без прикладних даних.
+    def test_real_page_with_no_checks_shows_progress_and_no_example(self):
         html = self.page()
-        self.assertEqual(html.count('class="uptime-bar is-none uptime-bar--h3"'), 30)
+        self.assertIn('<progress value="0" max="40"', html)
+        self.assertNotIn('data-uptime-bars', html)
         self.assertNotIn("Example data", html)
-        self.assertNotIn("is-up uptime-bar", html.split('data-uptime-bars')[1].split("uptime-legend")[0])
 
     def test_real_page_bars_follow_the_stored_checks(self):
         self.add_checks(ok=2, days_ago=1)
@@ -382,8 +384,9 @@ class BarsPageTests(UptimeTestCase):
         self.assertIn('<span class="uptime-bar__tip" aria-hidden="true">', html)
         self.assertIn("97.5%", html)
 
+    # Перевіряє зовнішній скрипт і відсутність стилів у розмітці графіка.
     def test_markup_has_no_inline_style_and_loads_the_script(self):
-        self.add_checks(ok=3)
+        self.add_checks(ok=40)
         html = self.page()
         self.assertNotIn("style=", html.split('data-uptime-bars')[1].split("</section>")[0])
         self.assertIn("js/uptime.js", html)

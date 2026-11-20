@@ -120,7 +120,7 @@
   </section>
 
   {# ---------- Недавно опубліковані: лише з 3+ справжніми проєктами (частина 5 зробить з цього «Shipped this week») ---------- #}
-  {% if recent %}{% include "pages/_recently_shipped.html" with projects=recent %}{% endif %}
+  {% if recent %}{% include "includes/shipped_week.html" with shipped=recent landing=True %}{% endif %}
 
   {# ---------- Бейдж для README: живий бейдж справжнього проєкту або позначений приклад ---------- #}
   <section class="landing-section" aria-labelledby="badge-title">

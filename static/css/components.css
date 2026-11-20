@@ -2511,3 +2511,120 @@ html:not(.js) .toasts:not(:empty) {
   .stamp.is-unearned { border-style: dashed; }
   .stamp.is-earned::after { border-color: CanvasText; }
 }
+
+/* Сітка спільних карток і смуги, що гортаються всередині секції. */
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: var(--s-4);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.project-grid > li { min-width: 0; }
+.project-grid > li > .project-card { height: 100%; }
+.project-collection__head { margin-bottom: var(--s-3); }
+
+@media (min-width: 64em) {
+  .project-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 47.999em) {
+  .project-grid--scroll {
+    grid-auto-flow: column;
+    grid-auto-columns: min(82%, 19rem);
+    grid-template-columns: none;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    padding: var(--s-1) var(--s-1) var(--s-2);
+  }
+  .project-grid--scroll > li { scroll-snap-align: start; }
+}
+
+/* Спільна картка з обкладинкою, доказами й вирівняними діями. */
+.project-card { container: project-card / inline-size; display: flex; flex-direction: column; }
+.project-card__cover {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  background: var(--brand-ink);
+  color: var(--brand-lime);
+  border-bottom: 1px solid var(--line);
+  border-radius: calc(var(--radius-card) - 1px) calc(var(--radius-card) - 1px) 0 0;
+}
+.project-card__cover img { width: 100%; height: 100%; min-height: 0; object-fit: cover; }
+.project-card__initial {
+  font: 500 clamp(2.5rem, 9vw, 5rem)/1 var(--font-display);
+  border: 1px solid currentColor;
+  border-radius: var(--radius-card);
+  padding: 0.1em 0.3em 0.17em;
+}
+.project-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--s-2);
+  min-width: 0;
+  padding: var(--s-4);
+}
+.project-card__eyebrow { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2); margin: 0; }
+.project-card__featured { padding: .1em .6em; border: 1px solid var(--line-strong); border-radius: var(--radius-pill); }
+.project-card__title, .project-card__tagline { margin: 0; overflow-wrap: anywhere; }
+.project-card__title { font-size: var(--fs-1); }
+.project-card__title a { color: var(--text); }
+.project-card__tagline {
+  color: var(--muted);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.project-card__by { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-1) var(--s-2); font-size: var(--fs--1); }
+.project-card__by > a { min-width: 0; overflow-wrap: anywhere; }
+.project-card__by .social-form { margin-inline-start: auto; }
+.project-card__marks {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--s-1);
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding-block: 1px;
+}
+.project-card__marks .stamp { flex: 0 0 auto; padding-inline: var(--s-1) var(--s-2); }
+.project-card__marks .stamp__name { font-size: min(.64rem, var(--fs--2)); letter-spacing: 0; }
+.project-card__tools { display: flex; gap: var(--s-1) var(--s-2); flex-wrap: wrap; align-items: center; }
+.project-card__tools .chip-list { gap: var(--s-1); }
+.project-card__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-top: auto;
+  padding-top: var(--s-2);
+  font-size: var(--fs--1);
+}
+.project-card__actions .btn { min-height: var(--control-h); }
+.project-card__actions > a:last-child { margin-inline-start: auto; }
+
+/* Компактна добірка та великі варіанти для стрічки й героя. */
+.project-card--compact .project-card__cover { aspect-ratio: 2 / 1; }
+.project-card--compact .project-card__body { padding: var(--s-3); }
+.project-card--large .project-card__cover { aspect-ratio: auto; height: clamp(8rem, 39vw, 14rem); }
+.project-card--large .project-card__title, .project-card--hero .project-card__title { font-size: var(--fs-2); }
+.project-card--hero .project-card__body { padding: var(--s-4) var(--s-5); }
+.project-card--hero .checks { margin-block: var(--s-1) 0; }
+
+/* На вузьких картках усі три штампи вміщуються як піктограми з доступними назвами. */
+@container project-card (max-width: 22rem) {
+  .project-card__marks:has(.stamp:nth-child(3)) .stamp { padding-inline: var(--s-3); }
+  .project-card__marks:has(.stamp:nth-child(3)) .stamp__body {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

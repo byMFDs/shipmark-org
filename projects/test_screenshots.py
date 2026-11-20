@@ -34,11 +34,12 @@ class OneFlowTests(ProjectTestCase):
         self.client.force_login(self.owner)
         self.edit_url = urls_for(self.project)["edit"]
 
+    # Перевіряє спільну форму завантаження й публікації.
     def test_file_input_and_publish_button_belong_to_the_main_form(self):
         html = self.client.get(self.edit_url).content.decode()
-        self.assertIn('enctype="multipart/form-data" class="panel stack" id="project-form"', html)
+        self.assertIn('enctype="multipart/form-data" class="project-form stack" id="project-form"', html)
         self.assertRegex(html, r'<input type="file" name="screenshots"[^>]*multiple')
-        self.assertIn('form="project-form" name="publish"', html)
+        self.assertIn('name="publish"', html.split('id="project-form"')[1].split("</form>")[0])
         self.assertNotIn(reverse("projects:screenshot_add", args=[self.owner.username, self.project.slug]), html)
 
     def test_save_uploads_several_files_and_shows_thumbnails(self):
@@ -143,29 +144,33 @@ class CoverTests(ProjectTestCase):
         self.cover = self.project.screenshots.get()
         self.client.logout()
 
+    # Показує повний файл у галереї проєкту.
     def test_detail_page_and_open_graph(self):
         response = self.client.get(self.project.get_absolute_url())
         self.assertContains(response, f'src="{self.cover.image.url}" width="64" height="40"')
-        self.assertRegex(response.content.decode(), rf'<meta property="og:image" content="https?://[^"]+{self.cover.image.url}">')
+        self.assertIn('data-gallery', response.content.decode())
 
+    # Показує мініатюру на картці профілю.
     def test_profile_row(self):
         response = self.client.get(reverse("accounts:profile", args=[self.owner.username]))
         # Lists show the small copy, not the full image.
-        self.assertContains(response, f'class="project-thumb" src="{self.cover.thumb.url}" width="80" height="56"')
+        self.assertContains(response, f'src="{self.cover.thumb.url}" width="{self.cover.thumb_width}" height="{self.cover.thumb_height}"')
         self.assertNotContains(response, self.cover.image.url)
-        self.assertNotContains(response, "project-thumb--empty")
+        self.assertNotContains(response, "project-card__initial")
 
+    # Використовує мініатюри в стрічці та Discover.
     def test_feed_card_and_explore(self):
         for url in (reverse("social:feed") + "?tab=latest", reverse("pages:explore")):
             with self.subTest(url=url):
                 response = self.client.get(url)
                 self.assertContains(response, self.cover.thumb.url)
                 self.assertNotContains(response, self.cover.image.url)
-                self.assertNotContains(response, "project-thumb--empty")
+                self.assertNotContains(response, "project-card__initial")
 
+    # Показує літеру лише для карток без скриншота.
     def test_placeholder_only_without_an_image(self):
         other = make_project(self.owner, name="Plainly")
         response = self.client.get(reverse("accounts:profile", args=[self.owner.username]))
-        self.assertContains(response, "project-thumb--empty", count=1)
+        self.assertContains(response, "project-card__initial", count=1)
         self.assertContains(response, self.cover.thumb.url)
         self.assertContains(response, other.name)

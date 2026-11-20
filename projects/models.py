@@ -3,6 +3,7 @@ import uuid
 from functools import cached_property
 
 from django.conf import settings
+from django.core.validators import MinValueValidator
 from django.db import models
 from django.urls import reverse
 from django.utils.text import slugify
@@ -56,11 +57,22 @@ class Project(models.Model):
         HIDDEN = "hidden", _("Hidden")  # set by moderation only (admin)
         REMOVED = "removed", _("Removed")  # by a moderator, with a reason the owner sees; superusers restore or purge
 
+    # Задає одиниці самостійно вказаного часу розробки.
+    class BuildTimeUnit(models.TextChoices):
+        HOURS = "hours", _("Hours")
+        DAYS = "days", _("Days")
+
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="projects")
     name = models.CharField(max_length=80)
     slug = models.SlugField(max_length=60)  # never changes after creation, so links stay valid
     tagline = models.CharField(max_length=120)
     description = models.TextField(blank=True, max_length=5000)  # markdown
+    problem = models.TextField(blank=True, max_length=500)
+    ai_usage = models.TextField(blank=True, max_length=1000)
+    hardest_part = models.TextField(blank=True, max_length=500)
+    build_time = models.PositiveSmallIntegerField(null=True, blank=True, validators=[MinValueValidator(1)])
+    build_time_unit = models.CharField(max_length=5, choices=BuildTimeUnit, blank=True)
+    featured_at = models.DateTimeField(null=True, blank=True, editable=False)
     live_url = models.URLField(max_length=200, blank=True)
     repo_full_name = models.CharField(max_length=140, blank=True)  # "owner/repo"
     # Content of the verification file for organisation and team repositories (verification/repo.py).
@@ -82,6 +94,14 @@ class Project(models.Model):
     class Meta:
         constraints = [
             models.UniqueConstraint(fields=["owner", "slug"], name="unique_project_slug_per_owner"),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(build_time__isnull=True, build_time_unit="")
+                    | models.Q(build_time__isnull=False, build_time_unit="hours", build_time__range=(1, 8760))
+                    | models.Q(build_time__isnull=False, build_time_unit="days", build_time__range=(1, 365))
+                ),
+                name="valid_project_build_time",
+            ),
         ]
         ordering = ["-launched_at", "-created_at"]
 
@@ -102,6 +122,17 @@ class Project(models.Model):
     @property
     def description_html(self):
         return render_user_markdown(self.description)
+
+    # Готує заповнені відповіді кейсу в безпечному обмеженому Markdown.
+    @property
+    def case_sections(self):
+        from .rendering import render_log_markdown
+
+        labels = {"problem": _("Problem"), "ai_usage": _("How AI was used"), "hardest_part": _("Hardest part")}
+        return [
+            (labels[field], render_log_markdown(getattr(self, field), self._meta.get_field(field).max_length))
+            for field in labels if getattr(self, field)
+        ]
 
     # Адреса сайту лише якщо вона http(s).
     @property

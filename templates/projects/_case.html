@@ -1,0 +1,23 @@
+{# Показує лише заповнені самостійно задекларовані факти про розробку. #}{% load i18n %}
+{% if tools or project.build_time or case_sections %}
+  <section class="record project-case" aria-labelledby="case-title">
+    <div class="record__head"><h2 class="label" id="case-title">{% translate "How it was built" %}</h2><span class="status-chip status-chip--quiet">{% translate "self-declared" %}</span></div>
+    <div class="record__body stack">
+      {# Інструменти й тривалість зберігають одиниці, вибрані власником. #}
+      {% if tools %}
+        <div><h3 class="label">{% translate "Built with" %}</h3><ul class="chip-list">{% for tool in tools %}<li class="chip">{{ tool.name }}</li>{% endfor %}</ul></div>
+      {% endif %}
+      {% if project.build_time %}
+        <div><h3 class="label">{% translate "Build time" %}</h3>
+          <p>{% if project.build_time_unit == "days" %}{% blocktranslate count n=project.build_time trimmed %}{{ n }} day{% plural %}{{ n }} days{% endblocktranslate %}{% else %}{% blocktranslate count n=project.build_time trimmed %}{{ n }} hour{% plural %}{{ n }} hours{% endblocktranslate %}{% endif %}</p>
+        </div>
+      {% endif %}
+      {# Три короткі відповіді власника проходять санітизацію на сервері. #}
+      {% for label, html in case_sections %}
+        <div><h3 class="label">{{ label }}</h3><div class="prose">{{ html|safe }}</div></div>
+      {% endfor %}
+    </div>
+  </section>
+{% elif is_owner and project.status != "removed" %}
+  <p class="project-case__hint"><a href="{% url 'projects:edit' project.owner.username project.slug %}#project-story">{% translate "Tell people how you built it" %}</a></p>
+{% endif %}

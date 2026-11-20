@@ -67,8 +67,8 @@ class RepoAttackTests(RepoCheckTestCase):
                             root=[commit("2026-10-01T01:00:00Z", "1" * 40)], stats=[stats_entry(weeks=[(1, 9000, 0)])])
         self.assertEqual(result.outcome, AUTHORED)  # the user really owns this repository: that is all the mark says
         texts = " ".join(f.text for f in checked_facts(fresh(self.project)))
-        self.assertIn("Commits by the author: 1", texts)  # the thin history is visible to every reader
-        self.assertIn("Weeks with code changes by the author: 1", texts)
+        self.assertIn("Commits from this account: 1", texts)  # the thin history is visible to every reader
+        self.assertIn("Weeks with code changes from this account: 1", texts)
         self.assertNotIn("wrote", str(self.marks()["authored"].reason))
 
     # d. Copy with full history pushed to an own repository.
@@ -190,7 +190,7 @@ class DomainAttackTests(TestCase):
         self.assertIsNone(repo_domain_link(fresh(project)))
         response = self.client.get(project.get_absolute_url())
         self.assertContains(response, "Unverified link")
-        self.assertContains(response, "victim/app is not verified. It is the author&#x27;s own link.")
+        self.assertContains(response, "victim/app is not verified. The project owner supplied the link.")
 
     # i. Verified domain later redirects to another host; shared-host apex domains.
     def test_i_redirect_to_another_host_counts_as_down(self):

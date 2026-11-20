@@ -25,6 +25,7 @@ from social.queries import is_following
 
 from config import branding
 from config.site import absolute_url
+from pages import og
 
 from .contact import public_contact
 from .deletion import delete_account
@@ -186,7 +187,7 @@ def profile(request, username):
     is_me = request.user.pk == person.pk
     tab = request.GET.get("tab")
     tab = tab if tab in TABS else "projects"
-    projects = profile_projects(person, history=tab == "proof")
+    projects = profile_projects(person, history=tab == "proof", card_user=request.user if tab == "projects" else None)
     pinned = profile_pinned(person, projects) if tab == "projects" else []
     pinned_ids = {p.pk for p in pinned}
     now = timezone.now()
@@ -207,9 +208,10 @@ def profile(request, username):
         "pinned": pinned,
         "contact": public_contact(person),
         "profile_url_absolute": absolute_url(reverse("accounts:profile", args=[person.username])),
+        "share_image_url": og.image_url("accounts:share_image", og.profile_image(person, projects), person.username),
         "description": " · ".join(filter(None, (person.headline or about_excerpt, person.get_status_display(), description))),
         "following": is_following(request.user, person),
-        "drafts": profile_drafts(person) if is_me and tab == "projects" else [],
+        "drafts": profile_drafts(person, request.user) if is_me and tab == "projects" else [],
         "shipping_streak": streak(weeks, now),
         "ship_weeks": last_weeks(weeks, now),
         "has_shipped": bool(weeks),
@@ -236,6 +238,13 @@ def public_person(username):
         return visible_users(User.objects.filter(is_system_account=False)).get(username__iexact=username)
     except User.DoesNotExist as exc:
         raise Http404 from exc
+
+
+# Віддає PNG для публічного профілю та його чинних штампів.
+@require_http_methods(["GET", "HEAD"])
+def share_image(request, username, digest):
+    person = public_person(username)
+    return og.serve_image(og.profile_image(person, profile_projects(person)), "profile", person.pk, digest)
 
 
 # Відкриває лише збережену контактну адресу видимого профілю.

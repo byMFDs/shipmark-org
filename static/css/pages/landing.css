@@ -347,46 +347,6 @@
   .audience__list { font-size: var(--fs-0); }
 }
 
-/* ---------- Недавно опубліковані: картки (на телефоні гортаються вбік усередині ряду) ---------- */
-
-/* Cover letter for a real project without screenshots. */
-.card__placeholder {
-  display: grid;
-  place-content: center;
-  color: var(--muted);
-  font-family: var(--font-display);
-  font-size: var(--fs-5);
-  font-weight: 500;
-}
-
-.shipped .card__marks { gap: var(--s-1); }
-.shipped__live { color: var(--text); }
-
-/* Phones: one row that scrolls sideways (snap to cards, no visible scrollbar); the page itself never scrolls
-   sideways. The row bleeds to the screen edges so a card can peek in from the right. */
-@media (max-width: 47.99em) {
-  .shipped {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: min(80%, 18rem);
-    grid-template-columns: none;
-    gap: var(--s-3);
-    margin-inline: calc(-1 * var(--pad));
-    padding: 0 var(--pad) var(--s-1);
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: var(--pad);
-    scrollbar-width: none;
-  }
-  .shipped::-webkit-scrollbar { display: none; }
-  .shipped > li { scroll-snap-align: start; min-width: 0; }
-  .shipped .card__media { aspect-ratio: 5 / 2; }
-  .shipped .card__body { gap: var(--s-2); padding: var(--s-4); }
-  .shipped .card__title { font-size: var(--fs-1); }
-  .shipped .card__tagline { font-size: var(--fs--1); }
-  .shipped .card__foot { padding-top: var(--s-3); }
-}
-
 /* ---------- Бейдж для README ---------- */
 
 .badge-block {

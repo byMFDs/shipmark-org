@@ -379,11 +379,12 @@ class ViewTests(DomainTestCase):
         self.owner.save()
         self.assertEqual(self.client.post(self.url, {"method": "dns"}).status_code, 403)
 
+    # Показує чинний повний штамп домену.
     def test_live_shows_on_the_public_page(self):
         self.verified()
         self.client.logout()
         response = self.client.get(self.project.get_absolute_url())
-        self.assertContains(response, "hallmark--l is-earned", count=1)
+        self.assertContains(response, "stamp--full is-earned", count=1)
 
 
 class SharedHostTests(DomainTestCase):

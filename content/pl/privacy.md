@@ -28,6 +28,8 @@ Prosimy GitHub tylko o dwa uprawnienia: `read:user` i `user:email`. Przez Twoje 
 
 **Twoje projekty.** Wszystko, co wpiszesz: nazwa, opis, długi opis, linki, tagi, narzędzia AI, których według Ciebie użyto (pokazywane jako deklaracja autora), zrzuty ekranu i wpisy dziennika rozwoju. Opublikowane projekty są publiczne; szkice widzisz tylko Ty i nasz zespół. Zrzuty ekranu są kodowane ponownie przy wysyłaniu, co usuwa ukryte metadane, takie jak dane aparatu czy lokalizacja GPS.
 
+Możesz opublikować opis budowy projektu: rozwiązany problem, sposób wykorzystania AI, najtrudniejszą część i czas pracy. Oznaczamy te informacje jako podane przez Ciebie. Zapisujemy liczbę wszystkich commitów w domyślnej gałęzi i datę sprawdzenia, aby pokazać udział commitów z Twojego konta GitHub. Gdy zespół poleci projekt, zapisujemy tę decyzję i jej datę. Przechowujemy w pamięci podręcznej grafiki do udostępniania utworzone z publicznych danych projektu i profilu. Usuwamy te pliki po usunięciu projektu lub konta.
+
 **Sprawdzenia dowodów.** Aby przyznawać znaki, sprawdzamy fakty sami (nasz uzasadniony interes w pokazywaniu dowodów, którym można ufać):
 
 - *Repo owner:* pytamy publiczne API GitHuba o repozytorium, które podajesz, i co tydzień sprawdzamy je ponownie. Listę innych współtwórców z GitHuba czytamy podczas sprawdzenia i nie zapisujemy jej. Zapisujemy:

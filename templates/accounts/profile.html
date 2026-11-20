@@ -6,9 +6,7 @@
 {% block styles %}<link rel="stylesheet" href="{% static 'css/pages/profile.css' %}">{% endblock %}
 {% block og_type %}profile{% endblock %}
 {% block og_description %}{{ description }}{% endblock %}
-{% block og_image %}{% og_media_url person.avatar as og_avatar %}{% if og_avatar %}<meta property="og:image" content="{{ og_avatar }}">
-  <meta property="og:image:width" content="512">
-  <meta property="og:image:height" content="512">{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block og_image %}{% include "includes/_og_image.html" %}{% endblock %}
 {% block meta_description %}{{ description }}{% endblock %}
 {% block meta %}
   <meta property="profile:username" content="{{ person.username }}">
@@ -85,13 +83,13 @@
       {% if pinned %}
         <section class="profile-pinned" aria-labelledby="pinned-title">
           <h2 id="pinned-title" class="profile-projects__title">{% translate "Pinned" %}</h2>
-          <ul class="profile-pins">{% for project in pinned %}{% include "accounts/_pinned_card.html" %}{% endfor %}</ul>
+          <ul class="profile-pins">{% for project in pinned %}<li>{% include "projects/_card.html" with variant="compact" %}</li>{% endfor %}</ul>
         </section>
       {% endif %}
       <section class="profile-projects" aria-labelledby="projects-title">
         <h2 id="projects-title" class="visually-hidden">{% translate "Projects" %}</h2>
         {% if other_projects %}
-          <ul class="plate-list">{% for project in other_projects %}{% include "accounts/_profile_row.html" %}{% endfor %}</ul>
+          <ul class="project-grid">{% for project in other_projects %}<li>{% include "projects/_card.html" %}</li>{% endfor %}</ul>
         {% elif not pinned %}
           <div class="empty">
             <div class="empty__marks">{% hallmark "authored" "s" False %}{% hallmark "live" "s" False %}{% hallmark "steady" "s" False %}</div>
@@ -112,17 +110,8 @@
         <section class="profile-projects" aria-labelledby="drafts-title">
           <h2 id="drafts-title" class="profile-projects__title">{% translate "Your drafts" %}</h2>
           <p class="muted profile-projects__note">{% translate "Only you see these." %}</p>
-          <ul class="plate-list">
-            {% for project in drafts %}
-              <li class="plate-row">
-                {% include "projects/_thumb.html" with project=project %}
-                <div class="profile-row__main">
-                  <p class="plate-row__name"><a href="{{ project.get_absolute_url }}">{{ project.name }}</a> <span class="muted">· {{ project.get_status_display }}</span></p>
-                  <p class="plate-row__tagline">{{ project.tagline }}</p>
-                </div>
-                <div><a class="btn btn--secondary" href="{% url 'projects:edit' person.username project.slug %}">{% translate "Edit project" %}</a></div>
-              </li>
-            {% endfor %}
+          <ul class="project-grid">
+            {% for project in drafts %}<li>{% include "projects/_card.html" with variant="compact" %}</li>{% endfor %}
           </ul>
         </section>
       {% endif %}

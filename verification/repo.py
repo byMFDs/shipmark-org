@@ -59,11 +59,13 @@ DUPLICATE_HISTORY = "duplicate_history"  # same first commit as a repository lin
 NO_OWNER_COMMITS = "no_owner_commits"  # GitHub shows no commits by the owner
 
 
+# Перевірка не завершилась; повідомлення для людини.
 class RepoCheckError(Exception):
     """Перевірка не завершилась; повідомлення для людини.
 
     The check could not finish. `message` is user-facing (already translated)."""
 
+    # Зберігає код, повідомлення та відомості про переміщення.
     def __init__(self, code, message, moved_to=None):
         super().__init__(message)
         self.code = code
@@ -71,6 +73,7 @@ class RepoCheckError(Exception):
         self.moved_to = moved_to  # repo id from a 301, when GitHub says where the repository went
 
 
+# Факти про репозиторій з GitHub.
 @dataclass
 class RepoFacts:
     """Факти про репозиторій з GitHub."""
@@ -89,8 +92,11 @@ class RepoFacts:
     root_commit_at: datetime | None = None
     active_weeks: int | None = None  # None: GitHub is still computing its statistics
     review_reasons: list = field(default_factory=list)
+    total_commits: int | None = None
+    commit_count_known: bool = True
 
 
+# Результат перевірки репозиторію.
 @dataclass
 class CheckResult:
     """Результат перевірки репозиторію."""
@@ -101,8 +107,10 @@ class CheckResult:
 
 # ---------- GitHub API ----------
 
+# Клієнт для запитів на фіксований хост GitHub API.
 class _Api:
-    """Клієнт GitHub API через safe_fetch."""
+    """Клієнт для запитів на фіксований хост GitHub API."""
+    # Налаштовує фіксований хост, токен і таймаути GitHub.
     def __init__(self):
         headers = {
             "Accept": "application/vnd.github+json",
@@ -115,12 +123,15 @@ class _Api:
         self.client = httpx.Client(base_url=API, headers=headers, timeout=TIMEOUT, follow_redirects=False)
         self.started = time.monotonic()
 
+    # Повертає клієнт на час перевірки.
     def __enter__(self):
         return self
 
+    # Закриває клієнт після перевірки.
     def __exit__(self, *exc):
         self.client.close()
 
+    # GET до GitHub API з обробкою помилок.
     def get(self, path, params=None):
         """GET до GitHub API з обробкою помилок.
 
@@ -135,6 +146,7 @@ class _Api:
         _raise_for_status(response)
         return response
 
+    # GET і JSON-відповідь.
     def json(self, path, params=None):
         """GET і JSON-відповідь."""
         response = self.get(path, params)
@@ -146,10 +158,12 @@ class _Api:
             raise _unavailable() from exc
 
 
+# Повертає помилку тимчасової недоступності GitHub.
 def _unavailable():
     return RepoCheckError("unavailable", _("GitHub did not answer as expected. Try again in a few minutes."))
 
 
+# Чи GitHub обмежив частоту і скільки чекати.
 def _rate_limited(response):
     """Чи GitHub обмежив частоту і скільки чекати."""
     wait = None
@@ -166,6 +180,7 @@ def _rate_limited(response):
     return RepoCheckError("rate_limited", _("GitHub is limiting our checks right now. Try again later."))
 
 
+# Перетворює статус GitHub на зрозумілу помилку.
 def _raise_for_status(response):
     """Перетворює статус GitHub на зрозумілу помилку."""
     status = response.status_code
@@ -195,6 +210,7 @@ def _raise_for_status(response):
     raise _unavailable()
 
 
+# Дата з рядка GitHub.
 def _parse_time(value):
     """Дата з рядка GitHub."""
     try:
@@ -203,6 +219,7 @@ def _parse_time(value):
         return None
 
 
+# Дата коміту зі списку.
 def _commit_time(commits):
     """Дата коміту зі списку."""
     try:
@@ -211,6 +228,7 @@ def _commit_time(commits):
         return None
 
 
+# SHA коміту зі списку.
 def _commit_sha(commits):
     """SHA коміту зі списку."""
     try:
@@ -220,6 +238,7 @@ def _commit_sha(commits):
     return sha if re.fullmatch(r"[0-9a-f]{40}", sha) else ""
 
 
+# Номер останньої сторінки з заголовка Link.
 def _last_page(response):
     """Номер останньої сторінки з заголовка Link.
 
@@ -228,20 +247,23 @@ def _last_page(response):
     if not link:
         return 1
     try:
-        return int(parse_qs(urlsplit(link["url"]).query)["page"][0])
+        return max(1, int(parse_qs(urlsplit(link["url"]).query)["page"][0]))
     except (KeyError, IndexError, ValueError):
         return 1
 
 
+# Перевіряє синтаксис пари власник і репозиторій.
 def _valid_name(full_name):
     return bool(REPO_RE.match(full_name or "")) and not any(part in (".", "..") for part in full_name.split("/"))
 
 
+# Кодує назву репозиторію в шлях до GitHub API.
 def _base(full_name):
     owner_name, repo_name = full_name.split("/")
     return f"/repos/{quote(owner_name, safe='')}/{quote(repo_name, safe='')}"
 
 
+# Дані репозиторію з урахуванням перейменування.
 def _repo_json(api, full_name):
     """Дані репозиторію з урахуванням перейменування.
 
@@ -255,6 +277,7 @@ def _repo_json(api, full_name):
     return _checked(repo)
 
 
+# Перевіряє форму відповіді GitHub.
 def _checked(repo):
     """Перевіряє форму відповіді GitHub."""
     if (not isinstance(repo, dict) or not isinstance(repo.get("owner"), dict) or not isinstance(repo.get("id"), int)
@@ -263,6 +286,7 @@ def _checked(repo):
     return repo
 
 
+# Поле Website репозиторію, якщо це http(s).
 def _homepage(value):
     """Поле Website репозиторію, якщо це http(s).
 
@@ -271,6 +295,7 @@ def _homepage(value):
     return value if len(value) <= 200 and value.lower().startswith(("http://", "https://")) else ""
 
 
+# Репозиторій за id, хоч би як він зараз називався.
 def repo_by_id(api, repo_id):
     """Репозиторій за id, хоч би як він зараз називався.
 
@@ -278,6 +303,7 @@ def repo_by_id(api, repo_id):
     return _checked(api.json(f"/repositories/{int(repo_id)}")[0])
 
 
+# Чим репозиторій на GitHub відрізняється від збереженого.
 def identity_change(link, repo_id, owner_id, full_name):
     """Чим репозиторій на GitHub відрізняється від збереженого.
 
@@ -297,6 +323,7 @@ def identity_change(link, repo_id, owner_id, full_name):
     return None
 
 
+# Збирає факти про репозиторій з GitHub.
 def fetch_facts(full_name, github_user_id, project=None):
     """Збирає факти про репозиторій з GitHub.
 
@@ -340,12 +367,17 @@ def fetch_facts(full_name, github_user_id, project=None):
         login = _find_contributor(api, base, github_user_id, facts)
         commits_path = f"{base}/commits"
         if facts.commit_count and login:
-            facts.last_commit_at, facts.first_commit_at, _sha = _newest_and_oldest(api, commits_path, {"author": login})
-        _newest, facts.root_commit_at, facts.root_commit_sha = _newest_and_oldest(api, commits_path, {})
+            facts.last_commit_at, facts.first_commit_at, _sha, _count = _newest_and_oldest(
+                api, commits_path, {"author": login},
+            )
+        _newest, facts.root_commit_at, facts.root_commit_sha, facts.total_commits = _newest_and_oldest(
+            api, commits_path, {},
+        )
         facts.active_weeks = _active_weeks(api, base, github_user_id)
         return facts
 
 
+# Токен файлу перевірки проєкту.
 def repo_token_for(project):
     """Токен файлу перевірки проєкту.
 
@@ -368,6 +400,7 @@ def repo_token_for(project):
     raise RuntimeError("could not make a unique repo token")
 
 
+# Чи є в репозиторії файл з токеном проєкту.
 def _has_token_file(api, base, token):
     """Чи є в репозиторії файл з токеном проєкту.
 
@@ -390,21 +423,32 @@ def _has_token_file(api, base, token):
     return hmac.compare_digest(content.encode(), token.encode())
 
 
+# Найновіший і найстаріший коміт.
 def _newest_and_oldest(api, path, params):
     """Найновіший і найстаріший коміт.
 
-    (newest date, oldest date, oldest sha) of a commit list, in at most two requests. Empty repo: Nones."""
+    Dates, oldest SHA and commit count, in at most two requests. Each page contains one commit."""
     try:
         newest, response = api.json(path, {**params, "per_page": 1})
     except RepoCheckError as exc:
         if exc.code == "empty":
-            return None, None, ""
+            return None, None, "", 0
         raise
+    if (newest is None or newest == []) and response.status_code in (200, 204):
+        return None, None, "", 0
+    if not isinstance(newest, list) or not _commit_sha(newest):
+        # Older fixtures and GitHub responses with a missing SHA can still supply commit dates.
+        if not isinstance(newest, list) or not _commit_time(newest):
+            raise _unavailable()
     pages = _last_page(response)
     oldest = api.json(path, {**params, "per_page": 1, "page": pages})[0] if pages > 1 else newest
-    return _commit_time(newest), _commit_time(oldest), _commit_sha(oldest)
+    if pages > 1 and not _commit_time(oldest):
+        raise _unavailable()
+    total = None if "next" in response.links and pages == 1 else pages
+    return _commit_time(newest), _commit_time(oldest), _commit_sha(oldest), total
 
 
+# Тижні, коли людина робила коміти.
 def _active_weeks(api, base, github_user_id):
     """Тижні, коли людина робила коміти.
 
@@ -435,31 +479,40 @@ def _active_weeks(api, base, github_user_id):
     return 0
 
 
+# Кількість комітів людини серед контриб'юторів.
 def _find_contributor(api, base, github_user_id, facts):
     """Кількість комітів людини серед контриб'юторів.
 
     Fill facts.commit_count from the contributors endpoint. Returns the user's login or None."""
     for page in range(1, CONTRIBUTORS_PAGES + 1):
         try:
-            people, _response = api.json(f"{base}/contributors", {"per_page": 100, "page": page})
+            people, response = api.json(f"{base}/contributors", {"per_page": 100, "page": page})
         except RepoCheckError as exc:
             # An empty repository answers 204 (no JSON) and a huge one 403: only the owner can still pass.
             if exc.code == "too_large" and facts.is_owner:
+                facts.commit_count_known = False
                 return None
             raise
+        if response.status_code == 204:
+            return None
         if not isinstance(people, list):
-            return None  # empty repository
+            raise _unavailable()
         for person in people:
             if isinstance(person, dict) and person.get("id") == github_user_id:
-                facts.commit_count = int(person.get("contributions") or 0)
+                count = person.get("contributions")
+                if type(count) is not int or count < 0:
+                    raise _unavailable()
+                facts.commit_count = count
                 return person.get("login")
         if len(people) < 100:
             return None
+    facts.commit_count_known = False
     return None
 
 
 # ---------- Storing the result ----------
 
+# Чи репозиторій уже прив'язаний до іншого проєкту.
 def _taken(facts, project):
     """Чи репозиторій уже прив'язаний до іншого проєкту."""
     qs = RepoLink.objects.filter(Q(github_repo_id=facts.repo_id) | Q(repo_full_name__iexact=facts.full_name))
@@ -468,6 +521,7 @@ def _taken(facts, project):
     return qs.exists()
 
 
+# Факти, через які посилання йде на ручний розгляд.
 def review_reasons(facts, project):
     """Факти, через які посилання йде на ручний розгляд.
 
@@ -484,6 +538,7 @@ def review_reasons(facts, project):
     return reasons
 
 
+# Стан розгляду після перевірки.
 def next_review_state(link, reasons):
     """Стан розгляду після перевірки.
 
@@ -494,6 +549,7 @@ def next_review_state(link, reasons):
     return Review.NEEDS_REVIEW if reasons else Review.CLEAR
 
 
+# Видаляє посилання (марка зникає) і пише в журнал.
 def remove_link(project, reason, actor=None, **metadata):
     """Видаляє посилання (марка зникає) і пише в журнал.
 
@@ -508,6 +564,7 @@ def remove_link(project, reason, actor=None, **metadata):
     return True
 
 
+# Притримує марку до наступної перевірки.
 def mark_recheck(link, reason, actor=None, **metadata):
     """Притримує марку до наступної перевірки.
 
@@ -522,6 +579,7 @@ def mark_recheck(link, reason, actor=None, **metadata):
     return True
 
 
+# Слідує за перейменуванням репозиторію на GitHub.
 def follow_rename(project, link, facts, actor):
     """Слідує за перейменуванням репозиторію на GitHub.
 
@@ -534,6 +592,7 @@ def follow_rename(project, link, facts, actor):
     project.save(update_fields=["repo_full_name"])
 
 
+# Перевіряє репозиторій проєкту й зберігає результат.
 def run_check(project, github_user_id, actor=None):
     """Перевіряє репозиторій проєкту й зберігає результат.
 
@@ -568,6 +627,7 @@ def run_check(project, github_user_id, actor=None):
     return CheckResult(AUTHORED, facts, link)
 
 
+# Зберігає факти репозиторію, що пройшов перевірку.
 def store_link(project, facts, old, actor=None):
     """Зберігає факти репозиторію, що пройшов перевірку.
 
@@ -582,6 +642,7 @@ def store_link(project, facts, old, actor=None):
         "is_owner": facts.is_owner,
         "token_file_found": facts.token_file,
         "user_commit_count": facts.commit_count,
+        "total_commit_count": facts.total_commits if facts.commit_count_known else None,
         "first_commit_at": facts.first_commit_at,
         "last_commit_at": facts.last_commit_at,
         "repo_created_at": facts.repo_created_at,
@@ -615,6 +676,7 @@ def store_link(project, facts, old, actor=None):
 REVERIFY_REMOVE = ("not_found", "private", "blocked")  # definite answers from GitHub or staff
 
 
+# Повторна перевірка збереженого посилання.
 def reverify_link(link, actor=None):
     """Повторна перевірка збереженого посилання.
 
@@ -662,6 +724,7 @@ def reverify_link(link, actor=None):
     return "review" if link.review_state == RepoLink.Review.NEEDS_REVIEW else "confirmed"
 
 
+# Посилання, які час перевірити знову.
 def due_links(now=None):
     """Посилання, які час перевірити знову.
 

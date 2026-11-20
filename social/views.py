@@ -14,6 +14,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_POST
 
 from accounts.roles import can_write
+from accounts.shipweek import shipped_this_week
 from config.ratelimit import is_limited
 from news.views import news_author
 from moderation.pages import write_blocked_message
@@ -36,6 +37,7 @@ def _wants_json(request):
     return "application/json" in request.headers.get("Accept", "")
 
 
+# Куди повернутись після звичайного POST (лише адреси цього сайту).
 def _safe_next(request, default):
     """Куди повернутись після звичайного POST (лише адреси цього сайту).
 
@@ -46,6 +48,7 @@ def _safe_next(request, default):
     return default
 
 
+# Відмова: JSON для fetch або повідомлення й перенаправлення.
 def _fail(request, message, status, back):
     """Відмова: JSON для fetch або повідомлення й перенаправлення."""
     if _wants_json(request):
@@ -54,6 +57,7 @@ def _fail(request, message, status, back):
     return redirect(back)
 
 
+# Успіх: JSON для fetch або повідомлення й перенаправлення.
 def _done(request, data, message, back):
     """Успіх: JSON для fetch або повідомлення й перенаправлення."""
     if _wants_json(request):
@@ -62,6 +66,7 @@ def _done(request, data, message, back):
     return redirect(back)
 
 
+# Декоратор: лише POST, вхід, право писати, ліміт частоти.
 def social_action(name, limit, window):
     """Декоратор: лише POST, вхід, право писати, ліміт частоти.
 
@@ -94,6 +99,7 @@ def _person(username):
     return get_object_or_404(visible_users(User.objects.filter(is_system_account=False)), username__iexact=username)
 
 
+# Підписатися або відписатися.
 def _follow_change(request, username, follow):
     """Підписатися або відписатися."""
     person = _person(username)
@@ -123,6 +129,7 @@ def unfollow(request, username):
 
 # ---------- Like ----------
 
+# Проєкт, який можна вподобати, або 404.
 def _likeable(username, slug):
     """Проєкт, який можна вподобати, або 404.
 
@@ -132,6 +139,7 @@ def _likeable(username, slug):
     )
 
 
+# Вподобати або зняти вподобання.
 def _like_change(request, username, slug, like):
     """Вподобати або зняти вподобання."""
     project = _likeable(username, slug)
@@ -164,6 +172,7 @@ def unlike(request, username, slug):
 
 # ---------- Feed ----------
 
+# Перші кроки нової людини: перший проєкт і профіль; порожній список, коли все зроблено.
 def next_steps(user):
     """Перші кроки нової людини: перший проєкт і профіль; порожній список, коли все зроблено.
 
@@ -181,6 +190,7 @@ def next_steps(user):
     return steps
 
 
+# Сторінка стрічки з вкладками, фільтрами й «Показати ще».
 @require_GET
 def feed(request):
     """Сторінка стрічки з вкладками, фільтрами й «Показати ще».
@@ -207,6 +217,7 @@ def feed(request):
             "next_url": next_url,
         })
     base = {**params, "page": 1}
+    week, shipped = shipped_this_week(user, now) if tab == "foryou" and page == 1 else (None, [])
     return render(request, "social/feed.html", {
         "tab": tab, "params": params, "items": items, "page": page, "news_author": author,
         "next_url": next_url,
@@ -216,6 +227,10 @@ def feed(request):
         "news_url": feeds.feed_url({**base, "tab": "news"}),
         "clear_url": feeds.feed_url({**base, "tag": "", "tool": "", "mark": "", "range": "all", "sort": "popular"}),
         "has_filters": feeds.has_filters(params),
+        "filter_count": sum(bool(params[key]) for key in ("tag", "tool", "mark"))
+                        + (params["range"] != "all") + (params["sort"] != "popular"),
+        "ship_week": week,
+        "shipped": shipped,
         "ranges": feeds.RANGES, "sorts": feeds.SORTS, "marks": feeds.MARKS,
         "tags": feeds.tag_options(params["tag"]) if tab == "foryou" else [],
         "tools": feeds.tool_options() if tab == "foryou" else [],

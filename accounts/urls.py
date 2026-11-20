@@ -13,4 +13,5 @@ urlpatterns = [
     path("terms/accept/", views.accept_terms, name="accept_terms"),
     path("contact/<str:username>/", views.contact_redirect, name="contact"),
     path("u/<str:username>/", views.profile, name="profile"),
+    path("u/<str:username>/og/<slug:digest>.png", views.share_image, name="share_image"),
 ]

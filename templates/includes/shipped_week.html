@@ -1,0 +1,17 @@
+{# Показує добірку поточного тижня або запасний список останніх запусків на головній. #}{% load i18n ui %}
+<section class="{% if landing %}landing-section{% else %}feed-week{% endif %}" aria-labelledby="shipped-title">
+  <div{% if landing %} class="container"{% endif %}>
+    {# Номер ISO-тижня або заголовок запасної добірки. #}
+    <header class="project-collection__head{% if landing %} landing-section__head landing-section__head--aside{% endif %}">
+      <h2 id="shipped-title"{% if landing %} class="landing-section__title"{% endif %}>
+        {% if ship_week %}{% blocktranslate with week=ship_week %}Shipped this week · Week {{ week }}{% endblocktranslate %}
+        {% else %}{% translate "Recently shipped" %}{% endif %}
+      </h2>
+      {% if landing %}<a class="link-arrow" href="{% url 'pages:explore' %}">{% translate "Discover projects" %}{% icon "arrow-up-right" "arrow" %}</a>{% endif %}
+    </header>
+    {# Картки гортаються всередині секції на вузькому екрані. #}
+    <ul class="project-grid project-grid--scroll{% if not landing %} project-grid--week{% endif %}">
+      {% for project in shipped %}<li>{% include "projects/_card.html" with variant="compact" weekly=ship_week %}</li>{% endfor %}
+    </ul>
+  </div>
+</section>

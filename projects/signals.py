@@ -1,4 +1,5 @@
 """Підключає прибирання скриншотів та запис історії штампів."""
+from django.conf import settings
 from django.db import transaction
 from django.db.models.signals import post_delete, post_save
 from django.dispatch import receiver
@@ -6,6 +7,17 @@ from django.dispatch import receiver
 from verification.models import DomainVerification, RepoLink, UptimeCheck
 
 from .models import Project, Screenshot
+
+
+# Прибирає кешовані картки поширення після видалення проєкту чи профілю.
+@receiver(post_delete, sender=Project)
+@receiver(post_delete, sender=settings.AUTH_USER_MODEL)
+def delete_share_images(sender, instance, using, **kwargs):
+    from pages.og import remove_images
+
+    namespace = "project" if sender is Project else "profile"
+    pk = instance.pk
+    transaction.on_commit(lambda: remove_images(namespace, pk), using=using)
 
 
 # Прибирає збережені файли після видалення рядка.

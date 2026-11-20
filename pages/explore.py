@@ -26,10 +26,11 @@ PAGE_SIZE = 24
 MAX_PAGE = 200
 TAG_OPTIONS = 40  # most used tags offered in the filter
 
-SORTS = [("newest", _("Newest")), ("liked", _("Most liked")), ("proven", _("Most proven"))]
+SORTS = [("newest", _("Newest")), ("liked", _("Popular")), ("proven", _("Most verified"))]
 HALLMARK_CHOICES = [("", _("Any")), ("authored", _("Repo owner")), ("live", _("Domain verified")), ("steady", _("Steady"))]
 
 
+# Перевіряє параметри Discover; погане значення ігнорується.
 class ExploreForm(forms.Form):
     """Перевіряє параметри Discover; погане значення ігнорується.
 
@@ -42,6 +43,7 @@ class ExploreForm(forms.Form):
     sort = forms.ChoiceField(required=False, choices=SORTS)
     page = forms.IntegerField(required=False, min_value=1, max_value=MAX_PAGE)
 
+    # Очищені параметри Discover.
     def values(self):
         """Очищені параметри Discover."""
         self.is_valid()
@@ -56,6 +58,7 @@ class ExploreForm(forms.Form):
         }
 
 
+# Найуживаніші теги видимих проєктів плюс вибраний.
 def tag_options(selected=""):
     """Найуживаніші теги видимих проєктів плюс вибраний.
 
@@ -67,6 +70,7 @@ def tag_options(selected=""):
     return sorted(tags, key=lambda t: t.name.lower())
 
 
+# Дешевий попередній відбір проєктів, які можуть мати марку.
 def _may_have(queryset, kind, now):
     """Дешевий попередній відбір проєктів, які можуть мати марку.
 
@@ -80,10 +84,12 @@ def _may_have(queryset, kind, now):
     return queryset.exclude(live_url="").filter(Exists(verified))
 
 
+# Повертає дату публікації для сортування.
 def _event_time(project):
     return project.launched_at or project.created_at
 
 
+# Сторінка результатів Discover для шаблону.
 def explore(params, user, now=None):
     """Сторінка результатів Discover для шаблону.
 

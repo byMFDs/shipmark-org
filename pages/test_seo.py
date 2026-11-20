@@ -202,18 +202,20 @@ class CanonicalAndMetaTests(TestCase):
                 local = re.search(r'name="description" content="([^"]*)"', response.content.decode()).group(1)
                 self.assertNotEqual(local, english)
 
+    # Перевіряє канонічний хост в Open Graph та Twitter.
     def test_open_graph_and_twitter_tags_use_the_canonical_host(self):
         html = self.html(self.project.get_absolute_url())
         self.assertIn(f'<meta property="og:url" content="{SITE}{self.project.get_absolute_url()}">', html)
-        self.assertRegex(html, r'<meta property="og:image" content="https://shipmark\.org/static/brand/og-default\.png\?v=')
+        self.assertRegex(html, r'<meta property="og:image" content="https://shipmark\.org/u/ana/[^/]+/og/[a-f0-9]{32}\.png')
         self.assertIn('<meta name="twitter:card" content="summary_large_image">', html)
         self.assertIn('<meta property="og:title" content="Tallyhook', html)
 
-    def test_profile_og_image_is_the_avatar_when_the_url_is_stable(self):
+    # Зберігає стабільний маршрут PNG для профілю з аватаром.
+    def test_profile_og_image_is_stable_with_an_avatar(self):
         from django.core.files.base import ContentFile
         self.ana.avatar.save("a.webp", ContentFile(b"x"), save=True)
         html = self.html("/u/ana/")
-        self.assertIn(f'<meta property="og:image" content="{SITE}{self.ana.avatar.url}">', html)
+        self.assertRegex(html, r'<meta property="og:image" content="https://shipmark\.org/u/ana/og/[a-f0-9]{32}\.png">')
 
     def test_signed_media_url_falls_back_to_the_default_image(self):
         from django.core.files.base import ContentFile

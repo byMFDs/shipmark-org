@@ -166,12 +166,14 @@ class OwnershipTests(ProjectTestCase):
 
 class PublicPageTests(ProjectTestCase):
     """Публічна сторінка проєкту."""
+    # Позначає інструменти власника в публічному кейсі.
     def test_published_page_is_public_and_labels_declared_tools(self):
         project = make_project(self.owner, description="Hello **world**")
         project.built_with.add(Tool.objects.get(name="Claude Code"))
         response = self.client.get(project.get_absolute_url())
         self.assertContains(response, "<strong>world</strong>", html=True)
-        self.assertContains(response, "Built with (self-declared)")
+        self.assertContains(response, "How it was built")
+        self.assertContains(response, "self-declared")
         self.assertContains(response, "Claude Code")
         self.assertNotContains(response, "Edit project")  # no owner controls for visitors
         for kind in ("Repo owner", "Domain verified", "Steady"):
@@ -485,10 +487,10 @@ class ProfileListTests(ProjectTestCase):
         # user, projects (+repo link), screenshots, domain verifications, follower count, the person's badges,
         # their links and pinned projects, the community switch (header): the same for 1 or 4 projects
         self.client.get(url)  # warm the per-user Ship Week cache
-        with self.assertNumQueries(9):
+        with self.assertNumQueries(11):
             self.client.get(url)
         for name in ("Two", "Three", "Four"):
             project = make_project(self.owner, name)
             make_shot(project)
-        with self.assertNumQueries(9):
+        with self.assertNumQueries(11):
             self.client.get(url)

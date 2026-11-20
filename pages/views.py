@@ -2,12 +2,14 @@
 from datetime import timedelta
 
 from django.conf import settings
+from django.db.models.functions import Coalesce
 from django.http import Http404
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
 
 from accounts import people
+from accounts.shipweek import shipped_this_week
 from config import branding
 from config.site import absolute_url
 from projects.badges import embed_snippets
@@ -24,7 +26,6 @@ from .explore import HALLMARK_CHOICES, SORTS, ExploreForm, explore, tag_options
 
 RECENT_ON_LANDING = 6
 RECENT_MIN = 3  # fewer real projects than this: the "Recently shipped" block is left out, never shown half empty
-HERO_CANDIDATES = 8  # projects with the most marks by the SQL estimate, re-checked with compute_hallmarks
 
 
 EXAMPLE_CHECKS_PER_DAY = 96  # one check every 15 minutes
@@ -63,21 +64,27 @@ def example_bars(summary):
     return bars
 
 
-# Справжній опублікований проєкт з найбільшою кількістю зароблених марок або None.
+# Вибирає опублікований проєкт для героя за відбором і чинними штампами.
 def hero_project(user, now=None):
-    """Справжній опублікований проєкт з найбільшою кількістю зароблених марок або None.
-
-    The real published project with the most earned hallmarks, for the hero card. The SQL estimate
-    (social.ranking.with_marks) picks a few candidates in one query; compute_hallmarks, the one definition, decides.
-    Ties go to the newest launch. None when no public project has earned a mark yet: the page then shows the
-    example card, labelled "Example", never a real project dressed up."""
+    """Дає пріоритет редакційно відібраному проєкту з чинним штампом."""
     now = now or timezone.now()
-    rows = with_marks(project_rows(published_projects(), user), now).filter(marks__gte=1)
-    candidates = list(rows.order_by("-marks", "-event_at", "-pk")[:HERO_CANDIDATES])
-    best = max(candidates, key=lambda project: project.hallmarks.earned_count, default=None)
-    if best is None or not best.hallmarks.earned_count:
-        return None
-    return best
+    public = published_projects()
+    evidence = uptime.with_uptime(
+        public.select_related("repo_link").prefetch_related("domain_verifications"), now,
+    )
+    rows = with_marks(evidence, now).filter(marks__gte=1).annotate(event_at=Coalesce("launched_at", "created_at"))
+    featured = rows.filter(featured_at__isnull=False).order_by("-featured_at", "-pk")
+    best = next((project for project in featured.iterator(chunk_size=32) if project.hallmarks.earned_count), None)
+    if best is None:
+        candidates = rows.order_by("-marks", "-event_at", "-pk")
+        for project in candidates.iterator(chunk_size=32):
+            # The SQL estimate is an upper bound. Keep the stronger exact result.
+            score = project.hallmarks.earned_count
+            if score and (best is None or score > best.hallmarks.earned_count):
+                best = project
+            if best and best.hallmarks.earned_count >= project.marks:
+                break
+    return project_rows(public, user).filter(pk=best.pk).first() if best else None
 
 
 # Перевірені факти для картки в герої: репозиторій, домен, аптайм (лише те, що підтверджено).
@@ -120,20 +127,22 @@ def landing(request):
     """Головна для гостей; людина з акаунтом одразу йде в For You.
 
     Signed-out visitors only: people with an account go straight to their feed (/feed/, "For You").
-    Order: hero (with the real project with the most marks, or the example card), how it works, what is checked and
-    what is self-declared, who it is for, recently shipped (only with 3+ real projects), the README badge, FAQ,
-    closing. Part 5 turns "Recently shipped" into "Shipped this week" (pages/_recently_shipped.html)."""
+    Shows the current week of launches and updates, with a recent-project fallback when there are fewer than three."""
     if request.user.is_authenticated:
         return redirect("social:feed")
     hero = hero_project(request.user)
-    recent = list(project_rows(published_projects(), request.user).order_by("-event_at", "-pk")[:RECENT_ON_LANDING])
+    week, recent = shipped_this_week(request.user, timezone.now(), RECENT_ON_LANDING)
+    if len(recent) < RECENT_MIN:
+        week = None
+        recent = list(project_rows(published_projects(), request.user).order_by("-event_at", "-pk")[:RECENT_ON_LANDING])
+        recent = recent[: len(recent) // 3 * 3]
     summary = example_uptime()
     return render(request, "pages/landing.html", {
         "hero": hero,
         "hero_facts": hero_facts(hero) if hero else None,
         "badge": embed_snippets(hero.owner, hero) if hero else example_badge(),
-        # Whole rows of three on wide screens (3 or 6 cards, never a lonely row); none below RECENT_MIN.
-        "recent": recent[: len(recent) // 3 * 3] if len(recent) >= RECENT_MIN else [],
+        "recent": recent,
+        "ship_week": week,
         "numbers": proof_numbers(),
         "github_configured": settings.GITHUB_OAUTH_CONFIGURED,
         "builders_url": reverse("pages:builders"),
@@ -148,6 +157,7 @@ def explore_view(request):
         return people_view(request)
     params = ExploreForm(request.GET).values()
     result = explore(params, request.user)
+    filter_count = sum(bool(params[k]) for k in ("tag", "tool", "hallmark")) + (params["sort"] != "newest")
     if params["page"] > 1 and not result["projects"]:
         raise Http404  # past the last page
     return render(request, "pages/explore.html", {
@@ -157,6 +167,9 @@ def explore_view(request):
         "prev_page": params["page"] - 1 if params["page"] > 2 else None,  # page 1 has no "page" parameter
         "next_page": params["page"] + 1,
         "filtered": any(params[k] for k in ("q", "tag", "tool", "hallmark")),
+        "filter_count": filter_count,
+        "featured": project_rows(published_projects(), request.user).filter(featured_at__isnull=False)
+                    .order_by("-featured_at", "-pk")[:3] if params["page"] == 1 else [],
         "tags": tag_options(params["tag"]),
         "tools": Tool.objects.all(),
         "hallmarks": HALLMARK_CHOICES,

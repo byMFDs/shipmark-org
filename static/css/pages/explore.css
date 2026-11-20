@@ -1,5 +1,5 @@
 /* Стилі Discover: вкладки, фільтри, результати, пошук людей. */
-/* Explore: a filter record above a list of rows (row styles come from feed.css). Mobile first. */
+/* Discover: фільтри, картки проєктів і картки білдерів. */
 
 /* Фільтри проєктів складаються в сітку відповідно до ширини екрана. */
 .explore-filters__grid {
@@ -24,7 +24,7 @@
   .explore-filters__actions { grid-column: 1 / -1; }
 }
 
-@media (min-width: 64em) {
+@media (min-width: 48em) {
   .explore-filters__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; }
 }
 
@@ -84,4 +84,16 @@
 /* Лишає місце довшим назвам спеціалізації та сортування на малому екрані. */
 @media (max-width: 25em) {
   .builders-filters__options { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
+}
+
+/* Перемикає панель пошуку й добірку на вузькому екрані. */
+.explore-filters-desktop { display: none; }
+.explore-filters-mobile summary { list-style: none; display: inline-flex; margin-bottom: var(--s-3); }
+.explore-filters-mobile summary::-webkit-details-marker { display: none; }
+.explore-featured { margin-block: var(--s-5) var(--s-6); }
+.explore-featured h2 { margin-bottom: var(--s-3); }
+
+@media (min-width: 48em) {
+  .explore-filters-desktop { display: block; }
+  .explore-filters-mobile { display: none; }
 }

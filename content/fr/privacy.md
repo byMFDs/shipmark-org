@@ -28,6 +28,8 @@ Nous ne demandons à GitHub que deux autorisations : `read:user` et `user:email`
 
 **Vos projets.** Tout ce que vous saisissez : nom, accroche, description, liens, étiquettes, les outils d’IA que vous dites avoir utilisés (affichés comme déclarés par l’auteur), captures d’écran et entrées du journal de développement. Les projets publiés sont publics ; les brouillons ne sont visibles que par vous et notre équipe. Les captures d’écran sont réencodées lors de l’envoi, ce qui supprime les métadonnées cachées comme les informations sur l’appareil photo ou la position GPS.
 
+Vous pouvez publier les détails de la création de votre projet : le problème résolu, l’usage de l’IA, la principale difficulté et la durée de développement. Nous indiquons que ces informations sont déclarées par vous. Nous conservons le nombre total de commits de la branche par défaut et la date de vérification pour afficher la part liée à votre compte GitHub. Si l’équipe met un projet en avant, nous enregistrons cette sélection et sa date. Nous mettons en cache les images de partage créées à partir de données publiques du projet et du profil. Ces fichiers sont supprimés avec le projet ou le compte.
+
 **Contrôles de preuve.** Pour attribuer des poinçons, nous contrôlons nous-mêmes les faits (notre intérêt légitime à montrer des preuves fiables) :
 
 - *Repo owner :* nous interrogeons l’API publique de GitHub sur le dépôt que vous liez, et nous le contrôlons de nouveau chaque semaine. La liste des autres contributeurs sur GitHub est lue pendant le contrôle et n’est pas conservée. Nous conservons :

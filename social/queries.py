@@ -19,6 +19,7 @@ MAX_PAGE = 50  # bounds the work of the "Following" merge below (page * 20 rows 
 FeedItem = namedtuple("FeedItem", "kind obj at")
 
 
+# Проєкти, які можуть бачити інші: опубліковані, власник видимий.
 def published_projects():
     """Проєкти, які можуть бачити інші: опубліковані, власник видимий.
 
@@ -26,14 +27,17 @@ def published_projects():
     return visible_owner(Project.objects.filter(status=Project.Status.PUBLISHED))
 
 
+# Рахує підписників без призупинених акаунтів.
 def follower_count(person):
     return Follow.objects.filter(following=person, follower__is_suspended=False).count()
 
 
+# Перевіряє підписку поточного відвідувача.
 def is_following(user, person):
     return user.is_authenticated and Follow.objects.filter(follower=user, following=person).exists()
 
 
+# Кількість вподобань і чи вподобала людина.
 def like_state(project, user):
     """Кількість вподобань і чи вподобала людина.
 
@@ -43,6 +47,7 @@ def like_state(project, user):
     return count, liked
 
 
+# Додає до проєктів like_count і liked.
 def with_social(queryset, user):
     """Додає до проєктів like_count і liked.
 
@@ -54,20 +59,24 @@ def with_social(queryset, user):
     return queryset.annotate(liked=Value(False, output_field=BooleanField()))
 
 
+# Повертає вираз дати для сортування проєктів.
 def _event_at():
     # Not every project has launched_at (admin-made ones); Coalesce works the same on SQLite and PostgreSQL.
     return Coalesce("launched_at", "created_at")
 
 
+# Завантаження проєктів для списків разом з марками.
 def project_rows(queryset, user):
     """Завантаження проєктів для списків разом з марками.
 
     Same loading as the profile list, so project.hallmarks needs no extra queries."""
     return with_social(with_uptime(
-        queryset.prefetch_related("screenshots", "domain_verifications", "owner__badges").select_related("owner", "repo_link")
+        queryset.prefetch_related("screenshots", "domain_verifications", "owner__badges", "built_with")
+        .select_related("owner", "repo_link")
     ), user).annotate(event_at=_event_at())
 
 
+# Дані картки стрічки: останнє оновлення й чи стежить людина за власником.
 def project_cards(queryset, user):
     """Дані картки стрічки: останнє оновлення й чи стежить людина за власником.
 
@@ -80,6 +89,7 @@ def project_cards(queryset, user):
     return queryset.annotate(owner_followed=Value(False, output_field=BooleanField()))
 
 
+# Проєкти й оновлення людей, за якими стежить людина.
 def following_feed(user, page):
     """Проєкти й оновлення людей, за якими стежить людина.
 

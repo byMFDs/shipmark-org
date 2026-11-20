@@ -147,10 +147,11 @@ class AvatarTests(ProfileTestCase):
         self.assertFalse(self.fresh().cover)
         self.assertFalse(path.exists())
 
-    def test_picture_is_the_social_preview_image(self):
+    # Перевіряє канонічну адресу PNG після завантаження аватара.
+    def test_social_preview_image_has_a_canonical_png_url(self):
         self.post({"avatar_file": image_file()})
         self.client.logout()
-        self.assertRegex(self.profile().content.decode(), r'og:image" content="https?://[^"]+/avatars/[0-9a-f]{32}\.webp"')
+        self.assertRegex(self.profile().content.decode(), r'og:image" content="https?://[^"]+/u/ana/og/[0-9a-f]{32}\.png"')
 
     def test_upload_rate_limit(self):
         from config.ratelimit import is_limited

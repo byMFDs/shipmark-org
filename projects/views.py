@@ -15,24 +15,28 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 from django.views.decorators.http import require_http_methods, require_POST
+from django.views.decorators.http import require_safe
 
 from accounts.github import github_id as github_user_id
+from accounts.profile import dated_marks
 from accounts.roles import can_write
+from config.site import absolute_url
 from moderation.pages import write_blocked_message
 from moderation.visibility import banned
+from pages import og
 
 from config.ratelimit import claim_cooldown, cooldown_left, is_limited, limited_for, release_cooldown
 from verification import domain as domains
 from verification.models import DomainVerification
-from social.queries import like_state
+from social.queries import like_state, project_rows, published_projects
 from verification.repo import AUTHORED, FORK, TOKEN_FILE, RepoCheckError, repo_token_for, run_check
-from verification.uptime import uptime_summary, with_uptime
+from verification.uptime import STEADY_MIN_CHECKS, uptime_summary, with_uptime
 
 from .forms import BuildLogForm, ProjectForm
 from .badges import embed_snippets
 from .images import clean_screenshot
 from .models import LOG_ENTRIES_PER_DAY, MAX_SCREENSHOTS, BuildLogEntry, Project, Screenshot
-from .proof import checked_facts
+from .proof import checked_facts, commit_share
 from .rendering import MAX_LENGTH, render_user_markdown
 
 LOG_SHOWN = 50  # entries on the project page
@@ -40,6 +44,7 @@ LOG_SHOWN = 50  # entries on the project page
 TOO_MANY = _("Too many changes in a short time. Try again in a few minutes.")
 
 
+# Відповідь для тих, хто не може писати.
 def _locked(request):
     """Відповідь для тих, хто не може писати.
 
@@ -47,6 +52,7 @@ def _locked(request):
     return HttpResponseForbidden(write_blocked_message(request.user))
 
 
+# Декоратор: проєкт з адреси, лише власний (інакше 404).
 def owner_project(view=None, *, cleanup=False):
     """Декоратор: проєкт з адреси, лише власний (інакше 404).
 
@@ -61,6 +67,7 @@ def owner_project(view=None, *, cleanup=False):
     if view is None:
         return lambda v: owner_project(v, cleanup=cleanup)
 
+    # Перевіряє власність і дозвіл на зміну проєкту.
     @wraps(view)
     @login_required
     def wrapper(request, username, slug, *args, **kwargs):
@@ -78,10 +85,12 @@ def owner_project(view=None, *, cleanup=False):
 
 # ---------- Create, edit ----------
 
+# Формує адресу редактора з необов’язковим якорем.
 def _edit_url(project, anchor=""):
     return reverse("projects:edit", args=[project.owner.username, project.slug]) + anchor
 
 
+# Ліміт завантажень: кожна картинка рахується окремо.
 def _uploads_limited(request, images):
     """Ліміт завантажень: кожна картинка рахується окремо.
 
@@ -89,6 +98,7 @@ def _uploads_limited(request, images):
     return any([is_limited("screenshot_add", request.user.pk, limit=20, window=3600) for _image in images])
 
 
+# Додає перевірені картинки після наявних.
 def store_screenshots(project, images):
     """Додає перевірені картинки після наявних.
 
@@ -108,6 +118,7 @@ def store_screenshots(project, images):
     return min(len(images), room)
 
 
+# Публікує чернетку (прихований проєкт власник не повертає).
 def _publish(project):
     """Публікує чернетку (прихований проєкт власник не повертає).
 
@@ -120,6 +131,7 @@ def _publish(project):
     return True
 
 
+# Створення проєкту.
 @login_required
 @require_http_methods(["GET", "POST"])
 def new(request):
@@ -133,13 +145,19 @@ def new(request):
         elif form.is_valid() and _uploads_limited(request, form.cleaned_data["screenshots"]):
             form.add_error("screenshots", TOO_MANY)
         elif form.is_valid():
-            project = form.save(owner=request.user)
-            stored = store_screenshots(project, form.cleaned_data["screenshots"])
+            with transaction.atomic():
+                project = form.save(owner=request.user)
+                stored = store_screenshots(project, form.cleaned_data["screenshots"])
+                published = "publish" in request.POST and _publish(project)
+            if published:
+                messages.success(request, _("Published."))
+                return redirect(project)
             messages.success(request, _("Draft saved.") if stored else _("Draft saved. Add screenshots, then publish."))
             return redirect(_edit_url(project, "#screenshots" if stored else ""))
     return render(request, "projects/form.html", {"form": form, "project": None, "max_screenshots": MAX_SCREENSHOTS})
 
 
+# Редагування проєкту зі скриншотами й публікацією.
 @owner_project
 @require_http_methods(["GET", "POST"])
 def edit(request, project):
@@ -181,6 +199,7 @@ def edit(request, project):
     })
 
 
+# Прев'ю markdown для редактора.
 @login_required
 @require_POST
 def preview(request):
@@ -204,10 +223,12 @@ REPO_CHECKS_PER_HOUR = 6        # per project, any repository (typos, switching 
 REPO_CHECKS_PER_USER_HOUR = 20  # per person, all projects together: each check is several GitHub API calls
 
 
+# Формує ключ ліміту для поточного репозиторію.
 def _repo_key(project):
     return f"{project.pk}:{project.repo_full_name.lower()}"
 
 
+# Текст «перевірте знову через N хвилин».
 def _repo_wait_text(project, seconds):
     """Текст «перевірте знову через N хвилин»."""
     minutes = math.ceil(seconds / 60)
@@ -217,6 +238,7 @@ def _repo_wait_text(project, seconds):
     ) % {"repo": project.repo_full_name, "count": minutes}
 
 
+# Результат перевірки для поточної назви репозиторію.
 def _current_repo_link(project):
     """Результат перевірки для поточної назви репозиторію.
 
@@ -227,6 +249,7 @@ def _current_repo_link(project):
     return link
 
 
+# Перевірка репозиторію для марки «Repo owner».
 @owner_project
 @require_POST
 def repo_check(request, project):
@@ -269,6 +292,7 @@ def repo_check(request, project):
 
 # ---------- Domain verification ----------
 
+# Дані для блоку перевірки домену.
 def _domain_context(project, row):
     """Дані для блоку перевірки домену.
 
@@ -287,6 +311,7 @@ def _domain_context(project, row):
     }
 
 
+# «Перевірити зараз» для домену (POST або JSON).
 @owner_project
 @require_POST
 def domain_verify(request, project):
@@ -325,6 +350,7 @@ def domain_verify(request, project):
 
 # ---------- Publish, delete ----------
 
+# Публікує збережену чернетку власника.
 @owner_project
 @require_POST
 def publish(request, project):
@@ -333,6 +359,7 @@ def publish(request, project):
     return redirect(project)
 
 
+# Знімає проєкт з публікації в чернетку.
 @owner_project(cleanup=True)
 @require_POST
 def unpublish(request, project):
@@ -344,6 +371,7 @@ def unpublish(request, project):
     return redirect("projects:edit", username=project.owner.username, slug=project.slug)
 
 
+# Видалення проєкту з підтвердженням.
 @owner_project(cleanup=True)
 @require_http_methods(["GET", "POST"])
 def delete(request, project):
@@ -359,6 +387,7 @@ def delete(request, project):
 
 # ---------- Screenshots ----------
 
+# Завантаження одного скриншота окремо від форми.
 @owner_project
 @require_POST
 def screenshot_add(request, project):
@@ -385,6 +414,7 @@ def screenshot_add(request, project):
     return edit_url
 
 
+# Перенумеровує порядок скриншотів.
 def _renumber(project):
     """Перенумеровує порядок скриншотів."""
     shots = list(project.screenshots.all())
@@ -394,6 +424,7 @@ def _renumber(project):
     return shots
 
 
+# Видаляє скриншот.
 @owner_project
 @require_POST
 def screenshot_delete(request, project, pk):
@@ -405,6 +436,7 @@ def screenshot_delete(request, project, pk):
     return redirect(_edit_url(project, "#screenshots"))
 
 
+# Переміщує скриншот вгору чи вниз.
 @owner_project
 @require_POST
 def screenshot_move(request, project, pk):
@@ -426,14 +458,17 @@ def screenshot_move(request, project, pk):
 
 # ---------- Build log ----------
 
+# Перевіряє, чи клієнт запросив JSON.
 def _wants_json(request):
     return "application/json" in request.headers.get("Accept", "")
 
 
+# Перевіряє, чи журнал уже містить запуск.
 def _has_launch(project):
     return project.log_entries.filter(kind=BuildLogEntry.Kind.LAUNCH).exists()
 
 
+# Ліміт записів журналу на день.
 def _log_limit_reached(project):
     """Ліміт записів журналу на день.
 
@@ -444,6 +479,7 @@ def _log_limit_reached(project):
         "buildlog_add", project.pk, limit=LOG_ENTRIES_PER_DAY, window=24 * 3600)
 
 
+# Додає запис журналу (POST або JSON).
 @owner_project
 @require_POST
 def log_add(request, project):
@@ -481,6 +517,7 @@ def log_add(request, project):
     return redirect(project.get_absolute_url() + "#build-log")
 
 
+# Видаляє запис журналу.
 @owner_project
 @require_POST
 def log_delete(request, project, pk):
@@ -502,12 +539,15 @@ def log_delete(request, project, pk):
 
 # ---------- Public page ----------
 
+# Завантажує дані для сторінки проєкту.
 def _detail_queryset():
     return with_uptime(Project.objects.select_related("owner", "repo_link")
-                       .prefetch_related("tags", "built_with", "screenshots", "domain_verifications", "owner__badges")
+                       .prefetch_related("tags", "built_with", "screenshots", "domain_verifications",
+                                         "owner__badges", "hallmark_records")
                        .annotate(owner_banned=banned("owner")))
 
 
+# Сторінка проєкту.
 def detail(request, username, slug):
     """Сторінка проєкту."""
     project = get_object_or_404(_detail_queryset(), owner__username__iexact=username, slug=slug)
@@ -522,6 +562,28 @@ def detail(request, username, slug):
     return _render_detail(request, project)
 
 
+# Відкриває збережену адресу публічного проєкту.
+@require_safe
+def visit_live(request, username, slug):
+    project = get_object_or_404(published_projects(), owner__username__iexact=username, slug=slug)
+    if not project.safe_live_url:
+        raise Http404
+    response = redirect(project.safe_live_url)
+    response["Cache-Control"] = "no-store"
+    response["Referrer-Policy"] = "no-referrer"
+    return response
+
+
+# Віддає PNG лише для видимого проєкту за адресою з хешем вмісту.
+@require_safe
+def share_image(request, username, slug, digest):
+    projects = with_uptime(published_projects().select_related("owner", "repo_link")
+                           .prefetch_related("domain_verifications"))
+    project = get_object_or_404(projects, owner__username__iexact=username, slug=slug)
+    return og.serve_image(og.project_image(project), "project", project.pk, digest)
+
+
+# Збирає сторінку проєкту: скриншоти, марки, аптайм, журнал.
 def _render_detail(request, project, log_form=None, status=200):
     """Збирає сторінку проєкту: скриншоти, марки, аптайм, журнал."""
     is_owner = request.user.is_authenticated and request.user.pk == project.owner_id
@@ -530,15 +592,21 @@ def _render_detail(request, project, log_form=None, status=200):
     uptime = uptime_summary(project)
     entries = list(project.log_entries.all()[:LOG_SHOWN + 1])  # one extra tells whether there are more
     like_count, liked = like_state(project, request.user)
+    public = project.is_published and not project.owner.is_suspended and not project.owner_banned
+    related = published_projects().filter(owner_id=project.owner_id).exclude(pk=project.pk)
     return render(request, "projects/detail.html", {
         "project": project,
         "person": project.owner,
         "is_owner": is_owner,
         "screenshots": screenshots,
         "hallmarks": hallmarks,
+        "dated_marks": dated_marks(project, include_unearned=True),
         "checked": checked_facts(project),
+        "commit_share": commit_share(project),
         # Shown while the project is Live, and afterwards as long as there is a check history.
         "uptime": uptime if hallmarks["live"].earned or uptime.last_checked_at else None,
+        "steady_checks": STEADY_MIN_CHECKS,
+        "case_sections": project.case_sections,
         "tools": list(project.built_with.all()),
         "project_tags": list(project.tags.all()),
         "log_entries": entries[:LOG_SHOWN],
@@ -547,6 +615,12 @@ def _render_detail(request, project, log_form=None, status=200):
         "can_launch": is_owner and not _has_launch(project),
         "like_count": like_count,
         "liked": liked,
+        "more_projects": project_rows(related, request.user).order_by("-event_at", "-pk")[:3],
+        "page_url": absolute_url(project.get_absolute_url()),
+        "repo_link": _current_repo_link(project) if is_owner else None,
+        "public_project": public,
+        "share_image_url": og.image_url("projects:share_image", og.project_image(project),
+                                       project.owner.username, project.slug) if public else "",
         # The badge panel is for the author, and only once there is a public page to link to.
-        "embed": embed_snippets(project.owner, project) if is_owner and project.status == Project.Status.PUBLISHED else None,
+        "embed": embed_snippets(project.owner, project) if is_owner and public else None,
     }, status=status)

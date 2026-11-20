@@ -2,49 +2,6 @@
 /* Project page, editor, screenshot manager, delete confirmation. Mobile first.
    Frames are .record (components.css); values to paste are .code-value; marks are .hallmark. */
 
-/* ---------- Project page ---------- */
-/* One column on phones, in this order: head, cover, marks, about, build log, facts, embed.
-   The two columns are display: contents there, so every block is a grid item with its own order.
-   From 64em: head across the top, then a main column (8) and a proof column (4). */
-
-.project {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--s-5);
-}
-
-.project__col { display: contents; }
-
-.project__head { order: 0; }
-.project__cover { order: 1; }
-.proofs { order: 2; }
-.project__about { order: 3; }
-.build-log { order: 4; }
-.checked { order: 5; }
-.facts { order: 5; }
-.embed { order: 6; }
-
-@media (min-width: 64em) {
-  .project {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: var(--s-6);
-    row-gap: var(--s-7);
-    align-items: start;
-  }
-
-  .project__head { grid-column: 1 / -1; }
-
-  .project__col {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-6);
-    min-width: 0;
-  }
-
-  .project__col--main { grid-column: 1 / span 8; }
-  .project__col--side { grid-column: 9 / span 4; }
-}
-
 /* Голова сторінки: автор, назва, слоган, дії. */
 
 .project__by {
@@ -83,35 +40,7 @@
   .project__actions { margin-top: var(--s-5); }
 }
 
-.project__links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-3);
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-/* A repository name can be 140 characters: let the button wrap instead of widening the page. */
-.project__links li { min-width: 0; max-width: 100%; }
-/* Under a repository button that has no Repo owner mark: the link is the author's claim, not a checked fact. */
-.project__link-note { display: block; margin-top: var(--s-1); }
-
-.project__links .with-icon {
-  max-width: 100%;
-  padding-block: var(--s-2);
-  white-space: normal;
-  overflow-wrap: anywhere;
-  text-align: left;
-  justify-content: flex-start;
-}
-
-.project__social {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s-3);
-}
+.project__link-note { margin-top: var(--s-1); }
 
 /* Обкладинка (кути 14px, як у картки) і решта скриншотів (мініатюри з кутами 6px). */
 
@@ -500,3 +429,87 @@
 .checked__list { display: grid; gap: var(--s-3); margin: 0; }
 .checked__list dd { margin: 0; overflow-wrap: anywhere; }
 .checked__note { margin-top: var(--s-4); font-size: var(--fs--1); }
+
+/* Ставить Proof після галереї в порядку читання та праворуч на десктопі. */
+.project {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+}
+.project__head { grid-area: head; }
+.project__cover { grid-area: cover; }
+.project__proof { grid-area: proof; }
+.project__story { grid-area: story; }
+.project__more { grid-area: more; }
+.project__report { grid-area: report; display: flex; gap: var(--s-2); }
+.project__proof, .project__story { display: grid; gap: var(--s-5); align-content: start; min-width: 0; }
+.project__story:not(:has(> *)) { display: none; }
+.project__more h2 { margin-bottom: var(--s-4); }
+.project__by { margin-block: var(--s-3) 0; }
+.project__actions { gap: var(--s-2); flex-wrap: nowrap; }
+.project__actions .btn { min-height: var(--control-h); }
+.project__actions .social-note { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.project__actions .project-like-icon { display: none; }
+.project__icon-action .icon { flex-shrink: 0; }
+.project__cover a { display: block; border-radius: var(--radius-card); }
+.project__cover img { display: block; width: 100%; height: auto; aspect-ratio: auto; object-fit: contain; }
+.project__cover > a > img { max-height: 34rem; }
+.project__shots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.project__shots img { aspect-ratio: 16 / 10; object-fit: cover; }
+
+@media (max-width: 47.999em) {
+  .project__icon-action { width: var(--control-h); padding-inline: 0; }
+  .project__icon-action > span, .project-like-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .project__actions .project-like-icon { display: inline-block; }
+  .project__actions .social-btn { min-width: var(--control-h); }
+  .project__actions > .btn, .project__actions .social-btn { padding-inline: var(--s-2); }
+}
+
+@media (min-width: 64em) {
+  .project {
+    display: grid;
+    align-items: start;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-areas: "head head" "cover proof" "story proof" "more more" "report report";
+    grid-template-rows: auto auto 1fr auto auto;
+    gap: var(--s-6);
+  }
+  .project:not(:has(.project__cover)) {
+    grid-template-areas: "head head" "story proof" "more more" "report report";
+    grid-template-rows: auto 1fr auto auto;
+  }
+  .project:not(:has(.project__cover, .project__story > *)) {
+    grid-template-areas: "head head" "proof proof" "more more" "report report";
+    grid-template-rows: repeat(4, auto);
+  }
+  .project:not(:has(.project__cover, .project__story > *)) .project__proof { max-width: 46rem; }
+}
+
+/* Дати штампів, прогрес перевірок і приватні наступні кроки. */
+.project__hallmarks .stamp--full { width: min(100%, 16rem); }
+.project__hallmarks .stamp__name { white-space: normal; overflow-wrap: anywhere; }
+.hallmark-info__summary { gap: var(--s-2); }
+.proofs .record__head { padding-bottom: var(--s-3); }
+.proofs .record__body { padding-top: var(--s-2); }
+.commit-share, .proofs .checked { border-top: 1px solid var(--line); margin-top: var(--s-3); padding-top: var(--s-3); }
+.commit-share p { margin: 0; }
+.uptime progress { width: 100%; accent-color: var(--accent); margin-top: var(--s-2); }
+.owner-checks ul { display: grid; gap: var(--s-3); margin: 0; padding-inline-start: calc(var(--s-4) + 1em); }
+.owner-checks p { margin: var(--s-1) 0 0; }
+.project-embed > summary { padding: var(--s-3) var(--s-4); cursor: pointer; }
+.project-embed .embed { border: 0; margin: 0; }
+.project-case .record__head { justify-content: space-between; align-items: center; gap: var(--s-2); }
+.project-case .label { margin-bottom: var(--s-1); }
+.project-case .prose { overflow-wrap: anywhere; }
+
+/* Навігація редактора й компактні поля введення часу. */
+.project-form-nav { display: none; }
+.project-form-nav a { display: inline-flex; align-items: center; min-height: var(--control-h); }
+.project-form .panel { margin: 0; }
+.project-form__count { display: block; text-align: end; }
+.project-build-time { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
+.project-form-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+
+@media (min-width: 64em) {
+  .project-form-nav { display: grid; justify-items: start; margin-top: var(--s-3); }
+}

@@ -26,11 +26,11 @@ HALLMARK_KINDS = ("authored", "live", "steady")
 # What each hallmark means, in one or two sentences. Shown next to the large marks.
 RULES = {
     "authored": gettext_lazy(
-        "The linked public GitHub repository is owned by the author's personal GitHub account, or holds this "
+        "The linked public GitHub repository is owned by the project owner's personal GitHub account, or holds this "
         "project's verification file, which needs write access to the repository. Forks never count."
     ),
     "live": gettext_lazy(
-        "The author proved control of the project's domain with a DNS record or a meta tag. "
+        "The project owner proved control of the project's domain with a DNS record or a meta tag. "
         "It is checked again every 30 days and must be confirmed within 35."
     ),
     "steady": gettext_lazy(
@@ -97,7 +97,7 @@ def _authored(project):
     if link.review_state == RepoLink.Review.NEEDS_RECHECK:
         return Hallmark("authored", False, _("The repository is being checked again under the current rules."))
     if link.is_verified and link.is_owner:
-        return Hallmark("authored", True, _("%(repo)s is owned by the author's GitHub account.")
+        return Hallmark("authored", True, _("%(repo)s is owned by the project owner's GitHub account.")
                         % {"repo": link.repo_full_name}, link.earned_at)
     if link.is_verified:
         return Hallmark("authored", True, _("%(repo)s holds this project's verification file.")
@@ -178,6 +178,22 @@ def _date(value):
     return formats.date_format(value, "DATE_FORMAT")
 
 
+# Повертає частку комітів поточного репозиторію та дату перевірки.
+def commit_share(project):
+    link = getattr(project, "repo_link", None)
+    if (not link or link.repo_full_name.lower() != project.repo_full_name.lower()
+            or link.review_state == RepoLink.Review.NEEDS_RECHECK
+            or link.total_commit_count is None or link.total_commit_count < 5
+            or not 0 <= link.user_commit_count <= link.total_commit_count):
+        return None
+    return CheckedFact(
+        _("%(percent)s%% of commits from this account") % {
+            "percent": formats.number_format(link.user_commit_count * 100 // link.total_commit_count),
+        },
+        _("Checked %(date)s.") % {"date": _date(link.checked_at)},
+    )
+
+
 # Панель «Що перевірено»: факти з датами.
 def checked_facts(project, now=None):
     """Панель «Що перевірено»: факти з датами.
@@ -196,7 +212,7 @@ def checked_facts(project, now=None):
                 "%(repo)s passed the ownership check on %(date)s and is waiting for a routine manual review.") % values))
         elif link.is_owner:
             facts.append(CheckedFact(repo_label, _(
-                "%(repo)s is owned by the author's GitHub account, matched by account id. Checked %(date)s.") % values))
+                "%(repo)s is owned by the project owner's GitHub account, matched by account id. Checked %(date)s.") % values))
         else:
             facts.append(CheckedFact(repo_label, _(
                 "%(repo)s holds this project's verification file, which needs write access. Checked %(date)s.") % values))
@@ -208,17 +224,17 @@ def checked_facts(project, now=None):
             facts.append(CheckedFact(history_label, _("First commit in its history: %(date)s.")
                                      % {"date": _date(link.root_commit_at)}))
         if link.user_commit_count and link.first_commit_at and link.last_commit_at:
-            facts.append(CheckedFact(history_label, _("Commits by the author: %(count)s, from %(first)s to %(last)s.") % {
+            facts.append(CheckedFact(history_label, _("Commits from this account: %(count)s, from %(first)s to %(last)s.") % {
                 "count": link.user_commit_count, "first": _date(link.first_commit_at), "last": _date(link.last_commit_at),
             }))
         if link.active_weeks is not None:
-            facts.append(CheckedFact(history_label, _("Weeks with code changes by the author: %(weeks)s.")
+            facts.append(CheckedFact(history_label, _("Weeks with code changes from this account: %(weeks)s.")
                                      % {"weeks": link.active_weeks}))
         if link.root_commit_sha and not (RepoLink.objects.filter(root_commit_sha=link.root_commit_sha)
                                          .exclude(pk=link.pk).exists()):
             facts.append(CheckedFact(history_label, _("No other project here has the same history.")))
     elif project.repo_full_name:
-        facts.append(CheckedFact(repo_label, _("%(repo)s is not verified. It is the author's own link.")
+        facts.append(CheckedFact(repo_label, _("%(repo)s is not verified. The project owner supplied the link.")
                                  % {"repo": project.repo_full_name}))
 
     row = domains.current_row(project)

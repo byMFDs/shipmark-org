@@ -1,0 +1,54 @@
+{# GET-форма пошуку й фільтрів проєктів. #}{% load i18n ui %}
+    <form class="record explore-filters" method="get" action="{% url 'pages:explore' %}" role="search" aria-label="{% translate 'Search and filter projects' %}">
+      <div class="record__head"><span class="label">{% translate "Search and filter projects" %}</span></div>
+      <div class="explore-filters__grid">
+      <div class="field explore-filters__search">
+        <label class="field__label" for="explore-q{{ suffix }}">{% translate "Search" %}</label>
+        <input class="input" type="search" id="explore-q{{ suffix }}" aria-keyshortcuts="/" name="q" value="{{ params.q }}" maxlength="100"
+               placeholder="{% translate 'Project name or tagline' %}" enterkeyhint="search" autocomplete="off">
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="explore-tag{{ suffix }}">{% translate "Tag" %}</label>
+        <span class="select-wrap">
+          <select class="select" id="explore-tag{{ suffix }}" name="tag">
+            <option value="">{% translate "Any tag" %}</option>
+            {% for tag in tags %}<option value="{{ tag.slug }}"{% if tag.slug == params.tag %} selected{% endif %}>{{ tag.name }}</option>{% endfor %}
+          </select>{% icon "chevron-down" %}
+        </span>
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="explore-tool{{ suffix }}">{% translate "Built with" %}</label>
+        <span class="select-wrap">
+          <select class="select" id="explore-tool{{ suffix }}" name="tool">
+            <option value="">{% translate "Any tool" %}</option>
+            {% for tool in tools %}<option value="{{ tool.slug }}"{% if tool.slug == params.tool %} selected{% endif %}>{{ tool.name }}</option>{% endfor %}
+          </select>{% icon "chevron-down" %}
+        </span>
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="explore-hallmark{{ suffix }}">{% translate "Hallmark" %}</label>
+        <span class="select-wrap">
+          <select class="select" id="explore-hallmark{{ suffix }}" name="hallmark">
+            {% for value, label in hallmarks %}<option value="{{ value }}"{% if value == params.hallmark %} selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>{% icon "chevron-down" %}
+        </span>
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="explore-sort{{ suffix }}">{% translate "Sort by" %}</label>
+        <span class="select-wrap">
+          <select class="select" id="explore-sort{{ suffix }}" name="sort">
+            {% for value, label in sorts %}<option value="{{ value }}"{% if value == params.sort %} selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>{% icon "chevron-down" %}
+        </span>
+      </div>
+
+      <div class="explore-filters__actions">
+        <button class="btn btn--primary" type="submit">{% translate "Show projects" %}</button>
+        {% if filtered or filter_count %}<a class="btn btn--quiet" href="{% url 'pages:explore' %}">{% translate "Clear filters" %}</a>{% endif %}
+      </div>
+      </div>
+    </form>
