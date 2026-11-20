@@ -4,7 +4,7 @@
 
 Tradução por conveniência; a versão em inglês prevalece.
 
-Estes termos são o acordo entre você e {{ legal_owner_name }}, que mantém o {{ site_name }}. Ao criar uma conta, você os aceita. Dúvidas: [{{ contact_email }}](mailto:{{ contact_email }}).
+Estes termos são o acordo entre você e o operador do {{ site_name }} (operador: **{{ legal_operator_name }}**). Ao criar uma conta, você os aceita. Dúvidas: [{{ legal_contact_email }}](mailto:{{ legal_contact_email }}).
 
 ## O que é o {{ site_name }} {#service}
 

@@ -3,7 +3,7 @@
 Long pages written as markdown: content/<lang>/<slug>.md, falling back to content/en/.
 
 Editing the .md file changes the page; no code or restart needed.
-Placeholders like {{ contact_email }} are filled from config/branding.py (see PLACEHOLDERS).
+Placeholders like {{ contact_email }} are filled by plain text replacement (_placeholders, docs/EDITING.md).
 """
 import re
 from html import unescape
@@ -28,11 +28,17 @@ H1_RE = re.compile(r"^#\s+(.+?)\s*#*\s*$", re.MULTILINE)
 
 
 def _placeholders():
-    """Значення підстановок для markdown-сторінок."""
+    """Значення підстановок для markdown-сторінок.
+
+    {{ site_name }} and {{ contact_email }} come from config/branding.py; {{ legal_operator_name }} and
+    {{ legal_contact_email }} (Privacy and Terms: who runs the site and where legal requests go) from the environment,
+    LEGAL_OPERATOR_NAME (default "Shipmark") and LEGAL_CONTACT_EMAIL (default CONTACT_EMAIL); {{ terms_version }} from
+    settings. docs/EDITING.md lists them."""
     return {
         "{{ site_name }}": branding.SITE_NAME,
         "{{ contact_email }}": branding.CONTACT_EMAIL,
-        "{{ legal_owner_name }}": branding.LEGAL_OWNER_NAME,
+        "{{ legal_operator_name }}": settings.LEGAL_OPERATOR_NAME or branding.SITE_NAME,
+        "{{ legal_contact_email }}": settings.LEGAL_CONTACT_EMAIL or branding.CONTACT_EMAIL,
         "{{ terms_version }}": settings.TERMS_VERSION,
     }
 

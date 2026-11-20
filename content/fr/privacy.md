@@ -8,8 +8,8 @@ Cette page explique ce que {{ site_name }} conserve à votre sujet, pourquoi, pe
 
 ## Qui est responsable {#controller}
 
-{{ site_name }} est exploité par {{ legal_owner_name }}, qui est responsable de vos données (le « responsable du traitement »).
-Questions ou demandes : [{{ contact_email }}](mailto:{{ contact_email }}).
+Exploitant de {{ site_name }} et responsable du traitement de vos données : **{{ legal_operator_name }}**.
+Questions ou demandes : [{{ legal_contact_email }}](mailto:{{ legal_contact_email }}).
 
 ## Ce que nous conservons et pourquoi {#data}
 
@@ -131,7 +131,7 @@ Nous ne vendons pas vos données et ne les partageons pas à des fins publicitai
 - **Les corriger :** modifiez votre profil dans les Réglages et vos projets sur leurs pages.
 - **Les supprimer :** Réglages → « Supprimer le compte ». Cela supprime aussitôt votre profil, votre photo et votre couverture et tous vos projets, mentions J’aime et abonnements, et c’est irréversible. Votre nom d’utilisateur redevient libre.
 - **Communauté :** « Télécharger mes données » contient aussi vos fils, vos réponses, les adresses de vos images, vos votes et vos notifications de réponses. Supprimer votre compte supprime vos images de la communauté, vos votes, vos notifications et vos fils sans réponse d’autres personnes ; vos autres messages restent, sans votre nom, votre photo ni votre lien. Les images de la communauté sont dans les sauvegardes quotidiennes, comme les autres fichiers envoyés (14 jours).
-- **Vous opposer ou réclamer :** écrivez à [{{ contact_email }}](mailto:{{ contact_email }}). Si vous vivez dans l’UE, au Royaume-Uni ou en Ukraine, vous pouvez aussi introduire une réclamation auprès de votre autorité de protection des données.
+- **Vous opposer ou réclamer :** écrivez à [{{ legal_contact_email }}](mailto:{{ legal_contact_email }}). Si vous vivez dans l’UE, au Royaume-Uni ou en Ukraine, vous pouvez aussi introduire une réclamation auprès de votre autorité de protection des données.
 
 ## Cookies {#cookies}
 

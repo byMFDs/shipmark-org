@@ -50,12 +50,12 @@ class UsernameRuleTests(TestCase):
             self.assertEqual(ctx.exception.code, "reserved", name)
 
     def test_bad_characters_and_case_rejected(self):
-        for bad in ["Danylo", "a b c", "dan.ylo", "-danylo", "ab", "x" * 40, "дан-ило"]:
+        for bad in ["Taras", "a b c", "tar.as", "-taras", "ab", "x" * 40, "дан-ило"]:
             with self.assertRaises(ValidationError, msg=bad):
                 validate_username(bad)
 
     def test_good_names_pass(self):
-        for good in ["danylo", "dan-ylo", "dan_ylo", "9lives", "abc"]:
+        for good in ["taras", "tar-as", "tar_as", "9lives", "abc"]:
             validate_username(good)
 
     def test_generated_name_is_never_reserved(self):

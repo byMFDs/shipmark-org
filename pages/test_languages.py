@@ -185,7 +185,7 @@ class AboutPageTests(TestCase):
                 self.assertIn(f'href="mailto:{branding.CONTACT_EMAIL}"', html)  # contact comes from branding.py
                 self.assertIn('href="/how-proof-works/"', html)
                 main = re.search(r"<main\b.*?</main>", html, re.S).group()
-                for removed in ("TODO", "Danylo Rudenko", "Данило Руденко", 'id="who"', 'id="next"'):
+                for removed in ("TODO", 'id="who"', 'id="next"'):
                     self.assertNotIn(removed, main)
                 self.assertIn('href="/support/"', main)
                 for anchor in ("proof", "not-verified", "contact"):

@@ -1,6 +1,12 @@
-"""Публічне число «<n> людей приєдналося» в хедері.
+"""Публічне число в шапці «<n> перевірених проєктів» і правило «хто рахується людиною».
 
-The public "<n> people joined" number in the site header."""
+The site header shows "<n> verified projects" (header_stat): published projects of visible owners with at least one
+earned hallmark, counted by compute_hallmarks (the one definition, DECISIONS §2.9), cached for 5 minutes and shown
+only from PUBLIC_VERIFIED_COUNT_MIN up, so a young site shows nothing rather than a small number.
+
+The old "<n> people joined" is gone from the header (upgrade part 2). count_people() stays as the one rule of who
+counts as a person (the admin's test-data tools and their tests use it); it is not shown on the site.
+"""
 import math
 
 from django.conf import settings
@@ -13,11 +19,13 @@ from accounts.people import DEMO_DOMAIN, DEMO_PREFIX
 
 CACHE_KEY = "stats:public_user_count"
 CACHE_SECONDS = 60
+VERIFIED_CACHE_KEY = "stats:verified_projects"
+VERIFIED_CACHE_SECONDS = 300
 EXACT_UP_TO = 99_999
 
 
 def count_people():
-    """Скільки людей приєдналося (правило в одному місці).
+    """Скільки людей приєдналося (правило в одному місці; на сайті не показується).
 
     How many people have joined: the rule, in one place.
 
@@ -34,11 +42,34 @@ def count_people():
 def public_user_count():
     """Те саме число з кешем на 60 секунд.
 
-    count_people(), cached for 60 seconds so the header costs at most one query a minute."""
+    count_people(), cached for 60 seconds (accounts/signals.py drops the cache when an account is added or removed)."""
     value = cache.get(CACHE_KEY)
     if value is None:
         value = count_people()
         cache.set(CACHE_KEY, value, CACHE_SECONDS)
+    return value
+
+
+def count_verified_projects():
+    """Скільки опублікованих проєктів мають хоча б одну зароблену марку.
+
+    Published projects of visible owners (social.queries.published_projects) with at least one earned hallmark.
+    Hallmarks come from compute_hallmarks, loaded like a list page: one query for the projects with their repo link
+    and uptime counts, one for the domain rows, per chunk of 500 (no query per project). Steady needs Domain verified,
+    so "at least one" is in practice Repo owner or Domain verified."""
+    from social.queries import published_projects  # here: social imports accounts, which imports this module
+    from verification.uptime import with_uptime
+
+    rows = with_uptime(published_projects().select_related("repo_link").prefetch_related("domain_verifications"))
+    return sum(1 for project in rows.iterator(chunk_size=500) if project.hallmarks.earned_count)
+
+
+def public_verified_count():
+    """Те саме число з кешем на 5 хвилин (перевірки змінюються щодня, не щосекунди)."""
+    value = cache.get(VERIFIED_CACHE_KEY)
+    if value is None:
+        value = count_verified_projects()
+        cache.set(VERIFIED_CACHE_KEY, value, VERIFIED_CACHE_SECONDS)
     return value
 
 
@@ -57,16 +88,17 @@ def format_count(value):
 
 
 def header_stat():
-    """Дані для хедера або None, якщо показ вимкнено.
+    """Дані для шапки («<n> verified projects») або None, якщо показ вимкнено чи число ще мале.
 
-    {value, text} for the header, or None when the stat is switched off or not above PUBLIC_USER_COUNT_MIN."""
-    if not settings.PUBLIC_USER_COUNT_ENABLED:
+    {value, text, before, after, exact, animate} for includes/user_count.html, or None when the stat is switched off
+    (PUBLIC_HEADER_STAT_ENABLED, off in the test run) or the number is below PUBLIC_VERIFIED_COUNT_MIN."""
+    if not settings.PUBLIC_HEADER_STAT_ENABLED:
         return None
-    value = public_user_count()
-    if value <= settings.PUBLIC_USER_COUNT_MIN:
+    value = public_verified_count()
+    if value < max(1, settings.PUBLIC_VERIFIED_COUNT_MIN):
         return None
     text = format_count(value)
-    sentence = ngettext("%(count)s person joined", "%(count)s people joined", value)
+    sentence = ngettext("%(count)s verified project", "%(count)s verified projects", value)
     before, _sep, after = sentence.partition("%(count)s")
     exact = sentence.replace("%(count)s", number_format(value, force_grouping=True))
     return {"value": value, "text": text, "before": before, "after": after, "exact": exact,

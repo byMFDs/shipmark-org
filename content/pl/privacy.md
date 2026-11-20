@@ -8,8 +8,8 @@ Ta strona wyjaśnia, co {{ site_name }} przechowuje o Tobie, po co, jak długo i
 
 ## Kto odpowiada {#controller}
 
-{{ site_name }} prowadzi {{ legal_owner_name }}, który odpowiada za Twoje dane („administrator”).
-Pytania i wnioski: [{{ contact_email }}](mailto:{{ contact_email }}).
+Operator {{ site_name }} i administrator Twoich danych: **{{ legal_operator_name }}**.
+Pytania i wnioski: [{{ legal_contact_email }}](mailto:{{ legal_contact_email }}).
 
 ## Co przechowujemy i po co {#data}
 
@@ -131,7 +131,7 @@ Nie sprzedajemy Twoich danych ani nie udostępniamy ich do celów reklamowych.
 - **Popraw je:** edytuj profil w Ustawieniach, a projekty na ich stronach.
 - **Usuń je:** Ustawienia → „Usuń konto”. To od razu usuwa Twój profil, zdjęcie i obraz w tle oraz wszystkie projekty, polubienia i obserwowania i nie można tego cofnąć. Twoja nazwa użytkownika staje się wolna.
 - **Społeczność:** „Pobierz moje dane” zawiera też Twoje wątki, odpowiedzi, adresy Twoich obrazów, głosy i powiadomienia o odpowiedziach. Usunięcie konta kasuje Twoje obrazy w społeczności, głosy, powiadomienia oraz wątki bez odpowiedzi innych osób; pozostałe posty zostają bez Twojej nazwy, zdjęcia i linku. Obrazy ze społeczności trafiają do codziennych kopii zapasowych, jak inne przesłane pliki (14 dni).
-- **Sprzeciw lub skarga:** napisz na [{{ contact_email }}](mailto:{{ contact_email }}). Jeśli mieszkasz w UE, Wielkiej Brytanii lub na Ukrainie, możesz też złożyć skargę do organu ochrony danych.
+- **Sprzeciw lub skarga:** napisz na [{{ legal_contact_email }}](mailto:{{ legal_contact_email }}). Jeśli mieszkasz w UE, Wielkiej Brytanii lub na Ukrainie, możesz też złożyć skargę do organu ochrony danych.
 
 ## Pliki cookie {#cookies}
 

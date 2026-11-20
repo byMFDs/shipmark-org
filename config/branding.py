@@ -13,7 +13,8 @@ SITE_NAME = "Shipmark"
 SITE_DOMAIN = "shipmark.org"
 TAGLINE = _("Proof, not promises.")
 CONTACT_EMAIL = "shipmark.org@gmail.com"
-LEGAL_OWNER_NAME = "Shipmark. A Danylo Rudenko production."
+# Who runs the site is not branding: Privacy and Terms take it from the environment (LEGAL_OPERATOR_NAME,
+# LEGAL_CONTACT_EMAIL; config/settings/base.py). The footer shows only "© <year> SITE_NAME".
 
 # Label -> URL. Shown in the footer once the design exists. Empty for now.
 SOCIAL_LINKS = {}

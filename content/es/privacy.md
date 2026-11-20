@@ -8,8 +8,8 @@ Esta página explica qué guarda {{ site_name }} sobre ti, para qué, durante cu
 
 ## Quién es responsable {#controller}
 
-{{ site_name }} lo gestiona {{ legal_owner_name }}, que es responsable de tus datos (el «responsable del tratamiento»).
-Preguntas o solicitudes: [{{ contact_email }}](mailto:{{ contact_email }}).
+Operador de {{ site_name }} y responsable del tratamiento de tus datos: **{{ legal_operator_name }}**.
+Preguntas o solicitudes: [{{ legal_contact_email }}](mailto:{{ legal_contact_email }}).
 
 ## Qué guardamos y por qué {#data}
 
@@ -131,7 +131,7 @@ No vendemos tus datos ni los compartimos con fines publicitarios.
 - **Corregirlos:** edita tu perfil en Ajustes y tus proyectos en sus páginas.
 - **Eliminarlos:** Ajustes → «Eliminar cuenta». Esto elimina de inmediato tu perfil, tu foto y tu portada y todos tus proyectos, me gusta y seguimientos, y no se puede deshacer. Tu nombre de usuario queda libre.
 - **Comunidad:** «Descargar mis datos» también incluye tus hilos, respuestas, las direcciones de tus imágenes, tus votos y tus avisos de respuestas. Eliminar tu cuenta elimina tus imágenes de la comunidad, tus votos, tus avisos y tus hilos sin respuestas de otras personas; el resto de tus publicaciones se queda sin tu nombre, tu foto ni tu enlace. Las imágenes de la comunidad están en las copias de seguridad diarias, como las demás subidas (14 días).
-- **Oponerte o reclamar:** escribe a [{{ contact_email }}](mailto:{{ contact_email }}). Si vives en la UE, el Reino Unido o Ucrania, también puedes reclamar ante tu autoridad de protección de datos.
+- **Oponerte o reclamar:** escribe a [{{ legal_contact_email }}](mailto:{{ legal_contact_email }}). Si vives en la UE, el Reino Unido o Ucrania, también puedes reclamar ante tu autoridad de protección de datos.
 
 ## Cookies {#cookies}
 

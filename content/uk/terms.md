@@ -2,7 +2,7 @@
 
 Останнє оновлення 14 листопада 2026 (версія {{ terms_version }}).
 
-Ці умови — угода між вами та {{ legal_owner_name }}, хто веде {{ site_name }}. Створюючи акаунт, ви їх приймаєте. Питання: [{{ contact_email }}](mailto:{{ contact_email }}).
+Ці умови — угода між вами та оператором {{ site_name }} (оператор: **{{ legal_operator_name }}**). Створюючи акаунт, ви їх приймаєте. Питання: [{{ legal_contact_email }}](mailto:{{ legal_contact_email }}).
 
 ## Що таке {{ site_name }} {#service}
 

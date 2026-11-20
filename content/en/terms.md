@@ -2,7 +2,7 @@
 
 Last updated 14 November 2026 (version {{ terms_version }}).
 
-These terms are the agreement between you and {{ legal_owner_name }}, who runs {{ site_name }}. By creating an account you accept them. Questions: [{{ contact_email }}](mailto:{{ contact_email }}).
+These terms are the agreement between you and the operator of {{ site_name }} (operator: **{{ legal_operator_name }}**). By creating an account you accept them. Questions: [{{ legal_contact_email }}](mailto:{{ legal_contact_email }}).
 
 ## What {{ site_name }} is {#service}
 

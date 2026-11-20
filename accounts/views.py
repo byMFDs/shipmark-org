@@ -159,7 +159,7 @@ def profile(request, username):
         person = visible_users(User.objects.filter(is_system_account=False)).get(username__iexact=username)
     except User.DoesNotExist:
         raise Http404
-    if person.username != username:  # /u/Danylo/ -> /u/danylo/
+    if person.username != username:  # /u/Taras/ -> /u/taras/
         return redirect("accounts:profile", username=person.username, permanent=True)
     is_me = request.user.pk == person.pk
     projects = profile_projects(person)

@@ -8,8 +8,8 @@ Diese Seite erklärt, was {{ site_name }} über dich speichert, warum, wie lange
 
 ## Wer verantwortlich ist {#controller}
 
-{{ site_name }} wird von {{ legal_owner_name }} betrieben, der für deine Daten verantwortlich ist (der „Verantwortliche“).
-Fragen oder Anliegen: [{{ contact_email }}](mailto:{{ contact_email }}).
+Betreiber von {{ site_name }} und Verantwortlicher für deine Daten: **{{ legal_operator_name }}**.
+Fragen oder Anliegen: [{{ legal_contact_email }}](mailto:{{ legal_contact_email }}).
 
 ## Was wir speichern und warum {#data}
 
@@ -131,7 +131,7 @@ Wir verkaufen deine Daten nicht und geben sie nicht für Werbung weiter.
 - **Korrigieren:** Bearbeite dein Profil in den Einstellungen und deine Projekte auf ihren Seiten.
 - **Löschen:** Einstellungen → „Konto löschen“. Das entfernt sofort dein Profil, dein Profil- und Titelbild und alle deine Projekte, Likes und Follows und lässt sich nicht rückgängig machen. Dein Benutzername wird wieder frei.
 - **Community:** „Meine Daten herunterladen“ enthält auch deine Threads, Antworten, die Adressen deiner Bilder, deine Stimmen und deine Benachrichtigungen über Antworten. Wenn du dein Konto löschst, werden deine Community-Bilder, Stimmen, Benachrichtigungen und deine Threads ohne Antworten anderer gelöscht; deine übrigen Beiträge bleiben ohne deinen Namen, dein Bild und deinen Link. Community-Bilder sind wie andere Uploads in den täglichen Backups (14 Tage).
-- **Widerspruch oder Beschwerde:** Schreib an [{{ contact_email }}](mailto:{{ contact_email }}). Wenn du in der EU, im Vereinigten Königreich oder in der Ukraine lebst, kannst du dich auch bei deiner Datenschutzbehörde beschweren.
+- **Widerspruch oder Beschwerde:** Schreib an [{{ legal_contact_email }}](mailto:{{ legal_contact_email }}). Wenn du in der EU, im Vereinigten Königreich oder in der Ukraine lebst, kannst du dich auch bei deiner Datenschutzbehörde beschweren.
 
 ## Cookies {#cookies}
 

@@ -254,7 +254,7 @@ class TestPostAdminTests(MediaMixin, TestCase):
         self.assertEqual((thread.body, thread.author), ("Edited text", ann))
 
 
-@override_settings(PUBLIC_USER_COUNT_ENABLED=True, SOCIALACCOUNT_PROVIDERS=FAKE_GITHUB_APP)
+@override_settings(SOCIALACCOUNT_PROVIDERS=FAKE_GITHUB_APP)
 class PeopleCountScenarioTests(MediaMixin, TestCase):
     """3 → 28 (25 тестових) → 29 (справжня реєстрація через GitHub) → 4 (очищення тестових)."""
     def counted(self):
@@ -278,7 +278,7 @@ class PeopleCountScenarioTests(MediaMixin, TestCase):
             with self.captureOnCommitCallbacks(execute=True):
                 self.add_test_user(f"tester-{n:02d}")
         self.assertEqual(self.counted(), 28)
-        self.assertContains(self.client.get("/explore/"), "28 people joined")
+        self.assertNotContains(self.client.get("/explore/"), "people joined")  # upgrade part 2: no people count in the header
         with self.captureOnCommitCallbacks(execute=True):
             self.sign_up_with_github(777, "Newcomer")
         self.assertTrue(User.objects.filter(username="newcomer", github_login="Newcomer").exists())

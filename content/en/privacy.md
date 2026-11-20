@@ -6,8 +6,8 @@ This page explains what {{ site_name }} stores about you, why, for how long, and
 
 ## Who is responsible {#controller}
 
-{{ site_name }} is run by {{ legal_owner_name }}, who is responsible for your data (the "controller").
-Questions or requests: [{{ contact_email }}](mailto:{{ contact_email }}).
+Operator of {{ site_name }} and controller of your data: **{{ legal_operator_name }}**.
+Questions or requests: [{{ legal_contact_email }}](mailto:{{ legal_contact_email }}).
 
 ## What we store and why {#data}
 
@@ -129,7 +129,7 @@ We do not sell your data or share it for advertising.
 - **Correct it:** edit your profile in Settings and your projects on their pages.
 - **Delete it:** Settings → "Delete account". This removes your profile, your picture and cover, and all your projects, likes and follows at once and cannot be undone. Your username becomes free.
 - **Community:** "Download my data" also contains your threads, replies, the addresses of your images, your upvotes and your reply notifications. Deleting your account deletes your community images, upvotes and notifications, and your threads without replies from others; your other posts stay without your name, picture or link. Community images are in the daily backups like other uploads (14 days).
-- **Object or complain:** write to [{{ contact_email }}](mailto:{{ contact_email }}). If you live in the EU, UK or Ukraine, you can also complain to your data protection authority.
+- **Object or complain:** write to [{{ legal_contact_email }}](mailto:{{ legal_contact_email }}). If you live in the EU, UK or Ukraine, you can also complain to your data protection authority.
 
 ## Cookies {#cookies}
 

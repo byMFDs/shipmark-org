@@ -28,7 +28,7 @@ class SettingsTests(SimpleTestCase):
 class UserModelTests(TestCase):
     """Власна модель користувача."""
     def test_custom_user_has_profile_fields(self):
-        user = get_user_model().objects.create_user("danylo", password="x" * 12)
+        user = get_user_model().objects.create_user("taras", password="x" * 12)
         self.assertFalse(user.is_suspended)
         self.assertEqual(user.github_login, "")
 

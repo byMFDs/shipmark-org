@@ -4,7 +4,7 @@ Ostatnia aktualizacja: 14 listopada 2026 (wersja {{ terms_version }}).
 
 Tłumaczenie dla wygody; obowiązuje wersja angielska.
 
-Ten regulamin jest umową między Tobą a {{ legal_owner_name }}, który prowadzi {{ site_name }}. Zakładając konto, akceptujesz go. Pytania: [{{ contact_email }}](mailto:{{ contact_email }}).
+Ten regulamin jest umową między Tobą a operatorem {{ site_name }} (operator: **{{ legal_operator_name }}**). Zakładając konto, akceptujesz go. Pytania: [{{ legal_contact_email }}](mailto:{{ legal_contact_email }}).
 
 ## Czym jest {{ site_name }} {#service}
 

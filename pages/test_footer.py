@@ -5,6 +5,7 @@ from unittest import mock
 from django.conf import settings
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 
 from config import context_processors
 
@@ -44,12 +45,18 @@ class FooterTests(TestCase):
         self.assertIn(f'<p class="site-footer__domain mono">{brand.SITE_DOMAIN}</p>', html)
         self.assertIn(f'<p class="site-footer__tagline">{brand.TAGLINE}</p>', html)
 
-    def test_copyright_comes_from_legal_owner_name_in_sentence_case(self):
-        with mock.patch.object(context_processors._BRAND, "LEGAL_OWNER_NAME", "Example Studio"):
+    def test_copyright_shows_the_site_name_and_the_year_only(self):
+        with mock.patch.object(context_processors._BRAND, "SITE_NAME", "Example"), \
+                override_settings(LEGAL_OPERATOR_NAME="Example Person"):
             html = self.page()
         copy = re.search(r'<p class="site-footer__copy">(.*?)</p>', html).group(1)
-        self.assertRegex(copy, r"^&copy; \d{4} Example Studio$")
+        self.assertEqual(copy, f"&copy; {timezone.now().year} Example")
+        self.assertNotIn("Example Person", html)  # who runs the site is said only in Privacy and Terms
+        self.assertNotIn("production", copy.lower())
         self.assertNotIn("label", re.search(r'<p class="site-footer__copy"', html).group(0))  # not mono caps
+
+    def test_branding_has_no_personal_name(self):
+        self.assertFalse(hasattr(context_processors._BRAND, "LEGAL_OWNER_NAME"))
 
     def test_language_form_works_without_js_and_submits_on_change_with_js(self):
         html = self.page()
@@ -68,6 +75,18 @@ class FooterTests(TestCase):
         switch = re.search(r'<div class="theme-switch needs-js" role="group".*?</div>', html, re.S).group(0)
         self.assertEqual(len(re.findall(r"data-theme-choice=", switch)), 3)
         self.assertEqual(switch.count('aria-pressed="true"'), 1)
+        for name in ("System", "Light", "Dark"):  # the name stays in the button even where only the icon shows
+            self.assertIn(f'<span class="theme-switch__label">{name}</span>', switch)
+
+    def test_the_phone_menu_has_its_own_language_and_theme_controls(self):
+        html = self.page()
+        panel = html[html.index('<div class="site-menu__panel">'):html.index("</header>")]
+        self.assertIn('<div class="site-menu__prefs">', panel)
+        self.assertIn('<form class="lang-form lang-form--menu"', panel)
+        self.assertIn('for="menu-language"', panel)
+        self.assertIn('class="theme-switch theme-switch--menu needs-js"', panel)
+        self.assertEqual(html.count('id="menu-language"'), 1)
+        self.assertEqual(html.count('id="footer-language"'), 1)
 
     def test_every_language_renders_the_footer(self):
         for code, _name in settings.LANGUAGES:

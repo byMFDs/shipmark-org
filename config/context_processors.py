@@ -1,4 +1,4 @@
-"""Змінні для всіх шаблонів: бренд, навігація хедера, кількість людей."""
+"""Змінні для всіх шаблонів: бренд (`brand.<NAME>` з config/branding.py)."""
 from types import SimpleNamespace
 
 from config import branding
@@ -8,4 +8,5 @@ _BRAND = SimpleNamespace(**{name: getattr(branding, name) for name in dir(brandi
 
 
 def brand(request):
+    """Додає `brand` (назва, домен, слоган, логотипи) до контексту кожного шаблону."""
     return {"brand": _BRAND}

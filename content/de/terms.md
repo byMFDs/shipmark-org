@@ -4,7 +4,7 @@ Zuletzt aktualisiert am 14. November 2026 (Version {{ terms_version }}).
 
 Übersetzung zur Orientierung; maßgeblich ist die englische Fassung.
 
-Diese Bedingungen sind die Vereinbarung zwischen dir und {{ legal_owner_name }}, der {{ site_name }} betreibt. Mit der Erstellung eines Kontos akzeptierst du sie. Fragen: [{{ contact_email }}](mailto:{{ contact_email }}).
+Diese Bedingungen sind die Vereinbarung zwischen dir und dem Betreiber von {{ site_name }} (Betreiber: **{{ legal_operator_name }}**). Mit der Erstellung eines Kontos akzeptierst du sie. Fragen: [{{ legal_contact_email }}](mailto:{{ legal_contact_email }}).
 
 ## Was {{ site_name }} ist {#service}
 

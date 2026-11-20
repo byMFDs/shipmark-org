@@ -158,7 +158,7 @@ class LanguageDetectionTests(TestCase):
         self.assertIn(self.UK_TEXT, self.get(headers={"Accept-Language": "en"}))
 
     def test_saved_user_preference_overrides_cookie_and_header(self):
-        user = get_user_model().objects.create_user("danylo", preferred_language="uk")
+        user = get_user_model().objects.create_user("taras", preferred_language="uk")
         self.client.force_login(user)
         self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
         self.assertIn(self.UK_TEXT, self.get(headers={"Accept-Language": "en"}))
@@ -175,7 +175,7 @@ class LanguageDetectionTests(TestCase):
         self.assertNotIn(settings.LANGUAGE_COOKIE_NAME, response.cookies)
 
     def test_switcher_saves_choice_on_signed_in_account(self):
-        user = get_user_model().objects.create_user("danylo", preferred_language="uk")
+        user = get_user_model().objects.create_user("taras", preferred_language="uk")
         self.client.force_login(user)
         self.client.post("/i18n/set-language/", {"language": "en"})
         user.refresh_from_db()
