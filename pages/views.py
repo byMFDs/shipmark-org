@@ -11,7 +11,7 @@ from accounts import people
 from config import branding
 from config.site import absolute_url
 from projects.badges import embed_snippets
-from projects.models import Tool
+from projects.models import Tag, Tool
 from social.queries import project_rows, published_projects
 from social.ranking import with_marks
 from verification import domain as domains
@@ -31,6 +31,7 @@ EXAMPLE_CHECKS_PER_DAY = 96  # one check every 15 minutes
 EXAMPLE_INCIDENT_DAY = 12
 
 
+# Вигадані дані аптайму для прикладу на лендингу.
 def example_uptime():
     """Вигадані дані аптайму для прикладу на лендингу.
 
@@ -43,6 +44,7 @@ def example_uptime():
     return Summary(ok=sum(d.ok for d in days), total=sum(d.total for d in days), last_checked_at=None, days=days)
 
 
+# Стовпчики прикладу на лендингу: стан із даних, висота — візуальний ритм.
 def example_bars(summary):
     """Стовпчики прикладу на лендингу: стан із даних, висота — візуальний ритм.
 
@@ -61,6 +63,7 @@ def example_bars(summary):
     return bars
 
 
+# Справжній опублікований проєкт з найбільшою кількістю зароблених марок або None.
 def hero_project(user, now=None):
     """Справжній опублікований проєкт з найбільшою кількістю зароблених марок або None.
 
@@ -77,6 +80,7 @@ def hero_project(user, now=None):
     return best
 
 
+# Перевірені факти для картки в герої: репозиторій, домен, аптайм (лише те, що підтверджено).
 def hero_facts(project):
     """Перевірені факти для картки в герої: репозиторій, домен, аптайм (лише те, що підтверджено).
 
@@ -92,12 +96,14 @@ def hero_facts(project):
     }
 
 
+# Приклад рядка Markdown для README, коли справжнього проєкту з марками ще немає (підписано «Example»).
 def example_badge():
     """Приклад рядка Markdown для README, коли справжнього проєкту з марками ще немає (підписано «Example»)."""
     return {"markdown": f"[![{branding.SITE_NAME}: your project]({absolute_url('/badge/you/your-project.svg')})]"
                         f"({absolute_url('/u/you/your-project/')})"}
 
 
+# Числа правил перевірок з коду (критерії марок і FAQ на головній), щоб текст ніколи не розходився з proof.py.
 def proof_numbers():
     """Числа правил перевірок з коду (критерії марок і FAQ на головній), щоб текст ніколи не розходився з proof.py."""
     return {
@@ -109,6 +115,7 @@ def proof_numbers():
     }
 
 
+# Головна для гостей; людина з акаунтом одразу йде в For You.
 def landing(request):
     """Головна для гостей; людина з акаунтом одразу йде в For You.
 
@@ -129,17 +136,15 @@ def landing(request):
         "recent": recent[: len(recent) // 3 * 3] if len(recent) >= RECENT_MIN else [],
         "numbers": proof_numbers(),
         "github_configured": settings.GITHUB_OAUTH_CONFIGURED,
-        # Discover → Builders arrives in upgrade part 4; until then the projects list (each card names its builder).
-        "builders_url": reverse("pages:explore"),
+        "builders_url": reverse("pages:builders"),
         "example_uptime": summary, "example_bars": example_bars(summary),
     })
 
 
+# Discover з вкладками Projects і People.
 def explore_view(request):
-    """Discover з вкладками Projects і People.
-
-    Discover: two tabs on one page. Projects (default, unchanged) and People (?tab=people)."""
-    if request.GET.get("tab") == "people":
+    """Відкриває проєкти або каталог Builders на сумісному URL."""
+    if request.GET.get("tab") in ("people", "builders"):
         return people_view(request)
     params = ExploreForm(request.GET).values()
     result = explore(params, request.user)
@@ -162,30 +167,33 @@ def explore_view(request):
 MAX_PEOPLE_PAGE = 50
 
 
+# Discover → People: пошук за іменем користувача.
 def people_view(request):
-    """Discover → People: пошук за іменем користувача.
-
-    Discover → People: username search (accounts/people.py has the rules)."""
-    raw = request.GET.get("q", "")
-    query = people.clean_query(raw)
+    """Показує спільний каталог з пошуком, фільтрами й пагінацією."""
+    query = people.clean_query(request.GET.get("q", ""))
+    filters = people.clean_filters(request.GET)
     try:
-        page = min(max(int(request.GET.get("page", 1)), 1), MAX_PEOPLE_PAGE)
+        page = max(int(request.GET.get("page", 1)), 1)
+        if query:
+            page = min(page, MAX_PEOPLE_PAGE)
     except ValueError:
         page = 1
-    context = {"tab": "people", "q": raw.strip()[:100], "query": query, "page": page, "results": [],
-               "has_next": False, "problem": people.query_problem(query) if query else "", "limited": False,
-               "min_length": people.MIN_LENGTH}
-    status = 200
-    if query and not context["problem"]:
-        if people.search_limited(request):
-            context["limited"], status = True, 429
-        else:
-            results, has_next = people.search(query, page)
-            if page > 1 and not results:
-                raise Http404  # past the last page
-            context.update(results=people.attach_counts(results, request.user), has_next=has_next,
-                           prev_page=page - 1 if page > 2 else None, next_page=page + 1)
-    return render(request, "pages/explore.html", context, status=status)
+    problem = people.query_problem(query) if query else ""
+    limited = bool(query and not problem and people.search_limited(request))
+    results, has_next = ([], False) if limited or problem else people.directory(query, filters, page, request.user)
+    if page > 1 and not results and not limited and not problem:
+        raise Http404
+    active_filters = sum(bool(filters[key]) for key in ("hire", "status", "specialization", "skill", "verified"))
+    return render(request, "pages/explore.html", {
+        "tab": "people", "q": query, "query": query, "filters": filters, "active_filters": active_filters,
+        "problem": problem, "limited": limited, "results": results, "page": page,
+        "has_next": has_next and (not query or page < MAX_PEOPLE_PAGE),
+        "prev_page": page - 1 if page > 2 else None, "next_page": page + 1,
+        "builder_statuses": people.User.Status.choices,
+        "builder_specializations": people.User.Specialization.choices,
+        "skill_options": Tag.objects.filter(skilled_users__in=people.searchable_people().order_by())
+        .order_by("name").distinct()[:150],
+    }, status=429 if limited else 200)
 
 
 # Shown on the styleguide: (token, what it is for). The values are read from static/css/tokens.css
@@ -209,6 +217,7 @@ STYLEGUIDE_TOKENS = [
 ]
 
 
+# Усі компоненти в обох темах (лише з DEBUG).
 def styleguide(request):
     """Усі компоненти в обох темах (лише з DEBUG).
 
@@ -230,6 +239,7 @@ def styleguide(request):
     })
 
 
+# Markdown-сторінка за slug або 404.
 def content_page(request, slug):
     """Markdown-сторінка за slug або 404."""
     page = load_page(slug)
@@ -238,6 +248,7 @@ def content_page(request, slug):
     return render(request, "pages/content_page.html", {"page": page})
 
 
+# How proof works: зміст угорі й повний штамп біля розділу кожної марки.
 def how_proof_works(request):
     """How proof works: зміст угорі й повний штамп біля розділу кожної марки.
 
@@ -257,6 +268,7 @@ HALLMARK_IDS = ("authored", "live", "steady")
 LEGAL_PAGES = ("privacy", "terms", "cookies")
 
 
+# Юридичні сторінки: privacy, terms, cookies.
 def legal_page(request, slug):
     """Юридичні сторінки: privacy, terms, cookies.
 
