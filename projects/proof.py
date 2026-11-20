@@ -1,6 +1,6 @@
-"""Марки обчислюються з фактів, ніколи не зберігаються.
+"""Обчислює чинність штампів із фактів перевірок.
 
-Hallmarks are computed from facts, never stored (internal project notes section 2).
+Current hallmarks are computed from facts. HallmarkRecord stores their dates for display (internal project notes section 2).
 
 compute_hallmarks(project) is pure: it reads the project and its related rows and returns
 a HallmarkSet. Pages use `project.hallmarks`, which caches the result on the instance, and
@@ -41,6 +41,7 @@ RULES = {
 }
 
 
+# Одна марка: тип, чи зароблена, факт.
 @dataclass(frozen=True)
 class Hallmark:
     """Одна марка: тип, чи зароблена, факт."""
@@ -49,16 +50,19 @@ class Hallmark:
     reason: str  # one line, already translated: why it is earned, or what is missing
     earned_at: datetime | None = None  # start of the current run, when the facts tell it
 
+    # Повертає пояснення правила марки.
     @property
     def rule(self):
         return RULES[self.kind]
 
 
+# Марки в порядку показу з доступом за типом.
 class HallmarkSet(tuple):
     """Марки в порядку показу з доступом за типом.
 
     Hallmarks in display order. `hallmarks["live"]` (and `hallmarks.live` in templates) picks one."""
 
+    # Знаходить марку за типом або індексом.
     def __getitem__(self, key):
         if isinstance(key, str):
             for item in self:
@@ -67,16 +71,19 @@ class HallmarkSet(tuple):
             raise KeyError(key)
         return super().__getitem__(key)
 
+    # Рахує зароблені марки.
     @property
     def earned_count(self):
         return sum(item.earned for item in self)
 
 
+# Форматує частку вдалих перевірок.
 def _percent_text(ok, total):
     value = uptime.percent(ok, total)
     return formats.number_format(int(value) if value == int(value) else value)
 
 
+# Марка «Repo owner» з перевіреного посилання на репозиторій.
 def _authored(project):
     """Марка «Repo owner» з перевіреного посилання на репозиторій."""
     if not project.repo_full_name:
@@ -98,6 +105,7 @@ def _authored(project):
     return Hallmark("authored", False, _("The repository check has not passed yet."))
 
 
+# Марка «Domain verified» з підтвердженого домену.
 def _live(project, now):
     """Марка «Domain verified» з підтвердженого домену."""
     if not project.live_url:
@@ -116,6 +124,7 @@ def _live(project, now):
     return Hallmark("live", False, _("Lost: %(domain)s was not confirmed in the last 35 days.") % {"domain": row.domain})
 
 
+# Марка «Steady»: Live плюс аптайм.
 def _steady(project, live, now):
     """Марка «Steady»: Live плюс аптайм."""
     if not live.earned:
@@ -135,6 +144,7 @@ def _steady(project, live, now):
     })
 
 
+# Як репозиторій вказує на підтверджений домен (факт, не марка).
 def repo_domain_link(project, now=None):
     """Як репозиторій вказує на підтверджений домен (факт, не марка).
 
@@ -155,6 +165,7 @@ def repo_domain_link(project, now=None):
     return None
 
 
+# Один перевірений факт з датою.
 @dataclass(frozen=True)
 class CheckedFact:
     """Один перевірений факт з датою."""
@@ -162,10 +173,12 @@ class CheckedFact:
     text: str  # one sentence, already translated, dates included
 
 
+# Форматує дату перевірки для поточної мови.
 def _date(value):
     return formats.date_format(value, "DATE_FORMAT")
 
 
+# Панель «Що перевірено»: факти з датами.
 def checked_facts(project, now=None):
     """Панель «Що перевірено»: факти з датами.
 
@@ -231,6 +244,7 @@ def checked_facts(project, now=None):
     return facts
 
 
+# Обчислює всі марки проєкту.
 def compute_hallmarks(project, now=None):
     """Обчислює всі марки проєкту.
 

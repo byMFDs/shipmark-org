@@ -13,18 +13,22 @@ from .rendering import render_user_markdown
 MAX_SCREENSHOTS = 4
 
 
+# Тег проєкту чи навичка профілю.
 class Tag(models.Model):
     """Тег проєкту чи навичка профілю."""
     name = models.CharField(max_length=30)
     slug = models.SlugField(max_length=40, unique=True, allow_unicode=True)
 
+    # Визначає порядок і обмеження записів.
     class Meta:
         ordering = ["name"]
 
+    # Повертає зрозумілий підпис запису.
     def __str__(self):
         return self.name
 
 
+# AI-інструмент, з яким зроблено проєкт (вказує власник).
 class Tool(models.Model):
     """AI-інструмент, з яким зроблено проєкт (вказує власник).
 
@@ -33,15 +37,19 @@ class Tool(models.Model):
     name = models.CharField(max_length=40, unique=True)
     slug = models.SlugField(max_length=40, unique=True)
 
+    # Визначає порядок і обмеження записів.
     class Meta:
         ordering = ["name"]
 
+    # Повертає зрозумілий підпис запису.
     def __str__(self):
         return self.name
 
 
+# Проєкт людини: опис, адреси, статус, теги, інструменти.
 class Project(models.Model):
     """Проєкт людини: опис, адреси, статус, теги, інструменти."""
+    # Визначає стани публікації проєкту.
     class Status(models.TextChoices):
         DRAFT = "draft", _("Draft")
         PUBLISHED = "published", _("Published")
@@ -70,26 +78,32 @@ class Project(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    # Визначає порядок і обмеження записів.
     class Meta:
         constraints = [
             models.UniqueConstraint(fields=["owner", "slug"], name="unique_project_slug_per_owner"),
         ]
         ordering = ["-launched_at", "-created_at"]
 
+    # Повертає зрозумілий підпис запису.
     def __str__(self):
         return f"{self.owner}/{self.slug}"
 
+    # Перевіряє, чи проєкт опубліковано.
     @property
     def is_published(self):
         return self.status == self.Status.PUBLISHED
 
+    # Повертає публічну адресу проєкту.
     def get_absolute_url(self):
         return reverse("projects:detail", args=[self.owner.username, self.slug])
 
+    # Готує очищений HTML з опису.
     @property
     def description_html(self):
         return render_user_markdown(self.description)
 
+    # Адреса сайту лише якщо вона http(s).
     @property
     def safe_live_url(self):
         """Адреса сайту лише якщо вона http(s).
@@ -97,10 +111,12 @@ class Project(models.Model):
         Only http(s) links are rendered as links, whatever is stored."""
         return self.live_url if self.live_url.lower().startswith(("http://", "https://")) else ""
 
+    # Формує адресу GitHub для збереженого репозиторію.
     @property
     def repo_url(self):
         return f"https://github.com/{self.repo_full_name}" if self.repo_full_name else ""
 
+    # Марки проєкту, обчислені один раз на запит.
     @cached_property
     def hallmarks(self):
         """Марки проєкту, обчислені один раз на запит.
@@ -109,6 +125,7 @@ class Project(models.Model):
         from .proof import compute_hallmarks  # here: proof imports verification, which refers back to projects
         return compute_hallmarks(self)
 
+    # Перший скриншот як обкладинка.
     @property
     def cover(self):
         """Перший скриншот як обкладинка.
@@ -118,6 +135,7 @@ class Project(models.Model):
         return shots[0] if shots else None
 
 
+# Унікальний для власника slug з назви.
 def unique_slug(owner, name):
     """Унікальний для власника slug з назви.
 
@@ -131,6 +149,7 @@ def unique_slug(owner, name):
     return slug
 
 
+# Випадкова назва файлу скриншота.
 def screenshot_path(instance, filename):
     """Випадкова назва файлу скриншота.
 
@@ -138,10 +157,12 @@ def screenshot_path(instance, filename):
     return f"screenshots/{uuid.uuid4().hex}.webp"
 
 
+# Надає випадкове ім’я мініатюрі.
 def thumb_path(instance, filename):
     return f"screenshots/thumbs/{uuid.uuid4().hex}.webp"
 
 
+# Скриншот проєкту (до чотирьох).
 class Screenshot(models.Model):
     """Скриншот проєкту (до чотирьох)."""
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="screenshots")
@@ -155,17 +176,21 @@ class Screenshot(models.Model):
     thumb_height = models.PositiveIntegerField(default=0)
     order = models.PositiveSmallIntegerField(default=0)
 
+    # Визначає порядок і обмеження записів.
     class Meta:
         ordering = ["order", "id"]
 
+    # Повертає зрозумілий підпис запису.
     def __str__(self):
         return f"{self.project} #{self.order}"
 
+    # Зберігає зображення та за потреби оновлює мініатюру.
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)
         if self.image and not self.thumb:
             self.make_thumb()
 
+    # Створює або оновлює мініатюру.
     def make_thumb(self):
         """Створює або оновлює мініатюру.
 
@@ -181,6 +206,7 @@ class Screenshot(models.Model):
         super().save(update_fields=["thumb", "thumb_width", "thumb_height"])
         return True
 
+    # Картинка для списків: мініатюра або повний файл.
     @property
     def list_image(self):
         """Картинка для списків: мініатюра або повний файл.
@@ -188,10 +214,12 @@ class Screenshot(models.Model):
         The file lists and cards show: the small copy, or the full image while there is none."""
         return self.thumb if self.thumb else self.image
 
+    # Повертає ширину зображення для списків.
     @property
     def list_width(self):
         return self.thumb_width if self.thumb else self.width
 
+    # Повертає висоту зображення для списків.
     @property
     def list_height(self):
         return self.thumb_height if self.thumb else self.height
@@ -201,11 +229,13 @@ MAX_LOG_LENGTH = 500
 LOG_ENTRIES_PER_DAY = 10
 
 
+# Короткий публічний запис про проєкт; один може бути «запуском».
 class BuildLogEntry(models.Model):
     """Короткий публічний запис про проєкт; один може бути «запуском».
 
     A short public update on a project. One entry per project can be the "Launched" milestone."""
 
+    # Розрізняє запуск та оновлення в журналі.
     class Kind(models.TextChoices):
         UPDATE = "update", _("Update")
         LAUNCH = "launch", _("Launched")
@@ -215,6 +245,7 @@ class BuildLogEntry(models.Model):
     kind = models.CharField(max_length=10, choices=Kind.choices, default=Kind.UPDATE)
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
 
+    # Визначає порядок і обмеження записів.
     class Meta:
         ordering = ["-created_at", "-id"]
         constraints = [
@@ -222,14 +253,33 @@ class BuildLogEntry(models.Model):
             models.UniqueConstraint(fields=["project"], condition=models.Q(kind="launch"), name="one_launch_per_project"),
         ]
 
+    # Повертає зрозумілий підпис запису.
     def __str__(self):
         return f"{self.project} · {self.kind} · {self.created_at:%Y-%m-%d}"
 
+    # Перевіряє тип запису журналу.
     @property
     def is_launch(self):
         return self.kind == self.Kind.LAUNCH
 
+    # Готує очищений HTML запису журналу.
     @property
     def text_html(self):
         from .rendering import render_log_markdown
         return render_log_markdown(self.text)
+
+
+# Зберігає дати спостережень за маркою проєкту.
+class HallmarkRecord(models.Model):
+    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="hallmark_records")
+    kind = models.CharField(max_length=10)
+    first_earned_at = models.DateTimeField()
+    last_confirmed_at = models.DateTimeField()
+    lost_at = models.DateTimeField(null=True, blank=True)
+
+    # Гарантує один запис історії для кожної пари.
+    class Meta:
+        ordering = ("kind",)
+        constraints = [
+            models.UniqueConstraint(fields=["project", "kind"], name="unique_project_hallmark_record"),
+        ]
