@@ -53,7 +53,7 @@ class LandingUptimeExampleTests(TestCase):
         self.assertIn('class="example-uptime"', html)
         self.assertIn("Example data", html)
         self.assertIn("Example data only. Not a real user or project.", html)
-        self.assertIn("Illustrative project", html)
+        self.assertIn("Example project · real verification rules", html)
         self.assertEqual(html.count('class="example-uptime__bar '), 30)
         self.assertNotIn("data-uptime-bars", html)  # the real project component is not used for the example
         uk = self.client.get("/", headers={"Accept-Language": "uk"}).content.decode()

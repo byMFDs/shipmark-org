@@ -45,27 +45,31 @@ class Facts:
         return [p.name for p in response.context["projects"]]
 
 
+@override_settings(MEDIA_ROOT=TEMP_MEDIA)
 class LandingTests(Facts, TestCase):
-    """Лендинг."""
+    """Головна для гостя: герой, порожня база, справжні проєкти, приховані порожні секції, поведінка з акаунтом."""
     def setUp(self):
         self.ann = make_user("ann")
 
-    def test_signed_out_sees_hero_proof_and_sign_in(self):
+    def test_signed_out_sees_what_it_is_for_whom_and_what_to_do(self):
         response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Less claim.")
-        self.assertContains(response, 'class="record specimen"')
-        self.assertContains(response, "Illustrative project · real verification rules")  # the example says it is made up
-        self.assertContains(response, "Sign in with GitHub")
-        self.assertContains(response, "Submit your project")
-        self.assertContains(response, "How proof works")
+        html = response.content.decode()
+        self.assertIn("Proof-of-work portfolio for AI builders", html)
+        self.assertIn("Proof of what you shipped with AI.", html)
+        self.assertIn("Create your portfolio", html)
+        self.assertIn("Browse builders", html)
+        self.assertIn("We never get access to your code", html)
+        for section in ("How it works", "What we check, and what we don", "Who it is for", "For builders",
+                        "For people who hire", "Take your proof to GitHub", "Questions", "Less claim.", "More shipped."):
+            with self.subTest(section=section):
+                self.assertIn(section, html)
+        self.assertEqual(html.count('class="faq__item"'), 6)
+        self.assertIn("How proof works", html)
 
     def test_halo_on_sign_in_and_one_idle_shimmer(self):
-        # The hero already has two loops (pulse, tick); the idle shimmer is the third and must stay the only one.
-        response = self.client.get("/")
-        html = response.content.decode()
-        self.assertEqual(html.count("btn--halo-idle"), 1)
-        self.assertIn("Show what you shipped with AI.", html)
+        html = self.client.get("/").content.decode()
+        self.assertEqual(html.count("btn--halo-idle"), 1)  # the hero's main action, the only ambient loop
         header_sign_in = html.split('class="site-header__actions"', 1)[1]
         self.assertIn("btn--halo", header_sign_in.split("</div>", 1)[0])
         login = self.client.get(reverse("account_login")).content.decode()
@@ -79,28 +83,89 @@ class LandingTests(Facts, TestCase):
             for word in words:
                 self.assertNotContains(response, word)
 
-    def test_signed_in_goes_to_feed(self):
+    def test_signed_in_goes_to_for_you(self):
         self.client.force_login(self.ann)
         self.assertRedirects(self.client.get("/"), reverse("social:feed"), fetch_redirect_response=False)
 
-    def test_recent_shows_only_visible_projects(self):
+    def test_empty_site_shows_the_labelled_example_and_hides_empty_sections(self):
+        response = self.client.get("/")
+        html = response.content.decode()
+        self.assertIsNone(response.context["hero"])
+        self.assertIn("proof-card--example", html)
+        self.assertEqual(html.count(">Example</span>"), 2)  # the example card and the example README badge
+        self.assertIn("Example project · real verification rules", html)
+        self.assertIn("Example data only. Not a real user or project.", html)
+        self.assertNotIn("Recently shipped", html)  # no real projects: the block is left out, not shown empty
+        self.assertNotIn("/badge/ann", html)
+
+    def test_projects_without_marks_keep_the_example(self):
+        for name in ("One", "Two", "Three"):
+            make_project(self.ann, name=name)
+        response = self.client.get("/")
+        self.assertIsNone(response.context["hero"])
+        self.assertContains(response, "proof-card--example")
+        self.assertContains(response, "Recently shipped")  # three real projects: the block is shown
+
+    def test_hero_is_the_real_project_with_the_most_marks(self):
+        one = make_project(self.ann, name="One mark", repo_full_name="ann/one")
+        self.make_authored(one)
+        two = make_project(self.ann, name="Two marks", repo_full_name="ann/two", live_url="https://two.example.com/")
+        self.make_authored(two)
+        self.make_live(two)
+        newer = make_project(self.ann, name="Newer, one mark", repo_full_name="ann/newer")
+        self.make_authored(newer)
+        response = self.client.get("/")
+        self.assertEqual(response.context["hero"].name, "Two marks")
+        html = response.content.decode()
+        self.assertNotIn("proof-card--example", html)
+        self.assertIn("A real project with the most marks right now", html)
+        self.assertIn("2 of 3 marks", html)
+        self.assertIn("two.example.com", html)
+        self.assertIn('href="https://two.example.com/" rel="nofollow ugc noopener"', html)  # Visit live
+        self.assertIn(reverse("projects:badge_project", args=["ann", two.slug]), html)  # its live README badge
+        self.assertEqual(html.count('class="stamp stamp--compact is-unearned"'), 1)  # Steady: "Not yet"
+
+    def test_hero_ignores_hidden_drafts_and_suspended_owners(self):
+        for status in (Project.Status.DRAFT, Project.Status.HIDDEN):
+            project = make_project(self.ann, name=f"Not public {status}", repo_full_name=f"ann/{status}", status=status)
+            self.make_authored(project)
+        banned = make_project(make_user("bad", is_suspended=True), name="Suspended one", repo_full_name="bad/x")
+        self.make_authored(banned)
+        self.assertIsNone(self.client.get("/").context["hero"])
+
+    def test_recent_needs_three_visible_projects(self):
         make_project(self.ann, name="Shown")
         make_project(self.ann, name="Draft one", status=Project.Status.DRAFT)
         make_project(self.ann, name="Hidden one", status=Project.Status.HIDDEN)
         make_project(make_user("bad", is_suspended=True), name="Suspended one")
         response = self.client.get("/")
-        self.assertEqual([p.name for p in response.context["recent"]], ["Shown"])
-        self.assertNotContains(response, "Illustrative projects")  # never mixed with real ones
+        self.assertEqual(response.context["recent"], [])  # one visible project: the block is left out
+        self.assertNotContains(response, "Recently shipped")
+        make_project(self.ann, name="Second")
+        make_project(self.ann, name="Third")
+        response = self.client.get("/")
+        self.assertEqual([p.name for p in response.context["recent"]], ["Third", "Second", "Shown"])
+        self.assertContains(response, "Recently shipped")
+        for name in ("Fourth", "Fifth"):
+            make_project(self.ann, name=name)
+        self.assertEqual(len(self.client.get("/").context["recent"]), 3)  # 5 published: one row of three
+        make_project(self.ann, name="Sixth")
+        make_project(self.ann, name="Seventh")
+        self.assertEqual(len(self.client.get("/").context["recent"]), 6)  # never more than six
 
-    def test_empty_strip_falls_back(self):
-        self.assertContains(self.client.get("/"), "Illustrative projects")
+    def test_faq_numbers_come_from_the_rules(self):
+        html = self.client.get("/").content.decode()
+        self.assertIn("at least 95% of checks to succeed over the last 30 days, with at least 40 checks", html)
+        self.assertIn("confirmed for 35 days", html)
 
     def test_query_count_does_not_grow_with_projects(self):
-        make_project(self.ann, name="One")
+        self.make_authored(make_project(self.ann, name="One", repo_full_name="ann/one"))
         with CaptureQueriesContext(connection) as few:
             self.client.get("/")
-        for i in range(5):
-            make_project(self.ann, name=f"More {i}")
+        for i in range(8):
+            project = make_project(self.ann, name=f"More {i}", repo_full_name=f"ann/more-{i}")
+            self.make_authored(project)
+            make_shot(project)
         with CaptureQueriesContext(connection) as many:
             self.client.get("/")
         self.assertEqual(len(few), len(many))

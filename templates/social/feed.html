@@ -1,15 +1,15 @@
 {# Стрічка For You: вкладки, картки, фільтри. #}{% extends "base.html" %}
 {% load i18n static ui %}
 
-{% block title %}{% translate "For You Page" %} · {{ brand.SITE_NAME }}{% endblock %}
-{% block og_title %}{% translate "For You Page" %} · {{ brand.SITE_NAME }}{% endblock %}
+{% block title %}{% translate "For You" %} · {{ brand.SITE_NAME }}{% endblock %}
+{% block og_title %}{% translate "For You" %} · {{ brand.SITE_NAME }}{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{% static 'css/pages/feed.css' %}">{% if tab == "news" %}<link rel="stylesheet" href="{% static 'css/pages/news.css' %}">{% endif %}{% endblock %}
 {% block meta_description %}{% translate 'Projects people shipped with verified proof, and official news.' %}{% endblock %}
 {% block meta %}{% if page > 1 or has_filters or tab != "foryou" %}<meta name="robots" content="noindex, follow">{% endif %}{% endblock %}
 
 {% block content %}
   <div class="container shell feed">
-    <h1 class="visually-hidden">{% translate "For You Page" %}</h1>
+    <h1 class="visually-hidden">{% translate "For You" %}</h1>
     <div class="feed-layout">
 
       <aside class="feed-nav" aria-label="{% translate 'Page menu' %}">
@@ -36,6 +36,33 @@
             <li><a class="feed-tabs__link" href="{{ news_url }}"{% if tab == "news" %} aria-current="page"{% endif %}>{% translate "News" %}{% if tab == "news" %}<span class="tab-mark" aria-hidden="true"></span>{% endif %}</a></li>
           </ul>
         </nav>
+
+        {% if next_steps %}
+          {# Перші кроки нової людини: перший проєкт і профіль (social.views.next_steps). Зникають, коли зроблено. #}
+          <section class="record next-steps" aria-labelledby="next-steps-title">
+            <div class="record__head"><h2 class="label" id="next-steps-title">{% translate "Next steps" %}</h2></div>
+            <ul class="next-steps__list">
+              {% if "project" in next_steps %}
+                <li class="next-steps__item">
+                  <div>
+                    <p class="next-steps__name">{% translate "Add your first project" %}</p>
+                    <p class="muted">{% translate "Link the repository and the domain. The checks start right away." %}</p>
+                  </div>
+                  <a class="btn btn--primary btn--sm btn--halo" href="{% url 'projects:new' %}">{% icon "plus" %}{% translate "New project" %}</a>
+                </li>
+              {% endif %}
+              {% if "profile" in next_steps %}
+                <li class="next-steps__item">
+                  <div>
+                    <p class="next-steps__name">{% translate "Complete your profile" %}</p>
+                    <p class="muted">{% translate "A headline and a few words about you help people decide to reach out." %}</p>
+                  </div>
+                  <a class="btn btn--secondary btn--sm" href="{% url 'accounts:settings' %}">{% translate "Edit profile" %}</a>
+                </li>
+              {% endif %}
+            </ul>
+          </section>
+        {% endif %}
 
         {% if tab == "foryou" %}
           {# Phones only: the same filters, folded. From 48em they sit in the right column. #}

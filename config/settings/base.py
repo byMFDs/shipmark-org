@@ -165,6 +165,7 @@ MODERATION_ACTIONS_PER_HOUR = 30  # per moderator
 # Community (/community/): threads, replies, images, upvotes. Off: every community route is a 404, no link is
 # shown and no community code runs (data export and account deletion still cover rows that already exist).
 # Off by default; dev.py turns it on. Production: leave it off until moderators are ready (docs/COMMUNITY_PLAN.md).
+# The admin's Site settings can override it (On / Off) without a deploy; only community.flags.enabled() decides.
 COMMUNITY_ENABLED = env.bool("COMMUNITY_ENABLED", default=False)
 
 # "<n> verified projects" in the header (pages/stats.py): published projects with at least one earned hallmark.
@@ -440,6 +441,14 @@ UNFOLD = {
                 "title": _("News"),
                 "items": [
                     {"title": _("News posts"), "icon": "campaign", "link": reverse_lazy("admin:news_newspost_changelist")},
+                ],
+            },
+            {
+                # Superusers only (pages/admin.py): switches that change the site without a deploy (Community today).
+                "title": _("Site"),
+                "items": [
+                    {"title": _("Site settings"), "icon": "tune", "link": reverse_lazy("admin:pages_sitesettings_changelist"),
+                     "permission": "pages.admin.superuser_only"},
                 ],
             },
             {

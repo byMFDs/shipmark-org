@@ -7,6 +7,8 @@ Screenshots of the main pages at several widths, in the light and the dark theme
     python scripts/screens.py check --only landing,project --widths 360,1440 --themes dark
     python scripts/screens.py before --reseed     # rebuild the screenshot database first
     python scripts/screens.py --clean             # delete the screenshot database and the files it created
+    python scripts/screens.py check --only landing --widths 360x640,390x844 --fold   # + first-screen shots
+    python scripts/screens.py empty-site --empty --only landing,discover            # a new site with no data
 
 What it does:
 1. Uses its own database, .upgrade-screens/screens.sqlite3 (never db.sqlite3), with config.settings.dev.
@@ -18,8 +20,12 @@ What it does:
    sign-in, the 404 template, the styleguide and an admin list, added in part 2) with Playwright (Chromium) at 360,
    390, 768, 1280 and 1440 px, light and dark,
    with reduced motion (final states, no half-played animations), and saves full-page PNGs.
-4. Writes report.txt next to the images: HTTP status, console errors and horizontal page scroll per shot (a known
-   message from the admin's vendor jQuery is listed as "vendor", not as a problem).
+4. Writes report.txt next to the images: HTTP status, console errors, horizontal page scroll and the page height per
+   shot (a known message from the admin's vendor jQuery is listed as "vendor", not as a problem).
+Sizes: a width uses the usual height for it (HEIGHTS); "390x844" sets both. --fold also saves the first screen only
+(<page>-<size>-<theme>-fold.png), to check what a phone shows before any scrolling.
+--empty: a separate, freshly migrated database with no people and no projects (.upgrade-screens/empty.sqlite3), for
+pages that must look right on a brand-new site (pages that need the fixtures are skipped).
 Tip: PUBLIC_VERIFIED_COUNT_MIN=1 python scripts/screens.py ... shows the header's verified count (the fixtures have 4).
 
 Needs the dev requirements (playwright) and `python -m playwright install chromium`.
@@ -39,6 +45,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT_ROOT = ROOT / ".upgrade-screens"
 DB_PATH = OUT_ROOT / "screens.sqlite3"
+EMPTY_DB_PATH = OUT_ROOT / "empty.sqlite3"
 STATE_PATH = OUT_ROOT / "screens-state.json"
 DATASET = "screens"
 WIDTHS = (360, 390, 768, 1280, 1440)
@@ -67,7 +74,14 @@ PAGES = {
     "not-found": ("anon", lambda s: "/_dev/errors/404/"),  # the real 404 template (DEBUG shows Django's own page)
     "styleguide": ("anon", lambda s: "/styleguide/"),
     "admin-list": ("admin", lambda s: "/" + s["admin_url"] + "projects/project/"),
+    # Added in upgrade part 3: the About page and the first page a new member sees (For You with "next steps").
+    "about": ("anon", lambda s: "/about/"),
+    "foryou-new": ("newcomer", lambda s: "/feed/"),
 }
+ROLES = ("anon", "builder", "newcomer", "admin")
+# Pages that need no fixtures (a brand-new site, --empty).
+EMPTY_OK = {"landing", "discover", "news", "how-proof-works", "about", "legal-privacy", "support", "community",
+            "sign-in", "not-found", "styleguide"}
 # Pages that answer with another status on purpose, and pages that need a step before the shot.
 EXPECTED_STATUS = {}
 # Console messages from vendor code that the project does not ship itself: Django admin's bundled jQuery adds an
@@ -79,12 +93,12 @@ BEFORE_SHOT = {
 }
 
 
-# Змінні оточення для Django: dev-налаштування й окрема база для скриншотів.
-def django_env():
+# Змінні оточення для Django: dev-налаштування й окрема база для скриншотів (або порожня з --empty).
+def django_env(empty=False):
     env = dict(os.environ)
     env.update({
         "DJANGO_SETTINGS_MODULE": "config.settings.dev",
-        "DATABASE_URL": f"sqlite:///{DB_PATH}",
+        "DATABASE_URL": f"sqlite:///{EMPTY_DB_PATH if empty else DB_PATH}",
         "DEBUG": "true",
         "PYTHONUNBUFFERED": "1",
     })
@@ -92,8 +106,18 @@ def django_env():
 
 
 # Запускає manage.py з тими самими змінними й зупиняється на помилці.
-def manage(*args):
-    subprocess.run([sys.executable, "manage.py", *args], cwd=ROOT, env=django_env(), check=True)
+def manage(*args, empty=False):
+    subprocess.run([sys.executable, "manage.py", *args], cwd=ROOT, env=django_env(empty), check=True)
+
+
+# Порожня база (новий сайт без людей і проєктів): щоразу заново, лише міграції.
+def prepare_empty_database():
+    OUT_ROOT.mkdir(exist_ok=True)
+    if EMPTY_DB_PATH.exists():
+        EMPTY_DB_PATH.unlink()
+    print("Preparing an empty database (migrations only)...")
+    manage("migrate", "--noinput", "-v", "0", empty=True)
+    return {}
 
 
 # Готує базу: міграції, тестові люди спільноти, проєкти, адмін; повертає стан (адреси, сесії).
@@ -106,6 +130,8 @@ def prepare_database(reseed=False):
         manage("migrate", "--noinput", "-v", "0")
         manage("community_testdata", "seed", "--dataset", DATASET)
         subprocess.run([sys.executable, __file__, "--seed-fixtures"], cwd=ROOT, env=django_env(), check=True)
+    else:
+        manage("migrate", "--noinput", "-v", "0")  # new migrations of the branch (a no-op when up to date)
     # Sessions are made fresh on every run (they expire after two weeks).
     subprocess.run([sys.executable, __file__, "--make-sessions"], cwd=ROOT, env=django_env(), check=True)
     return json.loads(STATE_PATH.read_text(encoding="utf-8"))
@@ -254,7 +280,7 @@ def seed_fixtures():
     print(f"Fixtures ready: builder @{builder.username}, project {state['project_url']}.")
 
 
-# Створює свіжі сесії входу для білдера й адміністратора й дописує їх у файл стану.
+# Створює свіжі сесії входу для білдера, нової людини й адміністратора й дописує їх у файл стану.
 def make_sessions():
     setup_django()
     from django.contrib.auth import BACKEND_SESSION_KEY, HASH_SESSION_KEY, SESSION_KEY, get_user_model
@@ -262,7 +288,16 @@ def make_sessions():
 
     state = json.loads(STATE_PATH.read_text(encoding="utf-8"))
     User = get_user_model()
-    for role in ("builder", "admin"):
+    if "newcomer" not in state:
+        # A test person with no project and an empty profile: what a member sees right after signing up.
+        newcomer = (User.objects.filter(email__endswith="@example.invalid", is_system_account=False, projects=None)
+                    .order_by("-pk").first())
+        if newcomer is None:
+            raise SystemExit("No test person without projects; run with --reseed.")
+        newcomer.headline, newcomer.about = "", ""
+        newcomer.save(update_fields=["headline", "about"])
+        state["newcomer"] = newcomer.username
+    for role in ("builder", "newcomer", "admin"):
         user = User.objects.get(username=state[role])
         session = SessionStore()
         session[SESSION_KEY] = str(user.pk)
@@ -302,10 +337,10 @@ def delete_files():
 
 
 # Запускає runserver у фоні й чекає, доки сторінка відповідає.
-def start_server(port):
+def start_server(port, empty=False):
     process = subprocess.Popen(
         [sys.executable, "manage.py", "runserver", f"localhost:{port}", "--noreload"],
-        cwd=ROOT, env=django_env(), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True,
+        cwd=ROOT, env=django_env(empty), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True,
     )
     for _attempt in range(60):
         try:
@@ -328,7 +363,7 @@ def stop_server(process):
 
 
 # Робить усі скриншоти й пише звіт; повертає кількість проблем.
-def shoot(folder, state, port, pages, widths, themes):
+def shoot(folder, state, port, pages, sizes, themes, fold=False):
     from playwright.sync_api import sync_playwright
 
     out = OUT_ROOT / folder
@@ -340,13 +375,13 @@ def shoot(folder, state, port, pages, widths, themes):
         browser = pw.chromium.launch(channel="chromium")
         try:
             for theme in themes:
-                for width in widths:
-                    for role in ("anon", "builder", "admin"):
+                for width, height in sizes:
+                    for role in ROLES:
                         todo = [p for p in pages if PAGES[p][0] == role]
                         if not todo:
                             continue
                         context = browser.new_context(
-                            viewport={"width": width, "height": HEIGHTS.get(width, 900)},
+                            viewport={"width": width, "height": height},
                             color_scheme=theme, reduced_motion="reduce", locale="en-US",
                         )
                         # The site keeps the theme choice in localStorage; unfold (admin) follows its own key.
@@ -356,8 +391,9 @@ def shoot(folder, state, port, pages, widths, themes):
                         if role != "anon":
                             context.add_cookies([{"name": "sessionid", "value": state[f"{role}_session"],
                                                   "url": base}])
+                        size = f"{width}x{height}" if height != HEIGHTS.get(width, 900) else str(width)
                         for page_id in todo:
-                            problems += shoot_one(context, base, state, page_id, width, theme, out, lines)
+                            problems += shoot_one(context, base, state, page_id, size, theme, out, lines, fold)
                         context.close()
         finally:
             browser.close()
@@ -366,8 +402,8 @@ def shoot(folder, state, port, pages, widths, themes):
     return problems
 
 
-# Відкриває одну сторінку, зберігає PNG і записує статус, помилки консолі та горизонтальний скрол.
-def shoot_one(context, base, state, page_id, width, theme, out, lines):
+# Відкриває одну сторінку, зберігає PNG (і перший екран з --fold), записує статус, помилки, скрол і висоту.
+def shoot_one(context, base, state, page_id, size, theme, out, lines, fold=False):
     page = context.new_page()
     errors = []
     page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
@@ -385,18 +421,27 @@ def shoot_one(context, base, state, page_id, width, theme, out, lines):
         page.evaluate(BEFORE_SHOT[page_id])
         page.wait_for_timeout(300)
     overflow = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
-    name = f"{page_id}-{width}-{theme}.png"
+    height = page.evaluate("document.documentElement.scrollHeight")
+    name = f"{page_id}-{size}-{theme}.png"
     page.screenshot(path=str(out / name), full_page=True)
+    if fold:
+        page.screenshot(path=str(out / name.replace(".png", "-fold.png")), full_page=False)
     status = response.status if response else 0
     expected = EXPECTED_STATUS.get(page_id, 200)
     errors = [e for e in errors if not (expected != 200 and "status of 404" in e)]  # the expected 404 itself
     vendor = [e for e in errors if PAGES[page_id][0] == "admin" and any(note in e for note in VENDOR_NOTES)]
     errors = [e for e in errors if e not in vendor]
     bad = (status != expected and status >= 400) or errors or overflow > 0
-    lines.append(f"{'PROBLEM' if bad else 'ok':7} {name:40} status={status} overflow={overflow}px"
+    lines.append(f"{'PROBLEM' if bad else 'ok':7} {name:40} status={status} overflow={overflow}px height={height}px"
                  + (f" console={errors[:3]}" if errors else "") + (f" vendor={vendor[:1]}" if vendor else ""))
     page.close()
     return 1 if bad else 0
+
+
+# Розбирає розмір «390» або «390x844» на (ширина, висота).
+def parse_size(text):
+    width, _x, height = text.lower().partition("x")
+    return int(width), int(height) if height else HEIGHTS.get(int(width), 900)
 
 
 # Розбирає аргументи командного рядка й запускає потрібний крок.
@@ -404,7 +449,9 @@ def main():
     parser = argparse.ArgumentParser(description="Screenshots of the main pages (local only).")
     parser.add_argument("folder", nargs="?", help="Folder under .upgrade-screens/, e.g. before or after-part-3")
     parser.add_argument("--only", help="Comma-separated page ids: " + ", ".join(PAGES))
-    parser.add_argument("--widths", help="Comma-separated widths (default 360,390,768,1280,1440)")
+    parser.add_argument("--widths", help="Comma-separated widths or WIDTHxHEIGHT sizes (default 360,390,768,1280,1440)")
+    parser.add_argument("--fold", action="store_true", help="Also save the first screen only (-fold.png)")
+    parser.add_argument("--empty", action="store_true", help="Use a fresh empty database (no people, no projects)")
     parser.add_argument("--themes", help="light, dark or light,dark (default both)")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--reseed", action="store_true", help="Rebuild the screenshot database first")
@@ -429,13 +476,18 @@ def main():
     unknown = [p for p in pages if p not in PAGES]
     if unknown:
         parser.error(f"unknown page id(s): {', '.join(unknown)}")
-    widths = [int(w) for w in args.widths.split(",")] if args.widths else list(WIDTHS)
+    sizes = [parse_size(w) for w in args.widths.split(",")] if args.widths else [(w, HEIGHTS[w]) for w in WIDTHS]
     themes = args.themes.split(",") if args.themes else list(THEMES)
+    if args.empty:
+        skipped = [p for p in pages if p not in EMPTY_OK]
+        pages = [p for p in pages if p in EMPTY_OK]
+        if skipped:
+            print(f"--empty: skipped pages that need the fixtures: {', '.join(skipped)}")
 
-    state = prepare_database(reseed=args.reseed)
-    server = start_server(args.port)
+    state = prepare_empty_database() if args.empty else prepare_database(reseed=args.reseed)
+    server = start_server(args.port, empty=args.empty)
     try:
-        shoot(args.folder, state, args.port, pages, widths, themes)
+        shoot(args.folder, state, args.port, pages, sizes, themes, fold=args.fold)
     finally:
         stop_server(server)
         print("runserver stopped.")

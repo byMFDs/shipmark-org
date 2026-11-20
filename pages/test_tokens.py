@@ -36,6 +36,7 @@ THEMES = {"light": LIGHT, "dark": DARK}
 
 class TokenTests(SimpleTestCase):
     """Контраст кольорових токенів (WCAG AA) і шари поверхонь."""
+    databases = {"default"}  # the styleguide page's header reads the community switch (one query, upgrade part 3)
     def test_the_two_dark_blocks_are_the_same(self):
         self.assertEqual(DARK, tokens(os_dark()))
 

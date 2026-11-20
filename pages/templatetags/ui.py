@@ -23,6 +23,7 @@ from django.utils.timesince import timesince
 from django.utils.translation import get_language, gettext
 from django.utils.translation import gettext_lazy as _
 
+from community import flags as community_flags
 from config import branding
 from config.site import absolute_url as site_absolute_url
 
@@ -474,9 +475,9 @@ def maybe_url(name, *args):
 
 # Links appear by themselves once these URL names exist.
 NAV_LINKS = [("social:feed", (), _("For You")), ("pages:explore", (), _("Discover")), ("news:list", (), _("News")),
-             ("community:home", (), _("Community"))]  # the last one only while COMMUNITY_ENABLED is on
+             ("community:home", (), _("Community"))]  # the last one only while community.flags.enabled()
 # Footer columns: (heading, [(url name, args, label)]). A link appears only once its URL exists; Community only while
-# COMMUNITY_ENABLED is on (like the header).
+# community.flags.enabled() says it is on (like the header).
 FOOTER_COLUMNS = [
     (_("Product"), [("social:feed", (), _("For You")), ("pages:explore", (), _("Discover")), ("news:list", (), _("News")),
                     ("community:home", (), _("Community"))]),
@@ -496,9 +497,12 @@ def site_header(context, demo="", compact=False):
     Header. `demo` ("signed-in" or "signed-out") fills every slot with sample links for the styleguide."""
     request = context.get("request")
     path = request.path if request else ""
+    # Nested pages keep their section lit: /news/<slug>/ lights News, /community/t/... lights Community.
+    # The styleguide's demo headers show every link and ask nothing of the database.
+    community_on = True if demo else community_flags.enabled()
     links = []
     for name, args, label in NAV_LINKS:
-        if name.startswith("community:") and not settings.COMMUNITY_ENABLED:
+        if name.startswith("community:") and not community_on:
             continue
         url = "#" if demo else _url(name, *args)
         if url:
@@ -523,7 +527,7 @@ def site_header(context, demo="", compact=False):
     viewer = context.get("viewer")
     moderator = bool(not demo and viewer is not None and viewer.can_moderate)
     # Reply notifications (community). The mark comes from the user row, so it costs no query.
-    community = bool(not demo and signed_in and settings.COMMUNITY_ENABLED)
+    community = bool(not demo and signed_in and community_on)
     from .. import stats  # here: the stats module reads accounts models
 
     if demo:
@@ -572,11 +576,12 @@ def site_footer(context, demo=False, flush=False):
 
     Footer. `flush`: starts right under a dark band, without margin or hairline (landing). The copyright names only
     the site (brand.SITE_NAME), never a person; who runs the site is said in Privacy and Terms (LEGAL_OPERATOR_NAME)."""
+    community_on = True if demo else community_flags.enabled()
     columns = []
     for heading, items in FOOTER_COLUMNS:
         links = []
         for name, args, label in items:
-            if name.startswith("community:") and not settings.COMMUNITY_ENABLED:
+            if name.startswith("community:") and not community_on:
                 continue
             url = "#" if demo else _url(name, *args)
             if url:

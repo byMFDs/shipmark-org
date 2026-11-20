@@ -232,6 +232,8 @@ class BadgeDisplayTests(TestCase):
         badges.grant(self.ana, UserBadge.Kind.OFFICIAL)
 
     def test_profile_project_page_and_lists(self):
+        for name in ("Second box", "Third box"):  # the landing lists recent projects only from three on
+            make_project(self.ana, name=name)
         for url in (reverse("accounts:profile", args=["ana"]), self.project.get_absolute_url(),
                     reverse("pages:explore"), reverse("social:feed") + "?tab=latest", reverse("pages:landing")):
             with self.subTest(url=url):

@@ -38,3 +38,73 @@
 /* Reading text is not hyphenated where words are short enough; German and Polish keep it (see base.css). */
 .doc:lang(en),
 .doc:lang(uk) { hyphens: manual; }
+
+/* ---------- Зміст сторінки (How proof works): пігулки-посилання на розділи ---------- */
+/* Under the lede, before the first section. Phones: the links wrap in a few rows of pills; nothing scrolls sideways. */
+.toc {
+  margin-top: var(--s-5);
+  padding: var(--s-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+
+.doc .toc__title { margin: 0 0 var(--s-3); color: var(--muted); }
+
+.doc .toc__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.doc .toc__list li + li { margin-top: 0; }
+
+.toc__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-h-sm);
+  padding: 0 var(--s-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  color: var(--text);
+  font-size: var(--fs--1);
+  text-decoration: none;
+}
+
+@media (pointer: coarse) {
+  .toc__link { min-height: var(--control-h); }
+}
+
+@media (hover: hover) {
+  .toc__link:hover { border-color: var(--line-strong); background: var(--tint); }
+}
+
+/* ---------- Розділи з якорями: лінія зверху; розділ марки відкривається її штампом ---------- */
+.doc-section { scroll-margin-top: var(--s-4); }
+
+/* Inside a section the same rhythm as .prose (its "> * + *" rule reaches only the article's own children). */
+.doc-section > * + * { margin-top: 1em; }
+.doc-section > .doc-section__head + * { margin-top: var(--s-4); }
+.doc-section h3 { margin-top: 1.6em; }
+
+.doc-section__head {
+  display: grid;
+  gap: var(--s-3);
+  justify-items: start;
+  margin-top: var(--s-6);
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--line);
+}
+
+/* The hairline now belongs to the section head, not the heading. */
+.doc .doc-section__head h2 { margin-top: 0; padding-top: 0; border-top: 0; }
+
+.doc h2[id] { scroll-margin-top: var(--s-4); }
+
+@media (min-width: 48em) {
+  .doc-section__head { margin-top: var(--s-7); padding-top: var(--s-5); }
+  .toc { padding: var(--s-5); }
+}

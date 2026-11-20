@@ -182,3 +182,24 @@
   gap: var(--s-3);
   margin-top: var(--s-6);
 }
+
+/* ---------- Перші кроки нової людини (над стрічкою For You) ---------- */
+/* social.views.next_steps: "Add your first project" and "Complete your profile", each a row with its own action.
+   Phones: the text, then the button under it, both left-aligned; from 30em the button sits at the end of the row. */
+.next-steps__list { display: grid; margin: 0; padding: 0 var(--s-4) var(--s-1); list-style: none; }
+
+.next-steps__item {
+  display: grid;
+  gap: var(--s-3);
+  justify-items: start;
+  padding-block: var(--s-4);
+}
+
+.next-steps__item + .next-steps__item { border-top: 1px solid var(--line); }
+.next-steps__item p { margin: 0; }
+.next-steps__name { font-weight: 600; }
+.next-steps__item .muted { font-size: var(--fs--1); }
+
+@media (min-width: 30em) {
+  .next-steps__item { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s-4); }
+}

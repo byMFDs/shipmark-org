@@ -8,12 +8,13 @@ from django.conf import settings
 from django.core.cache import cache
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 
 from accounts.models import User
 from projects.models import Project
 from projects.tests import make_project, make_user
 from social.models import Follow, Like
-from verification.models import DomainVerification
+from verification.models import DomainVerification, RepoLink
 
 from . import actions
 from .models import AuditLog, Report
@@ -150,6 +151,10 @@ class SuspendTests(ModerationTestCase):
     """Призупинення."""
     def setUp(self):
         super().setUp()
+        # Repo owner earned, so the landing shows Quillbox in its hero card (it shows only projects with a mark).
+        Project.objects.filter(pk=self.project.pk).update(repo_full_name="ana/quillbox")
+        RepoLink.objects.create(project=self.project, repo_full_name="ana/quillbox", github_repo_id=4242,
+                                checked_at=timezone.now(), is_owner=True)
         self.public_urls = [
             reverse("accounts:profile", args=["ana"]),
             self.project.get_absolute_url(),

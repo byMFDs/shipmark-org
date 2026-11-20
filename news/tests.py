@@ -202,5 +202,5 @@ class PublicNewsTests(TestCase):
         for n in range(9):
             NewsPost.objects.create(title=f"More {n}", slug=f"more-{n}", body="x", published_at=timezone.now() - timedelta(hours=n + 2))
         self.assertEqual((count(reverse("news:list")), count(self.newer.get_absolute_url())), few)
-        with self.assertNumQueries(3):  # a visitor without a session: the posts, the system account, its badges
+        with self.assertNumQueries(4):  # no session: the posts, the system account, its badges, the community switch
             self.client.get(reverse("news:list"))

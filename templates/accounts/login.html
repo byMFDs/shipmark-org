@@ -1,4 +1,4 @@
-{# Сторінка входу (лише GitHub). #}{% extends "base.html" %}
+{# Сторінка входу (лише GitHub): що ми просимо, чого не просимо, кнопка, посилання на Terms і Privacy. #}{% extends "base.html" %}
 {% load i18n static ui %}
 
 {% block title %}{% translate "Sign in" %} · {{ brand.SITE_NAME }}{% endblock %}
@@ -7,12 +7,26 @@
 {% block styles %}<link rel="stylesheet" href="{% static 'css/pages/account.css' %}">{% endblock %}
 
 {% block content %}
+  {% maybe_url "pages:legal" "terms" as terms_url %}
+  {% maybe_url "pages:legal" "privacy" as privacy_url %}
   <div class="container shell shell--card">
-    <section class="auth">
-      <h1>{% translate "Sign in" %}</h1>
+    <section class="auth" aria-labelledby="sign-in-title">
+      <h1 id="sign-in-title">{% translate "Sign in" %}</h1>
       <p>{% blocktranslate with name=brand.SITE_NAME %}{{ name }} uses your GitHub account to sign in. There are no passwords to remember.{% endblocktranslate %}</p>
+
+      {# Що ми просимо в GitHub і чого не просимо: те саме, що робить код (лише read:user і user:email). #}
+      <ul class="auth__scopes">
+        <li class="auth__scope">{% icon "check" "auth__yes" %}<span>{% translate "Your public GitHub profile: name, username, avatar." %}</span></li>
+        <li class="auth__scope">{% icon "check" "auth__yes" %}<span>{% translate "Your email address. It is never shown on the site." %}</span></li>
+        <li class="auth__scope auth__scope--no">{% icon "lock" "auth__no" %}<span>{% translate "Never access to your repositories or your code." %}</span></li>
+      </ul>
+
       {% include "accounts/_github_form.html" %}
-      <p class="field__hint">{% translate "We ask GitHub only for your public profile and your email address. We never get access to your code." %}</p>
+
+      <p class="field__hint auth__legal">
+        {% translate "New here? Next you choose a username and accept the Terms." %}
+        {% if terms_url %}<a href="{{ terms_url }}">{% translate "Terms" %}</a>{% endif %}{% if terms_url and privacy_url %} · {% endif %}{% if privacy_url %}<a href="{{ privacy_url }}">{% translate "Privacy" %}</a>{% endif %}
+      </p>
     </section>
   </div>
 {% endblock %}

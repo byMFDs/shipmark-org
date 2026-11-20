@@ -1,80 +1,90 @@
 # Cómo funciona la verificación
 
-Un proyecto puede conseguir aquí tres sellos (hallmarks). Cada uno es un hecho que comprobamos nosotros mismos, no algo que el autor escribe. Los sellos se calculan de nuevo cada vez que se muestra una página, a partir de las últimas comprobaciones, así que un sello que ya no se cumple desaparece.
+Un proyecto puede conseguir tres sellos. Cada uno es un hecho que comprobamos nosotros y volvemos a comprobar, nunca algo que el autor escribe.
+
+Los sellos se calculan a partir de las últimas comprobaciones cada vez que se muestra una página, así que un sello que ya no se cumple simplemente desaparece. Ninguno dice quién escribió el código.
 
 ## Repo owner {#authored}
 
-**Qué significa:** el repositorio de GitHub enlazado al proyecto pertenece a la cuenta personal de GitHub de quien lo publicó o (en repositorios de organizaciones y equipos) contiene el archivo de verificación de este proyecto, que requiere permiso de escritura. No demuestra quién escribió el código.
+**Qué significa:** el repositorio público de GitHub vinculado al proyecto pertenece a la cuenta personal de GitHub de quien lo publicó, o contiene el archivo de verificación de este proyecto, que solo puede añadir alguien con permiso de escritura. Habla del repositorio, no de quién escribió el código.
 
-**Cómo se comprueba:** el autor enlaza un repositorio público de GitHub y pulsa «Comprobar repositorio». Consultamos la API pública de GitHub. La marca se consigue cuando el repositorio pertenece a la cuenta personal de GitHub del autor y no es un fork.
+**Cómo conseguirlo:**
 
-**Repositorios de organizaciones y equipos:** la página de edición da a cada proyecto su propio token aleatorio. Añade en la raíz de la rama principal un archivo llamado `.shipmark-verify` que contenga solo ese token y vuelve a comprobar. Solo quien puede hacer push al repositorio puede añadirlo, así que demuestra permiso de escritura, no quién escribió el código. Los forks nunca cuentan, por ninguna de las dos vías. El archivo se vuelve a comprobar cada semana; si ya no está, la marca se retira.
+1. En la página de edición del proyecto, escribe el repositorio como `owner/name` y guarda.
+2. Pulsa «Comprobar repositorio». Consultamos la API pública de GitHub.
+3. Si el repositorio pertenece a tu cuenta personal de GitHub y no es un fork, aparece el sello.
+4. Repositorio de una organización o un equipo: copia el token del proyecto en «¿Repositorio de una organización o un equipo?», añade en la raíz de la rama principal un archivo `.shipmark-verify` que contenga solo ese token y vuelve a pulsar «Comprobar repositorio».
 
-Las cuentas y los repositorios se comparan por los identificadores numéricos de GitHub, no por sus nombres: cambiar el nombre de una cuenta o de un repositorio no cambia nada, y un repositorio borrado que alguien vuelve a crear con el mismo nombre es otro repositorio. Solo leemos datos públicos: iniciar sesión nunca nos da acceso a repositorios privados.
+Comparamos cuentas y repositorios por los identificadores numéricos de GitHub, no por los nombres: cambiar el nombre no cambia nada, y un repositorio borrado que se vuelve a crear con el mismo nombre es otro repositorio. Solo leemos datos públicos.
 
-**Qué más registramos:** cuándo se creó el repositorio, su primer commit, cuántos commits tiene el autor y cuándo hizo el primero y el último, y en cuántas semanas sus commits cambiaron código (según las estadísticas de GitHub; los bots no cuentan). La página del proyecto muestra estos datos en «Qué se comprobó». La marca espera una breve revisión manual en tres casos: el primer commit es mucho más antiguo que el repositorio, el mismo primer commit pertenece a un repositorio enlazado a otro proyecto de aquí, o GitHub no muestra commits del autor. Las fechas de los commits las escribe quien hace el commit, así que describen la historia, pero no la demuestran.
+**Qué más registramos:** cuándo se creó el repositorio, su primer commit, cuántos commits vienen de tu cuenta y cuándo se hicieron el primero y el último, y en cuántas semanas tus commits cambiaron código (los bots no cuentan). La página del proyecto muestra estos datos en «Qué se comprobó». Las fechas de los commits las escribe quien hace el commit, así que describen la historia, pero no la demuestran.
 
-**Cómo se vuelve a comprobar:** cada semana buscamos de nuevo el repositorio por su identificador.
-
-**Cómo se puede perder:** el repositorio se borra, se hace privado o se transfiere a otra cuenta, o el autor enlaza otro repositorio. Un repositorio solo puede estar enlazado a un proyecto.
+**Cómo se vuelve a comprobar:** cada semana volvemos a buscar el repositorio por su identificador.
 
 ## Domain verified {#live}
 
 **Qué significa:** el autor controla el dominio en el que funciona el proyecto.
 
-**Cómo se comprueba:** el autor añade un token que generamos para este proyecto y este dominio, de una de dos maneras:
+**Cómo conseguirlo:**
 
-- un registro DNS TXT en el dominio, o
-- una metaetiqueta en la página de inicio, que debe cargar públicamente (sin login), responder 200 OK y pesar menos de 512 KB.
+1. Añade la dirección del sitio en la página de edición del proyecto y guarda. La página mostrará un token creado para este proyecto y este dominio.
+2. Muestra el token de una de estas dos formas:
+   - un registro TXT en el DNS del dominio (sirve para cualquier sitio), o
+   - una etiqueta meta dentro de `<head>` de la página de inicio, que debe abrirse públicamente (sin iniciar sesión), responder 200 OK en menos de 5 segundos y pesar menos de 512 KB.
+3. Pulsa «Verificar ahora». Los cambios de DNS pueden tardar unos minutos y a veces hasta una hora.
+4. No quites el registro ni la etiqueta después: se vuelven a comprobar.
 
-`www.example.com` y `example.com` cuentan como el mismo dominio. Un dominio solo puede estar verificado para un proyecto a la vez. Los tokens son aleatorios y nunca se reutilizan.
+`www.example.com` y `example.com` cuentan como el mismo dominio. La dirección base de un servicio de alojamiento compartido por muchos sitios (como `github.io` o `vercel.app`) no se puede verificar; tu propia dirección en él (`yourname.github.io`), sí.
 
-**Cómo se vuelve a comprobar:** una vez al día volvemos a comprobar todos los dominios que no se han confirmado en los últimos 30 días. El sello se mantiene solo mientras el dominio se haya confirmado en los últimos 35 días.
-
-**Cómo se puede perder:**
-
-- el token ya no está en el DNS ni en la página de inicio: el sello se retira de inmediato;
-- el sitio o el DNS no responde: lo intentamos de nuevo en la siguiente ejecución, pero tras 35 días sin confirmación el sello desaparece;
-- el autor cambia la URL pública a otro dominio.
-
-Cada vez que Domain verified se consigue o se retira, el cambio queda anotado en nuestro registro interno.
-
-La dirección principal de un servicio de alojamiento que comparten muchos sitios (como `github.io` o `vercel.app`) no se puede verificar. Tu propia dirección en él (`yourname.github.io`) sí.
+**Cómo se vuelve a comprobar:** una vez al día comprobamos todos los dominios que no se hayan confirmado en los últimos 30 días. El sello solo vale mientras el dominio se haya confirmado en los últimos 35 días.
 
 ## Steady {#steady}
 
-**Qué significa:** el proyecto sigue en funcionamiento, no solo el día del lanzamiento.
+**Qué significa:** el proyecto sigue en línea, no solo el día del lanzamiento.
 
-**Cómo se comprueba:** mientras un proyecto tiene Domain verified, solicitamos su URL pública más o menos cada 3 horas. Una comprobación es correcta cuando el sitio responde con un estado HTTP inferior a 400 en menos de 5 segundos. El sello se consigue cuando, en los últimos 30 días:
+**Cómo conseguirlo:** no tienes que hacer nada. Mientras un proyecto tenga Domain verified, consultamos su dirección aproximadamente cada 3 horas. Una comprobación es correcta si el sitio responde con un estado HTTP inferior a 400 en menos de 5 segundos y desde el dominio verificado (una respuesta que llega solo tras redirigir a otro dominio no cuenta). El sello se consigue cuando, en los últimos 30 días:
 
 - hubo al menos 40 comprobaciones, y
-- al menos el 95 % fueron correctas.
+- al menos el 95 % de ellas fueron correctas.
 
-La página del proyecto muestra el porcentaje de disponibilidad y una franja de 30 días. Los resultados se conservan 90 días.
+La página del proyecto muestra el porcentaje de disponibilidad y una franja de 30 días. Guardamos los resultados 90 días.
 
-**Cómo se puede perder:** la disponibilidad baja del 95 %, o el proyecto pierde Domain verified. Steady siempre requiere Domain verified.
+## Cuando una comprobación falla {#when-checks-fail}
 
-Una comprobación también falla cuando el sitio solo responde tras redirigir a otro dominio: la respuesta tiene que venir del dominio verificado.
+Un sello desaparece en cuanto su hecho deja de ser cierto y vuelve cuando la comprobación pasa de nuevo. Cada vez que se consigue o se retira Repo owner o Domain verified, el cambio queda en nuestro registro interno.
+
+- **Repo owner** se retira si el repositorio se borra, se hace privado o se transfiere a otra cuenta, pasa a ser un fork, falta el archivo de verificación o el autor vincula otro repositorio. Si GitHub no responde, no cambia nada y la siguiente ejecución lo intenta de nuevo.
+- **Domain verified** se retira al momento si el token ya no está en el DNS ni en la página de inicio. Si el sitio o su DNS no responden, lo intentamos en la siguiente ejecución; tras 35 días sin confirmación, el sello desaparece. Cambiar la dirección del proyecto a otro dominio empieza de cero.
+- **Steady** se retira cuando la disponibilidad de los últimos 30 días baja del 95 % o el proyecto pierde Domain verified. Una caída breve no lo quita.
+
+Un «Verificar ahora» manual que falla nunca retira un sello: quizá solo estás probando el otro método.
+
+## Cómo evitamos las trampas {#anti-gaming}
+
+- Un dominio solo puede verificarse para un proyecto a la vez, y un repositorio solo puede vincularse a un proyecto.
+- Los tokens son aleatorios, se crean para un proyecto y un dominio y nunca se reutilizan.
+- Los forks nunca cuentan, por ningún camino hacia Repo owner.
+- Repo owner espera una breve revisión manual en tres casos: el primer commit es mucho más antiguo que el repositorio, el mismo primer commit pertenece a un repositorio vinculado a otro proyecto de aquí, o GitHub no muestra commits de tu cuenta.
+- Las comprobaciones tienen límite: hasta 5 comprobaciones de dominio cada 10 minutos y el mismo repositorio una vez cada 10 minutos.
+- Cualquiera puede denunciar un proyecto que crea copiado o engañoso. Los moderadores revisan las denuncias y pueden ocultar proyectos.
 
 ## Qué es declarado por el autor {#self-declared}
 
-Estas partes de un proyecto las escribe el autor y **no** las comprobamos:
+Estas partes de un proyecto las escribe el autor y **no** las comprobamos. La página las marca como «declarado por el autor»:
 
-- nombre, lema, descripción y capturas de pantalla;
-- etiquetas y fecha de lanzamiento;
-- «Creado con», las herramientas de IA que el autor dice haber usado. Siempre aparece como «declarado por el autor».
-
-Los sellos solo dicen lo que dicen. Repo owner trata del repositorio, Domain verified del dominio, Steady de la disponibilidad. Ninguno es una reseña del producto.
+- «Creado con»: las herramientas de IA que el autor dice haber usado;
+- el tiempo de desarrollo y la historia de cómo se hizo;
+- nombre, lema, descripción, capturas de pantalla, etiquetas y fecha de lanzamiento.
 
 ## Qué no podemos comprobar {#limits}
 
-{{ site_name }} comprueba hechos que puede demostrar: a quién pertenece el repositorio de GitHub enlazado, quién controla el dominio y si el sitio responde. No comprueba ni puede comprobar quién escribió el código. El historial de commits y sus fechas los escribe el propietario del repositorio y se pueden cambiar. Si crees que un proyecto está copiado, denúncialo.
+{{ site_name }} comprueba hechos que puede demostrar: a quién pertenece el repositorio de GitHub vinculado, quién controla el dominio y si el sitio responde. No comprueba ni puede comprobar quién escribió el código, cuánta IA se usó ni la calidad o la seguridad de un producto. El dueño del repositorio puede cambiar el historial y las fechas de los commits. Si crees que un proyecto está copiado, denúncialo.
 
 ## Insignias junto a un nombre {#badges}
 
-Las insignias describen el papel de una persona en {{ site_name }}, no sus proyectos. Las otorgan los administradores del sitio y muestran desde cuándo.
+Las insignias describen el papel de una persona en {{ site_name }}, no sus proyectos. Las otorgan los administradores del sitio y muestran cuándo se otorgaron.
 
-- **Cuenta oficial:** la gestiona el equipo de {{ site_name }}, por ejemplo la cuenta que publica las noticias. No tiene derechos especiales en el sitio.
+- **Cuenta oficial:** la gestiona el equipo de {{ site_name }}, por ejemplo la cuenta que publica noticias. No tiene permisos especiales en el sitio.
 - **Moderador:** una persona que ayuda a moderar {{ site_name }}. Los moderadores revisan denuncias y pueden retirar contenido o limitar cuentas dentro de límites fijos, siempre con un motivo que la persona ve.
 
-Toca o haz clic en una insignia para ver qué significa y desde cuándo la tiene la persona. Las insignias no se compran ni se solicitan.
+Toca o haz clic en una insignia para ver qué significa y desde cuándo la tiene esa persona. Las insignias no se pueden comprar ni solicitar.

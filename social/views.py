@@ -31,6 +31,7 @@ FOLLOW_LIMIT = (60, 3600)
 LIKE_LIMIT = (120, 3600)
 
 
+# Чи чекає клієнт JSON (fetch з JS), а не звичайну сторінку.
 def _wants_json(request):
     return "application/json" in request.headers.get("Accept", "")
 
@@ -65,7 +66,9 @@ def social_action(name, limit, window):
     """Декоратор: лише POST, вхід, право писати, ліміт частоти.
 
     POST only; signed in; not suspended; rate limited. Checked before the target is even looked up."""
+    # Обгортає view перевірками (сам декоратор з параметрами).
     def decorator(view):
+        # Перевірки перед дією: POST, вхід, право писати, ліміт.
         @wraps(view)
         @require_POST
         def wrapper(request, *args, **kwargs):
@@ -85,6 +88,7 @@ def social_action(name, limit, window):
 
 # ---------- Follow ----------
 
+# Видима людина за іменем або 404.
 def _person(username):
     # Suspended and banned users look the same as missing ones; the system account cannot be followed.
     return get_object_or_404(visible_users(User.objects.filter(is_system_account=False)), username__iexact=username)
@@ -105,11 +109,13 @@ def _follow_change(request, username, follow):
     return _done(request, {"pressed": follow, "count": queries.follower_count(person)}, message, back)
 
 
+# Стежити за людиною (POST).
 @social_action("follow", *FOLLOW_LIMIT)
 def follow(request, username):
     return _follow_change(request, username, True)
 
 
+# Перестати стежити (POST).
 @social_action("follow", *FOLLOW_LIMIT)
 def unfollow(request, username):
     return _follow_change(request, username, False)
@@ -144,17 +150,36 @@ def _like_change(request, username, slug, like):
     return _done(request, {"pressed": like, "count": count}, message, back)
 
 
+# Вподобати проєкт (POST).
 @social_action("like", *LIKE_LIMIT)
 def like(request, username, slug):
     return _like_change(request, username, slug, True)
 
 
+# Прибрати вподобання (POST).
 @social_action("like", *LIKE_LIMIT)
 def unlike(request, username, slug):
     return _like_change(request, username, slug, False)
 
 
 # ---------- Feed ----------
+
+def next_steps(user):
+    """Перші кроки нової людини: перший проєкт і профіль; порожній список, коли все зроблено.
+
+    The first steps of a new member, shown on top of For You so the first page after sign-up is never a dead end:
+    "Add your first project" while the person has no project at all (a draft counts: it is started), and
+    "Complete your profile" while the profile has neither a headline nor an about text. One query (the project
+    check); the profile fields are on the user row. Full profile onboarding is upgrade part 4."""
+    if not user.is_authenticated:
+        return []
+    steps = []
+    if not Project.objects.filter(owner=user).exists():
+        steps.append("project")
+    if not (user.headline or user.about):
+        steps.append("profile")
+    return steps
+
 
 @require_GET
 def feed(request):
@@ -195,4 +220,5 @@ def feed(request):
         "tags": feeds.tag_options(params["tag"]) if tab == "foryou" else [],
         "tools": feeds.tool_options() if tab == "foryou" else [],
         "latest_news": feeds.latest_news() if tab != "news" else [],
+        "next_steps": next_steps(user) if tab == "foryou" and page == 1 else [],
     })

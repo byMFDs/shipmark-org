@@ -1,311 +1,200 @@
-{# Лендинг для гостей: герой, стандарт доказів, проєкти, заклик. #}{% extends "base.html" %}
+{# Головна для гостей: герой з карткою перевіреного проєкту, як це працює, що перевіряється, для кого, недавні проєкти, бейдж, FAQ, закриття. #}{% extends "base.html" %}
 {% load i18n static ui %}
 
-{% block title %}{{ brand.SITE_NAME }}: {{ brand.TAGLINE }}{% endblock %}
-{% block og_title %}{{ brand.SITE_NAME }}: {{ brand.TAGLINE }}{% endblock %}
-{% block og_description %}{% blocktranslate with name=brand.SITE_NAME trimmed %}{{ name }} is a public record of projects built with AI tools and actually shipped. Each project earns marks from facts we check: who owns the repository, who controls the domain, and whether the site stays up.{% endblocktranslate %}{% endblock %}
+{% block title %}{% blocktranslate with name=brand.SITE_NAME trimmed %}{{ name }}: proof-of-work portfolio for AI builders{% endblocktranslate %}{% endblock %}
+{% block og_title %}{% blocktranslate with name=brand.SITE_NAME trimmed %}{{ name }}: proof of what you shipped with AI{% endblocktranslate %}{% endblock %}
+{% block og_description %}{% blocktranslate with name=brand.SITE_NAME trimmed %}A portfolio for people who build with AI. {{ name }} checks the domain, repository and uptime of each project, so clients and employers see proof, not claims.{% endblocktranslate %}{% endblock %}
+{% block meta_description %}{% blocktranslate with name=brand.SITE_NAME trimmed %}A portfolio for people who build with AI. {{ name }} checks the domain, repository and uptime of each project, so clients and employers see proof, not claims.{% endblocktranslate %}{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{% static 'css/pages/landing.css' %}">{% endblock %}
-{% block meta_description %}{% blocktranslate with name=brand.SITE_NAME trimmed %}{{ name }} is a public record of projects built with AI tools and actually shipped. Each project earns marks from facts we check: who owns the repository, who controls the domain, and whether the site stays up.{% endblocktranslate %}{% endblock %}
 {% block meta %}{% home_ld %}{% endblock %}
 
 {% block content %}
-  {% url 'pages:explore' as explore_url %}
   {% maybe_url "pages:how_proof_works" as proof_url %}
   {% maybe_url "projects:new" as new_url %}
-  {% translate "Submit your project" as submit_label %}
+  {% translate "Create your portfolio" as create_label %}
 
-  {# ---------- Hero ---------- #}
+  {# ---------- Герой: що це, для кого, дві дії, картка перевіреного проєкту ---------- #}
   <section class="hero" aria-labelledby="hero-title">
     <div class="container hero__grid">
       <div class="hero__text">
-        <p class="eyebrow">{% translate "For builders who ship with AI" %}</p>
-        <h1 class="hero__title" id="hero-title"><span>{% translate "Less claim." %}</span> <span>{% translate "More shipped." %}</span></h1>
-        <p class="lede hero__lede">{% blocktranslate with name=brand.SITE_NAME trimmed %}Show what you shipped with AI. {{ name }} verifies your domain and repository and shows your site's uptime history.{% endblocktranslate %}</p>
-        <div class="hero__actions" data-loop>
-          {% include "pages/_sign_in.html" with label=submit_label next=new_url size="lg" idle=True %}
-          <p class="label">{% translate "Built with AI. Backed by evidence." %}</p>
+        <p class="eyebrow">{% translate "Proof-of-work portfolio for AI builders" %}</p>
+        <h1 class="hero__title" id="hero-title">{% translate "Proof of what you shipped with AI." %}</h1>
+        <p class="lede hero__lede">{% blocktranslate with name=brand.SITE_NAME trimmed %}{{ name }} checks the domain, repository and uptime of your projects and turns them into a portfolio that clients and employers can trust.{% endblocktranslate %}</p>
+        <div class="hero__actions">
+          {% include "pages/_sign_in.html" with label=create_label next=new_url size="lg" idle=True %}
+          <a class="btn btn--secondary btn--lg" href="{{ builders_url }}">{% translate "Browse builders" %}</a>
         </div>
-        <div class="hero__compare">
-          <p class="muted">{% translate "GitHub shows the code. LinkedIn tells the story." %}</p>
-          <p>{% blocktranslate with name=brand.SITE_NAME trimmed %}{{ name }} checks what actually shipped.{% endblocktranslate %}</p>
-        </div>
+        {# Three short facts; a non-breaking space keeps each dot with the fact before it when the line wraps. #}
+        <p class="hero__fine">{% translate "Free" %}&nbsp;· {% translate "Sign in with GitHub" %}&nbsp;· {% translate "We never get access to your code" %}</p>
       </div>
 
-      {# Illustrative only: a made-up project shown with the real rules. The caption says so. Strike, pulse and tick: motion.css; the third loop on screen is the shimmer on the sign-in button. #}
-      <figure class="hero__figure" aria-labelledby="specimen-caption" data-loop>
-        <article class="record specimen">
-          <div class="record__head">
-            <span class="label">{% blocktranslate with name=brand.SITE_NAME %}{{ name }} / Project record{% endblocktranslate %}</span>
-            <span class="label numeric">№ 0042</span>
-          </div>
-          <div class="record__body">
-            <div class="mock mock--relay specimen__shot" aria-hidden="true">
-              <p class="mock__bar">relay / {% translate "your team, in sync" %}</p>
-              <div class="mock__app">
-                <ul class="mock__side">
-                  <li class="mock__kicker">{% translate "Workspace" %}</li>
-                  <li>{% translate "Overview" %}</li>
-                  <li>{% translate "Inbox" %}</li>
-                  <li>{% translate "Projects" %}</li>
-                  <li>{% translate "Activity" %}</li>
-                </ul>
-                <div class="mock__main">
-                  <p class="mock__title">{% translate "A little less chaos." %}</p>
-                  <div class="mock__cols">
-                    <div class="mock__col"><p class="mock__kicker">{% translate "In progress" %}</p><p class="mock__item">{% translate "New onboarding" %}</p><p class="mock__item">{% translate "API handoff" %}</p></div>
-                    <div class="mock__col"><p class="mock__kicker">{% translate "Up next" %}</p><p class="mock__item">{% translate "Design review" %}</p><p class="mock__item">{% translate "Invite the team" %}</p></div>
-                    <div class="mock__col"><p class="mock__kicker">{% translate "Shipped" %}</p><p class="mock__item">{% translate "Workspace v2" %}</p><p class="mock__item">{% translate "Billing fixes" %}</p></div>
-                  </div>
-                </div>
-              </div>
-            </div>
+      {% include "pages/_hero_card.html" %}
+    </div>
+  </section>
 
-            <p class="plate__title specimen__name">Relay</p>
-            <p class="plate__tagline">{% translate "Calm project management for tiny teams." %}</p>
-            <div class="plate__strip strike">{% hallmark "authored" %}{% hallmark "live" %}{% hallmark "steady" %}</div>
-            <p class="declared specimen__declared">{% translate "Built with" %} Cursor · {% translate "self-declared" %}</p>
+  {# ---------- Як це працює: три кроки ---------- #}
+  <section class="landing-section" aria-labelledby="how-title">
+    <div class="container">
+      <h2 class="landing-section__title" id="how-title">{% translate "How it works" %}</h2>
+      <ol class="steps">
+        <li class="steps__item">
+          <span class="steps__num" aria-hidden="true">1</span>
+          <h3 class="steps__name">{% translate "Add your project" %}</h3>
+          <p class="steps__text">{% translate "Its name, the live address and the GitHub repository. It takes a few minutes." %}</p>
+        </li>
+        <li class="steps__item">
+          <span class="steps__num" aria-hidden="true">2</span>
+          <h3 class="steps__name">{% blocktranslate with name=brand.SITE_NAME %}{{ name }} checks it{% endblocktranslate %}</h3>
+          <p class="steps__text">{% translate "Repository, domain and uptime, checked by us and checked again. Nothing is self-reported." %}</p>
+        </li>
+        <li class="steps__item">
+          <span class="steps__num" aria-hidden="true">3</span>
+          <h3 class="steps__name">{% translate "Share your portfolio" %}</h3>
+          <p class="steps__text">{% translate "Send your profile link or put a live badge in your README. The marks travel with it." %}</p>
+        </li>
+      </ol>
+    </div>
+  </section>
 
-            <hr class="record__rule">
-            <p class="label specimen__checked">{% translate "Checked, not self-reported" %}</p>
-            <dl class="checks">
-              <div class="checks__row"><dt>{% translate "Repo ownership" %}</dt><dd>{% icon "check" "checks__ok" %}<span class="visually-hidden">{% translate "confirmed" %}</span></dd></div>
-              <div class="checks__row"><dt>{% translate "Domain control" %}</dt><dd>{% icon "check" "checks__ok" %}<span class="visually-hidden">{% translate "confirmed" %}</span></dd></div>
-              <div class="checks__row"><dt class="visually-hidden">{% translate "Domain" %}</dt><dd><span class="pulse-dot" aria-hidden="true"></span>relay.example</dd></div>
-            </dl>
-            <div class="specimen__ticks">{% include "pages/_example_uptime.html" with summary=example_uptime bars=example_bars %}</div>
-          </div>
+  {# ---------- Що перевіряється, а що ні: по одному реченню критерію на марку; числа — з коду (pages.views.proof_numbers). ---------- #}
+  <section class="landing-section" aria-labelledby="checked-title">
+    <div class="container">
+      <header class="landing-section__head">
+        <h2 class="landing-section__title" id="checked-title">{% translate "What we check, and what we don't" %}</h2>
+        <p class="lede">{% translate "Each mark is earned by a check that keeps running. If the fact stops being true, the mark comes off." %}</p>
+      </header>
+      <ul class="proof-list">
+        <li class="proof-list__item">
+          {% hallmark_stamp "authored" "full" %}
+          <p class="proof-list__rule">{% translate "The linked public GitHub repository, not a fork, belongs to your GitHub account or holds your project's verification file." %}</p>
+        </li>
+        <li class="proof-list__item">
+          {% hallmark_stamp "live" "full" %}
+          <p class="proof-list__rule">{% blocktranslate with days=numbers.live_days trimmed %}You proved control of the project's domain with a DNS record or a meta tag, confirmed within the last {{ days }} days.{% endblocktranslate %}</p>
+        </li>
+        <li class="proof-list__item">
+          {% hallmark_stamp "steady" "full" %}
+          <p class="proof-list__rule">{% blocktranslate with percent=numbers.steady_percent checks=numbers.steady_checks days=numbers.window_days trimmed %}Domain verified, and at least {{ percent }}% of uptime checks succeeded over the last {{ days }} days, with at least {{ checks }} checks.{% endblocktranslate %}</p>
+        </li>
+      </ul>
+      <div class="declared-box">
+        <p class="label">{% translate "Self-declared, never checked" %}</p>
+        <ul class="declared-box__list">
+          <li class="chip">{% translate "Built with (AI tools)" %}</li>
+          <li class="chip">{% translate "Build time" %}</li>
+          <li class="chip">{% translate "How it was built" %}</li>
+          <li class="chip">{% translate "Description, screenshots" %}</li>
+        </ul>
+        <p class="muted declared-box__text">{% translate "The author writes these and the page labels them. No mark says who made the code." %}</p>
+        {% if proof_url %}<a class="link-arrow" href="{{ proof_url }}"><span>{% translate "How proof works" %}</span>{% icon "arrow-up-right" "arrow" %}</a>{% endif %}
+      </div>
+    </div>
+  </section>
+
+  {# ---------- Для кого: білдери й ті, хто наймає, кожен зі своєю дією ---------- #}
+  <section class="landing-section" aria-labelledby="audience-title">
+    <div class="container">
+      <h2 class="landing-section__title" id="audience-title">{% translate "Who it is for" %}</h2>
+      <div class="audiences">
+        <article class="audience">
+          <p class="eyebrow">{% translate "For builders" %}</p>
+          <h3 class="audience__title">{% translate "Show real work, not a list of skills." %}</h3>
+          <ul class="audience__list">
+            <li>{% icon "check" %}<span>{% translate "Every project you shipped, with proof on it" %}</span></li>
+            <li>{% icon "check" %}<span>{% translate "Win clients or a job with links that check out" %}</span></li>
+            <li>{% icon "check" %}<span>{% translate "A live badge for your GitHub README" %}</span></li>
+          </ul>
+          <div class="audience__action">{% include "pages/_sign_in.html" with label=create_label next=new_url secondary=True %}</div>
         </article>
-        <figcaption class="label hero__caption" id="specimen-caption">{% translate "Illustrative project · real verification rules" %}</figcaption>
+        <article class="audience">
+          <p class="eyebrow">{% translate "For people who hire" %}</p>
+          <h3 class="audience__title">{% translate "Find people with proof, not promises." %}</h3>
+          <ul class="audience__list">
+            <li>{% icon "check" %}<span>{% translate "See what someone shipped and whether it is still up" %}</span></li>
+            <li>{% icon "check" %}<span>{% translate "No account needed to browse" %}</span></li>
+          </ul>
+          <div class="audience__action"><a class="btn btn--secondary" href="{{ builders_url }}">{% translate "Browse builders" %}</a></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  {# ---------- Недавно опубліковані: лише з 3+ справжніми проєктами (частина 5 зробить з цього «Shipped this week») ---------- #}
+  {% if recent %}{% include "pages/_recently_shipped.html" with projects=recent %}{% endif %}
+
+  {# ---------- Бейдж для README: живий бейдж справжнього проєкту або позначений приклад ---------- #}
+  <section class="landing-section" aria-labelledby="badge-title">
+    <div class="container badge-block">
+      <div class="badge-block__text">
+        <h2 class="landing-section__title" id="badge-title">{% translate "Take your proof to GitHub" %}</h2>
+        <p class="lede">{% translate "A live badge for your README shows the marks you hold today and updates by itself." %}</p>
+      </div>
+      <figure class="record readme" aria-labelledby="readme-caption">
+        <div class="record__head">
+          <span class="label">README.md</span>
+          {% if not hero %}<span class="status-chip status-chip--quiet">{% translate "Example" %}</span>{% endif %}
+        </div>
+        <div class="record__body readme__body">
+          {% if hero %}
+            <p class="readme__badge"><img src="{{ badge.badge_path }}" alt="{{ badge.alt }}" height="28" loading="lazy"></p>
+          {% else %}
+            {# A picture of the badge: badges are always English (docs/EDITING.md). #}
+            <p class="readme__badge badge-preview" role="img" aria-label="{% blocktranslate with name=brand.SITE_NAME %}Example {{ name }} badge: Repo owner, Domain verified, Steady{% endblocktranslate %}">
+              <span class="badge-preview__site">{% inline_svg brand.LOGO "badge-preview__logo" %}</span>
+              <span class="badge-preview__marks">{% icon "check" %}Repo owner · Domain verified · Steady</span>
+            </p>
+          {% endif %}
+          <code class="code-value readme__code">{{ badge.markdown }}</code>
+        </div>
+        <figcaption class="visually-hidden" id="readme-caption">{% if hero %}{% blocktranslate with name=hero.name %}The live badge of {{ name }} and the Markdown line that shows it{% endblocktranslate %}{% else %}{% translate "An example badge and the Markdown line that shows it" %}{% endif %}</figcaption>
       </figure>
     </div>
   </section>
 
-  {# ---------- Statements ---------- #}
-  <section class="band statements" aria-label="{% translate 'How the marks behave' %}">
-    <ul class="container statements__list">
-      <li>{% translate "No self-awarded marks." %}</li>
-      <li>{% translate "Checks keep running." %}</li>
-      <li>{% translate "Proof can expire." %}</li>
-    </ul>
-  </section>
-
-  {# ---------- The standard ---------- #}
-  <section class="landing-section" aria-labelledby="standard-title">
-    <div class="container">
-      <header class="section-head" data-reveal>
-        <h2 id="standard-title">{% translate "Three marks. Zero shortcuts." %}</h2>
-        <p class="lede">{% translate "A mark is earned by a check, not a checkbox." %}</p>
-      </header>
-
-      {# Rule text comes from projects/proof.py RULES, so this page cannot drift from the code. #}
-      <ul class="standard" data-reveal>
-        {% for step in proof %}
-          <li class="standard__item">
-            <hr class="rule">
-            <div class="standard__top">
-              {% icon "check" "standard__check" %}
-            </div>
-            <h3 class="standard__name">{% hallmark_label step.kind %}</h3>
-            <p class="standard__claim">
-              {% if step.kind == "authored" %}{% translate "Linked to your GitHub account." %}
-              {% elif step.kind == "live" %}{% translate "Not a demo. A destination." %}
-              {% else %}{% translate "Shipping is just day one." %}{% endif %}
-            </p>
-            <p class="standard__rule">{{ step.rule }}</p>
-            <p class="label standard__meta">
-              {% if step.kind == "authored" %}{% translate "GitHub repository" %}
-              {% elif step.kind == "live" %}{% translate "Domain control" %}
-              {% else %}{% translate "30-day uptime ≥ 95%" %}{% endif %}
-            </p>
-          </li>
-        {% endfor %}
-      </ul>
-
-      <div class="proof-note standard__note">{% icon "return" %}<span>{% translate "Marks are never permanent. If checks start failing, the marks come off." %}</span></div>
-      <div class="standard__foot">
-        <p class="muted">{% translate "The AI tools a project was built with are declared by its author and labeled as self-declared." %}</p>
-        {% if proof_url %}<a class="link-arrow" href="{{ proof_url }}"><span>{% translate "Read the full rules" %}</span>{% icon "arrow-up-right" "arrow" %}</a>{% endif %}
+  {# ---------- Короткий FAQ: розгортаються без JS (<details>); числа приходять з коду (pages.views.proof_numbers) ---------- #}
+  <section class="landing-section" aria-labelledby="faq-title">
+    <div class="container faq-block">
+      <h2 class="landing-section__title" id="faq-title">{% translate "Questions" %}</h2>
+      <div class="faq">
+        <details class="faq__item">
+          <summary class="faq__question">{% translate "Is it free?" %}{% icon "chevron-down" "faq__icon" %}</summary>
+          <div class="faq__answer"><p>{% translate "Yes. Your portfolio, the checks and the hallmarks are free. Checks and hallmarks will never be paid." %}</p></div>
+        </details>
+        <details class="faq__item">
+          <summary class="faq__question">{% translate "What exactly do you check?" %}{% icon "chevron-down" "faq__icon" %}</summary>
+          <div class="faq__answer"><p>{% translate "Three facts: the linked public GitHub repository belongs to your GitHub account or holds your project's verification file; you control the project's domain (a DNS TXT record or a meta tag); and the site answers our uptime checks. Everything else on a project page is written by its author." %}</p></div>
+        </details>
+        <details class="faq__item">
+          <summary class="faq__question">{% translate "Do I need a public repository?" %}{% icon "chevron-down" "faq__icon" %}</summary>
+          <div class="faq__answer"><p>{% translate "Only for Repo owner: we read public data from GitHub. A project with a private repository can still earn Domain verified and Steady." %}</p></div>
+        </details>
+        <details class="faq__item">
+          <summary class="faq__question">{% translate "Do you get access to my code?" %}{% icon "chevron-down" "faq__icon" %}</summary>
+          <div class="faq__answer"><p>{% translate "No. Signing in asks GitHub only for your public profile and your email address. We never ask for access to repositories, so we cannot see private code or change anything." %}</p></div>
+        </details>
+        <details class="faq__item">
+          <summary class="faq__question">{% translate "What if my site goes down?" %}{% icon "chevron-down" "faq__icon" %}</summary>
+          <div class="faq__answer"><p>{% blocktranslate with percent=numbers.steady_percent checks=numbers.steady_checks days=numbers.window_days live=numbers.live_days trimmed %}A short outage changes nothing at once. Steady needs at least {{ percent }}% of checks to succeed over the last {{ days }} days, with at least {{ checks }} checks, so it comes off only when the site is down often. If the domain cannot be confirmed for {{ live }} days, Domain verified comes off too. Both come back once the checks pass again.{% endblocktranslate %}</p></div>
+        </details>
+        <details class="faq__item">
+          <summary class="faq__question">{% translate "Can I remove a project or my account?" %}{% icon "chevron-down" "faq__icon" %}</summary>
+          <div class="faq__answer"><p>{% translate "Yes. You can unpublish or delete any project. In Settings you can download your data and delete your account; your projects are removed with it." %}</p></div>
+        </details>
       </div>
+      {% if proof_url %}<a class="link-arrow faq-block__more" href="{{ proof_url }}"><span>{% translate "Read the full rules" %}</span>{% icon "arrow-up-right" "arrow" %}</a>{% endif %}
     </div>
   </section>
 
-  {# ---------- Out in the world ---------- #}
-  <section class="landing-section" aria-labelledby="recent-title">
-    <div class="container">
-      <header class="section-head" data-reveal>
-        <h2 id="recent-title">{% translate "Less pitch. More product." %}</h2>
-        <p class="lede">{% translate "A few things people actually put on the internet." %}</p>
-        <a class="link-arrow section-head__aside" href="{{ explore_url }}"><span>{% translate "Discover projects" %}</span>{% icon "arrow-up-right" "arrow" %}</a>
-      </header>
-
-      {% if recent %}
-        {# Real projects only. Never mixed with the illustrative ones below. #}
-        <ul class="card-grid" data-reveal>
-          {% for project in recent %}
-            <li>
-              <article class="card">
-                <div class="card__media">
-                  {% with cover=project.cover %}
-                    {% if cover %}<img src="{{ cover.list_image.url }}" alt="" width="{{ cover.list_width }}" height="{{ cover.list_height }}" loading="lazy">
-                    {% else %}<span class="card__placeholder" aria-hidden="true">{{ project.name|slice:":1"|upper }}</span>{% endif %}
-                  {% endwith %}
-                </div>
-                <div class="card__body">
-                  <h3 class="card__title"><a href="{{ project.get_absolute_url }}">{{ project.name }}</a></h3>
-                  <p class="card__tagline">{{ project.tagline }}</p>
-                  <div class="card__marks">{% for h in project.hallmarks %}{% if h.earned %}{% hallmark h.kind "s" %}{% endif %}{% endfor %}</div>
-                  <p class="card__foot"><span>{% blocktranslate with name=project.owner.display_name|default:project.owner.username %}by {{ name }}{% endblocktranslate %}{% user_marks project.owner %}</span>{% icon "arrow-up-right" "arrow" %}</p>
-                </div>
-              </article>
-            </li>
-          {% endfor %}
-          {% if recent|length < 3 %}
-            {% comment %}Few real projects yet: one dashed card that invites the next one (an empty row looks deserted).{% endcomment %}
-            <li>
-              <article class="card card--invite">
-                <div class="card__media"><span class="card__placeholder" aria-hidden="true">{% icon "plus" %}</span></div>
-                <div class="card__body">
-                  <h3 class="card__title"><a href="{% url 'account_login' %}{% if new_url %}?next={{ new_url|urlencode }}{% endif %}">{% translate "Your project here" %}</a></h3>
-                  <p class="card__tagline">{% translate "Shipped something with AI? Link the repository and the domain, and it shows up on this page." %}</p>
-                  <p class="card__foot"><span>{{ submit_label }}</span>{% icon "arrow-up-right" "arrow" %}</p>
-                </div>
-              </article>
-            </li>
-          {% endif %}
-        </ul>
-        <p class="label landing-foot">{% translate "Steady is earned over time, not on launch day." %}</p>
-      {% else %}
-        {# Nothing published yet: three made-up projects, labelled as such, not links. #}
-        <ul class="card-grid" data-reveal aria-describedby="illustrative-note">
-          <li>
-            <article class="card">
-              <div class="card__media">
-                <div class="mock mock--relay" aria-hidden="true">
-                  <p class="mock__bar">relay / {% translate "workspace" %}</p>
-                  <p class="mock__title">{% translate "Make room for good work." %}</p>
-                  <div class="mock__cols">
-                    <div class="mock__col"><p class="mock__kicker">{% translate "Today" %}</p><p class="mock__item">{% translate "Website refresh" %}</p><p class="mock__item">{% translate "Product updates" %}</p></div>
-                    <div class="mock__col"><p class="mock__kicker">{% translate "This week" %}</p><p class="mock__item">{% translate "Website refresh" %}</p><p class="mock__item">{% translate "Product updates" %}</p></div>
-                    <div class="mock__col"><p class="mock__kicker">{% translate "Done" %}</p><p class="mock__item">{% translate "Website refresh" %}</p><p class="mock__item">{% translate "Product updates" %}</p></div>
-                  </div>
-                </div>
-              </div>
-              <div class="card__body">
-                <h3 class="card__title">Relay</h3>
-                <p class="card__tagline">{% translate "Calm project management for tiny teams." %}</p>
-                <div class="card__marks">{% hallmark "authored" "s" %}{% hallmark "live" "s" %}{% hallmark "steady" "s" %}</div>
-                <p class="declared">{% translate "Built with" %} Cursor · {% translate "self-declared" %}</p>
-                <p class="card__foot">{% blocktranslate with name="Maya Chen" %}by {{ name }}{% endblocktranslate %}</p>
-              </div>
-            </article>
-          </li>
-          <li>
-            <article class="card">
-              <div class="card__media">
-                <div class="mock mock--plotline" aria-hidden="true">
-                  <p class="mock__bar">plotline / {% translate "your reading room" %}</p>
-                  <p class="mock__title">{% translate "One more chapter." %}</p>
-                  <div class="mock__books">
-                    <p class="mock__book mock__book--1">{% translate "Slow mornings" %}<span>01</span></p>
-                    <p class="mock__book mock__book--2">{% translate "Small rooms" %}<span>02</span></p>
-                    <p class="mock__book mock__book--3">{% translate "Field notes" %}<span>03</span></p>
-                  </div>
-                </div>
-              </div>
-              <div class="card__body">
-                <h3 class="card__title">Plotline</h3>
-                <p class="card__tagline">{% translate "Turn your reading habit into a little ritual." %}</p>
-                <div class="card__marks">{% hallmark "authored" "s" %}{% hallmark "live" "s" %}{% hallmark "steady" "s" %}</div>
-                <p class="declared">{% translate "Built with" %} Claude Code · {% translate "self-declared" %}</p>
-                <p class="card__foot">{% blocktranslate with name="Leo Park" %}by {{ name }}{% endblocktranslate %}</p>
-              </div>
-            </article>
-          </li>
-          <li>
-            <article class="card">
-              <div class="card__media">
-                <div class="mock mock--forma" aria-hidden="true">
-                  <p class="mock__bar">forma / {% translate "form studio" %}</p>
-                  <div class="mock__form">
-                    <p class="mock__kicker">{% translate "Your next big thing" %}</p>
-                    <p class="mock__title">{% translate "Get on the list." %}</p>
-                    <p class="mock__field">you@example.com</p>
-                    <p class="mock__button">{% translate "Count me in" %}</p>
-                  </div>
-                </div>
-              </div>
-              <div class="card__body">
-                <h3 class="card__title">Forma</h3>
-                <p class="card__tagline">{% translate "A tiny form builder. No big subscription." %}</p>
-                <div class="card__marks">{% hallmark "authored" "s" %}{% hallmark "live" "s" %}</div>
-                <p class="declared">{% translate "Built with" %} Lovable · {% translate "self-declared" %}</p>
-                <p class="card__foot">{% blocktranslate with name="Nina Patel" %}by {{ name }}{% endblocktranslate %}</p>
-              </div>
-            </article>
-          </li>
-        </ul>
-        <div class="landing-foot">
-          <p class="label" id="illustrative-note">{% translate "Illustrative projects" %}</p>
-          <p class="label">{% translate "Steady is earned over time, not on launch day." %}</p>
-        </div>
-      {% endif %}
-    </div>
-  </section>
-
-  {# ---------- The work behind the mark ---------- #}
-  <section class="landing-section" aria-labelledby="work-title">
-    <div class="container">
-      <hr class="rule work__rule">
-      <div class="work" data-reveal>
-        <div class="work__text">
-            <h2 id="work-title"><span>{% translate "Show your work." %}</span> <span>{% translate "Take your proof with you." %}</span></h2>
-          <p class="lede">{% blocktranslate with name=brand.SITE_NAME trimmed %}Keep a short public build log. Then put a live {{ name }} badge right in your GitHub README.{% endblocktranslate %}</p>
-          <p class="mono work__note">{% translate "Small updates. A visible track record." %}</p>
-        </div>
-
-        <figure class="work__figure" aria-labelledby="work-caption">
-          <article class="record">
-            <div class="record__head"><span class="label">Relay / {% translate "Build log" %}</span></div>
-            <div class="record__body">
-              <hr class="record__rule log__top">
-              <ol class="log">
-                <li class="log__entry"><time class="label numeric" datetime="2026-11-08">{% translate "Nov 08" %}</time><p>{% translate "Shipped team invites. Finally." %}</p></li>
-                <li class="log__entry"><time class="label numeric" datetime="2026-11-06">{% translate "Nov 06" %}</time><p>{% translate "Fixed sync. Cut load time in half." %}</p></li>
-              </ol>
-              <hr class="record__rule">
-              <p class="label">{% translate "In your README" %}</p>
-              <div class="readme">
-                {# A picture of the badge: badges are always English (docs/EDITING.md). The real one is on the owner's project page. #}
-                <p class="badge-preview" role="img" aria-label="{% blocktranslate with name=brand.SITE_NAME %}Example {{ name }} badge: Repo owner, Domain verified, Steady{% endblocktranslate %}">
-                  <span class="badge-preview__site">{% inline_svg brand.LOGO "badge-preview__logo" %}</span>
-                  <span class="badge-preview__marks">{% icon "check" %}Repo owner · Domain verified · Steady</span>
-                </p>
-                {% if proof_url %}<a class="link-arrow" href="{{ proof_url }}"><span>{% translate "How proof works" %}</span>{% icon "arrow-up-right" "arrow" %}</a>{% endif %}
-              </div>
-            </div>
-          </article>
-          <figcaption class="label hero__caption" id="work-caption">{% translate "Illustrative project" %}</figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
-
-  {# ---------- Closing ---------- #}
+  {# ---------- Закриття: фірмовий рядок і основна дія ---------- #}
   <section class="band closing" aria-labelledby="closing-title">
     <div class="container closing__grid">
-      <div class="closing__text">
-        <p class="label cursor" data-loop>{% translate "Less talk. More receipts." %}</p>
-        <h2 class="closing__title" id="closing-title"><span>{% translate "You shipped it." %}</span> <span>{% translate "Now put your mark on it." %}</span></h2>
-        <p class="lede">{% translate "Your tools don't define you. What you ship does." %}</p>
-      </div>
+      <h2 class="closing__title" id="closing-title"><span>{% translate "Less claim." %}</span> <span>{% translate "More shipped." %}</span></h2>
       <div class="closing__action">
-        {% include "pages/_sign_in.html" with label=submit_label next=new_url size="lg" %}
-        <p class="label">{% translate "GitHub account required" %}</p>
+        {% include "pages/_sign_in.html" with label=create_label next=new_url size="lg" %}
+        <p class="label">{% translate "Free · GitHub account required" %}</p>
       </div>
     </div>
   </section>
 {% endblock %}
-
-
 
 {% block footer %}{% site_footer flush=True %}{% endblock %}

@@ -698,8 +698,7 @@
   transition: none;
 }
 
-.card__media,
-.mock {
+.card__media {
   /* A preview area is a tinted surface (ink mixed into paper), so it reads as a picture on a white card.
      Resolved here so it follows .band and data-theme. */
   --preview-bg: color-mix(in srgb, var(--text) 5%, var(--paper));

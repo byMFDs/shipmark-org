@@ -31,7 +31,7 @@ Set them in the real environment or in `/srv/shipmark/.env` (gitignored; real va
 | `PUBLIC_VERIFIED_COUNT_MIN` | no | "<n> verified projects" in the header appears only once at least this many published projects have an earned hallmark. Default 9 |
 | `LEGAL_OPERATOR_NAME` | before launch | Who runs the site, as Privacy and Terms name it (a person or a company). Default `Shipmark`. Nowhere else on the site; the footer says only "© <year> Shipmark" |
 | `LEGAL_CONTACT_EMAIL` | no | Address for privacy and legal requests in Privacy and Terms. Default `CONTACT_EMAIL` from `config/branding.py` |
-| `COMMUNITY_ENABLED` | no | `true` switches the community on (`/community/`, the header link). Default **false** in prod: every community route is 404. See "Community: switching it on" |
+| `COMMUNITY_ENABLED` | no | `true` switches the community on (`/community/`, the header link). Default **false** in prod: every community route is 404. The admin's **Site → Site settings** overrides it (On / Off) without a deploy; "Follow the environment" (default) uses this variable. See "Community: switching it on" |
 | `SECURE_HSTS_SECONDS` | no | Default 3600. Raise to 31536000 after HTTPS has worked for a few days |
 | `SECURE_HSTS_INCLUDE_SUBDOMAINS`, `SECURE_HSTS_PRELOAD` | no | Default true |
 | `LOG_LEVEL` | no | Default `INFO` |
@@ -458,6 +458,11 @@ Gmail обмежує ~500 листів на добу; для сповіщень 
 The community ships switched off (`COMMUNITY_ENABLED` unset = false): no link, every `/community/` route is 404, and
 no community code runs on a request. Export and account deletion handle community rows either way.
 
+Two switches, one answer (`community.flags.enabled()`): the admin's **Site → Site settings → Community** (superusers
+only) has three choices. **On** and **Off** win over the environment and take effect on the next request in every
+worker, with no deploy or restart; **Follow the environment** (the default, also when the row was never saved) uses
+`COMMUNITY_ENABLED`. Every change is written to the Audit log (`admin.site_settings.community`, old and new value).
+
 1. Back up the database and the media folder (section "Backups"); community pictures go into the same media backup,
    under `MEDIA_ROOT/community/`, so nothing new is needed there.
 2. Make sure at least one person besides you has the moderator badge (`manage.py grant_badge`): there is no
@@ -467,13 +472,15 @@ no community code runs on a request. Export and account deletion handle communit
    the board, `--force` for a new one). It works with the flag still off, so you can check it in the admin first.
    Optionally `manage.py seed_launch_content` (idempotent, `--dry-run` to preview): five discussion starters from the
    same official account, written as the team, so the first visitors do not meet an empty forum. No other account is used.
-5. Set `COMMUNITY_ENABLED=true` in `.env` and restart gunicorn. Open `/community/`, post a thread with a picture from a
+5. Choose **On** in the admin's Site settings (or set `COMMUNITY_ENABLED=true` in the Config Vars and keep the admin
+   on "Follow the environment"). Open `/community/`, post a thread with a picture from a
    second account, reply with text or an image, report it and handle the report in `/mod/`.
 6. The proxy's upload limit (`client_max_body_size 25m`) already covers a thread with 4 pictures of 5 MB.
 7. The Terms changed for the community (`TERMS_VERSION` 2026-11-13): signed-in people accept them again on their next
    visit. Have the community parts of Terms and Privacy reviewed with the rest before enabling the feature.
 
-To switch it off again, unset the variable and restart: posts stay in the database and come back when it is on.
+To switch it off again, choose **Off** in Site settings (or unset the variable while the admin follows the environment):
+posts stay in the database and come back when it is on.
 `seed_community` (demo content) refuses to run without `DEBUG`; never copy a development database with demo
 accounts (`demo-*`) to production.
 

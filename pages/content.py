@@ -100,3 +100,22 @@ def load_page(slug, language=None):
             return {"title": match.group(1) if match else "", "html": html, "language": lang,
                     "description": description_from(html)}
     return None
+
+
+SECTION_RE = re.compile(r'<h2 id="([a-z0-9-]+)">(.*?)</h2>', re.S)
+
+
+def split_sections(html):
+    """Ділить HTML сторінки на вступ і розділи за заголовками h2 з якорями.
+
+    (intro_html, [{"id", "title", "html"}]) for a page whose sections start with "## Title {#anchor}". The intro is
+    everything before the first such heading (the h1 and the lede). Titles are plain text (tags removed), for the
+    table of contents; the heading itself is rendered by the template with the same id, so links like
+    /how-proof-works/#live keep working. The HTML was already sanitized by render_markdown."""
+    parts = SECTION_RE.split(html)
+    intro, rest = parts[0], parts[1:]
+    sections = []
+    for anchor, title, body in zip(rest[0::3], rest[1::3], rest[2::3]):
+        sections.append({"id": anchor, "title": unescape(re.sub(r"<[^>]+>", "", title)).strip(), "title_html": title,
+                         "html": body})
+    return intro, sections

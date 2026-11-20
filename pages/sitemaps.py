@@ -4,7 +4,7 @@ sitemap.xml for search engines (django.contrib.sitemaps). Only pages anyone may 
 
 Included: home, about, how proof works, legal pages, news (index and articles), published projects of visible
 owners, profiles of visible people who have at least one published project (a profile without one is noindex, so
-it is not listed), and community threads only while COMMUNITY_ENABLED.
+it is not listed), and community threads only while the community is on (community.flags.enabled()).
 Never listed: drafts, hidden or removed projects, suspended or banned people, the system account, inactive
 accounts, demo accounts of seed_community, settings, sign-in, search results, error pages.
 URLs always use SITE_URL (config/site.py), never the Host of the request.
@@ -18,6 +18,7 @@ from django.db.models import Max, Q
 from django.urls import reverse
 
 from accounts.models import User
+from community import flags as community_flags
 from accounts.people import DEMO_DOMAIN, DEMO_PREFIX
 from moderation.visibility import visible_users
 from news.models import NewsPost
@@ -107,12 +108,12 @@ class ProfileSitemap(CanonicalSitemap):
 
 
 class ThreadSitemap(CanonicalSitemap):
-    """Публічні гілки спільноти; порожній, поки COMMUNITY_ENABLED вимкнено."""
+    """Публічні гілки спільноти; порожній, поки спільноту вимкнено (community.flags.enabled())."""
     changefreq = "daily"
     priority = 0.4
 
     def items(self):
-        if not settings.COMMUNITY_ENABLED:
+        if not community_flags.enabled():
             return []
         from community.models import Thread
         return (Thread.objects.public().filter(author__isnull=False).filter(not_demo("author__"))

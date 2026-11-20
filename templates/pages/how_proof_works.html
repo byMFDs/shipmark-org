@@ -1,0 +1,39 @@
+{# How proof works: вступ, зміст розділів угорі, розділи з markdown; біля кожної марки — її повний штамп. #}{% extends "base.html" %}
+{% load i18n static ui %}
+
+{% block title %}{% if page.title %}{{ page.title }} · {% endif %}{{ brand.SITE_NAME }}{% endblock %}
+{% block og_title %}{% if page.title %}{{ page.title }} · {% endif %}{{ brand.SITE_NAME }}{% endblock %}
+{% block meta_description %}{{ page.description|default:brand.TAGLINE }}{% endblock %}
+{% block og_description %}{{ page.description|default:brand.TAGLINE }}{% endblock %}
+
+{% block styles %}<link rel="stylesheet" href="{% static 'css/pages/content.css' %}">{% endblock %}
+
+{% block content %}
+  <div class="read-progress" aria-hidden="true"></div>
+  <div class="container shell shell--narrow">
+    <article class="prose doc doc--sections"{% if page.language != LANGUAGE_CODE %} lang="{{ page.language }}"{% endif %}>
+      {{ intro|safe }}
+
+      {# Зміст: посилання на розділи (з заголовків ## … {#anchor} у файлі); на телефоні — пігулки в кілька рядків. #}
+      {% if sections %}
+        <nav class="toc" aria-labelledby="toc-title">
+          <p class="label toc__title" id="toc-title">{% translate "On this page" %}</p>
+          <ol class="toc__list">
+            {% for section in sections %}<li><a class="toc__link" href="#{{ section.id }}">{{ section.title }}</a></li>{% endfor %}
+          </ol>
+        </nav>
+      {% endif %}
+
+      {# Розділи; розділ марки (authored, live, steady) відкривається її штампом, як на сторінці проєкту. #}
+      {% for section in sections %}
+        <section class="doc-section{% if section.hallmark %} doc-section--mark{% endif %}" aria-labelledby="{{ section.id }}">
+          <div class="doc-section__head">
+            {% if section.hallmark %}{% hallmark_stamp section.hallmark "full" %}{% endif %}
+            <h2 id="{{ section.id }}">{{ section.title_html|safe }}</h2>
+          </div>
+          {{ section.html|safe }}
+        </section>
+      {% endfor %}
+    </article>
+  </div>
+{% endblock %}

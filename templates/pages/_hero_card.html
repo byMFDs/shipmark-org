@@ -1,0 +1,57 @@
+{# Картка в герої головної: справжній проєкт з найбільшою кількістю марок або явно позначений приклад «Example». #}{% load i18n ui %}{% comment %}
+Landing hero only (pages.views.landing). Needs: hero (a project from pages.views.hero_project, or None), hero_facts,
+example_uptime, example_bars. A real project and the example are never mixed: with `hero` every line is that
+project's own data; without it every line is made up and the card says "Example" twice (head and caption).
+Stamps strike once when they come into view (motion.js); without JS or with reduced motion they are simply there.
+No image: the card is text and stamps, so it never delays the first paint or shifts the layout.
+{% endcomment %}
+<figure class="hero__figure" aria-labelledby="hero-card-caption">
+  {% if hero %}
+    <article class="record proof-card">
+      <div class="record__head">
+        <span class="label">{% translate "Verified project" %}</span>
+        <span class="label proof-card__count">{% blocktranslate with n=hero.hallmarks.earned_count %}{{ n }} of 3 marks{% endblocktranslate %}</span>
+      </div>
+      <div class="record__body proof-card__body">
+        <p class="proof-card__by">{% user_avatar hero.owner 24 %}<a href="{% url 'accounts:profile' hero.owner.username %}">{{ hero.owner.display_name|default:hero.owner.username }}</a>{% user_marks hero.owner "s" %}</p>
+        <p class="proof-card__name"><a href="{{ hero.get_absolute_url }}">{{ hero.name }}</a></p>
+        <p class="proof-card__tagline">{{ hero.tagline }}</p>
+        <div class="stamp-row proof-card__stamps">{% for h in hero.hallmarks %}{% hallmark_stamp h.kind "compact" h.earned %}{% endfor %}</div>
+        <hr class="record__rule">
+        <p class="label proof-card__checked">{% translate "Checked, not self-reported" %}</p>
+        <dl class="checks">
+          {% if hero_facts.repo %}<div class="checks__row"><dt>{% translate "Repository" %}</dt><dd>{{ hero_facts.repo }}{% icon "check" "checks__ok" %}</dd></div>{% endif %}
+          {% if hero_facts.domain %}<div class="checks__row"><dt>{% translate "Domain" %}</dt><dd><span class="pulse-dot" aria-hidden="true"></span>{{ hero_facts.domain }}{% icon "check" "checks__ok" %}</dd></div>{% endif %}
+          {% if hero_facts.uptime is not None %}<div class="checks__row"><dt>{% translate "30-day uptime" %}</dt><dd class="numeric">{{ hero_facts.uptime|floatformat:"-1" }}%</dd></div>{% endif %}
+        </dl>
+        <p class="proof-card__links">
+          <a class="link-arrow" href="{{ hero.get_absolute_url }}"><span>{% translate "View project" %}</span>{% icon "arrow-up-right" "arrow" %}</a>
+          {% if hero.safe_live_url %}<a class="link-arrow" href="{{ hero.safe_live_url }}" rel="nofollow ugc noopener"><span>{% translate "Visit live" %}</span>{% icon "arrow-up-right" "arrow" %}</a>{% endif %}
+        </p>
+      </div>
+    </article>
+    <figcaption class="visually-hidden" id="hero-card-caption">{% translate "A real project with the most marks right now" %}</figcaption>
+  {% else %}
+    <article class="record proof-card proof-card--example">
+      <div class="record__head">
+        <span class="label">{% translate "Verified project" %}</span>
+        <span class="status-chip status-chip--quiet">{% translate "Example" %}</span>
+      </div>
+      <div class="record__body proof-card__body">
+        <p class="proof-card__by">{% avatar "Maya Chen" 24 %}<span>Maya Chen</span></p>
+        <p class="proof-card__name">Relay</p>
+        <p class="proof-card__tagline">{% translate "Calm project management for tiny teams." %}</p>
+        <div class="stamp-row proof-card__stamps">{% hallmark_stamp "authored" %}{% hallmark_stamp "live" %}{% hallmark_stamp "steady" %}</div>
+        <hr class="record__rule">
+        <p class="label proof-card__checked">{% translate "Checked, not self-reported" %}</p>
+        <dl class="checks">
+          <div class="checks__row"><dt>{% translate "Repository" %}</dt><dd>maya/relay{% icon "check" "checks__ok" %}</dd></div>
+          <div class="checks__row"><dt>{% translate "Domain" %}</dt><dd><span class="pulse-dot" aria-hidden="true"></span>relay.example{% icon "check" "checks__ok" %}</dd></div>
+        </dl>
+        <div class="proof-card__uptime">{% include "pages/_example_uptime.html" with summary=example_uptime bars=example_bars %}</div>
+        <p class="declared">{% translate "Built with" %} Cursor · {% translate "self-declared" %}</p>
+      </div>
+    </article>
+    <figcaption class="label hero__caption" id="hero-card-caption">{% translate "Example project · real verification rules" %}</figcaption>
+  {% endif %}
+</figure>

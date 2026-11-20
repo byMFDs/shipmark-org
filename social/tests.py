@@ -352,7 +352,7 @@ class FeedTests(SocialTestCase):
         self.assertEqual((item.like_count, item.liked), (1, True))
 
 
-FOLLOWING_QUERIES = 12
+FOLLOWING_QUERIES = 13  # + the community switch (upgrade part 3)
 
 
 @override_settings(MEDIA_ROOT=TEMP_MEDIA)  # make_shot stores real files
@@ -396,12 +396,13 @@ class FeedQueryCountTests(SocialTestCase):
         self.populate(5)
         self.client.force_login(self.me)
         # Signed in: session, user, the user's active sanctions (ban check) | projects, screenshots, domain checks,
-        # owners' badges | tags, tools (filter panel), latest news | the user's badges and unread notices (header).
-        with self.assertNumQueries(12):
+        # owners' badges | tags, tools (filter panel), latest news | the user's badges and unread notices (header) |
+        # the community switch and "does the person have a project yet" (Next steps, upgrade part 3).
+        with self.assertNumQueries(14):
             self.client.get(reverse("social:feed"), {"tab": "latest"})
         # Following: no filter panel (no tags, tools), but build-log entries and their owners' badges.
         with self.assertNumQueries(FOLLOWING_QUERIES):
             self.client.get(reverse("social:feed"), {"tab": "following"})
         self.client.logout()
-        with self.assertNumQueries(7):  # no session, user, sanctions, header badges, notices
+        with self.assertNumQueries(8):  # no session, user, sanctions, header badges, notices; + the community switch
             self.client.get(reverse("social:feed"))

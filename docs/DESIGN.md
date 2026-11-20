@@ -160,6 +160,27 @@ The brand's own mark for earned proof, like an assay mark struck on metal: flat,
 - Uptime bars: 3px rounded tops; state is never colour alone (up = solid teal, partial = striped, down = ink at the
   minimum, no checks = hollow).
 
+## Landing (`pages/landing.html`, `landing.css`; upgrade part 3)
+- Order: hero · How it works · What we check, and what we don't · Who it is for · Recently shipped (3 or 6 real
+  projects, only from 3; `_recently_shipped.html`, part 5 reuses it for "Shipped this week") · README badge · FAQ ·
+  closing band ("Less claim. More shipped."). Signed-in people go to For You.
+- Hero: mono eyebrow, H1 "Proof of what you shipped with AI." (two lines on a 390 phone, sized by its column with
+  `cqi`), lede, "Create your portfolio" (GitHub sign-in) + "Browse builders", one muted line of facts. Phones: the two
+  actions full width, one under the other; 390x844 shows everything down to the top of the card.
+- Hero card (`_hero_card.html`, a `.record`): the real published project with the most earned marks (compact stamps,
+  checked facts, View project / Visit live) or, on a new site, the made-up "Relay" with an "Example" pill and caption.
+  No image, so nothing delays the first paint.
+- What we check: three full stamps, each with one sentence of its rule (numbers from the code), and a dashed
+  "Self-declared, never checked" box with chips (dashed = not a mark).
+- Recently shipped on phones: one row of cards that scrolls sideways inside itself (scroll snap, no scrollbar).
+- FAQ: native `<details>` rows between hairlines, a chevron that turns; works without JS.
+- Measured 2026-11-20 (fixtures of `scripts/screens.py`): 390 px wide 7322 → 4919 px tall (the footer is 669 of it); 1440 px 4900 → 4390.
+
+## How proof works (`pages/how_proof_works.html`)
+The markdown is split at its `## Title {#anchor}` headings (`pages.content.split_sections`): "On this page" lists them as
+pills under the lede (they wrap on phones), and the sections `#authored`, `#live`, `#steady` open with the hallmark's
+full stamp. Section heads carry the hairline; anchors keep working (`scroll-margin-top`).
+
 ## Header (`includes/site_header.html`, `site_nav.html`, `components.css` "Шапка")
 - Phones: logo and the menu button in a 56px row (64px from 48em). The only space above the logo is the safe-area inset
   (status bar under `viewport-fit=cover`); sticky tabs below use the inset as `top`, not as padding (that padding was
@@ -195,9 +216,10 @@ The brand's own mark for earned proof, like an assay mark struck on metal: flat,
   shows its final state.
 - Reduced motion: `base.css` turns off every animation and transition, so each element shows its final state;
   no reveal, no page transition, the tick head is hidden.
-- Landing: strike (once), live pulse + uptime tick in the specimen and the idle shimmer on the hero sign-in button (3 loops,
-  the maximum; the old specimen drift was removed to make room), closing cursor (far below the hero, never visible together
-  with it), section reveal (once). A hovered or focused halo is an answer to the person, not an ambient loop.
+- Landing (upgrade part 3): the hero card's compact stamps strike once (60 ms apart), the full stamps of "What we check"
+  strike as they scroll in, the idle shimmer on the hero's "Create your portfolio" is the only loop, every section rises
+  in once. FAQ chevrons turn 180° when an answer opens. A hovered or focused halo is an answer to the person, not an
+  ambient loop.
 - Inner pages (every `.shell`), once, CSS only, `animation-fill-mode: backwards` (nothing keeps a transform afterwards, clicks work
   during it): the shell's children rise 10px into place (60 ms apart); list items (`.feed-list`, `.plate-list`, `.news__list`,
   `.mod-list`) follow one after another (first 8, 50 ms apart; later ones and "Load more" together); the three dashed marks of an
