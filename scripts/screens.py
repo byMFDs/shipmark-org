@@ -1,0 +1,416 @@
+"""Скриншоти сайту однією командою для самоперевірки (лише локально, окрема SQLite).
+
+Screenshots of the main pages at several widths, in the light and the dark theme.
+
+    python scripts/screens.py before              # -> .upgrade-screens/before/
+    python scripts/screens.py after-part-3        # -> .upgrade-screens/after-part-3/
+    python scripts/screens.py check --only landing,project --widths 360,1440 --themes dark
+    python scripts/screens.py before --reseed     # rebuild the screenshot database first
+    python scripts/screens.py --clean             # delete the screenshot database and the files it created
+
+What it does:
+1. Uses its own database, .upgrade-screens/screens.sqlite3 (never db.sqlite3), with config.settings.dev.
+   On the first run it migrates it, adds people and community threads with the project's own tool
+   (`manage.py community_testdata seed`), then a few projects with proof facts, a news post and an admin
+   account (the project has no generator for those). Everything is made up and stays on this machine.
+2. Starts `runserver` in the background on localhost (default port 8765) and always stops it at the end.
+3. Opens every page with Playwright (Chromium) at 360, 390, 768, 1280 and 1440 px, light and dark,
+   with reduced motion (final states, no half-played animations), and saves full-page PNGs.
+4. Writes report.txt next to the images: HTTP status, console errors and horizontal page scroll per shot.
+
+Needs the dev requirements (playwright) and `python -m playwright install chromium`.
+Uploaded files (avatars, screenshots) go to the usual media/ folder; --clean removes the ones this database made.
+"""
+import argparse
+import io
+import json
+import os
+import signal
+import subprocess
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT_ROOT = ROOT / ".upgrade-screens"
+DB_PATH = OUT_ROOT / "screens.sqlite3"
+STATE_PATH = OUT_ROOT / "screens-state.json"
+DATASET = "screens"
+WIDTHS = (360, 390, 768, 1280, 1440)
+HEIGHTS = {360: 780, 390: 844, 768: 1024, 1280: 800, 1440: 900}
+THEMES = ("light", "dark")
+# Page id -> (who looks at it, how the address is built from the state file).
+PAGES = {
+    "landing": ("anon", lambda s: "/"),
+    "foryou": ("builder", lambda s: "/feed/"),
+    "discover": ("anon", lambda s: "/explore/"),
+    "discover-people": ("anon", lambda s: f"/explore/?tab=people&q={s['people_query']}"),
+    "project": ("anon", lambda s: s["project_url"]),
+    "profile": ("anon", lambda s: s["profile_url"]),
+    "settings": ("builder", lambda s: "/settings/"),
+    "new-project": ("builder", lambda s: "/new/"),
+    "news": ("anon", lambda s: "/news/"),
+    "how-proof-works": ("anon", lambda s: "/how-proof-works/"),
+    "legal-privacy": ("anon", lambda s: "/legal/privacy/"),
+    "admin": ("admin", lambda s: "/" + s["admin_url"]),
+}
+
+
+# Змінні оточення для Django: dev-налаштування й окрема база для скриншотів.
+def django_env():
+    env = dict(os.environ)
+    env.update({
+        "DJANGO_SETTINGS_MODULE": "config.settings.dev",
+        "DATABASE_URL": f"sqlite:///{DB_PATH}",
+        "DEBUG": "true",
+        "PYTHONUNBUFFERED": "1",
+    })
+    return env
+
+
+# Запускає manage.py з тими самими змінними й зупиняється на помилці.
+def manage(*args):
+    subprocess.run([sys.executable, "manage.py", *args], cwd=ROOT, env=django_env(), check=True)
+
+
+# Готує базу: міграції, тестові люди спільноти, проєкти, адмін; повертає стан (адреси, сесії).
+def prepare_database(reseed=False):
+    OUT_ROOT.mkdir(exist_ok=True)
+    if reseed:
+        clean()
+    if not DB_PATH.exists() or not STATE_PATH.exists():
+        print("Preparing the screenshot database (first run takes a minute)...")
+        manage("migrate", "--noinput", "-v", "0")
+        manage("community_testdata", "seed", "--dataset", DATASET)
+        subprocess.run([sys.executable, __file__, "--seed-fixtures"], cwd=ROOT, env=django_env(), check=True)
+    # Sessions are made fresh on every run (they expire after two weeks).
+    subprocess.run([sys.executable, __file__, "--make-sessions"], cwd=ROOT, env=django_env(), check=True)
+    return json.loads(STATE_PATH.read_text(encoding="utf-8"))
+
+
+# Вмикає Django в цьому процесі (для кроків, що працюють з моделями напряму).
+def setup_django():
+    sys.path.insert(0, str(ROOT))
+    import django
+
+    django.setup()
+
+
+# Малює просту картинку-«скриншот» застосунку для картки проєкту (Pillow, без зовнішніх файлів).
+def fake_screenshot(title, hue):
+    from PIL import Image, ImageDraw
+
+    image = Image.new("RGB", (1280, 800), (243, 246, 247))
+    draw = ImageDraw.Draw(image)
+    draw.rectangle((0, 0, 1280, 64), fill=(7, 28, 30))
+    draw.text((32, 22), title, fill=(243, 246, 247))
+    draw.rectangle((0, 64, 240, 800), fill=(225, 232, 233))
+    for row in range(6):
+        draw.rectangle((24, 100 + row * 52, 200, 124 + row * 52), fill=(200, 210, 212))
+    for col in range(3):
+        x = 280 + col * 330
+        draw.rectangle((x, 110, x + 300, 360), fill=hue)
+        draw.rectangle((x, 390, x + 300, 700), fill=(255, 255, 255), outline=(211, 219, 220))
+    buffer = io.BytesIO()
+    image.save(buffer, format="PNG")
+    return buffer.getvalue()
+
+
+# Створює проєкти з фактами перевірок, журнал, лайки, новину й адміністратора (один раз).
+def seed_fixtures():
+    setup_django()
+    from datetime import timedelta
+
+    from django.conf import settings
+    from django.contrib.auth import get_user_model
+    from django.core.files.base import ContentFile
+    from django.utils import timezone
+
+    from news.models import NewsPost
+    from projects.images import clean_screenshot
+    from projects.models import BuildLogEntry, Project, Screenshot, Tag, Tool
+    from social.models import Follow, Like
+    from verification.models import DomainVerification, RepoLink, UptimeCheck
+
+    User = get_user_model()
+    now = timezone.now()
+    people = list(User.objects.filter(email__endswith="@example.invalid", is_system_account=False).order_by("pk")[:6])
+    if len(people) < 3:
+        raise SystemExit("community_testdata created fewer than 3 people; cannot build the fixtures.")
+    builder, second, third = people[0], people[1], people[2]
+    for person in people:
+        person.terms_version_accepted = settings.TERMS_VERSION
+        person.terms_accepted_at = now - timedelta(days=10)
+        person.save(update_fields=["terms_version_accepted", "terms_accepted_at"])
+    builder.headline = builder.headline or "Building small tools with AI"
+    builder.status = "open_to_work"
+    builder.preferred_language = ""  # pages follow the browser (English), so every run is comparable
+    builder.save(update_fields=["headline", "status", "preferred_language"])
+
+    tools = {tool.slug: tool for tool in Tool.objects.all()}
+    specs = [
+        # owner, name, tagline, days ago, live, steady, repo, tools, tags, shots
+        (builder, "Relaybox", "Webhook inbox that replays failed deliveries.", 40, True, True, True,
+         ["claude-code", "cursor"], ["devtools", "webhooks"], 3),
+        (builder, "Tidy Invoices", "Turns email receipts into a clean monthly report.", 9, True, False, True,
+         ["chatgpt"], ["finance"], 1),
+        (builder, "Pocket Atlas", "Offline city notes for travellers.", 3, False, False, False,
+         ["lovable"], ["travel"], 0),
+        (second, "Quiet Standup", "Async standups for teams of three to ten.", 25, True, True, True,
+         ["claude", "v0"], ["productivity"], 2),
+        (third, "Spellbook CLI", "Shell snippets you can search by intent.", 14, False, False, True,
+         ["aider"], ["cli", "devtools"], 1),
+    ]
+    first_project = None
+    for index, (owner, name, tagline, days, live, steady, repo, tool_slugs, tag_names, shots) in enumerate(specs):
+        launched = now - timedelta(days=days)
+        slug = name.lower().replace(" ", "-")
+        project = Project.objects.create(
+            owner=owner, name=name, slug=slug, tagline=tagline, status=Project.Status.PUBLISHED,
+            description=(f"**{name}** started as a weekend tool and kept growing.\n\n"
+                         "- What it does: one clear job, done well.\n- Built in small steps, shipped early.\n"),
+            live_url=f"https://{slug}.example.com/" if live or index == 2 else "",
+            repo_full_name=f"{owner.username}/{slug}" if repo else "", launched_at=launched,
+        )
+        Project.objects.filter(pk=project.pk).update(created_at=launched)
+        project.built_with.set([tools[s] for s in tool_slugs if s in tools])
+        project.tags.set([Tag.objects.get_or_create(slug=t, defaults={"name": t})[0] for t in tag_names])
+        for order in range(shots):
+            content = clean_screenshot(ContentFile(fake_screenshot(f"{name} · view {order + 1}",
+                                                                   (199, 243, 107) if order % 2 == 0 else (121, 217, 210)),
+                                                   name="shot.png"))
+            Screenshot.objects.create(project=project, image=content, order=order)
+        if repo:
+            RepoLink.objects.create(
+                project=project, repo_full_name=project.repo_full_name, github_repo_id=900000 + index,
+                github_owner_id=800000 + index, is_owner=True, user_commit_count=40 + index * 7,
+                first_commit_at=launched - timedelta(days=20), last_commit_at=now - timedelta(days=1),
+                repo_created_at=launched - timedelta(days=21), root_commit_sha=f"{index:040d}",
+                root_commit_at=launched - timedelta(days=21), active_weeks=4 + index, checked_at=now - timedelta(days=1),
+                earned_at=launched,
+            )
+        if live:
+            host = f"{slug}.example.com"
+            DomainVerification.objects.create(
+                project=project, domain=host, domain_key=host, method="dns", token=f"screens-token-{index}",
+                status=DomainVerification.Status.VERIFIED, verified_at=launched,
+                last_confirmed_at=now - timedelta(days=2), last_checked_at=now - timedelta(days=2),
+            )
+            checks = []
+            hours = min(days, 30) * 24
+            for step in range(0, hours, 3 if steady else 12):
+                at = now - timedelta(hours=step)
+                ok = not (step % 97 == 0 and step)  # a rare failed check
+                checks.append(UptimeCheck(project=project, checked_at=at, ok=ok, status_code=200 if ok else 503,
+                                          response_ms=180 + step % 90))
+            UptimeCheck.objects.bulk_create(checks)
+        for back in (2, 6, 13)[: 1 + index % 3]:
+            entry = BuildLogEntry.objects.create(project=project, text=f"Shipped a small fix to **{name}** and wrote the notes.")
+            BuildLogEntry.objects.filter(pk=entry.pk).update(created_at=now - timedelta(days=back))
+        first_project = first_project or project
+
+    for person in people[1:]:
+        Follow.objects.get_or_create(follower=person, following=builder)
+        Like.objects.get_or_create(user=person, project=first_project)
+    Follow.objects.get_or_create(follower=builder, following=second)
+
+    NewsPost.objects.create(
+        title="Shipmark is open", slug="shipmark-is-open", pinned=True, published_at=now - timedelta(days=5),
+        body="Shipmark is a public record of things people shipped with AI.\n\n"
+             "Link a repository, verify your domain and let the uptime checks run: the marks come from facts we check.",
+    )
+    admin = User.objects.create_superuser("screens-admin", email="screens-admin@example.invalid", password=None)
+    state = {
+        "builder": builder.username, "admin": admin.username,
+        "people_query": builder.username[:3],
+        "project_url": first_project.get_absolute_url(),
+        "profile_url": f"/u/{builder.username}/",
+        "admin_url": settings.ADMIN_URL,
+    }
+    STATE_PATH.write_text(json.dumps(state, indent=2), encoding="utf-8")
+    print(f"Fixtures ready: builder @{builder.username}, project {state['project_url']}.")
+
+
+# Створює свіжі сесії входу для білдера й адміністратора й дописує їх у файл стану.
+def make_sessions():
+    setup_django()
+    from django.contrib.auth import BACKEND_SESSION_KEY, HASH_SESSION_KEY, SESSION_KEY, get_user_model
+    from django.contrib.sessions.backends.db import SessionStore
+
+    state = json.loads(STATE_PATH.read_text(encoding="utf-8"))
+    User = get_user_model()
+    for role in ("builder", "admin"):
+        user = User.objects.get(username=state[role])
+        session = SessionStore()
+        session[SESSION_KEY] = str(user.pk)
+        session[BACKEND_SESSION_KEY] = "django.contrib.auth.backends.ModelBackend"
+        session[HASH_SESSION_KEY] = user.get_session_auth_hash()
+        session.create()
+        state[f"{role}_session"] = session.session_key
+    STATE_PATH.write_text(json.dumps(state, indent=2), encoding="utf-8")
+
+
+# Видаляє базу скриншотів і всі файли, які вона створила в media/.
+def clean():
+    if DB_PATH.exists():
+        subprocess.run([sys.executable, __file__, "--delete-files"], cwd=ROOT, env=django_env(), check=False)
+    for path in (DB_PATH, STATE_PATH):
+        if path.exists():
+            path.unlink()
+            print(f"Deleted {path.relative_to(ROOT)}")
+
+
+# Видаляє з media/ лише ті файли, на які посилаються рядки бази скриншотів.
+def delete_files():
+    setup_django()
+    from django.apps import apps
+    from django.db.models import FileField
+
+    removed = 0
+    for model in apps.get_models():
+        fields = [f for f in model._meta.get_fields() if isinstance(f, FileField)]
+        for field in fields:
+            for name in model._default_manager.exclude(**{field.name: ""}).values_list(field.name, flat=True):
+                storage = field.storage
+                if name and storage.exists(name):
+                    storage.delete(name)
+                    removed += 1
+    print(f"Removed {removed} media file(s) made for the screenshots.")
+
+
+# Запускає runserver у фоні й чекає, доки сторінка відповідає.
+def start_server(port):
+    process = subprocess.Popen(
+        [sys.executable, "manage.py", "runserver", f"localhost:{port}", "--noreload"],
+        cwd=ROOT, env=django_env(), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True,
+    )
+    for _attempt in range(60):
+        try:
+            with urllib.request.urlopen(f"http://localhost:{port}/robots.txt", timeout=2):
+                return process
+        except OSError:
+            time.sleep(0.5)
+    stop_server(process)
+    raise SystemExit("runserver did not start within 30 seconds.")
+
+
+# Зупиняє сервер разом з усіма його дочірніми процесами.
+def stop_server(process):
+    if process.poll() is None:
+        os.killpg(process.pid, signal.SIGTERM)
+        try:
+            process.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            os.killpg(process.pid, signal.SIGKILL)
+
+
+# Робить усі скриншоти й пише звіт; повертає кількість проблем.
+def shoot(folder, state, port, pages, widths, themes):
+    from playwright.sync_api import sync_playwright
+
+    out = OUT_ROOT / folder
+    out.mkdir(parents=True, exist_ok=True)
+    base = f"http://localhost:{port}"
+    lines, problems = [], 0
+    with sync_playwright() as pw:
+        # The full Chromium build in new headless mode (python -m playwright install chromium).
+        browser = pw.chromium.launch(channel="chromium")
+        try:
+            for theme in themes:
+                for width in widths:
+                    for role in ("anon", "builder", "admin"):
+                        todo = [p for p in pages if PAGES[p][0] == role]
+                        if not todo:
+                            continue
+                        context = browser.new_context(
+                            viewport={"width": width, "height": HEIGHTS.get(width, 900)},
+                            color_scheme=theme, reduced_motion="reduce", locale="en-US",
+                        )
+                        # The site keeps the theme choice in localStorage; unfold (admin) follows its own key.
+                        context.add_init_script(
+                            f"try {{ localStorage.setItem('theme', '{theme}'); "
+                            f"localStorage.setItem('adminTheme', JSON.stringify('{theme}')); }} catch (e) {{}}")
+                        if role != "anon":
+                            context.add_cookies([{"name": "sessionid", "value": state[f"{role}_session"],
+                                                  "url": base}])
+                        for page_id in todo:
+                            problems += shoot_one(context, base, state, page_id, width, theme, out, lines)
+                        context.close()
+        finally:
+            browser.close()
+    (out / "report.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"Saved {len(lines)} screenshots to {out.relative_to(ROOT)} ({problems} with problems, see report.txt).")
+    return problems
+
+
+# Відкриває одну сторінку, зберігає PNG і записує статус, помилки консолі та горизонтальний скрол.
+def shoot_one(context, base, state, page_id, width, theme, out, lines):
+    page = context.new_page()
+    errors = []
+    page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+    url = base + PAGES[page_id][1](state)
+    response = page.goto(url, wait_until="networkidle")
+    # Lazy images would stay empty in a full-page shot: load them all, then wait for them and the fonts.
+    page.evaluate("""async () => {
+        document.querySelectorAll('img[loading="lazy"]').forEach((img) => { img.loading = "eager"; });
+        await Promise.all([...document.images].map((img) => img.complete ? null
+            : new Promise((done) => { img.addEventListener("load", done); img.addEventListener("error", done); })));
+        if (document.fonts) await document.fonts.ready;
+    }""")
+    overflow = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
+    name = f"{page_id}-{width}-{theme}.png"
+    page.screenshot(path=str(out / name), full_page=True)
+    status = response.status if response else 0
+    bad = status >= 400 or errors or overflow > 0
+    lines.append(f"{'PROBLEM' if bad else 'ok':7} {name:40} status={status} overflow={overflow}px"
+                 + (f" console={errors[:3]}" if errors else ""))
+    page.close()
+    return 1 if bad else 0
+
+
+# Розбирає аргументи командного рядка й запускає потрібний крок.
+def main():
+    parser = argparse.ArgumentParser(description="Screenshots of the main pages (local only).")
+    parser.add_argument("folder", nargs="?", help="Folder under .upgrade-screens/, e.g. before or after-part-3")
+    parser.add_argument("--only", help="Comma-separated page ids: " + ", ".join(PAGES))
+    parser.add_argument("--widths", help="Comma-separated widths (default 360,390,768,1280,1440)")
+    parser.add_argument("--themes", help="light, dark or light,dark (default both)")
+    parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--reseed", action="store_true", help="Rebuild the screenshot database first")
+    parser.add_argument("--clean", action="store_true", help="Delete the screenshot database and its media files")
+    parser.add_argument("--seed-fixtures", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--make-sessions", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--delete-files", action="store_true", help=argparse.SUPPRESS)
+    args = parser.parse_args()
+
+    if args.seed_fixtures:
+        return seed_fixtures()
+    if args.make_sessions:
+        return make_sessions()
+    if args.delete_files:
+        return delete_files()
+    if args.clean:
+        return clean()
+    if not args.folder:
+        parser.error("give a folder name, e.g. before")
+
+    pages = args.only.split(",") if args.only else list(PAGES)
+    unknown = [p for p in pages if p not in PAGES]
+    if unknown:
+        parser.error(f"unknown page id(s): {', '.join(unknown)}")
+    widths = [int(w) for w in args.widths.split(",")] if args.widths else list(WIDTHS)
+    themes = args.themes.split(",") if args.themes else list(THEMES)
+
+    state = prepare_database(reseed=args.reseed)
+    server = start_server(args.port)
+    try:
+        shoot(args.folder, state, args.port, pages, widths, themes)
+    finally:
+        stop_server(server)
+        print("runserver stopped.")
+
+
+if __name__ == "__main__":
+    main()

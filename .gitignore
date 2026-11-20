@@ -35,3 +35,6 @@ docs/details/
 
 # Downloaded packages (install from requirements/, never commit them)
 *.whl
+
+# Screenshots made by scripts/screens.py (local only)
+.upgrade-screens/
