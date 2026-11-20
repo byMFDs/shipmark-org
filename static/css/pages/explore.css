@@ -78,5 +78,10 @@
 @media (min-width: 64em) { .builders-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 /* Дає більше місця назві вибраного варіанта фільтра. */
-.builders-filters__options .select { padding-inline-end: 1.75rem; }
-.builders-filters__options .select-wrap > .icon { inset-inline-end: .5rem; }
+.builders-filters__options .select { padding-inline: var(--s-2) 1.375rem; }
+.builders-filters__options .select-wrap > .icon { inset-inline-end: .4rem; width: .75rem; }
+
+/* Лишає місце довшим назвам спеціалізації та сортування на малому екрані. */
+@media (max-width: 25em) {
+  .builders-filters__options { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
+}
