@@ -3,7 +3,7 @@
 Account deletion (internal project notes section 12). Irreversible.
 
 Deleting the User row cascades to: projects (with screenshots and their files, build log,
-repository link, domain verifications, uptime checks, likes on them), the user's likes and follows,
+repository link, domain verifications, uptime checks, hallmark history, likes on them), the user's likes and follows,
 the GitHub account link and stored email addresses. The username is free again afterwards.
 
 Kept, without the person: reports they made (reporter emptied), reports about them or their

@@ -21,10 +21,12 @@ from support.models import SupportMessage
 FORMAT_VERSION = 1
 
 
+# Форматує дату для JSON, якщо вона відома.
 def _dt(value):
     return value.isoformat() if value else None
 
 
+# Поля профілю для експорту.
 def _profile(user, absolute):
     """Поля профілю для експорту."""
     return {
@@ -34,6 +36,9 @@ def _profile(user, absolute):
         "about": user.about,
         "location": user.location,
         "status": user.status,
+        "specialization": user.specialization,
+        "contact_url": user.contact_url,
+        "completion_dismissed": user.completion_dismissed,
         "skills": [tag.name for tag in user.skills.all()],
         "links": [{"kind": link.kind, "url": link.url} for link in user.links.all()],
         "pinned_projects": [pin.project.slug for pin in user.pins.select_related("project")],
@@ -52,6 +57,7 @@ def _profile(user, absolute):
     }
 
 
+# Дані GitHub-акаунта та адреси пошти для експорту.
 def _github(user):
     """Дані GitHub-акаунта та адреси пошти для експорту."""
     accounts = SocialAccount.objects.filter(user=user, provider="github")
@@ -68,6 +74,7 @@ def _github(user):
     }
 
 
+# Один проєкт з перевірками, скриншотами й журналом для експорту.
 def _project(project, absolute):
     """Один проєкт з перевірками, скриншотами й журналом для експорту."""
     repo = getattr(project, "repo_link", None)
@@ -107,6 +114,11 @@ def _project(project, absolute):
             "checked_at": _dt(repo.checked_at),
             "earned_at": _dt(repo.earned_at),
         } if repo else None,
+        "hallmark_history": [
+            {"kind": row.kind, "first_earned_at": _dt(row.first_earned_at),
+             "last_confirmed_at": _dt(row.last_confirmed_at), "lost_at": _dt(row.lost_at)}
+            for row in project.hallmark_records.all()
+        ],
         "domain_verifications": [
             {
                 "domain": d.domain, "method": d.method, "status": d.status, "created_at": _dt(d.created_at),
@@ -121,6 +133,7 @@ def _project(project, absolute):
     }
 
 
+# Теми, відповіді, картинки й голоси людини в спільноті.
 def _community(user, absolute):
     """Теми, відповіді, картинки й голоси людини в спільноті.
 
@@ -163,6 +176,7 @@ def _community(user, absolute):
     }
 
 
+# Збирає повний словник експорту для однієї людини.
 def build_export(user, absolute=lambda url: url):
     """Збирає повний словник експорту для однієї людини.
 
@@ -171,7 +185,7 @@ def build_export(user, absolute=lambda url: url):
         Project.objects.filter(owner=user)
         .select_related("owner", "repo_link")
         .prefetch_related(
-            "tags", "built_with", "screenshots", "domain_verifications",
+            "tags", "built_with", "screenshots", "domain_verifications", "hallmark_records",
             Prefetch("log_entries", queryset=BuildLogEntry.objects.order_by("created_at", "id")),
         )
         .order_by("created_at", "id")
