@@ -162,7 +162,7 @@ The brand's own mark for earned proof, like an assay mark struck on metal: flat,
 
 ## Landing (`pages/landing.html`, `landing.css`; upgrade part 3)
 - Order: hero · How it works · What we check, and what we don't · Who it is for · Recently shipped (3 or 6 real
-  projects, only from 3; `_recently_shipped.html`, part 5 reuses it for "Shipped this week") · README badge · FAQ ·
+  projects, from three, when there are fewer than three in "Shipped this week"; `includes/shipped_week.html`) · README badge · FAQ ·
   closing band ("Less claim. More shipped."). Signed-in people go to For You.
 - Hero: mono eyebrow, H1 "Proof of what you shipped with AI." (two lines on a 390 phone, sized by its column with
   `cqi`), lede, "Create your portfolio" (GitHub sign-in) + "Browse builders", one muted line of facts. Phones: the two
@@ -254,13 +254,13 @@ full stamp. Section heads carry the hairline; anchors keep working (`scroll-marg
   motion welcome; endless animations only in `[data-loop]` or on a hovered/focused/busy button).
 
 ## Performance
-- Self-hosted woff2 only (Latin set per page ~88 KB: Inter 48, Manrope 25, Plex Mono 15; Cyrillic and Latin-ext
+- Self-hosted woff2 in the browser (Latin set per page ~88 KB: Inter 48, Manrope 25, Plex Mono 15; Cyrillic and Latin-ext
   load only when the text needs them, by `unicode-range`). Inter + Manrope Latin (and Cyrillic for `uk`) are
   preloaded. Fallback fonts are size-adjusted, so the swap does not move the layout.
 - Core CSS per page (tokens, base, components, motion): 85 KB raw, 21 KB gzip (2026-11-14; about half the raw size is comments); one page file on top. Core JS
   (6 small ES modules, deferred by `type="module"`): 8.7 KB raw, 3.1 KB gzip. Only `theme-init.js` is blocking
   (it sets the theme and `.js` before first paint).
-- Images carry width/height and `loading="lazy"` (the first project screenshot is not lazy). Production
+- Images carry width/height and use `loading="lazy"` in project galleries and cards. Production
   `collectstatic` hashes every file (`CompressedManifestStaticFilesStorage`).
 - Dead CSS check: a class that no template, JS or Python file mentions is removed (dynamic names such as
   `avatar--{size}` and `is-{status}` are the exceptions; search before deleting).
@@ -307,3 +307,11 @@ paper to graphite; `static/css/admin-palette.css`: page paper, white / graphite 
 - Pinned projects use cover cards in a horizontal snap strip below 768 px. Proof wall groups full stamps by project and includes dates of first earning and last confirmation. The owner's completion checklist is a disclosure.
 - Builders cards share the same row height and selection through a stretched profile link. Follow, Contact and role badges have their own controls. The grid grows from one to two to three columns. The GET filters collapse on the phone and keep the number of active filters visible.
 - Settings sections use a side navigation at 768 px and up and a horizontally scrollable navigation on phones. Share & badge holds the profile URL and both SVG badge variants. The Users list in the admin shows verified-project and shipping-week columns and hiring filters. The change page shows read-only hallmark dates.
+
+## Project cards, detail and sharing images
+
+- `templates/projects/_card.html` serves the home page, For You, Discover and profile, plus related projects. The wide feed cover has a height cap. The default cover uses 16:10 and compact cards use 2:1. Covers use the stored thumbnail or a brand-colour initial. Cards stretch to the row height and align their actions at the bottom.
+- A single row holds the earned compact stamps. On narrow cards with three stamps, the icons retain their accessible names and tooltips. The editorial Featured chip sits above the title. Weekly cards show Launched or Updated.
+- The detail page keeps Visit live, GitHub, Like and Copy link on one row on mobile. The first screenshot retains its proportions and the rest use thumbnails. The shared native dialog opens a full screenshot, moves with the arrow keys and closes on Escape. Every screenshot has a direct file link.
+- Proof follows the gallery in document order and sits in the right column on desktop. Full stamps use hallmark history dates. The uptime strip starts at 40 checks and a native progress bar shows the sample count before then.
+- `pages/og.py` draws 1200×630 PNGs with Pillow, the brand mark and the server-only Manrope TTF from `pages/og_fonts/`. Layout measures text in pixels, wraps titles and adds ellipses to long lines. The PNG address changes with the visible text, hallmarks or renderer version. The standard storage caches it on the first image request. The page serves a stable image URL and the image route uses the standard PNG on error.

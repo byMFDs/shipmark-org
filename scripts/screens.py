@@ -58,6 +58,12 @@ PAGES = {
     "discover": ("anon", lambda s: "/explore/"),
     "discover-people": ("anon", lambda s: f"/explore/?tab=people&q={s['people_query']}"),
     "project": ("anon", lambda s: s["project_url"]),
+    # Стани проєктів та каталогу для частини 5.
+    "project-sparse": ("anon", lambda s: s["sparse_project_url"]),
+    "project-collecting": ("anon", lambda s: s["collecting_project_url"]),
+    "project-edit": ("builder", lambda s: s["project_url"] + "edit/"),
+    "discover-featured": ("anon", lambda s: "/explore/?tag=devtools&hallmark=authored&sort=proven"),
+    "foryou-empty": ("anon", lambda s: "/feed/"),
     "profile": ("anon", lambda s: s["profile_url"]),
     "settings": ("builder", lambda s: "/settings/"),
     # Профілі, вкладки й стани каталогу для частини 4.
@@ -95,7 +101,7 @@ PAGES = {
 ROLES = ("anon", "builder", "newcomer", "admin")
 # Pages that need no fixtures (a brand-new site, --empty).
 EMPTY_OK = {"landing", "discover", "news", "how-proof-works", "about", "legal-privacy", "support", "community",
-            "sign-in", "not-found", "styleguide"}
+            "sign-in", "not-found", "styleguide", "foryou-empty"}
 # Pages that answer with another status on purpose, and pages that need a step before the shot.
 EXPECTED_STATUS = {}
 # Console messages from vendor code that the project does not ship itself: Django admin's bundled jQuery adds an
@@ -148,9 +154,9 @@ def prepare_database(reseed=False):
         subprocess.run([sys.executable, __file__, "--seed-fixtures"], cwd=ROOT, env=django_env(), check=True)
     else:
         manage("migrate", "--noinput", "-v", "0")  # new migrations of the branch (a no-op when up to date)
-    manage("backfill_hallmarks", "-v", "0")
     # Sessions are made fresh on every run (they expire after two weeks).
     subprocess.run([sys.executable, __file__, "--make-sessions"], cwd=ROOT, env=django_env(), check=True)
+    manage("backfill_hallmarks", "-v", "0")
     return json.loads(STATE_PATH.read_text(encoding="utf-8"))
 
 
@@ -325,6 +331,7 @@ def make_sessions():
     from django.contrib.sessions.backends.db import SessionStore
 
     state = json.loads(STATE_PATH.read_text(encoding="utf-8"))
+    prepare_project_showcases(state)
     User = get_user_model()
     if "newcomer" not in state:
         # A test person with no project and an empty profile: what a member sees right after signing up.
@@ -344,6 +351,56 @@ def make_sessions():
         session.create()
         state[f"{role}_session"] = session.session_key
     STATE_PATH.write_text(json.dumps(state, indent=2), encoding="utf-8")
+
+
+# Оновлює показові проєкти й дати лише в окремій базі скриншотів.
+def prepare_project_showcases(state):
+    from datetime import UTC, datetime, time, timedelta
+
+    from django.utils import timezone
+
+    from accounts.shipweek import week_start
+    from projects.models import BuildLogEntry, Project
+    from verification.models import DomainVerification, RepoLink, UptimeCheck
+
+    now = timezone.now()
+    monday = datetime.combine(week_start(now), time.min, UTC)
+    relay = Project.objects.get(owner__username=state["builder"], slug="relaybox")
+    Project.objects.filter(pk=relay.pk).update(
+        featured_at=now, problem="Webhooks fail silently. Teams need to replay a delivery without digging through logs.",
+        ai_usage="I used **Claude Code** to draft the retry tests and Cursor to explore the event model.",
+        hardest_part="Keeping retries idempotent after a timeout.", build_time=4, build_time_unit="days",
+    )
+    RepoLink.objects.filter(project=relay).update(total_commit_count=50, checked_at=now)
+    DomainVerification.objects.filter(project=relay).update(last_confirmed_at=now)
+    checks = [
+        UptimeCheck(project=relay, checked_at=now - timedelta(hours=i * 3), ok=i % 83 != 82)
+        for i in range(240)
+    ]
+    relay.uptime_checks.all().delete()
+    UptimeCheck.objects.bulk_create(checks)
+    sparse = Project.objects.get(owner=relay.owner, slug="pocket-atlas")
+    Project.objects.filter(pk=sparse.pk).update(description="", live_url="", launched_at=monday)
+    sparse.built_with.clear()
+    collecting, _created = Project.objects.update_or_create(
+        owner=relay.owner, slug="tiny-observatory",
+        defaults={"name": "Tiny Observatory", "tagline": "A small dashboard for neighbourhood weather.",
+                  "live_url": "https://tiny-observatory.example.com/", "status": Project.Status.PUBLISHED,
+                  "launched_at": monday},
+    )
+    host = "tiny-observatory.example.com"
+    DomainVerification.objects.update_or_create(
+        project=collecting, domain=host,
+        defaults={"domain_key": host, "token": "screens-tiny-observatory", "method": "dns",
+                  "status": DomainVerification.Status.VERIFIED, "verified_at": monday, "last_confirmed_at": now},
+    )
+    collecting.uptime_checks.all().delete()
+    UptimeCheck.objects.bulk_create([
+        UptimeCheck(project=collecting, checked_at=now - timedelta(hours=i), ok=True) for i in range(8)
+    ])
+    entry = relay.log_entries.first()
+    BuildLogEntry.objects.filter(pk=entry.pk).update(created_at=monday)
+    state.update(sparse_project_url=sparse.get_absolute_url(), collecting_project_url=collecting.get_absolute_url())
 
 
 # Видаляє базу скриншотів і всі файли, які вона створила в media/.
