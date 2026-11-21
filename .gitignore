@@ -40,3 +40,7 @@ docs/details/
 
 # Screenshots made by scripts/screens.py (local only)
 .upgrade-screens/
+
+# Local demo environment and database.
+.env.local
+db-local-demo.sqlite3*
