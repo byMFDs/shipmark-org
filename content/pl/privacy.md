@@ -1,6 +1,6 @@
 # Polityka prywatności
 
-Ostatnia aktualizacja: 20 listopada 2026.
+Ostatnia aktualizacja: 21 listopada 2026.
 
 Tłumaczenie dla wygody; obowiązuje wersja angielska.
 
@@ -24,7 +24,7 @@ Prosimy GitHub tylko o dwa uprawnienia: `read:user` i `user:email`. Przez Twoje 
 
 **Zdjęcie profilowe i obraz w tle.** Możesz wysłać zdjęcie i szeroki obraz w tle albo raz skopiować swój obraz z GitHuba. Każdy obraz kodujemy na nowo (zdjęcie do 512×512, obraz w tle do 1500×500), co usuwa ukryte metadane, np. lokalizację GPS, nadajemy mu losową nazwę i przechowujemy w naszym magazynie: strony nigdy nie wczytują Twojego zdjęcia z GitHuba. Oba są **publiczne**. Gdy usuniesz lub zastąpisz obraz albo usuniesz konto, plik jest usuwany; kopie zostają w kopiach zapasowych do 14 dni. Bez zdjęcia pokazujemy Twoje inicjały.
 
-**Twój adres e-mail.** Jest przechowywany przy koncie i widoczny tylko dla naszego zespołu. Nigdy nie jest pokazywany w serwisie. Serwis nie wysyła do Ciebie e-maili (jedyny e-mail, jaki wysyła, to powiadomienie dla naszego zespołu o wiadomości do wsparcia); użyjemy adresu tylko po to, by skontaktować się z Tobą w sprawie konta, zgłoszenia lub wiadomości do wsparcia.
+**Twój adres e-mail.** Jest przechowywany przy koncie i widoczny tylko dla naszego zespołu. Nigdy nie pokazujemy go na stronie. Dopóki powiadomienia e-mail są w serwisie wyłączone, jedynym wysyłanym mailem jest powiadomienie dla naszego zespołu o wiadomości do wsparcia. Gdy są włączone, wysyłamy na ten adres (albo na inny, potwierdzony w Ustawieniach → Powiadomienia) maile opisane niżej w części „Maile od nas”. Używamy go też, aby skontaktować się w sprawie konta, zgłoszenia lub wiadomości do wsparcia.
 
 **Twoje projekty.** Wszystko, co wpiszesz: nazwa, opis, długi opis, linki, tagi, narzędzia AI, których według Ciebie użyto (pokazywane jako deklaracja autora), zrzuty ekranu i wpisy dziennika rozwoju. Opublikowane projekty są publiczne; szkice widzisz tylko Ty i nasz zespół. Zrzuty ekranu są kodowane ponownie przy wysyłaniu, co usuwa ukryte metadane, takie jak dane aparatu czy lokalizacja GPS.
 
@@ -94,6 +94,10 @@ Dzienniki routingu naszego dostawcy hostingu zawierają adresy IP odwiedzającyc
 
 **Historia pieczęci.** Przechowujemy daty pierwszego uzyskania, ostatniego potwierdzenia i ewentualnej utraty pieczęci do czasu usunięcia projektu lub konta. Karta dowodów w publicznym profilu pokazuje daty aktualnych pieczęci opublikowanych projektów. Historia jest dostępna w eksporcie danych.
 
+**Statystyki dla właściciela.** Aby pokazać, jak często oglądany jest Twój profil i projekty, liczymy wyświetlenia profilu, wyświetlenia każdego projektu oraz kliknięcia „Otwórz stronę” i „Kontakt”. Przechowujemy tylko tygodniowe sumy dla profilu lub projektu (np. „34 wyświetlenia profilu w tygodniu 47”), nigdy tego, kto odwiedził: bez adresu IP, danych przeglądarki, cookie ani identyfikatora odwiedzającego. Aby jedna osoba liczyła się raz dziennie, serwis trzyma w pamięci podręcznej do końca dnia solony jednokierunkowy skrót adresu i przeglądarki odwiedzającego (lub id konta po zalogowaniu); sól zmienia się codziennie. Twoje własne wyświetlenia, zespół, wyszukiwarki i inne boty oraz podglądy linków nie są liczone. Swoje liczby widzisz tylko Ty (Ustawienia → Statystyki). Wyświetlenia liczy mały skrypt po pokazaniu strony; bez JavaScriptu liczone są tylko kliknięcia.
+
+**Maile od nas.** Tylko gdy powiadomienia e-mail są w serwisie włączone i tylko tak, jak wybierzesz w Ustawieniach → Powiadomienia: stan projektu (domena przestaje się weryfikować, strona przestaje odpowiadać lub znów odpowiada, Steady zdobyty lub utracony; domyślnie włączone), nowi obserwujący (najwyżej jeden mail dziennie; domyślnie wyłączone), tygodniowe podsumowanie Twoich liczb, serii, znaków i tego, co wysłali obserwowani (domyślnie wyłączone) oraz nowości Shipmark (domyślnie wyłączone). Jeśli podasz inny adres, wyślemy na niego link potwierdzający i użyjemy go dopiero po jego otwarciu. Każdy mail ma link wyłączający jego rodzaj bez logowania. Maile nie zawierają pikseli śledzących ani przekierowujących linków, więc nie wiemy, czy je otwierasz. Zapis każdego maila (rodzaj, adres, stan, czas) i jego treść przechowujemy 90 dni, aby go wysłać i w razie potrzeby ponowić. Jeśli dostawca poczty zgłosi, że adres trwale odrzuca pocztę albo mail oznaczono jako spam, zapisujemy to i przestajemy na niego pisać.
+
 
 ## Wiadomości do wsparcia {#support}
 
@@ -120,20 +124,22 @@ Gdy wiadomość dotrze, nasz serwer wysyła na skrzynkę zespołu krótkie powia
 - Kopie zapasowe: 14 dni. Usunięte konto znika z nich w ciągu 14 dni.
 - Pliki dziennika błędów: do zapełnienia (5 MB plus 5 starszych kopii po 5 MB), potem najstarsze wpisy są usuwane.
 - Dzienniki routingu hostingu i stdout aplikacji: do około tygodnia w strumieniu dzienników hostingu; bez długoterminowego archiwum przy uruchomieniu.
+- Statystyki dla właściciela: tygodniowe sumy przez 104 tygodnie; skrót liczący jedną wizytę dziennie tylko do końca tego dnia.
+- Maile wysłane do Ciebie (rodzaj, adres, stan, treść): 90 dni. Zapis, które tygodniowe podsumowania wysłano: 1 rok.
 
 ## Kto jeszcze otrzymuje dane {#recipients}
 
 - **Dostawcy hostingu i zarządzanej bazy danych** obsługują aplikację i przechowują jej rekordy w naszym imieniu.
 - **Magazyn obiektowy zgodny z S3** przechowuje przesłane obrazy i prywatne załączniki pomocy w naszym imieniu.
 - **GitHub** zapewnia logowanie oraz dane profilu i publicznych repozytoriów do naszych kontroli. Korzystanie z GitHuba podlega jego własnej polityce prywatności.
-- **Usługa pocztowa** dostarcza do skrzynki zespołu powiadomienia pomocy zawierające wiadomość i adres email nadawcy.
+- **Dostawca usługi e-mail** dostarcza nasze maile: powiadomienia o wiadomościach do wsparcia dla zespołu (z treścią i adresem nadawcy) oraz, gdy powiadomienia są włączone, maile do Ciebie (Twój adres i treść maila). Informuje nas też, gdy adres odrzuca pocztę lub zgłasza spam.
 - **Serwery DNS i WWW Twojego projektu** otrzymują nasze żądania weryfikacyjne. Widzą adres naszego serwera, a nie odwiedzającego.
 
 Nie sprzedajemy Twoich danych ani nie udostępniamy ich do celów reklamowych.
 
 ## Twoje prawa {#rights}
 
-- **Zobacz i pobierz swoje dane:** Ustawienia → „Pobierz moje dane” daje plik JSON z Twoim profilem (z linkami, umiejętnościami, przypiętymi projektami i adresami zdjęcia i obrazu w tle), danymi z GitHuba, projektami, dziennikiem rozwoju, polubieniami, obserwowanymi, wysłanymi zgłoszeniami oraz decyzjami moderacji i powiadomieniami dotyczącymi Ciebie.
+- **Zobacz i pobierz swoje dane:** Ustawienia → „Pobierz moje dane” daje plik JSON z Twoim profilem (z linkami, umiejętnościami, przypiętymi projektami i adresami zdjęcia i obrazu w tle), danymi z GitHuba, projektami, dziennikiem rozwoju, polubieniami, obserwowanymi, wysłanymi zgłoszeniami oraz decyzjami moderacji i powiadomieniami dotyczącymi Ciebie. Zawiera też Twoje statystyki dla właściciela i ustawienia e-mail z listą wysłanych do Ciebie maili.
 - **Popraw je:** edytuj profil w Ustawieniach, a projekty na ich stronach.
 - **Usuń je:** Ustawienia → „Usuń konto”. To od razu usuwa Twój profil, zdjęcie i obraz w tle oraz wszystkie projekty, polubienia i obserwowania i nie można tego cofnąć. Twoja nazwa użytkownika staje się wolna.
 - **Społeczność:** „Pobierz moje dane” zawiera też Twoje wątki, odpowiedzi, adresy Twoich obrazów, głosy i powiadomienia o odpowiedziach. Usunięcie konta kasuje Twoje obrazy w społeczności, głosy, powiadomienia oraz wątki bez odpowiedzi innych osób; pozostałe posty zostają bez Twojej nazwy, zdjęcia i linku. Obrazy ze społeczności trafiają do codziennych kopii zapasowych, jak inne przesłane pliki (14 dni).

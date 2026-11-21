@@ -1,6 +1,6 @@
 # Política de privacidade
 
-Última atualização em 20 de novembro de 2026.
+Última atualização em 21 de novembro de 2026.
 
 Tradução por conveniência; a versão em inglês prevalece.
 
@@ -24,7 +24,7 @@ Pedimos ao GitHub só duas permissões: `read:user` e `user:email`. Pela sua con
 
 **Foto de perfil e capa.** Você pode enviar uma foto e uma imagem de capa larga, ou copiar uma vez sua imagem do GitHub. Cada imagem é recodificada (a foto em 512×512, a capa em 1500×500), o que remove metadados ocultos como a localização GPS, recebe um nome de arquivo aleatório e é guardada em nosso armazenamento: as páginas nunca carregam sua foto do GitHub. As duas são **públicas**. Quando você remove ou substitui uma delas, ou exclui sua conta, o arquivo é apagado; cópias ficam nos backups por até 14 dias. Sem foto, mostramos suas iniciais.
 
-**Seu endereço de e-mail.** É guardado com a sua conta e visível apenas para a nossa equipe. Nunca é exibido no site. O site não envia e-mails para você (o único que envia é um aviso para a nossa equipe sobre uma mensagem ao suporte); usaríamos o endereço apenas para falar com você sobre a conta, uma denúncia ou uma mensagem ao suporte.
+**Seu endereço de e-mail.** É guardado com a sua conta e visível apenas para a nossa equipe. Nunca aparece no site. Enquanto as notificações por e-mail estiverem desligadas no site, o único e-mail que ele envia é um aviso para a nossa equipe sobre uma mensagem ao suporte. Quando estiverem ligadas, enviamos para este endereço (ou para outro que você confirmar em Configurações → Notificações) os e-mails descritos abaixo em “E-mails nossos”. Também o usamos para falar com você sobre a sua conta, uma denúncia ou uma mensagem ao suporte.
 
 **Seus projetos.** Tudo o que você preenche: nome, slogan, descrição, links, tags, as ferramentas de IA que você diz ter usado (exibidas como declaradas pelo autor), capturas de tela e entradas do diário de desenvolvimento. Projetos publicados são públicos; rascunhos só são visíveis para você e para a nossa equipe. As capturas de tela são recodificadas no envio, o que remove metadados ocultos, como dados da câmera ou localização por GPS.
 
@@ -94,6 +94,10 @@ Os registros de roteamento do nosso provedor de hospedagem web incluem os endere
 
 **Histórico de selos.** Guardamos as datas da primeira concessão, da última confirmação e, se for o caso, da perda de cada selo até a exclusão do projeto ou da conta. A aba de evidências do seu perfil público mostra as datas dos selos vigentes de projetos publicados. O histórico está incluído na exportação dos seus dados.
 
+**Estatísticas para o dono.** Para mostrar com que frequência o seu perfil e os seus projetos são vistos, contamos as visualizações do perfil, as visualizações de cada projeto e os cliques em “Visitar o site” e “Entrar em contato”. Guardamos só totais semanais por perfil ou projeto (por exemplo, “34 visualizações do perfil na semana 47”), nunca quem visitou: nenhum endereço IP, dado do navegador, cookie ou id de visitante. Para que uma pessoa conte uma vez por dia, o site mantém no cache até o fim do dia um hash de mão única, com sal, do endereço e do navegador do visitante (ou do id da conta, quando conectado); o sal muda todo dia. Suas próprias visualizações, a equipe, buscadores e outros bots e as prévias de links não são contados. Só você vê os seus números (Configurações → Estatísticas). As visualizações são contadas por um pequeno script depois que a página é exibida; sem JavaScript, só os cliques são contados.
+
+**E-mails nossos.** Só quando as notificações por e-mail estão ligadas no site, e só como você escolher em Configurações → Notificações: status do projeto (um domínio deixa de ser verificado, um site para de responder ou volta a responder, Steady conquistado ou perdido; ligado por padrão), novos seguidores (no máximo um e-mail por dia; desligado por padrão), um resumo semanal dos seus números, da sua sequência, dos seus selos e do que as pessoas que você segue lançaram (desligado por padrão) e novidades do Shipmark (desligado por padrão). Se você informar outro endereço, enviamos a ele um link de confirmação e só o usamos depois que o link for aberto. Todo e-mail tem um link que desliga aquele tipo sem precisar entrar. Os e-mails não têm pixels de rastreamento nem links de redirecionamento, então não sabemos se você os abre. Guardamos um registro de cada e-mail (tipo, endereço, status, horário) e o texto dele por 90 dias, para enviá-lo e tentar de novo se preciso. Se o nosso serviço de e-mail informar que um endereço recusa e-mails de forma permanente ou que um e-mail foi marcado como spam, registramos isso e paramos de escrever para ele.
+
 
 ## Mensagens ao suporte {#support}
 
@@ -120,20 +124,22 @@ Quando uma mensagem chega, nosso servidor envia para a caixa da equipe um aviso 
 - Backups: 14 dias. Uma conta excluída some deles em até 14 dias.
 - Arquivos do registro de erros: até encherem (5 MB mais 5 cópias anteriores de 5 MB), depois as entradas mais antigas são apagadas.
 - Registros de roteamento da hospedagem e stdout do aplicativo: até aproximadamente uma semana no fluxo de registros da hospedagem; sem arquivo de longo prazo no lançamento.
+- Estatísticas para o dono: totais semanais por 104 semanas; o hash que conta uma visita por dia, só até o fim daquele dia.
+- E-mails enviados a você (tipo, endereço, status, texto): 90 dias. O registro de quais resumos semanais foram enviados: 1 ano.
 
 ## Quem mais recebe dados {#recipients}
 
 - **Os provedores de hospedagem web e banco de dados gerenciado** operam o aplicativo e armazenam seus registros para nós.
 - **O armazenamento de objetos compatível com S3** guarda imagens enviadas e anexos privados de suporte em nosso nome.
 - **O GitHub** fornece o acesso à conta e os dados de perfil e repositórios públicos usados nas verificações. A própria política de privacidade dele se aplica ao seu uso do GitHub.
-- **Um serviço de email** entrega à caixa da equipe os avisos de suporte, com a mensagem e o endereço de email do remetente.
+- **Um provedor de serviço de e-mail** entrega os nossos e-mails: avisos de suporte para a nossa equipe (com a mensagem e o endereço do remetente) e, quando as notificações estão ligadas, e-mails para você (seu endereço e o conteúdo do e-mail). Ele também nos avisa quando um endereço recusa e-mails ou denuncia spam.
 - **Os servidores DNS e web do seu projeto** recebem nossas solicitações de verificação. Eles veem o endereço do nosso servidor, não o do visitante.
 
 Não vendemos seus dados nem os compartilhamos para publicidade.
 
 ## Seus direitos {#rights}
 
-- **Ver e baixar seus dados:** em Configurações → “Baixar meus dados” você recebe um arquivo JSON com seu perfil (com seus links, habilidades, projetos fixados e os endereços da sua foto e da sua capa), dados do GitHub, projetos, diário de desenvolvimento, curtidas, quem você segue, as denúncias que fez e as decisões de moderação e avisos sobre você.
+- **Ver e baixar seus dados:** em Configurações → “Baixar meus dados” você recebe um arquivo JSON com seu perfil (com seus links, habilidades, projetos fixados e os endereços da sua foto e da sua capa), dados do GitHub, projetos, diário de desenvolvimento, curtidas, quem você segue, as denúncias que fez e as decisões de moderação e avisos sobre você. Ele também traz as suas estatísticas de dono e as suas configurações de e-mail, com a lista de e-mails enviados a você.
 - **Corrigi-los:** edite seu perfil em Configurações e seus projetos nas páginas deles.
 - **Excluí-los:** Configurações → “Excluir conta”. Isso remove na hora seu perfil, sua foto e sua capa e todos os seus projetos, curtidas e quem você segue, e não pode ser desfeito. Seu nome de usuário fica livre.
 - **Comunidade:** “Baixar meus dados” também inclui seus tópicos, respostas, os endereços das suas imagens, seus votos e seus avisos de respostas. Excluir sua conta apaga suas imagens da comunidade, seus votos, seus avisos e seus tópicos sem respostas de outras pessoas; as demais publicações ficam sem seu nome, sua foto e seu link. As imagens da comunidade ficam nos backups diários, como os outros envios (14 dias).

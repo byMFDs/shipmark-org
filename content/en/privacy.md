@@ -1,6 +1,6 @@
 # Privacy policy
 
-Last updated 20 November 2026.
+Last updated 21 November 2026.
 
 This page explains what {{ site_name }} stores about you, why, for how long, and what you can do about it. It describes what the site actually does.
 
@@ -22,7 +22,7 @@ We ask GitHub for only two permissions, `read:user` and `user:email`. Through yo
 
 **Profile picture and cover.** You can upload a picture and a wide cover image, or copy your GitHub picture once with "Use my GitHub picture". Every image is re-encoded (the picture to 512×512, the cover to 1500×500), which removes hidden metadata such as GPS location, gets a random file name and is stored for us: pages never load your picture from GitHub. Both are **public**. When you remove or replace one, or delete your account, the file is deleted; copies stay in backups for up to 14 days. Without a picture, your initials are shown.
 
-**Your email address.** Stored with your account and visible only to our staff. It is never shown on the site. The site does not send you email (the only email it sends is a notice to our own team about a support message); we would use the address only to contact you about your account, a report or a support message.
+**Your email address.** Stored with your account and visible only to our staff. It is never shown on the site. Until email notifications are switched on for the site, the only email it sends is a notice to our own team about a support message. When they are on, we send you the emails described in "Emails from us" below to this address (or to another address you confirm in Settings → Notifications). We also use it to contact you about your account, a report or a support message.
 
 **Your projects.** Everything you enter: name, tagline, description, links, tags, the AI tools you say you used (shown as self-declared), screenshots and build log entries. Published projects are public; drafts are visible only to you and staff. Screenshots are re-encoded when you upload them, which removes hidden metadata such as camera details or GPS location.
 
@@ -92,6 +92,10 @@ Our web hosting provider's routing logs include visitors' IP addresses. Routing 
 
 **Hallmark history.** We retain the dates when project hallmarks were first earned, last confirmed and, if applicable, lost, until you delete the project or account. The Proof tab on your public profile shows dates for currently earned hallmarks on published projects. The history is included in your data export.
 
+**Owner insights.** To show you how often your profile and projects are seen, we count views of your profile, views of each project, "Visit live" clicks and "Contact" clicks. We store only weekly totals per profile or project (for example "34 profile views in week 47"), never who visited: no IP address, browser details, cookie or visitor id is stored with them. So that one person counts once a day, the site keeps a salted one-way hash of the visitor's address and browser (or of the account id, when signed in) in its cache until the end of that day; the salt changes daily. Your own views, staff, search engines and other bots, and link previews are not counted. Only you see your numbers (Settings → Insights). Views are counted by a small script after the page has been shown; without JavaScript only the clicks are counted.
+
+**Emails from us.** Only when email notifications are switched on for the site, and only as you choose in Settings → Notifications: project status (a domain stops verifying, a site stops answering or answers again, Steady earned or lost; on by default), new followers (at most one email a day; off by default), a weekly digest of your numbers, streak, marks and what people you follow shipped (off by default) and Shipmark news (off by default). If you enter another address, we email it a confirmation link and use it only after it is opened. Every email has a link that switches its kind off without signing in. Emails contain no tracking pixels and no redirecting links, so we do not know whether you opened them. We keep a record of each email (kind, address, status, time) and its text for 90 days to send it and retry it. If our email service reports that an address bounced permanently or that an email was marked as spam, we record that and stop sending to it.
+
 
 ## Messages to support {#support}
 
@@ -118,20 +122,22 @@ When a message arrives, our server sends a short plain-text notice with your mes
 - Backups: 14 days. A deleted account disappears from them within 14 days.
 - Error log files: until they are full (5 MB, plus 5 older copies of 5 MB each), then the oldest entries are deleted.
 - Hosting routing logs and application stdout logs: up to approximately one week in the hosting log stream; no long-term log archive at launch.
+- Owner insights: weekly totals for 104 weeks; the hash that counts one visit a day only until the end of that day.
+- Emails sent to you (kind, address, status, text): 90 days. The record of which weekly digests were sent: 1 year.
 
 ## Who else receives data {#recipients}
 
 - **Web hosting and managed database providers** operate the application and store its records for us.
 - **S3-compatible object storage** stores uploaded images and private support attachments on our behalf.
 - **GitHub** provides sign-in and the profile and public repository data used by our checks. GitHub's own privacy statement applies to your use of GitHub.
-- **An email service** carries support notifications, including the message and the sender's email address, to our team's mailbox.
+- **An email service provider** delivers our emails: support notices to our team (with the message and the sender's address) and, when email notifications are on, emails to you (your address and the email's content). It also tells us when an address bounces or reports spam.
 - **Your project's DNS and web servers** receive our verification requests. They see our server's address, not the visitor's.
 
 We do not sell your data or share it for advertising.
 
 ## Your rights {#rights}
 
-- **See and download your data:** Settings → "Download my data" gives you a JSON file with your profile (with your links, skills, pinned projects and the addresses of your picture and cover), GitHub details, projects, build log, likes, follows, reports you made, and moderation decisions and notices about you.
+- **See and download your data:** Settings → "Download my data" gives you a JSON file with your profile (with your links, skills, pinned projects and the addresses of your picture and cover), GitHub details, projects, build log, likes, follows, reports you made, and moderation decisions and notices about you. It also contains your owner-insight totals and your email settings, with the list of emails sent to you.
 - **Correct it:** edit your profile in Settings and your projects on their pages.
 - **Delete it:** Settings → "Delete account". This removes your profile, your picture and cover, and all your projects, likes and follows at once and cannot be undone. Your username becomes free.
 - **Community:** "Download my data" also contains your threads, replies, the addresses of your images, your upvotes and your reply notifications. Deleting your account deletes your community images, upvotes and notifications, and your threads without replies from others; your other posts stay without your name, picture or link. Community images are in the daily backups like other uploads (14 days).
