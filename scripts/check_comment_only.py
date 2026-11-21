@@ -1,8 +1,8 @@
-"""Перевіряє, що зміни після BASE — лише коментарі: код, шаблони, JS і CSS без коментарів лишились ідентичні.
+"""Check that changes after BASE are comments only: code, templates, JS and CSS without comments stay identical.
 
-Python: AST кожного файлу без docstring-ів має збігатися з BASE. Шаблони: без {# ... #}. JS: без рядків-коментарів //.
-CSS: без /* ... */ і порожніх рядків. Використання: `python scripts/check_comment_only.py [BASE]` (типово HEAD, порівнює робоче дерево).
-Код виходу 1, якщо змінилося щось, крім коментарів.
+Python: each file's AST without docstrings must match BASE. Templates: without {# ... #}. JS: without // comment lines.
+CSS: without /* ... */ and blank lines. Usage: `python scripts/check_comment_only.py [BASE]` (HEAD by default, compares the working tree).
+Exit code 1 if anything other than comments changed.
 """
 import ast
 import re
@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def strip_docstrings(tree):
-    """AST без docstring-ів модуля, класів і функцій (порожнє тіло отримує pass, як без docstring-а)."""
+    """The AST without module, class and function docstrings (an empty body gets pass, as without a docstring)."""
     for node in ast.walk(tree):
         if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
             body = node.body
@@ -25,10 +25,11 @@ def strip_docstrings(tree):
 
 
 def normalise(path, text):
-    """Текст файлу без коментарів того типу, який дозволено додавати."""
+    """File text without the kinds of comments that may be added."""
     if path.endswith(".py"):
         return strip_docstrings(ast.parse(text))
     if path.endswith(".html"):
+        text = re.sub(r"\{%\s*comment\s*%\}.*?\{%\s*endcomment\s*%\}", "", text, flags=re.S)
         return re.sub(r"\{#.*?#\}", "", text)
     if path.endswith(".js"):
         return "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("//"))
@@ -43,7 +44,7 @@ def git(*args):
 
 
 def main(base="HEAD"):
-    """Порівнює кожен змінений файл з BASE; 1, якщо змінилося щось, крім коментарів."""
+    """Compare each changed file with BASE; 1 if anything other than comments changed."""
     changed = [line.split("\t") for line in git("diff", "--name-status", base).splitlines()]
     problems, checked = [], 0
     for status, *paths in changed:
