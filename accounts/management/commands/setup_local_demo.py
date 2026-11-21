@@ -48,11 +48,35 @@ def sample_projects(owner, other, now):
         (owner, "city-walks", "City Walks", "Find a quiet walking route near home.", Project.Status.PUBLISHED),
         (other, "tea-timer", "Tea Timer", "Brew tea for the right amount of time.", Project.Status.PUBLISHED),
         (owner, "field-notes", "Field Notes", "Keep your garden notes together.", Project.Status.DRAFT),
+        (owner, "recipe-box", "Recipe Box", "Save family recipes in one place.", Project.Status.PUBLISHED),
     ):
         project, created = Project.objects.get_or_create(owner=person, slug=slug, defaults={
             "name": title, "tagline": summary, "description": summary, "status": status,
             "launched_at": launch if status == Project.Status.PUBLISHED else None,
         })
+        if created and slug == "tea-timer":
+            # Only "Repo owner": a linked repository, no domain.
+            project.repo_full_name = "demo-member/tea-timer"
+            project.save(update_fields=["repo_full_name"])
+            RepoLink.objects.get_or_create(project=project, defaults={
+                "repo_full_name": project.repo_full_name, "github_repo_id": -project.pk, "is_owner": True,
+                "user_commit_count": 9, "total_commit_count": 9, "checked_at": now, "earned_at": launch,
+            })
+            record_hallmarks(project.pk, HALLMARK_KINDS, backfill=True)
+        if created and slug == "recipe-box":
+            # Only "Domain verified": a confirmed domain, too few uptime checks for Steady yet.
+            host = "recipe-box.example.invalid"
+            project.live_url = f"https://{host}/"
+            project.save(update_fields=["live_url"])
+            DomainVerification.objects.update_or_create(project=project, domain=host, defaults={
+                "domain_key": host, "token": secrets.token_urlsafe(24), "status": "verified",
+                "verified_at": now - timedelta(days=3), "last_confirmed_at": now,
+            })
+            UptimeCheck.objects.bulk_create([
+                UptimeCheck(project=project, checked_at=now - timedelta(hours=6 * i), ok=True,
+                            status_code=200, response_ms=140 + i) for i in range(8)
+            ])
+            record_hallmarks(project.pk, HALLMARK_KINDS, backfill=True)
         if slug != "city-walks" or not created:
             continue
         host = "city-walks.example.invalid"
@@ -113,7 +137,7 @@ class Command(BaseCommand):
             owner = demo_user(group, "demo-builder", "open_to_work", "full_stack", reset, passwords)
             other = demo_user(group, "demo-member", "available_for_freelance", "frontend", reset, passwords)
             if reset:
-                owner.projects.filter(slug__in=["city-walks", "field-notes"]).delete()
+                owner.projects.filter(slug__in=["city-walks", "field-notes", "recipe-box"]).delete()
                 other.projects.filter(slug="tea-timer").delete()
             if not owner.contact_url:
                 owner.contact_url = "mailto:demo-builder@example.invalid"
