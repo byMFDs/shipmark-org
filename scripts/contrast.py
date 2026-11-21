@@ -110,6 +110,11 @@ def pairs(theme, t, brand, band_bg):
     for palette in ("lime", "teal", "mist", "olive", "ink"):
         for bg in ("paper", "surface"):
             rows.append(("text", f"pa-{palette}-link", t[f"pa-{palette}-link"], bg, t[bg], 4.5))
+    # Admin checkboxes, radios and switches when on: an ink edge in light, the lime fill itself in dark
+    # (static/css/admin-palette.css). Off, they use the line-strong edge checked above.
+    edge = "on-accent" if theme == "light" else "accent"
+    for bg in ("surface", "field"):
+        rows.append(("ui", f"admin checked edge ({edge})", t[edge], bg, t[bg], 3.0))
     rows += [
         ("ui", "focus", t["focus"], "focus-edge", t["focus-edge"], 3.0),
         ("ui", "accent", t["accent"], "focus-edge", t["focus-edge"], 3.0),

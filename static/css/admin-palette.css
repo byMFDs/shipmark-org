@@ -22,6 +22,7 @@
   --sm-teal: #79D9D2;
   --sm-tint: rgb(7 28 30 / 0.05);
   --sm-shadow-hover: 0 1px 2px rgb(7 28 30 / 0.04), 0 10px 24px -14px rgb(7 28 30 / 0.28);
+  --sm-check-edge: var(--sm-ink);
 }
 
 /* Темна графітова тема адмінки (unfold ставить html.dark). */
@@ -37,6 +38,7 @@ html.dark {
   --sm-accent-text: #79D9D2;
   --sm-tint: rgb(230 237 243 / 0.06);
   --sm-shadow-hover: 0 1px 2px rgb(0 0 0 / 0.25), 0 12px 28px -16px rgb(0 0 0 / 0.7);
+  --sm-check-edge: var(--sm-lime);
 }
 
 /* Шари: сторінка, картки й таблиці, поля. */
@@ -56,6 +58,18 @@ input, select, textarea { background-color: var(--sm-field) !important; color: v
 /* Тонкі лінії замість темних рамок. */
 [class*="border-base-"], [class*="border-gray-"], [class*="border-primary-"], [class*="border-red-"],
 [class*="border-green-"], [class*="border-blue-"] { border-color: var(--sm-line) !important; }
+
+/* Checkboxes, radio buttons and on/off switches (such as "Active"): the hairline rules above would make their edges
+   and the on state almost invisible, so these controls get the 3:1 control edge, a lime fill when on and an ink mark.
+   The edge when on is ink in light and the lime fill itself in dark (pairs checked by scripts/contrast.py). */
+html body input:is([type="checkbox"], [type="radio"]) { border-color: var(--sm-line-strong) !important; }
+html body input:is([type="checkbox"], [type="radio"]):checked { background-color: var(--sm-lime) !important; border-color: var(--sm-check-edge) !important; }
+html body input[type="checkbox"]:checked::after { color: var(--sm-ink) !important; }
+html body input[type="radio"]:checked::after { background-color: var(--sm-ink) !important; }
+html body input[type="checkbox"].w-8 { border: 0 !important; box-shadow: inset 0 0 0 1px var(--sm-line-strong) !important; }
+html body input[type="checkbox"].w-8:checked { box-shadow: inset 0 0 0 1px var(--sm-check-edge) !important; }
+html body input[type="checkbox"].w-8::after { background-color: var(--sm-line-strong) !important; }
+html body input[type="checkbox"].w-8:checked::after { background-color: var(--sm-ink) !important; }
 
 /* Кольорові плашки (повідомлення, бейджі) — піднятий шар з акцентним текстом. */
 :is([class^="bg-red-"], [class*=" bg-red-"]), :is([class^="bg-orange-"], [class*=" bg-orange-"]), :is([class^="bg-yellow-"], [class*=" bg-yellow-"]), :is([class^="bg-green-"], [class*=" bg-green-"]),
