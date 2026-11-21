@@ -1,16 +1,16 @@
-"""Повертає 404 для вимкнених платіжних маршрутів до CSRF та перенаправлень."""
+"""Return 404 for switched-off payment routes before CSRF and redirects."""
 from django.http import Http404
 
 from . import flags
 
 
-# Приховує Pricing, Billing і PDF, а також локальні маршрути fake поза режимом розробки.
+# Hide Pricing, Billing and PDF, plus the local fake routes outside development.
 class BillingAvailabilityMiddleware:
-    # Зберігає наступний обробник запиту.
+    # Keep the next request handler.
     def __init__(self, get_response):
         self.get_response = get_response
 
-    # Перевіряє доступність до обробки сесії, CSRF і прийняття Умов.
+    # Check availability before session handling, CSRF and terms acceptance.
     def __call__(self, request):
         path = request.path_info.rstrip("/")
         if path.startswith("/billing/") or path in ("/pricing", "/settings/billing", "/settings/portfolio"):

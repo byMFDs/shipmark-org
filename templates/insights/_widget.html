@@ -1,4 +1,4 @@
-{# Компактний віджет для власника: перегляди профілю цього тижня зі зміною й посилання на статистику. #}{% load i18n %}
+{# A compact widget for the owner: this week's profile views with the change and a link to insights. #}{% load i18n %}
 <a class="insights-widget" href="{% url 'insights:page' %}">
   <span class="label">{% translate "This week" %}</span>
   <span class="insights-widget__text">{% blocktranslate count n=insight_widget.views %}{{ n }} profile view{% plural %}{{ n }} profile views{% endblocktranslate %}{% if insight_widget.change.dir == "up" %} <span class="delta">(+{{ insight_widget.change.pct }}%)</span>{% elif insight_widget.change.dir == "down" %} <span class="delta">(−{{ insight_widget.change.pct }}%)</span>{% endif %}</span>

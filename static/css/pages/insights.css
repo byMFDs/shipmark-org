@@ -1,7 +1,7 @@
-/* Сторінка приватної статистики /settings/insights/ і віджет «This week» на профілі та в For You. */
+/* The private insights page /settings/insights/ and the "This week" widget on the profile and in For You. */
 /* Colours only from tokens. Phones: metrics 2 x 2, the chart full width, nothing wider than the screen. */
 
-/* ---------- Показники тижня: сітка 2×2 на телефоні, 4 в ряд, коли є місце ---------- */
+/* ---------- Week numbers: a 2×2 grid on a phone, 4 in a row when there is room ---------- */
 .insights-metrics {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
@@ -32,11 +32,11 @@
 
 .insights-note { margin: 0; padding: 0 var(--s-4) var(--s-4); font-size: var(--fs--1); max-width: var(--measure); }
 
-/* ---------- Зміна до минулого тижня: стрілка й відсоток, без нових кольорів ---------- */
+/* ---------- Change from last week: an arrow and a percentage, no new colours ---------- */
 .delta { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .delta--up, .delta--down { color: var(--text); }
 
-/* ---------- Графік 12 тижнів: SVG без тексту, підписи тижнів окремим рядком HTML ---------- */
+/* ---------- 12-week chart: SVG without text, week labels in a separate HTML row ---------- */
 .insights-chart { margin: 0; padding: var(--s-4); display: grid; gap: var(--s-2); min-width: 0; }
 .insights-chart__scale, .insights-chart__caption { margin: 0; font-size: var(--fs--1); }
 .insights-chart__plot { min-width: 0; }
@@ -68,12 +68,12 @@
 
 .insights-chart__weeks .is-current { color: var(--text); }
 
-/* На телефоні підписуємо кожен другий тиждень (і завжди поточний), щоб числа не злипались. */
+/* On a phone we label every second week (and always the current one) so the numbers do not run together. */
 @media (max-width: 29.99em) {
   .insights-chart__weeks li:nth-child(even):not(.is-current) { visibility: hidden; }
 }
 
-/* ---------- Таблиця як текстова альтернатива графіку; гортається всередині себе, не сторінка ---------- */
+/* ---------- A table as the text alternative to the chart; it scrolls inside itself, not the page ---------- */
 .insights-table { padding: 0 var(--s-4) var(--s-4); }
 .insights-table summary { cursor: pointer; min-height: var(--control-h); display: flex; align-items: center; }
 .insights-table__scroll { overflow-x: auto; }
@@ -82,7 +82,7 @@
 .insights-table td { text-align: end; }
 .insights-table thead th { font-weight: 500; color: var(--muted); }
 
-/* ---------- Розбивка по проєктах: рядок-картка з трьома числами ---------- */
+/* ---------- Per-project breakdown: a card row with three numbers ---------- */
 .insights-projects { display: grid; gap: 0; margin: 0; padding: 0 var(--s-4); list-style: none; }
 .insights-project { display: grid; gap: var(--s-2); padding-block: var(--s-3); border-bottom: 1px solid var(--line); min-width: 0; }
 .insights-project:last-child { border-bottom: 0; }
@@ -92,12 +92,12 @@
 .insights-project__numbers dd { margin: 0; display: flex; flex-wrap: wrap; gap: 0 var(--s-2); align-items: baseline; }
 .insights-project__numbers .delta { font-size: var(--fs--2); }
 
-/* ---------- Порожній стан: посилання на профіль і кнопка «Copy profile link» ---------- */
+/* ---------- Empty state: a profile link and a "Copy profile link" button ---------- */
 .insights-empty { justify-items: start; text-align: start; }
 .insights-empty .btn { white-space: normal; text-align: start; max-width: 100%; }
 .insights-empty__link { margin: 0; overflow-wrap: anywhere; font-family: var(--font-mono); font-size: var(--fs--1); }
 
-/* ---------- Віджет «This week: N profile views» ---------- */
+/* ---------- The "This week: N profile views" widget ---------- */
 .insights-widget {
   display: flex;
   flex-wrap: wrap;
@@ -118,5 +118,5 @@
   .insights-widget:hover { border-color: var(--line-strong); }
 }
 
-/* ---------- Місце віджета на профілі власника ---------- */
+/* ---------- Where the widget sits on the owner's profile ---------- */
 .profile-insights { margin-block: var(--s-4); }

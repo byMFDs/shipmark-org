@@ -1,4 +1,4 @@
-"""Перевіряє поля кейсу, право редагування, Visit live та відбір команди."""
+"""Check the case fields, edit rights, Visit live and the team's pick."""
 from datetime import timedelta
 
 from django.contrib.auth.models import Permission
@@ -17,9 +17,9 @@ from .models import Project
 from .tests import isolate_media, make_project, make_shot, make_user
 
 
-# Перевіряє збереження даних та їх публічне відображення.
+# Check that data is saved and shown publicly.
 class ProjectShowcaseTests(TestCase):
-    # Створює автора, проєкт і другого відвідувача.
+    # Create an author, a project and a second visitor.
     def setUp(self):
         cache.clear()
         self.owner = make_user("builder")
@@ -28,7 +28,7 @@ class ProjectShowcaseTests(TestCase):
         self.url = self.project.get_absolute_url()
         self.edit = reverse("projects:edit", args=(self.owner.username, self.project.slug))
 
-    # Валідує поєднання одиниці та числа й межі тривалості.
+    # Validate the unit and number combination and the duration limits.
     def test_build_time_requires_a_value_and_unit_in_range(self):
         for value, unit, field in ((0, "days", "build_time"), (366, "days", "build_time"),
                                    (8761, "hours", "build_time"), (1, "", "build_time_unit"),
@@ -39,7 +39,7 @@ class ProjectShowcaseTests(TestCase):
                 self.assertFalse(form.is_valid())
                 self.assertIn(field, form.errors)
 
-    # Зберігає всі три поля, очищає HTML і віддає їх в експорті.
+    # Save all three fields, clean the HTML and include them in the export.
     def test_case_is_sanitized_and_exported(self):
         self.client.force_login(self.owner)
         text = '**Useful** [unsafe](javascript:alert%281%29) <script>alert(1)</script>'
@@ -62,7 +62,7 @@ class ProjectShowcaseTests(TestCase):
         self.assertEqual(export["ai_usage"], ai)
         self.assertEqual(export["build_time"], 4)
 
-    # Перевіряє всі три межі символів і відсутність форми для стороннього користувача.
+    # Check all three character limits and that there is no form for another user.
     def test_case_limits_and_edit_permissions(self):
         self.client.force_login(self.other)
         data = {"name": "Moved", "tagline": "Edited", "problem": "a" * 501,
@@ -75,7 +75,7 @@ class ProjectShowcaseTests(TestCase):
         errors = self.client.post(self.edit, data).context["form"].errors
         self.assertEqual(set(errors), {"problem", "ai_usage", "hardest_part"})
 
-    # Перевіряє відносини посилання й перенаправлення лише на збережену адресу.
+    # Check the link relations and that the redirect goes only to the saved address.
     def test_visit_live_uses_only_saved_public_address(self):
         visit = reverse("projects:visit_live", args=(self.owner.username, self.project.slug))
         self.assertContains(self.client.get(self.url),
@@ -86,7 +86,7 @@ class ProjectShowcaseTests(TestCase):
         self.project.save(update_fields=["status"])
         self.assertEqual(self.client.get(visit).status_code, 404)
 
-    # Показує лише достовірну частку з датою та прогрес до графіка аптайму.
+    # Show only a reliable share with a date, and the progress towards the uptime chart.
     def test_proof_share_and_collecting_uptime(self):
         now = timezone.now()
         self.project.repo_full_name = "builder/tool"
@@ -106,9 +106,9 @@ class ProjectShowcaseTests(TestCase):
             self.assertNotContains(self.client.get(self.url), "of commits from this account")
 
 
-# Перевіряє дозволи, аудит і публічні місця редакційного відбору.
+# Check permissions, auditing and the public places of the editorial pick.
 class FeaturedTests(TestCase):
-    # Перевіряє обидві дії через звичайний список проєктів адмінки.
+    # Check both actions through the normal admin project list.
     def test_staff_feature_and_stop_featuring(self):
         owner = make_user("builder")
         project = make_project(owner, repo_full_name="builder/project")
@@ -140,16 +140,16 @@ class FeaturedTests(TestCase):
         self.assertTrue(AuditLog.objects.filter(action="admin.project.unfeatured", actor=owner).exists())
 
 
-# Стежить за кількістю запитів на сторінці проєкту й у двох списках адмінки.
+# Watch the number of queries on the project page and in two admin lists.
 class ShowcaseQueryTests(TestCase):
-    # Створює проєкт із Proof і активний сеанс адміністратора.
+    # Create a project with Proof and an active administrator session.
     def setUp(self):
         isolate_media(self)
         self.owner = make_user("showcase-owner")
         self.project = make_project(self.owner, "Showcase")
         self.admin = make_user("showcase-admin", is_staff=True, is_superuser=True)
 
-    # Додає проєкти й власників із тими ж типами пов’язаних даних.
+    # Add projects and owners with the same kinds of related data.
     def populate(self, start, end):
         for i in range(start, end):
             person = make_user(f"listed-builder-{i}")
@@ -159,7 +159,7 @@ class ShowcaseQueryTests(TestCase):
                                     is_owner=True, checked_at=timezone.now())
             make_project(self.owner, f"Related {i}")
 
-    # Вимірює кількість запитів із порожнім кешем за звичайним URL.
+    # Measure the number of queries with an empty cache at the normal URL.
     def count_queries(self, url):
         cache.clear()
         with CaptureQueriesContext(connection) as queries:
@@ -167,7 +167,7 @@ class ShowcaseQueryTests(TestCase):
         self.assertEqual(response.status_code, 200, url)
         return len(queries)
 
-    # Порівнює ті самі сторінки з малою й більшою кількістю рядків.
+    # Compare the same pages with a small and a larger number of rows.
     def test_project_detail_and_admin_lists_use_constant_queries(self):
         self.client.force_login(self.admin)
         urls = (self.project.get_absolute_url(), reverse("admin:projects_project_changelist"),

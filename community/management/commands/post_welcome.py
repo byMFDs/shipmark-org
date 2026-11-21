@@ -1,4 +1,4 @@
-"""Публікує закріплену тему «Вітання й правила» від системного акаунта.
+"""Publish the pinned "Welcome and rules" thread from the system account.
 
 Post the pinned "Welcome and rules" thread from the official system account "shipmark".
 
@@ -24,7 +24,7 @@ TITLE = "Welcome and rules"
 
 
 def welcome_body():
-    """Текст вітальної теми."""
+    """Text of the welcome thread."""
     return f"""Welcome to the {branding.SITE_NAME} community: ask for help, show what you shipped, find people to build with, and talk shop with people who build with AI.
 
 **The rules in short**
@@ -52,7 +52,7 @@ def existing_welcome():
 
 
 def post_welcome(board=None, force=False):
-    """Створює вітальну тему; повертає (тема, чи створено).
+    """Create the welcome thread; return (thread, created).
 
     Returns (thread, created)."""
     author = system_user()
@@ -73,7 +73,7 @@ def post_welcome(board=None, force=False):
 
 
 class Command(BaseCommand):
-    """Команда post_welcome."""
+    """The post_welcome command."""
     help = 'Post the pinned "Welcome and rules" thread from the system account (once; --force for a new one).'
 
     def add_arguments(self, parser):
@@ -81,7 +81,7 @@ class Command(BaseCommand):
         parser.add_argument("--force", action="store_true", help="Post a new welcome thread and unpin the old one.")
 
     def handle(self, *args, board=None, force=False, **options):
-        """Публікує вітальну тему на вказаній або типовій дошці."""
+        """Publish the welcome thread on the given or the default board."""
         target = None
         if board:
             target = Board.objects.filter(slug=board, is_active=True).first()

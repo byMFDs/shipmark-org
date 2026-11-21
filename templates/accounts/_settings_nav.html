@@ -1,4 +1,4 @@
-{# Навігація налаштувань: розділи профілю, статистика власника, Notifications (з поштою) і Billing (з Pro). #}{% load i18n ui %}
+{# Settings navigation: profile sections, owner insights, Notifications (with mail) and Billing (with Pro). #}{% load i18n ui %}
 <nav class="settings-nav" aria-label="{% translate 'Settings' %}">
   {% for key, label in sections.items %}<a href="{% url 'accounts:settings' %}{% if key != 'profile' %}?section={{ key }}{% endif %}"{% if key == section %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
   <a href="{% url 'insights:page' %}"{% if section == "insights" %} aria-current="page"{% endif %}>{% translate "Insights" %}</a>

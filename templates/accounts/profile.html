@@ -1,4 +1,4 @@
-{# Публічний профіль: шапка, статистика, закріплені проєкти, вкладки. #}{% extends "base.html" %}
+{# Public profile: header, numbers, pinned projects, tabs. #}{% extends "base.html" %}
 {% load i18n static ui %}
 
 {% block title %}{{ person.display_name|default:person.username }} (@{{ person.username }}) · {{ brand.SITE_NAME }}{% endblock %}
@@ -17,7 +17,7 @@
 
 {% block content %}
   <div class="container shell profile">
-    {# Обкладинка, ім’я та факти профілю. #}
+    {# Cover, name and profile facts. #}
     <header class="profile-card{% if person.cover %} has-cover{% endif %}"{% if accent %} data-accent="{{ accent }}"{% endif %}>
       {% if person.cover %}<div class="profile-card__cover"><img src="{{ person.cover.url }}" width="1500" height="500" alt=""></div>{% endif %}
       <div class="profile-card__body">
@@ -42,7 +42,7 @@
               {% if person.github_login %}<li><a class="with-icon" href="https://github.com/{{ person.github_login }}" rel="noopener">{% icon "github" %}<span>{{ person.github_login }}</span></a></li>{% endif %}
             </ul>
           {% endif %}
-          {# Основні дії залишаються в одному ряду. #}
+          {# The main actions stay in one row. #}
           <div class="profile-head__actions">
             {% if is_me %}
               <a class="btn btn--primary" href="{% url 'accounts:settings' %}">{% translate "Edit profile" %}</a>
@@ -59,7 +59,7 @@
       </div>
     </header>
 
-    {# Підсумок доказів і активності. #}
+    {# Proof and activity summary. #}
     <dl class="profile-stats">
       <div><dt>{% translate "Projects" %}</dt><dd data-count>{{ stats.projects }}</dd></div>
       <div><dt>{% translate "Verified projects" %}</dt><dd data-count>{{ stats.verified }}</dd></div>
@@ -69,10 +69,10 @@
 
     {% include "accounts/_ship_week.html" %}
 
-    {# Лише власнику: перегляди профілю цього тижня й посилання на приватну статистику. #}
+    {# Owner only: this week's profile views and a link to the private insights. #}
     {% if is_me and insight_widget %}<div class="profile-insights">{% include "insights/_widget.html" %}</div>{% endif %}
 
-    {# Навігація між проєктами, доказами, журналом і описом. #}
+    {# Navigation between projects, proof, the log and the about text. #}
     <nav class="tabs profile-tabs" aria-label="{% translate 'Profile sections' %}">
       <ul class="tabs__list">
         <li><a class="tabs__link" href="?tab=projects"{% if tab == "projects" %} aria-current="page"{% endif %}>{% translate "Projects" %}{% if tab == "projects" %}<span class="tab-mark" aria-hidden="true"></span>{% endif %}</a></li>
@@ -83,7 +83,7 @@
     </nav>
 
     {% if tab == "projects" %}
-      {# Закріплені проєкти перед рештою публічного списку. #}
+      {# Pinned projects before the rest of the public list. #}
       {% if pinned %}
         <section class="profile-pinned" aria-labelledby="pinned-title">
           <h2 id="pinned-title" class="profile-projects__title">{% translate "Pinned" %}</h2>
@@ -109,7 +109,7 @@
         {% endif %}
       </section>
 
-      {# Власник бачить і свої неопубліковані проєкти. #}
+      {# The owner also sees their unpublished projects. #}
       {% if drafts %}
         <section class="profile-projects" aria-labelledby="drafts-title">
           <h2 id="drafts-title" class="profile-projects__title">{% translate "Your drafts" %}</h2>
@@ -123,7 +123,7 @@
       {% include "accounts/_proof_wall.html" %}
 
     {% elif tab == "log" %}
-      {# Оновлення з публічних проєктів. #}
+      {# Updates from public projects. #}
       <section class="profile-projects" aria-labelledby="log-title">
         <h2 id="log-title" class="visually-hidden">{% translate "Build log" %}</h2>
         {% if log_entries %}
@@ -148,7 +148,7 @@
       </section>
 
     {% else %}
-      {# Розповідь про себе та навички. #}
+      {# About me and skills. #}
       <section class="profile-about" aria-labelledby="about-title">
         <h2 id="about-title" class="visually-hidden">{% translate "About" context "profile" %}</h2>
         {% if about_html %}
@@ -175,7 +175,7 @@
       <div class="profile-report"><a class="btn btn--quiet" href="{% url 'moderation:report_user' person.username %}">{% translate "Report" %}</a>{% moderate_menu person=person %}</div>
     {% endif %}
   </div>
-  {# Маячок перегляду для статистики власника (не для самого власника й staff); надсилає insights.js. #}
+  {# View beacon for the owner's insights (not for the owner or staff); insights.js sends it. #}
   {% if not is_me and not user.is_staff %}<form class="insight-beacon" hidden method="post" action="{% url 'insights:beacon' 'u' person.pk %}" data-insight-beacon>{% csrf_token %}</form>{% endif %}
 {% endblock %}
 {% block scripts %}{% if not is_me %}<script type="module" src="{% static 'js/social.js' %}"></script><script type="module" src="{% static 'js/copy.js' %}"></script>{% if not user.is_staff %}<script type="module" src="{% static 'js/insights.js' %}"></script>{% endif %}{% endif %}{% endblock %}

@@ -1,4 +1,4 @@
-"""Наші middleware: id запиту, localhost, мова, умови, заголовки безпеки, захист входу в адмінку."""
+"""Our middleware: request id, localhost, language, terms, security headers, admin sign-in protection."""
 import hashlib
 import re
 import secrets
@@ -21,9 +21,9 @@ from .ratelimit import is_limited
 BADGE_PREFIX = "/badge/"
 
 
-# Короткий випадковий id кожного запиту (заголовок X-Request-ID, журнал, сторінки помилок).
+# A short random id for every request (X-Request-ID header, log, error pages).
 class RequestIdMiddleware:
-    """Короткий випадковий id кожного запиту (заголовок X-Request-ID, журнал, сторінки помилок).
+    """A short random id for every request (X-Request-ID header, log, error pages).
 
     A short random id per request: `request.request_id`, the X-Request-ID response header, the
     "Reference" on the 500/403/CSRF pages and the `request_id` of every error log line (config/errorlog.py).
@@ -31,11 +31,11 @@ class RequestIdMiddleware:
     Always made here, never taken from the client: a visitor cannot plant an id in our logs.
     """
 
-    # Запам’ятовує наступний обробник запиту.
+    # Remember the next request handler.
     def __init__(self, get_response):
         self.get_response = get_response
 
-    # Присвоює запиту ідентифікатор і повертає його в заголовку.
+    # Give the request an id and return it in a header.
     def __call__(self, request):
         request.request_id = secrets.token_hex(4)
         token = current_request.set(request)
@@ -47,9 +47,9 @@ class RequestIdMiddleware:
         return response
 
 
-# У розробці перенаправляє 127.0.0.1 на localhost.
+# In development, redirect 127.0.0.1 to localhost.
 class LocalhostRedirectMiddleware:
-    """У розробці перенаправляє 127.0.0.1 на localhost.
+    """In development, redirect 127.0.0.1 to localhost.
 
     Development only (listed in settings/dev.py): http://127.0.0.1:8000/x?y -> http://localhost:8000/x?y.
 
@@ -59,11 +59,11 @@ class LocalhostRedirectMiddleware:
 
     HOST = re.compile(r"127\.0\.0\.1(:\d{1,5})?")
 
-    # Запам’ятовує наступний обробник запиту.
+    # Remember the next request handler.
     def __init__(self, get_response):
         self.get_response = get_response
 
-    # Перенаправляє локальний GET на звичайну адресу розробки.
+    # Redirect a local GET to the normal development address.
     def __call__(self, request):
         if settings.DEBUG:
             # Raw header, not get_host(): nothing here is trusted, it only has to match exactly.
@@ -74,9 +74,9 @@ class LocalhostRedirectMiddleware:
         return self.get_response(request)
 
 
-# Мова: збережена в акаунті, потім cookie, потім браузер, потім англійська.
+# Language: saved in the account, then the cookie, then the browser, then English.
 class UserLocaleMiddleware(LocaleMiddleware):
-    """Мова: збережена в акаунті, потім cookie, потім браузер, потім англійська.
+    """Language: saved in the account, then the cookie, then the browser, then English.
 
     Language order (internal project notes section 8): saved user preference, then language cookie,
     then the browser's Accept-Language, then English.
@@ -91,7 +91,7 @@ class UserLocaleMiddleware(LocaleMiddleware):
 
     async_capable = False  # __call__ below restores the language after a sync request; the site runs on WSGI
 
-    # Застосовує локаль і відкриває контекст налаштувань для запиту.
+    # Apply the locale and open a settings context for the request.
     def __call__(self, request):
         previous = translation.get_language()
         try:
@@ -102,9 +102,9 @@ class UserLocaleMiddleware(LocaleMiddleware):
             else:
                 translation.deactivate_all()
 
-    # Вмикає мову запиту.
+    # Turn on the request's language.
     def process_request(self, request):
-        """Вмикає мову запиту; бейджі завжди англійською."""
+        """Turn on the request's language; badges are always in English."""
         if request.path_info.startswith(BADGE_PREFIX):
             # Badges are English and identical for everyone. Not reading the user or the language
             # cookie keeps `Vary: Cookie` and `Vary: Accept-Language` off the response, so caches can share it.
@@ -141,9 +141,9 @@ class UserLocaleMiddleware(LocaleMiddleware):
             translation.activate(selected)
             request.LANGUAGE_CODE = translation.get_language()
 
-    # Тримає cookie мови рівним збереженій мові акаунта.
+    # Keep the language cookie equal to the account's saved language.
     def process_response(self, request, response):
-        """Тримає cookie мови рівним збереженій мові акаунта."""
+        """Keep the language cookie equal to the account's saved language."""
         if request.path_info.startswith(BADGE_PREFIX):
             return response
         response = super().process_response(request, response)
@@ -155,9 +155,9 @@ class UserLocaleMiddleware(LocaleMiddleware):
         return response
 
 
-# Пише cookie мови так само, як Django.
+# Write the language cookie the same way Django does.
 def set_language_cookie(response, code):
-    """Пише cookie мови так само, як Django.
+    """Write the language cookie the same way Django does.
 
     The same cookie Django's set_language view writes."""
     response.set_cookie(
@@ -168,9 +168,9 @@ def set_language_cookie(response, code):
     )
 
 
-# Відправляє людей зі старою згодою на сторінку нових умов.
+# Send people with an old agreement to the new terms page.
 class TermsAcceptanceMiddleware:
-    """Відправляє людей зі старою згодою на сторінку нових умов.
+    """Send people with an old agreement to the new terms page.
 
     Signed-in users who accepted an older Terms version are sent to the "accept the new Terms" page.
 
@@ -183,12 +183,12 @@ class TermsAcceptanceMiddleware:
                       "billing:settings", "billing:portal", "billing:cancel")
     OPEN_PREFIXES = ("/legal/", "/static/", "/media/", BADGE_PREFIX, "/accounts/", "/support/", "/billing/webhook/")
 
-    # Запам’ятовує наступний обробник запиту.
+    # Remember the next request handler.
     def __init__(self, get_response):
         self.get_response = get_response
         self._open_paths = None
 
-    # Перевіряє версію прийнятих Умов перед показом сторінки.
+    # Check the accepted Terms version before showing the page.
     def __call__(self, request):
         # The path first: reading request.user touches the session and would add `Vary: Cookie` to badges.
         if self._is_open(request.path_info):
@@ -205,9 +205,9 @@ class TermsAcceptanceMiddleware:
             return redirect(url)
         return self.get_response(request)
 
-    # Адреси, відкриті без нової згоди.
+    # Addresses that open without the new agreement.
     def _is_open(self, path):
-        """Адреси, відкриті без нової згоди."""
+        """Addresses that open without the new agreement."""
         if self._open_paths is None:  # reversed on first use: URLconf is not loaded when middleware is built
             self._open_paths = {reverse(name) for name in self.OPEN_URL_NAMES}
         return (
@@ -217,9 +217,9 @@ class TermsAcceptanceMiddleware:
         )
 
 
-# Додає Content-Security-Policy і Permissions-Policy.
+# Add Content-Security-Policy and Permissions-Policy.
 class SecurityHeadersMiddleware:
-    """Додає Content-Security-Policy і Permissions-Policy.
+    """Add Content-Security-Policy and Permissions-Policy.
 
     Adds Content-Security-Policy and Permissions-Policy to every page.
 
@@ -229,11 +229,11 @@ class SecurityHeadersMiddleware:
 
     ADMIN_CSP = "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 
-    # Запам’ятовує наступний обробник запиту.
+    # Remember the next request handler.
     def __init__(self, get_response):
         self.get_response = get_response
 
-    # Встановлює політики браузера для відповіді сайту.
+    # Set the browser policies for the site's response.
     def __call__(self, request):
         response = self.get_response(request)
         if request.path_info.startswith("/" + settings.ADMIN_URL):
@@ -245,18 +245,18 @@ class SecurityHeadersMiddleware:
         return response
 
 
-# Обмежує спроби входу в адмінку за обліковим записом і адресою клієнта.
+# Limit admin sign-in attempts by account and client address.
 class AdminLoginThrottleMiddleware:
-    """Лімітує вхід за ім'ям та солоним хешем адреси від довіреного проксі."""
+    """Limit sign-in by name and by a salted hash of the address from the trusted proxy."""
 
     LIMIT, WINDOW = 10, 15 * 60
     IP_LIMIT = 40
 
-    # Запам’ятовує наступний обробник запиту.
+    # Remember the next request handler.
     def __init__(self, get_response):
         self.get_response = get_response
 
-    # Обмежує частоту повторних входів до адмінки.
+    # Limit how often admin sign-in can be retried.
     def __call__(self, request):
         if request.method == "POST" and request.path_info == f"/{settings.ADMIN_URL}login/":
             username = request.POST.get("username", "").strip().lower()

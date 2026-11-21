@@ -1,4 +1,4 @@
-"""Перевірка домену для марки «Domain verified» (DNS TXT або meta-тег).
+"""Domain check for the "Domain verified" mark (DNS TXT or a meta tag).
 
 Domain verification: the Live hallmark (internal project notes section 2).
 
@@ -63,7 +63,7 @@ TEMPORARY = {"dns_unavailable", "unreachable", "server_error"}
 
 
 class DomainCheckError(Exception):
-    """Перевірка домену не вдалася; code каже чому."""
+    """The domain check failed; code says why."""
     def __init__(self, code):
         super().__init__(code)
         self.code = code
@@ -84,7 +84,7 @@ def error_message(code):
 # ---------- Hosts ----------
 
 def host_from_url(url):
-    """Точний хост адреси сайту або None.
+    """The exact host of the site address, or None.
 
     Exact host of a live URL (lowercase, punycode, no port, no trailing dot), or None if unusable."""
     if not url:
@@ -108,14 +108,14 @@ def host_from_url(url):
 
 
 def is_shared_host(host):
-    """Чи це спільний хостинг, де кожен має піддомен.
+    """Whether this is shared hosting where everyone gets a subdomain.
 
     The bare address of a hosting service where every user gets a subdomain (settings list)."""
     return domain_key(host) in settings.TRUST_SHARED_HOST_APEXES
 
 
 def domain_key(host):
-    """Ключ порівняння доменів (www не враховується).
+    """Domain comparison key (www is ignored).
 
     What two hosts are compared by: "www.example.com" and "example.com" are the same domain."""
     host = (host or "").lower()
@@ -142,7 +142,7 @@ def new_token():
 
 
 def verification_for(project, create=False):
-    """Рядок перевірки для поточного домену проєкту.
+    """The check row for the project's current domain.
 
     The row for the project's current domain, or None. Keeps `domain` in sync (www on or off)."""
     host = host_from_url(project.live_url)
@@ -163,7 +163,7 @@ def verification_for(project, create=False):
 
 
 def forget_other_domains(project, actor=None):
-    """Після зміни адреси видаляє рядки інших доменів.
+    """After the address changes, delete the rows of other domains.
 
     After the live URL changes: delete rows for other domains, so they stop blocking them."""
     key = domain_key(host_from_url(project.live_url) or "")
@@ -182,7 +182,7 @@ def taken_by_other(row):
 # ---------- Checks ----------
 
 def _txt_values(name):
-    """TXT-записи імені через DNS."""
+    """TXT records of a name through DNS."""
     resolver = dns.resolver.Resolver()
     try:
         answer = resolver.resolve(name, "TXT", lifetime=DNS_TIMEOUT, search=False)
@@ -197,7 +197,7 @@ def _txt_values(name):
 
 
 def check_dns(host, token):
-    """Шукає токен у TXT-записі домену."""
+    """Look for the token in the domain's TXT record."""
     names = [host] + ([host[4:]] if host.startswith("www.") else [])
     expected = record_value(token)
     found_any, last_error = False, None
@@ -216,13 +216,13 @@ def check_dns(host, token):
 
 
 class _MetaFinder(HTMLParser):
-    """Шукає наш meta-тег у HTML."""
+    """Look for our meta tag in the HTML."""
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.values = []
 
     def handle_starttag(self, tag, attrs):
-        """Запам'ятовує вміст потрібного meta-тегу."""
+        """Remember the content of the needed meta tag."""
         if tag == "meta":
             attrs = {k.lower(): (v or "") for k, v in attrs}
             if attrs.get("name", "").strip().lower() == TOKEN_NAME:
@@ -232,7 +232,7 @@ class _MetaFinder(HTMLParser):
 
 
 def check_meta(url, host, token):
-    """Шукає токен у meta-тегу головної сторінки через safe_fetch."""
+    """Look for the token in the home page meta tag through safe_fetch."""
     try:
         result = safe_fetch(url)
     except BlockedURL as exc:
@@ -257,7 +257,7 @@ def check_meta(url, host, token):
 
 
 def run_method(row, method):
-    """Запускає перевірку обраним способом."""
+    """Run the check with the chosen method."""
     if method == DomainVerification.Method.META:
         check_meta(homepage_url(row.project, row.domain), row.domain, row.token)
     else:
@@ -267,7 +267,7 @@ def run_method(row, method):
 # ---------- Verify, re-verify ----------
 
 def verify(row, method, actor=None):
-    """Ручне «Перевірити зараз».
+    """The manual "Check now".
 
     Manual "Verify now". Returns True on success, raises DomainCheckError otherwise."""
     if method not in DomainVerification.Method.values:
@@ -312,7 +312,7 @@ def _save_error(row, code, now):
 
 
 def reverify(row, now=None):
-    """Повторна перевірка підтвердженого домену.
+    """Re-check a confirmed domain.
 
     Re-check a verified row with its own method. Returns "confirmed", "kept" or "removed".
 
@@ -345,7 +345,7 @@ def reverify(row, now=None):
 
 
 def current_row(project):
-    """Рядок для домену поточної адреси сайту.
+    """The row for the domain of the current site address.
 
     The project's row for the domain of its current live URL, or None. Reads the prefetch cache."""
     if not project.pk:
@@ -358,7 +358,7 @@ def current_row(project):
 
 
 def row_is_live(row, now=None):
-    """Підтверджений рядок, оновлений за останні 35 днів.
+    """A confirmed row refreshed in the last 35 days.
 
     A verified row confirmed in the last 35 days."""
     cutoff = (now or timezone.now()) - LIVE_MAX_AGE
@@ -369,7 +369,7 @@ def row_is_live(row, now=None):
 
 
 def is_live(project, now=None):
-    """Марка Live для проєкту.
+    """The Live mark for a project.
 
     Live hallmark: a verified row for the current domain, confirmed in the last 35 days.
 

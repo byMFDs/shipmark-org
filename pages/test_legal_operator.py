@@ -1,4 +1,4 @@
-"""Юридичний оператор з env: Privacy і Terms у 7 мовах називають оператора й адресу, футер — лише назву сайту.
+"""The legal operator from env: Privacy and Terms in 7 languages name the operator and address; the footer only the site name.
 
 Who runs the site comes from LEGAL_OPERATOR_NAME (default "Shipmark") and LEGAL_CONTACT_EMAIL (default
 branding.CONTACT_EMAIL): pages/content.py fills {{ legal_operator_name }} and {{ legal_contact_email }} in
@@ -13,15 +13,15 @@ LANGS = [code for code, _name in settings.LANGUAGES]
 
 
 class LegalOperatorTests(TestCase):
-    """Оператор і контакт у юридичних сторінках."""
+    """The operator and contact in legal pages."""
 
-    # Звіряє типову назву оператора й контакт.
+    # Confirm the default operator name and contact.
     def test_defaults_are_the_site_name_and_the_contact_address(self):
         with override_settings(LEGAL_OPERATOR_NAME="Shipmark", LEGAL_CONTACT_EMAIL=""):
             self.assertEqual(fill_placeholders("{{ legal_operator_name }}"), "Shipmark")
             self.assertEqual(fill_placeholders("{{ legal_contact_email }}"), branding.CONTACT_EMAIL)
 
-    # Перевіряє назву оператора в Privacy і Terms усіма мовами.
+    # Check the operator name in Privacy and Terms in every language.
     @override_settings(LEGAL_OPERATOR_NAME="Example Operator Ltd", LEGAL_CONTACT_EMAIL="legal@example.com")
     def test_privacy_and_terms_name_the_operator_in_every_language(self):
         for slug in ("privacy", "terms"):
@@ -33,7 +33,7 @@ class LegalOperatorTests(TestCase):
                     self.assertIn("mailto:legal@example.com", page["html"])
                     self.assertNotIn("{{", page["html"])
 
-    # Перевіряє відсутність оператора в інших місцях навігації.
+    # Check the operator is absent from other navigation places.
     @override_settings(LEGAL_OPERATOR_NAME="Example Operator Ltd")
     def test_the_operator_is_not_in_the_footer_or_other_pages(self):
         for url in ("/", "/explore/", "/about/", "/legal/cookies/"):
@@ -41,7 +41,7 @@ class LegalOperatorTests(TestCase):
                 self.assertNotContains(self.client.get(url), "Example Operator Ltd")
         self.assertContains(self.client.get("/legal/privacy/"), "Example Operator Ltd")
 
-    # Звіряє видалення старої підстановки імені.
+    # Confirm the old name placeholder is gone.
     def test_no_content_file_keeps_the_old_placeholder(self):
         for lang in LANGS:
             for slug in ("privacy", "terms"):

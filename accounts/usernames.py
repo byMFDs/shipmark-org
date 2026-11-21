@@ -1,4 +1,4 @@
-"""Правила імені користувача: перевірка й генерація з логіна GitHub.
+"""Username rules: validation and generation from the GitHub login.
 
 Username rules: validation and generation from a GitHub login.
 
@@ -31,9 +31,9 @@ MAX_LENGTH = 39  # same as GitHub
 _ALLOWED = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
 
 
-# Валідатор імені користувача (без перевірки зайнятості).
+# Username validator (does not check whether the name is taken).
 def validate_username(value):
-    """Валідатор імені користувача (без перевірки зайнятості).
+    """Username validator (does not check whether the name is taken).
 
     Model/form validator. Does not check uniqueness (the database does)."""
     if not (MIN_LENGTH <= len(value) <= MAX_LENGTH):
@@ -50,9 +50,9 @@ def validate_username(value):
         raise ValidationError(_("This username is not available. Choose another one."), code="reserved")
 
 
-# Чи зайняте ім'я (без урахування регістру).
+# Whether the name is taken (ignoring letter case).
 def is_taken(username, exclude_pk=None):
-    """Чи зайняте ім'я (без урахування регістру)."""
+    """Whether the name is taken (ignoring letter case)."""
     from django.contrib.auth import get_user_model
 
     qs = get_user_model().objects.filter(username__iexact=username)
@@ -61,9 +61,9 @@ def is_taken(username, exclude_pk=None):
     return qs.exists()
 
 
-# Чи ім'я коректне й вільне.
+# Whether the name is valid and free.
 def _is_free(candidate):
-    """Чи ім'я коректне й вільне."""
+    """Whether the name is valid and free."""
     try:
         validate_username(candidate)
     except ValidationError:
@@ -71,9 +71,9 @@ def _is_free(candidate):
     return not is_taken(candidate)
 
 
-# Вільне ім'я на основі логіна GitHub: name, name-2, name-3.
+# A free name based on the GitHub login: name, name-2, name-3.
 def generate_username(github_login):
-    """Вільне ім'я на основі логіна GitHub: name, name-2, name-3...
+    """A free name based on the GitHub login: name, name-2, name-3...
 
     A valid, free username based on a GitHub login: `name`, then `name-2`, `name-3`, ..."""
     base = re.sub(r"[^a-z0-9_-]", "-", (github_login or "").lower()).strip("-_")[:MAX_LENGTH] or "user"
@@ -85,15 +85,15 @@ def generate_username(github_login):
     return candidate
 
 
-# Зводить відображуване ім’я до форми для порівняння.
+# Reduce a display name to a form used for comparison.
 def _name_key(value):
     folded = unicodedata.normalize("NFKC", value or "").casefold()
     return "".join(ch for ch in folded if ch.isalnum())
 
 
-# Чи схоже відображуване ім'я на офіційний акаунт.
+# Whether a display name looks like an official account.
 def looks_official(display_name):
-    """Чи схоже відображуване ім'я на офіційний акаунт.
+    """Whether a display name looks like an official account.
 
     True when the display name would pass for the site's own account."""
     site = _name_key(branding.SITE_NAME)
@@ -101,9 +101,9 @@ def looks_official(display_name):
     return bool(key) and any(key in (site + word, word + site) for word in OFFICIAL_NAME_WORDS)
 
 
-# Офіційні імена дозволено лише акаунтам з бейджем official.
+# Official names are allowed only for accounts with the official badge.
 def validate_display_name(value, user=None):
-    """Офіційні імена дозволено лише акаунтам з бейджем official.
+    """Official names are allowed only for accounts with the official badge.
 
     Only accounts with the official badge may be called "Shipmark", "Shipmark Team" and so on."""
     from .roles import is_official

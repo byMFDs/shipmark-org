@@ -1,5 +1,5 @@
-"""Адмінка пошти: черга листів (фільтри, повторна відправка), журнал дайджестів, налаштування людей (лише читання),
-кнопка «Send test email» на адресу адміністратора. Кожна дія — в AuditLog."""
+"""Mail admin: the email queue (filters, resending), the digest log, people's settings (read-only),
+a "Send test email" button to the administrator's address. Every action goes to the AuditLog."""
 import logging
 
 from django.conf import settings
@@ -23,20 +23,20 @@ from .sending import retry
 logger = logging.getLogger(__name__)
 
 
-# Лише читання: спільна основа для журналу й налаштувань.
+# Read-only: a shared base for the log and the settings.
 class ReadOnlyAdmin(ModelAdmin):
     """Nothing here is added or edited by hand."""
 
-    # Не додаємо вручну.
+    # Not added by hand.
     def has_add_permission(self, request):
         return False
 
-    # Не змінюємо вручну.
+    # Not changed by hand.
     def has_change_permission(self, request, obj=None):
         return False
 
 
-# Черга листів: стан, вид, спроби; повторна відправка й тестовий лист.
+# Email queue: state, kind, attempts; resending and a test email.
 @admin.register(EmailOutbox)
 class EmailOutboxAdmin(ReadOnlyAdmin):
     """The queue. Retry puts failed or cancelled emails back; "Send test email" goes to your own admin address."""
@@ -51,7 +51,7 @@ class EmailOutboxAdmin(ReadOnlyAdmin):
     actions = ["retry_sending"]
     actions_list = ["send_test_email"]
 
-    # Повертає в чергу листи з помилкою або скасовані.
+    # Put failed or cancelled emails back in the queue.
     @action(description=_("Retry sending"), permissions=["view"])
     def retry_sending(self, request, queryset):
         rows = list(queryset.filter(status__in=[EmailOutbox.Status.FAILED, EmailOutbox.Status.CANCELLED]))
@@ -61,7 +61,7 @@ class EmailOutboxAdmin(ReadOnlyAdmin):
         self.message_user(request, ngettext("%(n)s email is back in the queue.", "%(n)s emails are back in the queue.",
                                             count) % {"n": count})
 
-    # Сторінка з кнопкою (GET) і відправка (POST) тестового листа на адресу адміністратора.
+    # A page with a button (GET) and sending (POST) a test email to the administrator's address.
     @action(description=_("Send test email"), url_path="send-test-email", permissions=["view"])
     def send_test_email(self, request):
         to = request.user.email
@@ -90,7 +90,7 @@ class EmailOutboxAdmin(ReadOnlyAdmin):
         return redirect(changelist)
 
 
-# Журнал дайджестів: хто й за який тиждень (поставлено в чергу чи «нічого сказати»).
+# Digest log: who and for which week (queued or "nothing to say").
 @admin.register(DigestLog)
 class DigestLogAdmin(ReadOnlyAdmin):
     list_display = ("week_start", "user", "status", "created_at")
@@ -99,7 +99,7 @@ class DigestLogAdmin(ReadOnlyAdmin):
     list_select_related = ("user",)
 
 
-# Налаштування листів людей: лише перегляд (змінює тільки сама людина).
+# People's email settings: view only (only the person changes them).
 @admin.register(EmailPreferences)
 class EmailPreferencesAdmin(ReadOnlyAdmin):
     list_display = ("user", "digest", "project_alerts", "new_followers", "news", "undeliverable_reason", "updated_at")

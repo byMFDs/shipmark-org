@@ -1,4 +1,4 @@
-"""Що не індексувати: заголовок X-Robots-Tag і правила robots.txt.
+"""What not to index: the X-Robots-Tag header and the robots.txt rules.
 
 What search engines must not index. Kept free of model imports, so the middleware can use it.
 
@@ -24,9 +24,9 @@ ROBOTS_DISALLOW = (
 )
 
 
-# Чи треба додати X-Robots-Tag: noindex до відповіді.
+# Whether to add X-Robots-Tag: noindex to the response.
 def noindex_header_applies(request, response):
-    """Чи треба додати X-Robots-Tag: noindex до відповіді."""
+    """Whether to add X-Robots-Tag: noindex to the response."""
     path = request.path
     if response.status_code >= 400:
         return True
@@ -34,18 +34,18 @@ def noindex_header_applies(request, response):
     return path.startswith(NOINDEX_PREFIXES) or path.startswith(admin)
 
 
-# Додає X-Robots-Tag: noindex приватним, службовим сторінкам і відповідям з помилкою.
+# Add X-Robots-Tag: noindex to private and service pages and to error responses.
 class RobotsHeaderMiddleware:
-    """Додає X-Robots-Tag: noindex приватним, службовим сторінкам і відповідям з помилкою.
+    """Add X-Robots-Tag: noindex to private and service pages and to error responses.
 
     Adds `X-Robots-Tag: noindex` to private and utility pages and to every error response, so no error page
     or settings page is indexed even if its template forgot the meta tag."""
 
-    # Зберігає наступний обробник запиту.
+    # Keep the next request handler.
     def __init__(self, get_response):
         self.get_response = get_response
 
-    # Додає noindex до відповідей, які треба приховати від пошуку.
+    # Add noindex to responses that must be hidden from search.
     def __call__(self, request):
         response = self.get_response(request)
         if noindex_header_applies(request, response):

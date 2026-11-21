@@ -1,4 +1,4 @@
-{# Лист: сайт проєкту не відповідає кілька перевірок поспіль. #}{% extends "emails/mail/base.html" %}{% load i18n %}
+{# Email: the project's site did not respond for several checks in a row. #}{% extends "emails/mail/base.html" %}{% load i18n %}
 {% block content %}
 {% include "emails/mail/_title.html" with title=subject %}
 <p style="margin:0 0 12px;">{% blocktranslate count n=failures with domain=domain %}{{ domain }} did not answer the last check.{% plural %}{{ domain }} did not answer the last {{ n }} checks in a row.{% endblocktranslate %}</p>

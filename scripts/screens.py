@@ -1,4 +1,4 @@
-"""Скриншоти сайту однією командою для самоперевірки (лише локально, окрема SQLite).
+"""Site screenshots with one command for self-checks (local only, a separate SQLite).
 
 Screenshots of the main pages at several widths, in the light and the dark theme.
 
@@ -59,7 +59,7 @@ PAGES = {
     "discover": ("anon", lambda s: "/explore/"),
     "discover-people": ("anon", lambda s: f"/explore/?tab=people&q={s['people_query']}"),
     "project": ("anon", lambda s: s["project_url"]),
-    # Стани проєктів та каталогу для частини 5.
+    # Project and directory states for part 5.
     "project-sparse": ("anon", lambda s: s["sparse_project_url"]),
     "project-collecting": ("anon", lambda s: s["collecting_project_url"]),
     "project-edit": ("builder", lambda s: s["project_url"] + "edit/"),
@@ -67,7 +67,7 @@ PAGES = {
     "foryou-empty": ("anon", lambda s: "/feed/"),
     "profile": ("anon", lambda s: s["profile_url"]),
     "settings": ("builder", lambda s: "/settings/"),
-    # Профілі, вкладки й стани каталогу для частини 4.
+    # Profiles, tabs and directory states for part 4.
     "profile-owner": ("builder", lambda s: s["profile_url"]),
     "profile-empty": ("anon", lambda s: f"/u/{s['newcomer']}/"),
     "profile-empty-owner": ("newcomer", lambda s: f"/u/{s['newcomer']}/"),
@@ -116,7 +116,7 @@ PAGES = {
     "settings-notifications": ("builder", lambda s: "/settings/notifications/"),
     "unsubscribe": ("anon", lambda s: s["unsubscribe_url"]),
     "email-confirm": ("anon", lambda s: s["confirm_url"]),
-    # Підписка: обидва періоди, стан оплати, сторінки власника й адмінка.
+    # Subscription: both periods, payment state, owner pages and the admin.
     "pricing": ("anon", lambda s: "/pricing/"),
     "pricing-month": ("newcomer", lambda s: "/pricing/?period=month"),
     "settings-billing": ("builder", lambda s: "/settings/billing/"),
@@ -160,7 +160,7 @@ BEFORE_SHOT = {
 }
 
 
-# Змінні оточення для Django: dev-налаштування й окрема база для скриншотів (або порожня з --empty).
+# Environment variables for Django: dev settings and a separate database for screenshots (or an empty one with --empty).
 def django_env(empty=False):
     env = dict(os.environ)
     env.update({
@@ -179,12 +179,12 @@ def django_env(empty=False):
     return env
 
 
-# Запускає manage.py з тими самими змінними й зупиняється на помилці.
+# Run manage.py with the same variables and stop on an error.
 def manage(*args, empty=False):
     subprocess.run([sys.executable, "manage.py", *args], cwd=ROOT, env=django_env(empty), check=True)
 
 
-# Порожня база (новий сайт без людей і проєктів): щоразу заново, лише міграції.
+# An empty database (a new site without people or projects): fresh every time, migrations only.
 def prepare_empty_database():
     OUT_ROOT.mkdir(exist_ok=True)
     if EMPTY_DB_PATH.exists():
@@ -194,7 +194,7 @@ def prepare_empty_database():
     return {}
 
 
-# Готує базу: міграції, тестові люди спільноти, проєкти, адмін; повертає стан (адреси, сесії).
+# Prepare the database: migrations, community test people, projects, an admin; return the state (addresses, sessions).
 def prepare_database(reseed=False):
     OUT_ROOT.mkdir(exist_ok=True)
     if reseed:
@@ -212,7 +212,7 @@ def prepare_database(reseed=False):
     return json.loads(STATE_PATH.read_text(encoding="utf-8"))
 
 
-# Вмикає Django в цьому процесі (для кроків, що працюють з моделями напряму).
+# Start Django in this process (for steps that work with models directly).
 def setup_django():
     sys.path.insert(0, str(ROOT))
     import django
@@ -220,7 +220,7 @@ def setup_django():
     django.setup()
 
 
-# Малює просту картинку-«скриншот» застосунку для картки проєкту (Pillow, без зовнішніх файлів).
+# Draw a simple app "screenshot" picture for a project card (Pillow, no outside files).
 def fake_screenshot(title, hue):
     from PIL import Image, ImageDraw
 
@@ -240,7 +240,7 @@ def fake_screenshot(title, hue):
     return buffer.getvalue()
 
 
-# Створює проєкти з фактами перевірок, журнал, лайки, новину й адміністратора (один раз).
+# Create projects with check facts, a log, likes, a news post and an administrator (once).
 def seed_fixtures():
     setup_django()
     from datetime import timedelta
@@ -269,7 +269,7 @@ def seed_fixtures():
         person.terms_version_accepted = settings.TERMS_VERSION
         person.terms_accepted_at = now - timedelta(days=10)
         person.save(update_fields=["terms_version_accepted", "terms_accepted_at"])
-    # Створює наповнений профіль і сусідні картки з різною довжиною даних.
+    # Create a filled-in profile and neighbouring cards with data of different lengths.
     builder.specialization = User.Specialization.FULL_STACK
     builder.contact_url = "mailto:builders@example.com"
     builder.location = "Kyiv, Ukraine"
@@ -376,7 +376,7 @@ def seed_fixtures():
     print(f"Fixtures ready: builder @{builder.username}, project {state['project_url']}.")
 
 
-# Створює свіжі сесії входу для білдера, нової людини й адміністратора й дописує їх у файл стану.
+# Create fresh sign-in sessions for the builder, a new person and the administrator and add them to the state file.
 def make_sessions():
     setup_django()
     from django.contrib.auth import BACKEND_SESSION_KEY, HASH_SESSION_KEY, SESSION_KEY, get_user_model
@@ -416,7 +416,7 @@ def make_sessions():
     STATE_PATH.write_text(json.dumps(state, indent=2), encoding="utf-8")
 
 
-# Оновлює показові проєкти й дати лише в окремій базі скриншотів.
+# Refresh the showcase projects and dates, only in the separate screenshot database.
 def prepare_project_showcases(state):
     from datetime import UTC, datetime, time, timedelta
 
@@ -466,7 +466,7 @@ def prepare_project_showcases(state):
     state.update(sparse_project_url=sparse.get_absolute_url(), collecting_project_url=collecting.get_absolute_url())
 
 
-# Лічильники статистики за 12 тижнів для білдера, налаштування листів і посилання відписки (лише база скриншотів).
+# Insight counters over 12 weeks for the builder, email settings and an unsubscribe link (screenshot database only).
 def prepare_insights(state):
     from datetime import timedelta
 
@@ -504,7 +504,7 @@ def prepare_insights(state):
     state["confirm_url"] = reverse("emails:confirm", args=[confirm_token(builder.pk, address)])
 
 
-# Готує підтверджений fake-тариф, оплаченого власника й посилання на тестову оплату для вільного акаунта.
+# Prepare a confirmed fake plan, a paying owner and a test payment link for a free account.
 def prepare_billing(state):
     from django.contrib.auth import get_user_model
     from django.core.management import call_command
@@ -531,7 +531,7 @@ def prepare_billing(state):
     )
 
 
-# Видаляє базу скриншотів і всі файли, які вона створила в media/.
+# Delete the screenshot database and every file it created in media/.
 def clean():
     if DB_PATH.exists():
         subprocess.run([sys.executable, __file__, "--delete-files"], cwd=ROOT, env=django_env(), check=False)
@@ -541,7 +541,7 @@ def clean():
             print(f"Deleted {path.relative_to(ROOT)}")
 
 
-# Видаляє з media/ лише ті файли, на які посилаються рядки бази скриншотів.
+# Delete from media/ only the files that rows of the screenshot database point to.
 def delete_files():
     setup_django()
     from django.apps import apps
@@ -559,7 +559,7 @@ def delete_files():
     print(f"Removed {removed} media file(s) made for the screenshots.")
 
 
-# Запускає runserver у фоні й чекає, доки сторінка відповідає.
+# Start runserver in the background and wait until the page answers.
 def start_server(port, empty=False):
     process = subprocess.Popen(
         [sys.executable, "manage.py", "runserver", f"localhost:{port}", "--noreload"],
@@ -575,7 +575,7 @@ def start_server(port, empty=False):
     raise SystemExit("runserver did not start within 30 seconds.")
 
 
-# Зупиняє сервер разом з усіма його дочірніми процесами.
+# Stop the server together with all its child processes.
 def stop_server(process):
     if process.poll() is None:
         os.killpg(process.pid, signal.SIGTERM)
@@ -585,7 +585,7 @@ def stop_server(process):
             os.killpg(process.pid, signal.SIGKILL)
 
 
-# Робить усі скриншоти й пише звіт; повертає кількість проблем.
+# Take all the screenshots and write a report; return the number of problems.
 def shoot(folder, state, port, pages, sizes, themes, fold=False, language="en"):
     from playwright.sync_api import sync_playwright
 
@@ -626,7 +626,7 @@ def shoot(folder, state, port, pages, sizes, themes, fold=False, language="en"):
     return problems
 
 
-# Відкриває одну сторінку, зберігає PNG (і перший екран з --fold), записує статус, помилки, скрол і висоту.
+# Open one page, save the PNG (and the first screen with --fold), record status, errors, scroll and height.
 def shoot_one(context, base, state, page_id, size, theme, out, lines, fold=False, language="en"):
     page = context.new_page()
     errors = []
@@ -670,13 +670,13 @@ def shoot_one(context, base, state, page_id, size, theme, out, lines, fold=False
     return 1 if bad else 0
 
 
-# Розбирає розмір «390» або «390x844» на (ширина, висота).
+# Parse a size "390" or "390x844" into (width, height).
 def parse_size(text):
     width, _x, height = text.lower().partition("x")
     return int(width), int(height) if height else HEIGHTS.get(int(width), 900)
 
 
-# Розбирає аргументи командного рядка й запускає потрібний крок.
+# Parse the command line arguments and run the needed step.
 def main():
     parser = argparse.ArgumentParser(description="Screenshots of the main pages (local only).")
     parser.add_argument("folder", nargs="?", help="Folder under .upgrade-screens/, e.g. before or after-part-3")

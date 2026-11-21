@@ -1,4 +1,4 @@
-{# Портфоліо для друку (Pro): аркуш A4 з іменем, статусом, контактом, проєктами, штампами й датами; кнопка «Save as PDF». #}{% extends "base.html" %}
+{# Printable portfolio (Pro): an A4 sheet with the name, status, contact, projects, stamps and dates; a "Save as PDF" button. #}{% extends "base.html" %}
 {% load i18n static ui %}
 
 {% block title %}{% blocktranslate with name=person.display_name|default:person.username %}{{ name }} · Portfolio{% endblocktranslate %} · {{ brand.SITE_NAME }}{% endblock %}
@@ -10,14 +10,14 @@
 {% block content %}
   <div class="container shell shell--narrow portfolio-page">
     {% if allowed %}
-      {# Панель над аркушем (не друкується): збереження в PDF і повернення до профілю. #}
+      {# Panel above the sheet (not printed): save as PDF and go back to the profile. #}
       <div class="portfolio-toolbar">
         <button class="btn btn--primary needs-js" type="button" data-print>{% translate "Save as PDF" %}</button>
         <a class="btn btn--secondary" href="{% url 'accounts:profile' person.username %}">{% translate "Back to profile" %}</a>
         <p class="field__hint">{% translate "In the print dialog choose “Save as PDF”. Your account email is never on this page." %}</p>
       </div>
 
-      {# Аркуш: шапка з людиною й контактом. #}
+      {# Sheet: a header with the person and the contact. #}
       <article class="portfolio-sheet">
         <header class="portfolio-sheet__head">
           <div>
@@ -34,14 +34,14 @@
           </dl>
         </header>
 
-        {# Підсумок доказів. #}
+        {# Proof summary. #}
         <dl class="portfolio-sheet__stats">
           <div><dt>{% translate "Projects" %}</dt><dd class="numeric">{{ stats.projects }}</dd></div>
           <div><dt>{% translate "Verified projects" %}</dt><dd class="numeric">{{ stats.verified }}</dd></div>
           <div><dt>{% translate "Weeks shipping" %}</dt><dd class="numeric">{{ shipping_streak }}</dd></div>
         </dl>
 
-        {# Проєкти: назва, опис, адреси, штампи з датами, частка комітів. #}
+        {# Projects: name, description, addresses, stamps with dates, commit share. #}
         <section class="portfolio-sheet__projects" aria-labelledby="portfolio-projects">
           <h2 id="portfolio-projects" class="label">{% translate "Projects" %}</h2>
           {% for row in rows %}

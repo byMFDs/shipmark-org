@@ -1,10 +1,10 @@
-/* Кольори, кути й рух адмінки (django-unfold) з тієї самої палітри, що й сайт: світла й графітова темна теми. */
+/* Admin (django-unfold) colours, corners and motion from the same palette as the site: light and graphite dark themes. */
 /* Colour, corner and motion overrides for the installed admin theme. No layout, type or behaviour changes.
    Values mirror static/css/tokens.css (the admin does not load the site's CSS): page --sm-paper, cards --sm-surface,
    fields --sm-field, hairlines --sm-line, control edges --sm-line-strong (3:1). Lime marks the primary actions and the
    current menu item, always with ink text. Corners: cards 14px, everything else 8px (BORDER_RADIUS in settings). */
 
-/* Світла тема адмінки. */
+/* Light admin theme. */
 :root {
   --color-white: #FFFFFF;
   --color-black: #071C1E;
@@ -25,7 +25,7 @@
   --sm-check-edge: var(--sm-ink);
 }
 
-/* Темна графітова тема адмінки (unfold ставить html.dark). */
+/* Graphite dark admin theme (unfold sets html.dark). */
 html.dark {
   --sm-paper: #0F1316;
   --sm-surface: #1A1F24;
@@ -41,21 +41,21 @@ html.dark {
   --sm-check-edge: var(--sm-lime);
 }
 
-/* Шари: сторінка, картки й таблиці, поля. */
+/* Layers: page, cards and tables, fields. */
 :is([class^="bg-base-"], [class*=" bg-base-"]), :is([class^="bg-white"], [class*=" bg-white"]), :is([class^="bg-gray-"], [class*=" bg-gray-"]) { background-color: var(--sm-surface) !important; }
 html body[class] { background-color: var(--sm-paper) !important; color: var(--sm-text) !important; }
 #nav-sidebar-inner { background-color: var(--sm-paper) !important; }
 input, select, textarea { background-color: var(--sm-field) !important; color: var(--sm-text) !important; }
 :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]) { border-color: var(--sm-line-strong) !important; }
 
-/* Текст: звичайний, приглушений, важливий, акцентний. */
+/* Text: normal, muted, important, accent. */
 [class*="text-base-"], [class*="text-gray-"], [class*="text-subtle"], [class*="text-font-subtle"],
 [class*="text-font-default"] { color: var(--sm-muted) !important; }
 [class*="text-font-important"], [class*="text-black"], .text-important { color: var(--sm-text) !important; }
 [class*="text-primary-"], [class*="text-red-"], [class*="text-orange-"], [class*="text-yellow-"],
 [class*="text-green-"], [class*="text-blue-"], [class*="text-purple-"] { color: var(--sm-accent-text) !important; }
 
-/* Тонкі лінії замість темних рамок. */
+/* Hairlines instead of dark borders. */
 [class*="border-base-"], [class*="border-gray-"], [class*="border-primary-"], [class*="border-red-"],
 [class*="border-green-"], [class*="border-blue-"] { border-color: var(--sm-line) !important; }
 
@@ -71,44 +71,44 @@ html body input[type="checkbox"].w-8:checked { box-shadow: inset 0 0 0 1px var(-
 html body input[type="checkbox"].w-8::after { background-color: var(--sm-line-strong) !important; }
 html body input[type="checkbox"].w-8:checked::after { background-color: var(--sm-ink) !important; }
 
-/* Кольорові плашки (повідомлення, бейджі) — піднятий шар з акцентним текстом. */
+/* Coloured strips (messages, badges): a raised layer with accent text. */
 :is([class^="bg-red-"], [class*=" bg-red-"]), :is([class^="bg-orange-"], [class*=" bg-orange-"]), :is([class^="bg-yellow-"], [class*=" bg-yellow-"]), :is([class^="bg-green-"], [class*=" bg-green-"]),
 :is([class^="bg-blue-"], [class*=" bg-blue-"]), :is([class^="bg-purple-"], [class*=" bg-purple-"]) { background-color: var(--sm-raised) !important; color: var(--sm-accent-text) !important; }
 
-/* Головні дії: лайм з чорнильним текстом. */
+/* Main actions: lime with ink text. */
 :is([class^="bg-primary-"], [class*=" bg-primary-"]) { background-color: var(--sm-lime) !important; color: var(--sm-ink) !important; }
 :is([class^="bg-primary-"], [class*=" bg-primary-"]) * { color: var(--sm-ink) !important; }
 [class*="text-white"] { color: var(--sm-text) !important; }
 :is([class^="bg-primary-"], [class*=" bg-primary-"])[class*="text-white"], :is([class^="bg-primary-"], [class*=" bg-primary-"]) [class*="text-white"] { color: var(--sm-ink) !important; }
 
-/* Поточний пункт бічного меню: лайм з чорнильним текстом; наведення — тиха заливка. */
+/* Current sidebar item: lime with ink text; hover is a quiet fill. */
 #nav-sidebar-apps a.active,
 #nav-sidebar-apps a.active * { background-color: var(--sm-lime) !important; color: var(--sm-ink) !important; }
 #nav-sidebar-apps a:not(.active) { color: var(--sm-text) !important; }
 #nav-sidebar-apps a:not(.active):hover { background-color: var(--sm-tint) !important; color: var(--sm-text) !important; }
 
-/* Картки й таблиці: кути 14px, як на сайті; поля й кнопки — 8px (BORDER_RADIUS). */
+/* Cards and tables: 14px corners like the site; fields and buttons 8px (BORDER_RADIUS). */
 .rounded-default.shadow-xs,
 .rounded-default:has(> table),
 #content-main .module { border-radius: 14px !important; }
 a.rounded-default.shadow-xs:hover { box-shadow: var(--sm-shadow-hover) !important; border-color: var(--sm-line-strong) !important; }
 
-/* Таблиці: читабельні заголовки й рядки. */
+/* Tables: readable headers and rows. */
 table thead th { color: var(--sm-muted) !important; }
 table tbody tr:hover { background-color: var(--sm-tint) !important; }
 
-/* Посилання, фокус, виділення. */
+/* Links, focus, selection. */
 a:hover { text-decoration-color: var(--sm-teal); }
 :focus-visible { outline-color: var(--sm-lime) !important; box-shadow: 0 0 0 4px var(--sm-ink) !important; }
 ::selection { background: var(--sm-lime); color: var(--sm-ink); }
 
-/* Рух: лише transform і opacity, як на сайті (переходи кольорів і макета вимкнено). */
+/* Motion: only transform and opacity, like the site (colour and layout transitions are off). */
 *, *::before, *::after { animation: none !important; transition-property: transform, opacity !important; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
-/* Кольорові змінні unfold ведуть лише до наших ролей поверхонь і статусів. */
+/* Unfold's colour variables lead only to our surface and status roles. */
 /* Vendor hue variables also resolve exclusively to our surface/status roles. */
 :root {
   --color-red-50: var(--sm-accent-text);

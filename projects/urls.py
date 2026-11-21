@@ -1,4 +1,4 @@
-"""Маршрути проєктів і бейджів."""
+"""Project and badge routes."""
 from django.urls import path
 
 from . import badge_views, views

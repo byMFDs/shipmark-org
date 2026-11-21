@@ -1,4 +1,4 @@
-{# «Дякуємо» після оплати: стан із бази; поки вебхук не прийшов — «Activating…» і оновлення сторінки без JS. #}{% extends "base.html" %}
+{# "Thank you" after payment: state from the database; until the webhook arrives, "Activating…" and a page refresh without JS. #}{% extends "base.html" %}
 {% load i18n static ui %}
 
 {% block title %}{% if active %}{% translate "Pro is on" %}{% else %}{% translate "Activating Pro" %}{% endif %} · {{ brand.SITE_NAME }}{% endblock %}

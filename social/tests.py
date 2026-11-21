@@ -16,19 +16,19 @@ from .views import FOLLOW_LIMIT, LIKE_LIMIT
 JSON = {"HTTP_ACCEPT": "application/json"}
 
 
-# Будує маршрут підписки або відписки.
+# Build the follow or unfollow route.
 def follow_url(user, name="follow"):
     return reverse(f"social:{name}", args=[user.username])
 
 
-# Будує маршрут вподобання чи скасування.
+# Build the like or unlike route.
 def like_url(project, name="like"):
     return reverse(f"social:{name}", args=[project.owner.username, project.slug])
 
 
 class SocialTestCase(TestCase):
-    """Спільні дані для тестів social."""
-    # Готує користувачів і кеш для соціальних дій.
+    """Shared data for the social tests."""
+    # Prepare users and the cache for social actions.
     def setUp(self):
         cache.clear()  # rate limits live in the cache
         self.me = make_user("me")
@@ -37,25 +37,25 @@ class SocialTestCase(TestCase):
 
 
 class ConstraintTests(SocialTestCase):
-    """Унікальність підписок і вподобань."""
-    # Перевіряє унікальність пари підписки.
+    """Uniqueness of follows and likes."""
+    # Check the follow pair is unique.
     def test_follow_pair_is_unique(self):
         Follow.objects.create(follower=self.me, following=self.ana)
         with self.assertRaises(IntegrityError), transaction.atomic():
             Follow.objects.create(follower=self.me, following=self.ana)
 
-    # Перевіряє заборону підписки на себе в базі.
+    # Check the database forbids following yourself.
     def test_database_refuses_self_follow(self):
         with self.assertRaises(IntegrityError), transaction.atomic():
             Follow.objects.create(follower=self.me, following=self.me)
 
-    # Перевіряє унікальність пари вподобання.
+    # Check the like pair is unique.
     def test_like_pair_is_unique(self):
         Like.objects.create(user=self.me, project=self.project)
         with self.assertRaises(IntegrityError), transaction.atomic():
             Like.objects.create(user=self.me, project=self.project)
 
-    # Перевіряє односторонню підписку.
+    # Check that a follow is one-way.
     def test_follow_is_one_direction(self):
         Follow.objects.create(follower=self.me, following=self.ana)
         Follow.objects.create(follower=self.ana, following=self.me)  # allowed: the reverse pair is another row
@@ -63,8 +63,8 @@ class ConstraintTests(SocialTestCase):
 
 
 class FollowTests(SocialTestCase):
-    """Підписки."""
-    # Звіряє JSON підписки та відписки.
+    """Follows."""
+    # Confirm the follow and unfollow JSON.
     def test_follow_and_unfollow_json(self):
         self.client.force_login(self.me)
         data = self.client.post(follow_url(self.ana), **JSON).json()
@@ -73,7 +73,7 @@ class FollowTests(SocialTestCase):
         self.assertEqual(data, {"ok": True, "pressed": False, "count": 0})
         self.assertFalse(Follow.objects.exists())
 
-    # Перевіряє відсутність змін при повторі.
+    # Check nothing changes on a repeat.
     def test_repeating_a_request_changes_nothing(self):
         self.client.force_login(self.me)
         for _ in range(3):
@@ -82,7 +82,7 @@ class FollowTests(SocialTestCase):
         self.client.post(follow_url(self.ana, "unfollow"), **JSON)
         self.assertEqual(self.client.post(follow_url(self.ana, "unfollow"), **JSON).status_code, 200)
 
-    # Звіряє повернення після звичайного POST.
+    # Confirm the return after a normal POST.
     def test_plain_post_redirects_back(self):
         self.client.force_login(self.me)
         profile = reverse("accounts:profile", args=[self.ana.username])
@@ -90,7 +90,7 @@ class FollowTests(SocialTestCase):
         self.assertRedirects(response, profile, fetch_redirect_response=False)
         self.assertTrue(Follow.objects.filter(follower=self.me, following=self.ana).exists())
 
-    # Обмежує адресу повернення цим сайтом.
+    # Limit the return address to this site.
     def test_next_is_followed_only_on_this_site(self):
         self.client.force_login(self.me)
         ok = self.client.post(follow_url(self.ana), {"next": "/feed/?tab=latest"})
@@ -98,14 +98,14 @@ class FollowTests(SocialTestCase):
         evil = self.client.post(follow_url(self.ana), {"next": "https://evil.example/x"})
         self.assertEqual(evil["Location"], reverse("accounts:profile", args=[self.ana.username]))
 
-    # Перевіряє відмову підписці на себе.
+    # Check following yourself is refused.
     def test_cannot_follow_yourself(self):
         self.client.force_login(self.me)
         response = self.client.post(follow_url(self.me), **JSON)
         self.assertEqual(response.status_code, 400)
         self.assertFalse(Follow.objects.exists())
 
-    # Вимагає вхід для підписки.
+    # Require sign-in to follow.
     def test_signed_out(self):
         self.assertEqual(self.client.post(follow_url(self.ana), **JSON).status_code, 401)
         response = self.client.post(follow_url(self.ana))
@@ -113,19 +113,19 @@ class FollowTests(SocialTestCase):
         self.assertIn(reverse("account_login"), response["Location"])
         self.assertFalse(Follow.objects.exists())
 
-    # Відхиляє підписку через GET.
+    # Refuse following through GET.
     def test_get_is_not_allowed(self):
         self.client.force_login(self.me)
         self.assertEqual(self.client.get(follow_url(self.ana)).status_code, 405)
 
-    # Звіряє 404 призупиненого або невідомого профілю.
+    # Confirm 404 for a suspended or unknown profile.
     def test_suspended_or_unknown_target_is_404(self):
         self.client.force_login(self.me)
         bad = make_user("bad", is_suspended=True)
         self.assertEqual(self.client.post(follow_url(bad), **JSON).status_code, 404)
         self.assertEqual(self.client.post(reverse("social:follow", args=["nobody"]), **JSON).status_code, 404)
 
-    # Відхиляє підписку призупиненого учасника.
+    # Refuse a follow from a suspended member.
     def test_suspended_user_cannot_follow(self):
         self.me.is_suspended = True
         self.me.save()
@@ -133,7 +133,7 @@ class FollowTests(SocialTestCase):
         self.assertEqual(self.client.post(follow_url(self.ana), **JSON).status_code, 403)
         self.assertFalse(Follow.objects.exists())
 
-    # Вичерпує ліміт підписок.
+    # Use up the follow limit.
     def test_rate_limit(self):
         self.client.force_login(self.me)
         limit = FOLLOW_LIMIT[0]
@@ -143,14 +143,14 @@ class FollowTests(SocialTestCase):
         self.assertEqual(response.status_code, 429)
         self.assertFalse(response.json()["ok"])
 
-    # Вилучає призупинених підписників із числа.
+    # Leave suspended followers out of the number.
     def test_follower_count_ignores_suspended_followers(self):
         bad = make_user("bad", is_suspended=True)
         Follow.objects.create(follower=self.me, following=self.ana)
         Follow.objects.create(follower=bad, following=self.ana)
         self.assertEqual(queries.follower_count(self.ana), 1)
 
-    # Звіряє кнопку й справжній підсумок у профілі.
+    # Confirm the button and the real total in the profile.
     def test_profile_shows_button_and_real_count(self):
         Follow.objects.create(follower=self.me, following=self.ana)
         self.client.force_login(self.me)
@@ -162,21 +162,21 @@ class FollowTests(SocialTestCase):
 
 
 class LikeTests(SocialTestCase):
-    """Вподобання."""
-    # Звіряє JSON вподобання й скасування.
+    """Likes."""
+    # Confirm the like and unlike JSON.
     def test_like_and_unlike_json(self):
         self.client.force_login(self.me)
         self.assertEqual(self.client.post(like_url(self.project), **JSON).json(), {"ok": True, "pressed": True, "count": 1})
         self.assertEqual(self.client.post(like_url(self.project, "unlike"), **JSON).json(), {"ok": True, "pressed": False, "count": 0})
 
-    # Рахує повторне вподобання один раз.
+    # Count a repeated like once.
     def test_repeating_a_like_counts_once(self):
         self.client.force_login(self.me)
         for _ in range(3):
             self.client.post(like_url(self.project), **JSON)
         self.assertEqual(Like.objects.count(), 1)
 
-    # Відхиляє вподобання власного проєкту.
+    # Refuse liking your own project.
     def test_cannot_like_own_project(self):
         # Decision: self-likes are refused. A like is a signal from someone else.
         self.client.force_login(self.ana)
@@ -184,7 +184,7 @@ class LikeTests(SocialTestCase):
         self.assertEqual(response.status_code, 400)
         self.assertFalse(Like.objects.exists())
 
-    # Звіряє число без кнопки у власному проєкті.
+    # Confirm the number without a button on your own project.
     def test_own_project_page_shows_count_without_button(self):
         Like.objects.create(user=self.me, project=self.project)
         self.client.force_login(self.ana)
@@ -192,7 +192,7 @@ class LikeTests(SocialTestCase):
         self.assertContains(response, "1 like")
         self.assertNotContains(response, "data-social-form")
 
-    # Звіряє 404 для чужих неопублікованих проєктів.
+    # Confirm 404 for other people's unpublished projects.
     def test_other_peoples_unpublished_projects_are_404(self):
         self.client.force_login(self.me)
         draft = make_project(self.ana, name="Draft", status=Project.Status.DRAFT)
@@ -201,20 +201,20 @@ class LikeTests(SocialTestCase):
             self.assertEqual(self.client.post(like_url(project), **JSON).status_code, 404)
         self.assertFalse(Like.objects.exists())
 
-    # Звіряє 404 для проєкту призупиненого власника.
+    # Confirm 404 for a project of a suspended owner.
     def test_project_of_suspended_owner_is_404(self):
         self.ana.is_suspended = True
         self.ana.save()
         self.client.force_login(self.me)
         self.assertEqual(self.client.post(like_url(self.project), **JSON).status_code, 404)
 
-    # Вимагає вхід для вподобання.
+    # Require sign-in to like.
     def test_signed_out(self):
         self.assertEqual(self.client.post(like_url(self.project), **JSON).status_code, 401)
         self.assertEqual(self.client.post(like_url(self.project)).status_code, 302)
         self.assertFalse(Like.objects.exists())
 
-    # Відхиляє вподобання призупиненого учасника.
+    # Refuse a like from a suspended member.
     def test_suspended_user_cannot_like(self):
         self.me.is_suspended = True
         self.me.save()
@@ -222,14 +222,14 @@ class LikeTests(SocialTestCase):
         self.assertEqual(self.client.post(like_url(self.project), **JSON).status_code, 403)
         self.assertFalse(Like.objects.exists())
 
-    # Вичерпує ліміт уподобань.
+    # Use up the like limit.
     def test_rate_limit(self):
         self.client.force_login(self.me)
         for _ in range(LIKE_LIMIT[0]):
             self.assertEqual(self.client.post(like_url(self.project), **JSON).status_code, 200)
         self.assertEqual(self.client.post(like_url(self.project), **JSON).status_code, 429)
 
-    # Прибирає з підсумку голоси призупинених людей.
+    # Remove suspended people's votes from the total.
     def test_likes_of_suspended_users_do_not_count(self):
         bad = make_user("bad", is_suspended=True)
         Like.objects.create(user=self.me, project=self.project)
@@ -238,7 +238,7 @@ class LikeTests(SocialTestCase):
         row = queries.with_social(Project.objects.filter(pk=self.project.pk), self.me).get()
         self.assertEqual((row.like_count, row.liked), (1, True))
 
-    # Перевіряє кнопку вподобання у видимому проєкті.
+    # Check the like button on a visible project.
     def test_project_page_has_button(self):
         self.client.force_login(self.me)
         self.assertContains(self.client.get(self.project.get_absolute_url()), "data-social-form")
@@ -249,17 +249,17 @@ class LikeTests(SocialTestCase):
 
 
 class FeedTests(SocialTestCase):
-    """Стрічка."""
-    # Відкриває певну вкладку стрічки.
+    """Feed."""
+    # Open a given feed tab.
     def feed(self, tab=None, page=None, **extra):
         params = {k: v for k, v in (("tab", tab), ("page", page)) if v is not None}
         return self.client.get(reverse("social:feed"), params, **extra)
 
-    # Збирає назви карток зі стрічки.
+    # Collect card names from the feed.
     def names(self, response):
         return [i.obj.name for i in response.context["items"] if i.kind == "project"]
 
-    # Звіряє доступні гостю вкладки.
+    # Confirm the tabs available to a guest.
     def test_signed_out_sees_for_you_only(self):
         for response in (self.feed(), self.feed("following")):
             self.assertEqual(response.status_code, 200)
@@ -268,7 +268,7 @@ class FeedTests(SocialTestCase):
             self.assertNotContains(response, 'class="feed-nav__link" href="/feed/?tab=following"')
             self.assertNotContains(response, 'class="feed-tabs__link" href="/feed/?tab=following"')
 
-    # Перевіряє початковий For You й доступ до підписок.
+    # Check the default For You and access to follows.
     def test_signed_in_defaults_to_for_you_and_can_open_following(self):
         self.client.force_login(self.me)
         response = self.feed()
@@ -279,7 +279,7 @@ class FeedTests(SocialTestCase):
         self.assertEqual(response.context["tab"], "following")
         self.assertContains(response, "No updates from people you follow yet")
 
-    # Ховає чернетки, приховані проєкти й призупинених авторів.
+    # Hide drafts, hidden projects and suspended authors.
     def test_latest_hides_drafts_hidden_and_suspended(self):
         make_project(self.ana, name="Draft", status=Project.Status.DRAFT)
         make_project(self.ana, name="Hidden", status=Project.Status.HIDDEN)
@@ -287,19 +287,19 @@ class FeedTests(SocialTestCase):
         make_project(bad, name="FromBad")
         self.assertEqual(self.names(self.feed("latest")), ["Tallyhook"])
 
-    # Звіряє сортування за датою від найновішої.
+    # Confirm sorting by date, newest first.
     def test_latest_is_newest_first(self):
         old = make_project(self.ana, name="Old")
         Project.objects.filter(pk=old.pk).update(launched_at=timezone.now() - timedelta(days=5))
         make_project(self.ana, name="New")
         self.assertEqual(self.names(self.feed("latest")), ["New", "Tallyhook", "Old"])
 
-    # Звіряє старий опублікований проєкт без дати запуску.
+    # Confirm an old published project without a launch date.
     def test_project_without_launch_date_is_still_listed(self):
         Project.objects.filter(pk=self.project.pk).update(launched_at=None)
         self.assertEqual(self.names(self.feed("latest")), ["Tallyhook"])
 
-    # Показує тільки авторів, на яких підписаний акаунт.
+    # Show only the authors the account follows.
     def test_following_shows_only_people_you_follow(self):
         bob = make_user("bob")
         make_project(bob, name="NotFollowed")
@@ -307,7 +307,7 @@ class FeedTests(SocialTestCase):
         self.client.force_login(self.me)
         self.assertEqual(self.names(self.feed("following")), ["Tallyhook"])
 
-    # Включає оновлення без дубля запису запуску.
+    # Include updates without duplicating the launch entry.
     def test_following_includes_updates_but_not_launch_entries(self):
         Follow.objects.create(follower=self.me, following=self.ana)
         update = BuildLogEntry.objects.create(project=self.project, text="Shipped **webhooks**")
@@ -319,7 +319,7 @@ class FeedTests(SocialTestCase):
         self.assertContains(response, "<strong>webhooks</strong>")
         self.assertEqual(response.context["items"][0].kind, "entry")  # newer than the project itself
 
-    # Ховає недоступні матеріали з підписок.
+    # Hide unavailable content from follows.
     def test_following_excludes_suspended_and_unpublished(self):
         Follow.objects.create(follower=self.me, following=self.ana)
         BuildLogEntry.objects.create(project=self.project, text="Visible update")
@@ -337,7 +337,7 @@ class FeedTests(SocialTestCase):
         self.assertEqual(list(response.context["items"]), [])
         self.assertNotContains(response, "Visible update")
 
-    # Перевіряє порожній результат призупиненого читача.
+    # Check the empty result for a suspended reader.
     def test_follow_by_a_suspended_user_shows_nothing(self):
         Follow.objects.create(follower=self.me, following=self.ana)
         self.me.is_suspended = True
@@ -345,7 +345,7 @@ class FeedTests(SocialTestCase):
         self.client.force_login(self.me)
         self.assertEqual(self.names(self.feed("following")), [])
 
-    # Звіряє звичайні адреси пагінації.
+    # Confirm normal paging addresses.
     def test_pagination_pages_and_links(self):
         for n in range(queries.PAGE_SIZE + 4):  # plus the setUp project: PAGE_SIZE + 5 in total
             make_project(self.ana, name=f"P{n}")
@@ -361,7 +361,7 @@ class FeedTests(SocialTestCase):
         self.assertNotContains(second, 'rel="next"')
         self.assertFalse({i.obj.pk for i in first.context["items"]} & {i.obj.pk for i in second.context["items"]})
 
-    # Звіряє пагінацію спільного списку підписок.
+    # Confirm paging of the shared follow list.
     def test_pagination_in_the_merged_following_feed(self):
         Follow.objects.create(follower=self.me, following=self.ana)
         for n in range(queries.PAGE_SIZE + 5):
@@ -374,13 +374,13 @@ class FeedTests(SocialTestCase):
         self.assertEqual(len(seen), queries.PAGE_SIZE + 5 + 1)  # all updates and the project, none twice
         self.assertEqual(len(set(seen)), len(seen))
 
-    # Перевіряє некоректні номери сторінок.
+    # Check invalid page numbers.
     def test_bad_page_numbers(self):
         self.assertEqual(self.feed("latest", "abc").context["page"], 1)
         self.assertEqual(self.feed("latest", 0).context["page"], 1)
         self.assertEqual(self.feed("latest", queries.MAX_PAGE + 1).status_code, 404)
 
-    # Звіряє JSON продовження стрічки.
+    # Confirm the JSON continuation of the feed.
     def test_load_more_returns_json(self):
         for n in range(queries.PAGE_SIZE):
             make_project(self.ana, name=f"P{n}")
@@ -390,7 +390,7 @@ class FeedTests(SocialTestCase):
         self.assertIn("data-feed-item", data["html"])
         self.assertNotIn("<html", data["html"])
 
-    # Звіряє стан вподобання на картках.
+    # Confirm the like state on cards.
     def test_cards_show_like_state(self):
         Like.objects.create(user=self.me, project=self.project)
         self.client.force_login(self.me)
@@ -402,16 +402,16 @@ FOLLOWING_QUERIES = 14  # adds the card tool prefetch
 
 
 class FeedQueryCountTests(SocialTestCase):
-    """Стрічка за фіксовану кількість запитів.
+    """The feed in a fixed number of queries.
 
     The feed must be a fixed number of queries, however many projects are on the page."""
 
-    # Ізолює файли для вимірювання запитів стрічки.
+    # Isolate files for measuring feed queries.
     def setUp(self):
         super().setUp()
         isolate_media(self)
 
-    # Створює картки зі скриншотами і журналами.
+    # Create cards with screenshots and logs.
     def populate(self, n):
         for i in range(n):
             project = make_project(self.ana, name=f"Plate {i}")
@@ -419,7 +419,7 @@ class FeedQueryCountTests(SocialTestCase):
             Like.objects.create(user=self.me, project=project)
             BuildLogEntry.objects.create(project=project, text=f"Update {i}")
 
-    # Підраховує запити до потрібної вкладки.
+    # Count the queries for the needed tab.
     def count_queries(self, params):
         from django.db import connection
         from django.test.utils import CaptureQueriesContext
@@ -428,7 +428,7 @@ class FeedQueryCountTests(SocialTestCase):
         self.assertEqual(response.status_code, 200)
         return len(ctx)
 
-    # Порівнює запити Latest для малої й великої видачі.
+    # Compare Latest queries for small and large results.
     def test_latest_tab_is_constant(self):
         self.client.force_login(self.me)
         self.populate(2)
@@ -436,7 +436,7 @@ class FeedQueryCountTests(SocialTestCase):
         self.populate(15)
         self.assertEqual(self.count_queries({"tab": "latest"}), few)
 
-    # Порівнює запити Following для малої й великої видачі.
+    # Compare Following queries for small and large results.
     def test_following_tab_is_constant(self):
         Follow.objects.create(follower=self.me, following=self.ana)
         self.client.force_login(self.me)
@@ -445,7 +445,7 @@ class FeedQueryCountTests(SocialTestCase):
         self.populate(15)
         self.assertEqual(self.count_queries({"tab": "following"}), few)
 
-    # Фіксує кількість запитів For You і Following.
+    # Pin the number of For You and Following queries.
     def test_exact_query_counts(self):
         Follow.objects.create(follower=self.me, following=self.ana)
         self.populate(5)

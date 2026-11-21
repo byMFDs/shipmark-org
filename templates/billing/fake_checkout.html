@@ -1,4 +1,4 @@
-{# Уявна сторінка оплати (лише локально, BILLING_PROVIDER=fake): кнопки без полів картки. #}{% extends "base.html" %}
+{# Pretend payment page (local only, BILLING_PROVIDER=fake): buttons, no card fields. #}{% extends "base.html" %}
 {% load i18n static %}
 
 {% block title %}{% translate "Test checkout" %} · {{ brand.SITE_NAME }}{% endblock %}
@@ -9,7 +9,7 @@
 {% block content %}
   <div class="container shell shell--card">
     <section class="panel stack fake-provider">
-      {# Показує тестову суму й доступні способи доставити вебхук. #}
+      {# Shows the test amount and the available ways to deliver the webhook. #}
       <p class="eyebrow">{% translate "Fake provider · local only" %}</p>
       <h1>{% translate "Test checkout" %}</h1>
       <p>{{ plan.name }} · {% if period == "year" %}{% translate "Yearly" %}{% else %}{% translate "Monthly" %}{% endif %} · <span class="numeric">{{ price }}</span></p>

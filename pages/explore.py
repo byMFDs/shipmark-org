@@ -1,4 +1,4 @@
-"""Discover → Projects: пошук, фільтри, сортування з параметрів адреси.
+"""Discover → Projects: search, filters and sorting from the address parameters.
 
 Explore: search, filters and sorting. Everything comes from GET parameters, so a URL is a shareable view.
 
@@ -30,9 +30,9 @@ SORTS = [("newest", _("Newest")), ("liked", _("Popular")), ("proven", _("Most ve
 HALLMARK_CHOICES = [("", _("Any")), ("authored", _("Repo owner")), ("live", _("Domain verified")), ("steady", _("Steady"))]
 
 
-# Перевіряє параметри Discover; погане значення ігнорується.
+# Check the Discover parameters; a bad value is ignored.
 class ExploreForm(forms.Form):
-    """Перевіряє параметри Discover; погане значення ігнорується.
+    """Check the Discover parameters; a bad value is ignored.
 
     Validates the query string. An invalid value is ignored (as if it were not given), never an error page."""
 
@@ -43,9 +43,9 @@ class ExploreForm(forms.Form):
     sort = forms.ChoiceField(required=False, choices=SORTS)
     page = forms.IntegerField(required=False, min_value=1, max_value=MAX_PAGE)
 
-    # Очищені параметри Discover.
+    # Cleaned Discover parameters.
     def values(self):
-        """Очищені параметри Discover."""
+        """Cleaned Discover parameters."""
         self.is_valid()
         data = self.cleaned_data
         return {
@@ -58,9 +58,9 @@ class ExploreForm(forms.Form):
         }
 
 
-# Найуживаніші теги видимих проєктів плюс вибраний.
+# The most used tags of visible projects, plus the chosen one.
 def tag_options(selected=""):
-    """Найуживаніші теги видимих проєктів плюс вибраний.
+    """The most used tags of visible projects, plus the chosen one.
 
     Most used tags among visible projects, plus the selected one if it is not among them."""
     visible = Q(projects__status="published", projects__owner__is_suspended=False)
@@ -70,9 +70,9 @@ def tag_options(selected=""):
     return sorted(tags, key=lambda t: t.name.lower())
 
 
-# Дешевий попередній відбір проєктів, які можуть мати марку.
+# A cheap first pick of projects that may have a mark.
 def _may_have(queryset, kind, now):
-    """Дешевий попередній відбір проєктів, які можуть мати марку.
+    """A cheap first pick of projects that may have a mark.
 
     A cheap superset of the projects that can hold `kind`. The exact check is compute_hallmarks()."""
     if kind == "authored":
@@ -84,14 +84,14 @@ def _may_have(queryset, kind, now):
     return queryset.exclude(live_url="").filter(Exists(verified))
 
 
-# Повертає дату публікації для сортування.
+# Return the publication date for sorting.
 def _event_time(project):
     return project.launched_at or project.created_at
 
 
-# Сторінка результатів Discover для шаблону.
+# The Discover results page for the template.
 def explore(params, user, now=None):
-    """Сторінка результатів Discover для шаблону.
+    """The Discover results page for the template.
 
     Return a dict for the template: projects (one page), total, has_next, and the cleaned params."""
     now = now or timezone.now()

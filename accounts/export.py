@@ -1,4 +1,4 @@
-"""«Завантажити мої дані»: усе, що ми зберігаємо про людину, у JSON.
+"""The "Download my data" export: everything we store about a person, as JSON.
 
 Download my data": everything we store about one user, as JSON (internal project notes section 12).
 
@@ -24,14 +24,14 @@ from support.models import SupportMessage
 FORMAT_VERSION = 1
 
 
-# Форматує дату для JSON, якщо вона відома.
+# Format a date for JSON when it is known.
 def _dt(value):
     return value.isoformat() if value else None
 
 
-# Поля профілю для експорту.
+# Profile fields for the export.
 def _profile(user, absolute):
-    """Поля профілю для експорту."""
+    """Profile fields for the export."""
     return {
         "username": user.username,
         "display_name": user.display_name,
@@ -62,9 +62,9 @@ def _profile(user, absolute):
     }
 
 
-# Дані GitHub-акаунта та адреси пошти для експорту.
+# GitHub account data and email addresses for the export.
 def _github(user):
-    """Дані GitHub-акаунта та адреси пошти для експорту."""
+    """GitHub account data and email addresses for the export."""
     accounts = SocialAccount.objects.filter(user=user, provider="github")
     return {
         # What GitHub sent at the latest sign-in (allauth keeps it as is).
@@ -79,9 +79,9 @@ def _github(user):
     }
 
 
-# Один проєкт з перевірками, скриншотами й журналом для експорту.
+# One project with its checks, screenshots and build log for the export.
 def _project(project, absolute):
-    """Один проєкт з перевірками, скриншотами й журналом для експорту."""
+    """One project with its checks, screenshots and build log for the export."""
     repo = getattr(project, "repo_link", None)
     return {
         "name": project.name,
@@ -145,9 +145,9 @@ def _project(project, absolute):
     }
 
 
-# Теми, відповіді, картинки й голоси людини в спільноті.
+# The person's community threads, replies, pictures and votes.
 def _community(user, absolute):
-    """Теми, відповіді, картинки й голоси людини в спільноті.
+    """The person's community threads, replies, pictures and votes.
 
     The person's threads, replies, images and upvotes. Text they deleted is not stored any more, so it is
     not here either; a post removed by moderators is included with the reason."""
@@ -188,8 +188,8 @@ def _community(user, absolute):
     }
 
 
-# Збирає повний словник експорту для однієї людини.
-# Налаштування листів і журнал надісланих листів (без тексту листів).
+# Build the full export dictionary for one person.
+# Email settings and the log of sent emails (without the email texts).
 def _email(user):
     prefs = EmailPreferences.objects.filter(user=user).first()
     settings_part = None
@@ -213,7 +213,7 @@ def _email(user):
     }
 
 
-# Тариф Pro і його історія (без платіжних даних: їх зберігає лише провайдер).
+# The Pro plan and its history (no payment data: only the provider stores it).
 def _billing(user):
     pending = OpenCheckout.objects.filter(user=user).first()
     return {
@@ -231,9 +231,9 @@ def _billing(user):
     }
 
 
-# Збирає повний словник експорту для однієї людини.
+# Build the full export dictionary for one person.
 def build_export(user, absolute=lambda url: url):
-    """Збирає повний словник експорту для однієї людини.
+    """Build the full export dictionary for one person.
 
     A JSON-ready dict. `absolute` turns site paths into full URLs (config.site.absolute_url: SITE_URL)."""
     projects = (

@@ -1,6 +1,6 @@
-{# Панель вставки бейджа: прев'ю, Markdown і HTML для копіювання. #}{% load i18n ui %}
+{# The badge embed panel: preview, Markdown and HTML to copy. #}{% load i18n ui %}
 <section class="record embed" aria-labelledby="embed-title{{ embed_id }}">
-  {# Прев’ю SVG і призначення бейджа. #}
+  {# SVG preview and what the badge is for. #}
   <div class="record__head"><h2 id="embed-title{{ embed_id }}" class="label">{% translate "Embed badge" %}</h2></div>
   <div class="record__body">
     <p class="embed__hint muted">{% if builder_badge %}{% translate "Shows verified projects and the current shipping streak." %}{% else %}{% translate "Paste it into a README or a website. It shows the hallmarks you have now and refreshes within an hour." %}{% endif %}</p>
@@ -9,7 +9,7 @@
       <li><span class="label">{% translate "Markdown" %}</span> {% translate "for a GitHub README: open README.md, paste it at the top, commit." %}</li>
       <li><span class="label">HTML</span> {% translate "for a website: paste it where the badge should appear, for example in the footer." %}</li>
     </ul>
-    {# Готовий Markdown і HTML для копіювання. #}
+    {# Ready-made Markdown and HTML to copy. #}
     <dl class="embed__snippets">
       <div>
         <dt class="label">{% translate "Markdown" %}</dt>

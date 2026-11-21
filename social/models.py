@@ -1,11 +1,11 @@
-"""Моделі підписок і вподобань."""
+"""Follow and like models."""
 from django.conf import settings
 from django.db import models
 from django.db.models import F, Q
 
 
 class Follow(models.Model):
-    """Підписка однієї людини на іншу."""
+    """One person following another."""
     follower = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="following_set")
     following = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="follower_set")
     created_at = models.DateTimeField(auto_now_add=True)
@@ -22,7 +22,7 @@ class Follow(models.Model):
 
 
 class Like(models.Model):
-    """Вподобання проєкту."""
+    """A like on a project."""
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="likes")
     project = models.ForeignKey("projects.Project", on_delete=models.CASCADE, related_name="likes")
     created_at = models.DateTimeField(auto_now_add=True)

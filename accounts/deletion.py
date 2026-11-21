@@ -1,4 +1,4 @@
-"""Видалення акаунта назавжди: проєкти, файли, спільнота, підтримка, запис в AuditLog.
+"""Delete an account forever: projects, files, community, support, plus an AuditLog entry.
 
 Account deletion (internal project notes section 12). Irreversible.
 
@@ -34,9 +34,9 @@ from moderation.models import AuditLog, Report
 from support.models import SupportMessage
 
 
-# Прибирає дописи людини в спільноті; повертає числа для AuditLog.
+# Remove the person's community posts; return the numbers for the AuditLog.
 def _clear_community(user):
-    """Прибирає дописи людини в спільноті; повертає числа для AuditLog.
+    """Remove the person's community posts; return the numbers for the AuditLog.
 
     Returns the numbers for the AuditLog entry. The rows that stay lose their author when the user row goes
     (SET_NULL)."""
@@ -56,9 +56,9 @@ def _clear_community(user):
     }
 
 
-# Видаляє звернення людини в підтримку разом із вкладеннями.
+# Delete the person's support messages together with their attachments.
 def _clear_support(user):
-    """Видаляє звернення людини в підтримку разом із вкладеннями.
+    """Delete the person's support messages together with their attachments.
 
     Deletes the person's support messages (attachment files go with them, support/signals.py). Returns the count."""
     messages = SupportMessage.objects.filter(user=user)
@@ -72,9 +72,9 @@ def _clear_support(user):
     return count
 
 
-# Видаляє користувача й усе, що йому належить; повертає запис AuditLog.
+# Delete the user and everything they own; return the AuditLog entry.
 def delete_account(user):
-    """Видаляє користувача й усе, що йому належить; повертає запис AuditLog.
+    """Delete the user and everything they own; return the AuditLog entry.
 
     Delete `user` and everything they own. Returns the AuditLog entry."""
     from billing.services import cancel_for_deletion

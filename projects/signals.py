@@ -1,4 +1,4 @@
-"""Підключає прибирання скриншотів та запис історії штампів."""
+"""Connect screenshot cleanup and stamp history recording."""
 from django.conf import settings
 from django.db import transaction
 from django.db.models.signals import post_delete, post_save
@@ -9,7 +9,7 @@ from verification.models import DomainVerification, RepoLink, UptimeCheck
 from .models import Project, Screenshot
 
 
-# Прибирає кешовані картки поширення після видалення проєкту чи профілю.
+# Remove cached sharing cards after a project or profile is deleted.
 @receiver(post_delete, sender=Project)
 @receiver(post_delete, sender=settings.AUTH_USER_MODEL)
 def delete_share_images(sender, instance, using, **kwargs):
@@ -20,10 +20,10 @@ def delete_share_images(sender, instance, using, **kwargs):
     transaction.on_commit(lambda: remove_images(namespace, pk), using=using)
 
 
-# Прибирає збережені файли після видалення рядка.
+# Remove saved files after a row is deleted.
 @receiver(post_delete, sender=Screenshot)
 def delete_screenshot_file(sender, instance, **kwargs):
-    """Видаляє файл скриншота разом з рядком.
+    """Delete the screenshot file together with its row.
 
     Remove the file when a screenshot row goes away (also when a project is deleted)."""
     for field in (instance.image, instance.thumb):
@@ -32,7 +32,7 @@ def delete_screenshot_file(sender, instance, **kwargs):
             transaction.on_commit(lambda storage=storage, name=name: storage.delete(name))
 
 
-# Записує підтвердження та втрати після збереження фактів перевірки.
+# Record confirmations and losses after check facts are saved.
 @receiver(post_save, sender=RepoLink)
 @receiver(post_save, sender=DomainVerification)
 @receiver(post_save, sender=UptimeCheck)

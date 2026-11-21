@@ -30,7 +30,7 @@ def comment_snippets():
 
 
 class StrayCommentTests(CommunityTestCase):
-    """Жоден коментар шаблону не друкується як текст."""
+    """No template comment is printed as text."""
     def test_no_multi_line_hash_comments_left(self):
         for name in PARTIALS:
             source = (Path(settings.BASE_DIR) / "templates" / "community" / f"{name}.html").read_text()
@@ -55,7 +55,7 @@ class StrayCommentTests(CommunityTestCase):
 
 
 class CommunityLeakTests(LeakAssertions, CommunityTestCase):
-    """Сторінки спільноти не показують внутрішнощів шаблонів для жодної ролі.
+    """Community pages show no template internals for any role.
 
     Every community page, for every role, prints no template internals (a view's `block` context
     variable once printed "<Block Node: community_main ...>" on /community/new/)."""

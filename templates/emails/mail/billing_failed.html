@@ -1,4 +1,4 @@
-{# Лист: платіж за Pro не пройшов, Pro діє до кінця пільгового періоду (транзакційний). #}{% extends "emails/mail/base.html" %}{% load i18n %}
+{# Email: the Pro payment failed; Pro works until the end of the grace period (transactional). #}{% extends "emails/mail/base.html" %}{% load i18n %}
 {% block content %}
 {% include "emails/mail/_title.html" with title=subject %}
 <p style="margin:0 0 12px;">{% translate "The payment provider could not charge your card. It will try again over the next days." %}</p>

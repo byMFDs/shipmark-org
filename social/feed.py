@@ -1,4 +1,4 @@
-"""Сторінка /feed/: вкладки, фільтри й елементи стрічки.
+"""The /feed/ page: tabs, filters and feed items.
 
 The /feed/ page: which tab, which filters, which items. Ranking lives in social/ranking.py.
 
@@ -33,7 +33,7 @@ TAG_OPTIONS = 40
 
 
 class FeedForm(forms.Form):
-    """Перевіряє параметри стрічки; погане значення ігнорується.
+    """Check the feed parameters; a bad value is ignored.
 
     Validates the query string. A bad value is ignored (as if absent), never an error page."""
 
@@ -46,7 +46,7 @@ class FeedForm(forms.Form):
     page = forms.IntegerField(required=False, min_value=1)
 
     def values(self, user):
-        """Очищені параметри стрічки зі значеннями за замовчуванням."""
+        """Cleaned feed parameters with default values."""
         self.is_valid()
         data = self.cleaned_data
         tab = data.get("tab") or "foryou"
@@ -66,7 +66,7 @@ def has_filters(params):
 
 
 def feed_url(params, **changes):
-    """Адреса стрічки лише з нетиповими параметрами.
+    """The feed address with only non-default parameters.
 
     /feed/?... with only the non-default parameters (so the plain feed is just /feed/)."""
     merged = {**params, **changes}
@@ -88,7 +88,7 @@ def _since(params, now):
 
 
 def for_you(user, params, now=None):
-    """Елементи вкладки «Рекомендоване».
+    """Items of the "Recommended" tab.
 
     (items, has_next) for the "For you" tab."""
     now = now or timezone.now()
@@ -140,7 +140,7 @@ def latest_news(limit=3):
 
 
 def tag_options(selected=""):
-    """Найуживаніші теги видимих проєктів плюс вибраний.
+    """The most used tags of visible projects, plus the chosen one.
 
     Most used tags among visible projects (not suspended, not banned), plus the selected one."""
     tags = list(

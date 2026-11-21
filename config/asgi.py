@@ -1,4 +1,4 @@
-"""Точка входу ASGI (типово prod-налаштування)."""
+"""ASGI entry point (prod settings by default)."""
 import os
 
 from django.core.asgi import get_asgi_application

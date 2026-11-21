@@ -1,4 +1,4 @@
-{# Лист: підписку Pro активовано (транзакційний). #}{% extends "emails/mail/base.html" %}{% load i18n %}
+{# Email: the Pro subscription is active (transactional). #}{% extends "emails/mail/base.html" %}{% load i18n %}
 {% block content %}
 {% include "emails/mail/_title.html" with title=subject %}
 <p style="margin:0 0 12px;">{% translate "Thank you. Pro is on for your account: 12 weeks of insights with every project, up to 10 pinned projects, profile accents, the portfolio PDF and more badge styles." %}</p>

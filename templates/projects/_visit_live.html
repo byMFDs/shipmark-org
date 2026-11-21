@@ -1,4 +1,4 @@
-{# Основна дія на картці й сторінці відкриває сайт проєкту в новій вкладці. #}{% load i18n ui %}
+{# The main action on the card and the page opens the project's site in a new tab. #}{% load i18n ui %}
 {% if project.is_published and project.safe_live_url %}
   <a class="btn {{ live_class|default:'btn--secondary btn--sm' }}" href="{% url 'projects:visit_live' project.owner.username project.slug %}" target="_blank" rel="nofollow ugc noopener noreferrer">
     <span>{% translate "Visit live" %}</span>{% icon "arrow-up-right" "arrow" %}

@@ -1,4 +1,4 @@
-"""Тести owner insights: хто рахується, дедуплікація, атомарність, приватність, редиректи, сторінка, віджети."""
+"""Owner insights tests: who counts, deduplication, atomicity, privacy, redirects, the page, widgets."""
 import logging
 from datetime import date, datetime, timedelta, UTC
 from unittest.mock import patch
@@ -23,22 +23,22 @@ BROWSER = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko
 IP = "203.0.113.77"
 
 
-# Допоміжне: клієнт «людини з браузером» з адресою.
+# Helper: a "person with a browser" client with an address.
 def visitor(ua=BROWSER, ip=IP, **extra):
     client = Client(HTTP_USER_AGENT=ua, REMOTE_ADDR=ip, **extra)
     return client
 
 
-# Сума лічильників певного виду.
+# Sum of the counters of one kind.
 def total(kind, **filters):
     return sum(InsightCounter.objects.filter(kind=kind, **filters).values_list("count", flat=True))
 
 
-# Хто рахується: люди так.
+# Who counts: people do.
 class CountingRulesTests(TestCase):
-    """Хто рахується: люди так; власник, staff, боти, HEAD і prefetch — ні; одна людина раз на добу."""
+    """Who counts: people do; the owner, staff, bots, HEAD and prefetch do not; one person once a day."""
 
-    # Готує людей і об'єкти для тестів класу.
+    # Prepare people and objects for this class's tests.
     def setUp(self):
         cache.clear()
         self.owner = make_user("ann", email="ann@example.com")
@@ -46,7 +46,7 @@ class CountingRulesTests(TestCase):
         self.beacon_u = reverse("insights:beacon", args=["u", self.owner.pk])
         self.beacon_p = reverse("insights:beacon", args=["p", self.project.pk])
 
-    # Одна людина рахується раз на добу, інша — окремо.
+    # One person counts once a day, another one separately.
     def test_a_visitor_counts_once_a_day(self):
         client = visitor()
         for _ in range(3):
@@ -55,7 +55,7 @@ class CountingRulesTests(TestCase):
         visitor(ip="198.51.100.5").post(self.beacon_u)
         self.assertEqual(total(Kind.PROFILE_VIEW, owner=self.owner), 2)
 
-    # Наступного дня та сама людина рахується знову.
+    # The next day the same person counts again.
     def test_the_next_day_counts_again(self):
         client = visitor()
         client.post(self.beacon_p)
@@ -64,7 +64,7 @@ class CountingRulesTests(TestCase):
             client.post(self.beacon_p)
         self.assertEqual(total(Kind.PROJECT_VIEW, project=self.project), 2)
 
-    # Власник і staff не рахуються.
+    # The owner and staff do not count.
     def test_owner_and_staff_are_not_counted(self):
         for person in (self.owner, make_user("staffer", is_staff=True)):
             client = visitor()
@@ -73,7 +73,7 @@ class CountingRulesTests(TestCase):
             client.get(reverse("projects:visit_live", args=["ann", self.project.slug]))
         self.assertFalse(InsightCounter.objects.exists())
 
-    # Боти, порожній UA, HEAD і prefetch не рахуються.
+    # Bots, an empty UA, HEAD and prefetch do not count.
     def test_bots_empty_agents_head_and_prefetch_are_not_counted(self):
         bots = ("Googlebot/2.1 (+http://www.google.com/bot.html)", "facebookexternalhit/1.1", "curl/8.4.0",
                 "Mozilla/5.0 (compatible; Bytespider)", "Slackbot-LinkExpanding 1.0", "",
@@ -87,7 +87,7 @@ class CountingRulesTests(TestCase):
         visitor(HTTP_X_MOZ="prefetch").get(live)
         self.assertFalse(InsightCounter.objects.exists())
 
-    # Чернетки й приховані профілі не рахуються.
+    # Drafts and hidden profiles do not count.
     def test_hidden_and_draft_objects_are_not_counted(self):
         draft = make_project(self.owner, name="Draft thing", status=Project.Status.DRAFT)
         visitor().post(reverse("insights:beacon", args=["p", draft.pk]))
@@ -97,7 +97,7 @@ class CountingRulesTests(TestCase):
         visitor(ip="198.51.100.10").post(self.beacon_p)
         self.assertFalse(InsightCounter.objects.exists())
 
-    # Маячок приймає лише POST з CSRF.
+    # The beacon accepts only POST with CSRF.
     def test_the_beacon_needs_post_and_csrf(self):
         self.assertEqual(visitor().get(self.beacon_u).status_code, 405)
         strict = Client(enforce_csrf_checks=True, HTTP_USER_AGENT=BROWSER)
@@ -106,15 +106,15 @@ class CountingRulesTests(TestCase):
         self.assertEqual(visitor().post(reverse("insights:beacon", args=["x", 1])).status_code, 404)
 
 
-# Лічильник збільшується атомарно.
+# The counter goes up atomically.
 class AtomicCounterTests(TestCase):
-    """Лічильник збільшується атомарно; гонка вставки переходить на UPDATE."""
+    """The counter goes up atomically; an insert race falls back to UPDATE."""
 
-    # Готує людей і об'єкти для тестів класу.
+    # Prepare people and objects for this class's tests.
     def setUp(self):
         self.owner = make_user("ann")
 
-    # Один рядок на тиждень, лічильник росте.
+    # One row a week; the counter grows.
     def test_add_creates_then_increments_one_row_per_week(self):
         for _ in range(3):
             add(Kind.PROFILE_VIEW, self.owner.pk)
@@ -122,13 +122,13 @@ class AtomicCounterTests(TestCase):
         self.assertEqual((row.count, row.week_start), (3, week_start(timezone.now().date())))
         self.assertEqual(row.week_start.weekday(), 0)
 
-    # Гонка вставки переходить на UPDATE без втрати кліку.
+    # An insert race falls back to UPDATE without losing the click.
     def test_a_concurrent_insert_falls_back_to_update(self):
         add(Kind.PROFILE_VIEW, self.owner.pk)  # the row the "other request" made
         real_update = QuerySet.update
         calls = {"n": 0}
 
-        # Імітує запит, якому перший UPDATE не знайшов рядка.
+        # Simulate a request whose first UPDATE found no row.
         def first_update_misses(qs, **kwargs):
             calls["n"] += 1
             return 0 if calls["n"] == 1 else real_update(qs, **kwargs)
@@ -137,7 +137,7 @@ class AtomicCounterTests(TestCase):
             add(Kind.PROFILE_VIEW, self.owner.pk)
         self.assertEqual(InsightCounter.objects.get().count, 2)
 
-    # База не дає другого рядка за той самий тиждень.
+    # The database allows no second row for the same week.
     def test_the_database_refuses_a_second_row_for_the_same_week(self):
         add(Kind.PROFILE_VIEW, self.owner.pk)
         with self.assertRaises(IntegrityError):
@@ -145,11 +145,11 @@ class AtomicCounterTests(TestCase):
                                           week_start=week_start(timezone.now().date()), count=1)
 
 
-# Ні IP, ні user agent, ні хешу не потрапляє в БД чи журнали.
+# No IP, user agent or hash reaches the database or logs.
 class PrivacyTests(TestCase):
-    """Ні IP, ні user agent, ні хешу не потрапляє в БД чи журнали."""
+    """No IP, user agent or hash reaches the database or logs."""
 
-    # Ні IP, ні UA немає в моделі й журналах.
+    # No IP or UA in the model or the logs.
     def test_no_ip_agent_or_hash_in_the_model_or_logs(self):
         cache.clear()
         owner = make_user("ann")
@@ -174,17 +174,17 @@ class PrivacyTests(TestCase):
             self.assertNotIn(IP, record.getMessage())
 
 
-# Visit live і Contact ведуть лише на збережену адресу й рахують клік.
+# Visit live and Contact go only to the saved address and count the click.
 class RedirectTests(TestCase):
-    """Visit live і Contact ведуть лише на збережену адресу й рахують клік."""
+    """Visit live and Contact go only to the saved address and count the click."""
 
-    # Готує людей і об'єкти для тестів класу.
+    # Prepare people and objects for this class's tests.
     def setUp(self):
         cache.clear()
         self.owner = make_user("ann", contact_url="mailto:ann@example.com")
         self.project = make_project(self.owner, live_url="https://tally.example/app")
 
-    # Visit live веде лише на збережену адресу й рахує клік.
+    # Visit live goes only to the saved address and counts the click.
     def test_visit_live_goes_only_to_the_saved_address_and_counts(self):
         url = reverse("projects:visit_live", args=["ann", self.project.slug])
         response = visitor().get(url + "?next=https://evil.example/&url=https://evil.example/")
@@ -192,14 +192,14 @@ class RedirectTests(TestCase):
         self.assertEqual(response["Location"], "https://tally.example/app")
         self.assertEqual(total(Kind.LIVE_CLICK, project=self.project), 1)
 
-    # Неіснуючий проєкт чи чернетка — 404 без підрахунку.
+    # A missing project or a draft gives 404 without counting.
     def test_visit_live_of_a_missing_or_draft_project_is_404(self):
         self.assertEqual(visitor().get(reverse("projects:visit_live", args=["ann", "nope"])).status_code, 404)
         draft = make_project(self.owner, name="Draft", status=Project.Status.DRAFT, live_url="https://d.example/")
         self.assertEqual(visitor().get(reverse("projects:visit_live", args=["ann", draft.slug])).status_code, 404)
         self.assertFalse(InsightCounter.objects.exists())
 
-    # Contact рахується і для mailto, і для веб-адреси.
+    # Contact counts for both mailto and a web address.
     def test_contact_mailto_and_web_addresses_count(self):
         response = visitor().get(reverse("accounts:contact", args=["ann"]))
         self.assertEqual(response["Location"], "mailto:ann@example.com")
@@ -210,11 +210,11 @@ class RedirectTests(TestCase):
         self.assertEqual(total(Kind.CONTACT_CLICK, owner=self.owner), 2)
 
 
-# Зміна до минулого тижня без ділення на нуль.
+# Change from last week without division by zero.
 class ChangeTests(TestCase):
-    """Зміна до минулого тижня без ділення на нуль."""
+    """Change from last week without division by zero."""
 
-    # Зміна до минулого тижня без ділення на нуль.
+    # Change from last week without division by zero.
     def test_change(self):
         self.assertEqual(stats.change(0, 0), {"dir": "none", "pct": 0})
         self.assertEqual(stats.change(5, 0), {"dir": "new", "pct": 0})
@@ -223,11 +223,11 @@ class ChangeTests(TestCase):
         self.assertEqual(stats.change(7, 7), {"dir": "same", "pct": 0})
 
 
-# Сторінка статистики лише для власника.
+# The insights page is for the owner only.
 class InsightsPageTests(TestCase):
-    """Сторінка статистики лише для власника; чужий проєкт — 404; порожній стан і дані."""
+    """The insights page is for the owner only; someone else's project gives 404; empty state and data."""
 
-    # Готує людей і об'єкти для тестів класу.
+    # Prepare people and objects for this class's tests.
     def setUp(self):
         cache.clear()
         self.owner = make_user("ann")
@@ -236,13 +236,13 @@ class InsightsPageTests(TestCase):
         self.other_project = make_project(self.other, name="Bobs")
         self.url = reverse("insights:page")
 
-    # Сторінка статистики вимагає входу.
+    # The insights page requires sign-in.
     def test_sign_in_required(self):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 302)
         self.assertIn("/login/", response["Location"])
 
-    # Порожній стан із кнопкою копіювання посилання.
+    # Empty state with a copy-link button.
     def test_empty_state(self):
         self.client.force_login(self.owner)
         response = self.client.get(self.url)
@@ -250,7 +250,7 @@ class InsightsPageTests(TestCase):
         self.assertContains(response, "Copy profile link")
         self.assertEqual(response["Cache-Control"], "private, no-store")
 
-    # Числа, графік і проєкти зі сталою кількістю запитів.
+    # Numbers, chart and projects with a constant number of queries.
     @override_settings(DEBUG=True, BILLING_ENABLED=True, BILLING_PROVIDER="fake")
     def test_numbers_history_and_projects(self):
         from billing.services import grant_manual
@@ -275,13 +275,13 @@ class InsightsPageTests(TestCase):
         self.assertContains(response, self.project.name)
         self.assertNotContains(response, "Bobs")
 
-    # Чужий проєкт у ?project= дає 404.
+    # Someone else's project in ?project= gives 404.
     def test_another_persons_project_is_404(self):
         self.client.force_login(self.owner)
         self.assertEqual(self.client.get(self.url + f"?project={self.other_project.slug}").status_code, 404)
         self.assertRedirects(self.client.get(self.url + f"?project={self.project.slug}"), self.url)
 
-    # Віджет лише на своєму профілі й у For You; маячок лише на чужих сторінках.
+    # The widget only on your own profile and in For You; the beacon only on other people's pages.
     def test_widget_only_on_your_own_profile_and_for_you(self):
         self.client.force_login(self.owner)
         own = self.client.get(reverse("accounts:profile", args=["ann"]))
@@ -295,11 +295,11 @@ class InsightsPageTests(TestCase):
         self.assertContains(project_page, f'href="{self.url}"')
 
 
-# Команда prune_insights видаляє лічильники, старші за 104 тижні.
+# The prune_insights command deletes counters older than 104 weeks.
 class PruneTests(TestCase):
-    """Команда prune_insights видаляє лічильники, старші за 104 тижні."""
+    """The prune_insights command deletes counters older than 104 weeks."""
 
-    # Очищення видаляє лише старі записи.
+    # Cleanup deletes only old records.
     def test_prune(self):
         owner = make_user("ann")
         today = timezone.now().date()
@@ -310,7 +310,7 @@ class PruneTests(TestCase):
         call_command("prune_insights", stdout=open("/dev/null", "w"))
         self.assertEqual(list(InsightCounter.objects.values_list("week_start", flat=True)), [kept])
 
-    # ISO-рік і тиждень читаються з дати понеділка.
+    # The ISO year and week are read from the Monday date.
     def test_iso_week_properties(self):
         row = InsightCounter(week_start=date(2026, 11, 16))
         self.assertEqual((row.iso_year, row.iso_week), (2026, 47))

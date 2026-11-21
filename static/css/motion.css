@@ -1,10 +1,10 @@
-/* Анімації: переходи між сторінками, цикли з паузою, появи, відповіді на дії. */
+/* Animations: page transitions, loops with pauses, entrances, responses to actions. */
 /* Motion. Rules (docs/DESIGN.md): transform and opacity only; loops run only while their block
    is on screen (.is-inview, set by motion.js) and stop when the tab is hidden (html.is-paused);
    at most three loops in view at once; reduced motion shows the final, static state
    (base.css switches every animation off). Without JS nothing loops and nothing is hidden. */
 
-/* Кросфейд між сторінками у браузерах із підтримкою View Transitions. */
+/* Cross-fade between pages in browsers that support View Transitions. */
 /* ---------- Page to page: cross-fade where the browser supports it ---------- */
 
 @media (prefers-reduced-motion: no-preference) {
@@ -64,7 +64,7 @@
 
 ::view-transition-group(*.tab-mark) { animation: none; }
 
-/* Ставить анімації на паузу поза екраном і в прихованих вкладках. */
+/* Pause animations off screen and in hidden tabs. */
 /* ---------- Pause: offscreen and hidden tabs ---------- */
 
 /* Pause only loops, not the one-shot marks inside the old data-loop example wrapper. */
@@ -75,7 +75,7 @@ html.js.is-paused *::after,
   animation-play-state: paused !important;
 }
 
-/* Показує секції та їхні елементи з невеликою затримкою. */
+/* Reveal sections and their items with a small delay. */
 /* ---------- Sections: 18px rise, 520ms, 70ms child stagger; once on entry ---------- */
 @media (prefers-reduced-motion: no-preference) {
   .motion-reveal { transition: opacity 520ms var(--ease-out), transform 520ms var(--ease-out); }
@@ -89,7 +89,7 @@ html.js.is-paused *::after,
   .motion-reveal, .motion-child { animation: none !important; transition: none !important; opacity: 1; transform: none; }
 }
 
-/* Вибиває зароблені штампи один за одним. */
+/* Strike earned stamps one after another. */
 /* ---------- The strike: earned marks pressed in one after another, once ---------- */
 /* Put .strike on any block with hallmarks. The base styles are the final state. */
 
@@ -169,7 +169,7 @@ html.js.is-paused *::after,
   }
 }
 
-/* ---------- Удар штампа: зароблений штамп «вибивається» один раз, коли вперше з'являється на екрані ---------- */
+/* ---------- Stamp strike: an earned stamp is "struck" once, when it first appears on screen ---------- */
 /* motion.js puts html.motion-stamps once it watches the stamps, and .is-stamped on each one as it comes into view
    (60 ms apart within a row). Until then an earned stamp waits invisible, only while motion is welcome and only when
    the script runs: without JS, with reduced motion or with a failed script it is simply there (the base style is the
@@ -192,7 +192,7 @@ html.js.is-paused *::after,
   .stamp { animation: none !important; opacity: 1; transform: none; }
 }
 
-/* Показує миготливий курсор біля моноширинного підпису. */
+/* Show a blinking cursor next to a monospace label. */
 /* ---------- Blinking cursor after a mono label ---------- */
 
 .cursor::after {
@@ -205,7 +205,7 @@ html.js.is-paused *::after,
   background: currentColor;
 }
 
-/* Показує реакцію елементів на дії користувача. */
+/* Show how elements react to the user's actions. */
 /* ---------- Answers to actions ---------- */
 
 /* A state that just turned on (liked, followed, verified): the icon pops once. */
@@ -217,7 +217,7 @@ html.js.is-paused *::after,
   100% { transform: scale(1); }
 }
 
-/* Показує внутрішні сторінки, списки, картки й порожні стани. */
+/* Reveal inner pages, lists, cards and empty states. */
 /* ---------- Inner pages: enter, lists, cards, empty states ----------
    All of it runs once, on load, with CSS only (no script needed, nothing waits for one). "backwards" fill: the
    start state applies only during the delay, so nothing keeps a transform (or a stacking context) afterwards.
@@ -260,7 +260,7 @@ html.js.is-paused *::after,
   100% { transform: none; }
 }
 
-/* Картки відповідають на наведення: чіткіша рамка й м'яка тінь плавно з'являються, обкладинка трохи наближається. */
+/* Cards respond to hover: a clearer border and a soft shadow fade in, and the cover zooms in slightly. */
 /* Cards answer the pointer: a layer with the firmer frame and the soft shadow fades in (opacity only, so nothing
    moves and the fade stays on the compositor), and the cover moves in a little. A press on the card's own link (not
    on a button inside it) pushes the card down a touch. */
@@ -314,7 +314,7 @@ html.js.is-paused *::after,
 
 :is(.feed-card, .news-card, .card, .thread-card):has(a:not(.btn):active) { transform: scale(0.995); }
 
-/* Анімує змінені елементи без переходу зі сторінки. */
+/* Animate changed elements without leaving the page. */
 /* ---------- Answers to changes made in place ---------- */
 
 @media (prefers-reduced-motion: no-preference) {
@@ -339,7 +339,7 @@ html.js.is-paused *::after,
   to { opacity: 1; transform: none; }
 }
 
-/* Показує прокрутку довгих статей і юридичних сторінок. */
+/* Show reading progress on long articles and legal pages. */
 /* ---------- Reading progress (legal and content pages, news posts) ----------
    A 2px hairline at the top grows with the scroll: a scroll-driven animation, no script, nothing hijacked. Shown only
    where the browser supports scroll timelines and motion is welcome; on a page too short to scroll it stays at 0. */
@@ -370,7 +370,7 @@ html.js.is-paused *::after,
   to { transform: scaleX(1); }
 }
 
-/* Показує одноразову лічбу підсумків при появі. */
+/* Show a one-time count-up of totals when they appear. */
 /* ---------- Count-up: a number on a stats row counts up once when it comes into view (motion.js) ---------- */
 /* The real number is in the HTML; the script only animates it, and not at all with reduced motion. */
 [data-count] { font-variant-numeric: tabular-nums; }

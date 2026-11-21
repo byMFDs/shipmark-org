@@ -1,4 +1,4 @@
-"""Створює брендовані PNG для поширення публічних сторінок."""
+"""Create branded PNGs for sharing public pages."""
 import hashlib
 import io
 import json
@@ -30,7 +30,7 @@ FONT_PATH = Path(__file__).with_name("og_fonts") / "Manrope.ttf"
 PAPER, INK, RULE, LIME = "#F3F6F7", "#071C1E", "#20383A", "#C7F36B"
 
 
-# Тримає лише дані, які потрапляють у PNG або визначають його адресу.
+# Keep only the data that goes into the PNG or decides its address.
 @dataclass(frozen=True)
 class ShareImage:
     title: str
@@ -38,14 +38,14 @@ class ShareImage:
     owner: str
     marks: tuple[str, ...]
 
-    # Хеш змінюється разом із підписами, штампами та версією дизайну.
+    # The hash changes together with the labels, stamps and the design version.
     @property
     def digest(self):
         data = json.dumps((RENDER_VERSION, branding.SITE_NAME, self.title, self.subtitle, self.owner, self.marks))
         return hashlib.sha256(data.encode()).hexdigest()[:32]
 
 
-# Готує текст і штампи проєкту з чинних доказів.
+# Prepare the project's text and stamps from current proof.
 def project_image(project):
     owner = project.owner
     return ShareImage(
@@ -55,19 +55,19 @@ def project_image(project):
     )
 
 
-# Готує дані профілю й об’єднує штампи всіх його видимих проєктів.
+# Prepare the profile data and combine the stamps of all its visible projects.
 def profile_image(person, projects):
     earned = {mark.kind for project in projects for mark in project.hallmarks if mark.earned}
     return ShareImage(person.display_name or person.username, person.headline, f"@{person.username}",
                       tuple(kind for kind in HALLMARK_ORDER if kind in earned))
 
 
-# Формує канонічний URL, який не залежить від тимчасового підпису сховища.
+# Build the canonical URL, which does not depend on the storage's temporary signature.
 def image_url(route, image, *args):
     return absolute_url(reverse(route, args=[*args, image.digest]))
 
 
-# Завантажує серверний Manrope з потрібним розміром і насиченістю.
+# Load the server-side Manrope at the needed size and weight.
 @lru_cache(maxsize=8)
 def _font(size, weight):
     font = ImageFont.truetype(str(FONT_PATH), size)
@@ -75,7 +75,7 @@ def _font(size, weight):
     return font
 
 
-# Розбиває текст за виміряною шириною, навіть коли в рядку немає пробілів.
+# Wrap text by measured width, even when a line has no spaces.
 def _lines(draw, text, font, width, maximum):
     remaining = clean_text(text)
     for index in range(maximum):
@@ -97,7 +97,7 @@ def _lines(draw, text, font, width, maximum):
         remaining = remaining[end:].lstrip()
 
 
-# Малює текст як символи й повертає наступну вертикальну позицію.
+# Draw text as glyphs and return the next vertical position.
 def _draw_lines(draw, text, x, y, font, width, maximum, step, fill):
     for line in _lines(draw, text, font, width, maximum):
         draw.text((x, y), line, font=font, fill=fill, anchor="lt")
@@ -105,7 +105,7 @@ def _draw_lines(draw, text, x, y, font, width, maximum, step, fill):
     return y
 
 
-# Малює картинку 1200×630 із брендом, назвою, підписом і штампами.
+# Draw a 1200×630 picture with the brand, name, tagline and stamps.
 def render_png(image):
     canvas = Image.new("RGB", SIZE, INK)
     draw = ImageDraw.Draw(canvas)
@@ -132,7 +132,7 @@ def render_png(image):
     return output.getvalue()
 
 
-# Віддає стандартну картинку навіть після помилки читання сховища.
+# Serve the default picture even after a storage read error.
 def _fallback():
     try:
         handle = staticfiles_storage.open(branding.OG_DEFAULT_IMAGE, "rb")
@@ -144,7 +144,7 @@ def _fallback():
     return FileResponse(handle, content_type="image/png")
 
 
-# Зберігає PNG під ключем від вмісту й віддає його зі стандартного сховища.
+# Save the PNG under a content-based key and serve it from the default storage.
 def serve_image(image, namespace, pk, digest):
     if digest != image.digest:
         return _fallback()
@@ -163,7 +163,7 @@ def serve_image(image, namespace, pk, digest):
         return _fallback()
 
 
-# Прибирає всі згенеровані версії зображення після видалення об’єкта.
+# Remove every generated version of the picture after the object is deleted.
 def remove_images(namespace, pk):
     path = f"og/{namespace}/{pk}"
     try:

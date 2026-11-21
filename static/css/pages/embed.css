@@ -1,10 +1,10 @@
-/* Стилі панелі вставки бейджа. */
+/* Styles for the badge embed panel. */
 /* "Embed badge" panel on the project page and the profile. Own file: both pages use it.
    The frame is a .record; the pasted values are .code-value (components.css). */
 
 .embed__hint { max-width: 60ch; font-size: var(--fs--1); }
 
-/* Бейдж на «папері», як він виглядатиме в README. */
+/* The badge on "paper", the way it will look in a README. */
 /* The badge is shown on paper, as it will look in a README. */
 .embed__preview {
   margin: var(--s-4) 0 var(--s-5);
@@ -26,7 +26,7 @@
   margin: var(--s-2) 0 0;
 }
 
-/* «Як використати»: рядок на кожен формат коду. */
+/* "How to use": one row for each code format. */
 /* "How to use": one line per snippet, the format named in a mono label. */
 .embed__how {
   display: grid;

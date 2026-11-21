@@ -1,4 +1,4 @@
-"""Числа для сторінки статистики й віджетів: цей тиждень проти минулого, 12 тижнів, розбивка по проєктах.
+"""Numbers for the insights page and widgets: this week versus last week, 12 weeks, a per-project breakdown.
 
 All reads are aggregated queries over InsightCounter with a fixed number of queries per page (no N+1).
 """
@@ -21,7 +21,7 @@ HISTORY_WEEKS = 12
 KEEP_WEEKS = 104
 
 
-# Зміна до минулого тижня: напрям і відсоток; без ділення на нуль.
+# Change from last week: direction and percent; no division by zero.
 def change(current, previous):
     """{"dir": "up" | "down" | "same" | "new" | "none", "pct": int}.
 
@@ -34,13 +34,13 @@ def change(current, previous):
     return {"dir": "up" if current > previous else "down", "pct": pct}
 
 
-# Понеділки останніх n тижнів, від найстаршого до поточного.
+# Mondays of the last n weeks, from the oldest to the current one.
 def recent_weeks(now=None, count=HISTORY_WEEKS):
     current = week_start((now or timezone.now()).date())
     return [current - timedelta(weeks=n) for n in range(count - 1, -1, -1)]
 
 
-# Суми за типом і тижнем для людини (або одного її проєкту) за вказані тижні; один запит.
+# Totals by kind and week for a person (or one of their projects) for the given weeks; one query.
 def _totals(owner, weeks, project=None, kinds=KINDS):
     rows = InsightCounter.objects.filter(owner=owner, week_start__in=weeks, kind__in=kinds)
     if project is not None:
@@ -51,7 +51,7 @@ def _totals(owner, weeks, project=None, kinds=KINDS):
     return totals
 
 
-# Чотири показники цього тижня зі зміною до минулого (або два для одного проєкту).
+# Four numbers for this week with the change from last week (or two for one project).
 def week_summary(owner, now=None, project=None):
     """[{"kind", "label", "current", "previous", "change"}] for this ISO week against the one before."""
     this, last = recent_weeks(now, 2)[::-1]
@@ -62,7 +62,7 @@ def week_summary(owner, now=None, project=None):
             for kind in kinds]
 
 
-# Перегляди за 12 тижнів для графіка й таблиці (профіль + проєкти або один проєкт).
+# Views over 12 weeks for the chart and the table (profile + projects, or one project).
 def history(owner, now=None, project=None):
     """One row per week, oldest first: {"week", "iso_week", "profile", "projects", "live", "contact", "views"}."""
     weeks = recent_weeks(now)
@@ -77,7 +77,7 @@ def history(owner, now=None, project=None):
     return rows
 
 
-# Геометрія простого стовпчикового SVG-графіка (без бібліотек): стовпчики й лінії шкали, без тексту в SVG.
+# Geometry of a simple SVG bar chart (no libraries): bars and scale lines, no text inside the SVG.
 def chart(rows, width=600, height=160, pad_top=6):
     """Bars of total views per week in a `width` x `height` viewBox. Text (week labels, the scale) is HTML next to
     the SVG, so it keeps its size on a phone; 12 equal columns line the labels up with the bars."""
@@ -100,12 +100,12 @@ def chart(rows, width=600, height=160, pad_top=6):
             "peak": peak, "first": rows[0] if rows else None, "last": rows[-1] if rows else None}
 
 
-# Число для атрибута SVG: крапка як десятковий знак незалежно від мови сторінки.
+# A number for an SVG attribute: a dot as the decimal sign whatever the page language.
 def _num(value):
     return f"{value:.1f}".rstrip("0").rstrip(".")
 
 
-# Округлює верх шкали до «гарного» числа (2, 4, 10, 20, 50, ...), щоб підписи були цілими.
+# Round the top of the scale to a "nice" number (2, 4, 10, 20, 50, ...) so labels are whole numbers.
 def _nice_top(peak):
     if peak <= 0:
         return 0
@@ -119,7 +119,7 @@ def _nice_top(peak):
     return peak
 
 
-# Таблиця по проєктах: перегляди й Visit live цього й минулого тижня, сума за 12 тижнів; два запити.
+# Per-project table: views and Visit live this week and last week, a 12-week total; two queries.
 def per_project(owner, now=None):
     weeks = recent_weeks(now)
     this, last = weeks[-1], weeks[-2]
@@ -141,7 +141,7 @@ def per_project(owner, now=None):
     return table
 
 
-# Компактний віджет «This week: N profile views (+x%)»; один запит.
+# The compact widget "This week: N profile views (+x%)"; one query.
 def week_widget(owner, now=None):
     this, last = recent_weeks(now, 2)[::-1]
     totals = _totals(owner, [this, last], kinds=(Kind.PROFILE_VIEW,))
@@ -149,12 +149,12 @@ def week_widget(owner, now=None):
     return {"views": current, "change": change(current, previous)}
 
 
-# Чи була в людини хоч одна подія (інакше показуємо порожній стан).
+# Whether the person ever had an event (otherwise we show the empty state).
 def has_any(owner):
     return InsightCounter.objects.filter(owner=owner).exists()
 
 
-# Видаляє лічильники, старші за KEEP_WEEKS тижнів; повертає кількість.
+# Delete counters older than KEEP_WEEKS weeks; return the count.
 def prune(now=None, keep_weeks=KEEP_WEEKS):
     cutoff = week_start((now or timezone.now()).date()) - timedelta(weeks=keep_weeks)
     deleted, _ = InsightCounter.objects.filter(week_start__lt=cutoff).delete()

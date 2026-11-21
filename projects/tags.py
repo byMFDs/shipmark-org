@@ -1,4 +1,4 @@
-"""Розбір «devtools, webhooks» на теги.
+"""Parse "devtools, webhooks" into tags.
 
 Parsing "devtools, webhooks" into tags. Shared by projects (tags) and profiles (skills)."""
 import re
@@ -11,7 +11,7 @@ TAG_RE = re.compile(r"^[\w+#.-]+(?: [\w+#.-]+)*$")
 
 
 def parse_tag_names(text, limit, too_many_message):
-    """Теги з тексту; помилка для поганого тегу чи забагато тегів.
+    """Tags from text; an error for a bad tag or too many tags.
 
     Returns {slug: name}; raises ValidationError for a bad tag or more than `limit` tags."""
     tags = {}

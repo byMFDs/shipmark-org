@@ -1,4 +1,4 @@
-"""Стрічка й кнопки «стежити» та «подобається»."""
+"""The feed and the "follow" and "like" buttons."""
 from functools import wraps
 
 from django.contrib import messages
@@ -33,14 +33,14 @@ FOLLOW_LIMIT = (60, 3600)
 LIKE_LIMIT = (120, 3600)
 
 
-# Чи чекає клієнт JSON (fetch з JS), а не звичайну сторінку.
+# Whether the client expects JSON (fetch from JS) rather than a normal page.
 def _wants_json(request):
     return "application/json" in request.headers.get("Accept", "")
 
 
-# Куди повернутись після звичайного POST (лише адреси цього сайту).
+# Where to return after a normal POST (only addresses on this site).
 def _safe_next(request, default):
-    """Куди повернутись після звичайного POST (лише адреси цього сайту).
+    """Where to return after a normal POST (only addresses on this site).
 
     Where a plain POST goes back to. Only addresses on this site are accepted."""
     target = request.POST.get("next", "")
@@ -49,32 +49,32 @@ def _safe_next(request, default):
     return default
 
 
-# Відмова: JSON для fetch або повідомлення й перенаправлення.
+# Refusal: JSON for fetch, or a message and a redirect.
 def _fail(request, message, status, back):
-    """Відмова: JSON для fetch або повідомлення й перенаправлення."""
+    """Refusal: JSON for fetch, or a message and a redirect."""
     if _wants_json(request):
         return JsonResponse({"ok": False, "message": message}, status=status)
     messages.error(request, message)
     return redirect(back)
 
 
-# Успіх: JSON для fetch або повідомлення й перенаправлення.
+# Success: JSON for fetch, or a message and a redirect.
 def _done(request, data, message, back):
-    """Успіх: JSON для fetch або повідомлення й перенаправлення."""
+    """Success: JSON for fetch, or a message and a redirect."""
     if _wants_json(request):
         return JsonResponse({"ok": True, **data})
     messages.success(request, message)
     return redirect(back)
 
 
-# Декоратор: лише POST, вхід, право писати, ліміт частоти.
+# Decorator: POST only, sign-in, the right to post, a rate limit.
 def social_action(name, limit, window):
-    """Декоратор: лише POST, вхід, право писати, ліміт частоти.
+    """Decorator: POST only, sign-in, the right to post, a rate limit.
 
     POST only; signed in; not suspended; rate limited. Checked before the target is even looked up."""
-    # Обгортає view перевірками (сам декоратор з параметрами).
+    # Wrap the view with checks (the decorator itself takes parameters).
     def decorator(view):
-        # Перевірки перед дією: POST, вхід, право писати, ліміт.
+        # Checks before the action: POST, sign-in, the right to post, the limit.
         @wraps(view)
         @require_POST
         def wrapper(request, *args, **kwargs):
@@ -94,15 +94,15 @@ def social_action(name, limit, window):
 
 # ---------- Follow ----------
 
-# Видима людина за іменем або 404.
+# A visible person by name, or 404.
 def _person(username):
     # Suspended and banned users look the same as missing ones; the system account cannot be followed.
     return get_object_or_404(visible_users(User.objects.filter(is_system_account=False)), username__iexact=username)
 
 
-# Підписатися або відписатися.
+# Follow or unfollow.
 def _follow_change(request, username, follow):
-    """Підписатися або відписатися."""
+    """Follow or unfollow."""
     person = _person(username)
     back = _safe_next(request, reverse("accounts:profile", args=[person.username]))
     if person.pk == request.user.pk:
@@ -116,13 +116,13 @@ def _follow_change(request, username, follow):
     return _done(request, {"pressed": follow, "count": queries.follower_count(person)}, message, back)
 
 
-# Стежити за людиною (POST).
+# Follow a person (POST).
 @social_action("follow", *FOLLOW_LIMIT)
 def follow(request, username):
     return _follow_change(request, username, True)
 
 
-# Перестати стежити (POST).
+# Stop following (POST).
 @social_action("follow", *FOLLOW_LIMIT)
 def unfollow(request, username):
     return _follow_change(request, username, False)
@@ -130,9 +130,9 @@ def unfollow(request, username):
 
 # ---------- Like ----------
 
-# Проєкт, який можна вподобати, або 404.
+# A project that can be liked, or 404.
 def _likeable(username, slug):
-    """Проєкт, який можна вподобати, або 404.
+    """A project that can be liked, or 404.
 
     Published and not suspended: anything else is a 404, drafts of other people included."""
     return get_object_or_404(
@@ -140,9 +140,9 @@ def _likeable(username, slug):
     )
 
 
-# Вподобати або зняти вподобання.
+# Like or unlike.
 def _like_change(request, username, slug, like):
-    """Вподобати або зняти вподобання."""
+    """Like or unlike."""
     project = _likeable(username, slug)
     back = _safe_next(request, project.get_absolute_url())
     # Decision: no likes on your own project. A like is a signal from someone else, and
@@ -159,13 +159,13 @@ def _like_change(request, username, slug, like):
     return _done(request, {"pressed": like, "count": count}, message, back)
 
 
-# Вподобати проєкт (POST).
+# Like a project (POST).
 @social_action("like", *LIKE_LIMIT)
 def like(request, username, slug):
     return _like_change(request, username, slug, True)
 
 
-# Прибрати вподобання (POST).
+# Remove a like (POST).
 @social_action("like", *LIKE_LIMIT)
 def unlike(request, username, slug):
     return _like_change(request, username, slug, False)
@@ -173,9 +173,9 @@ def unlike(request, username, slug):
 
 # ---------- Feed ----------
 
-# Перші кроки нової людини: перший проєкт і профіль; порожній список, коли все зроблено.
+# A new person's first steps: the first project and the profile; an empty list when everything is done.
 def next_steps(user):
-    """Перші кроки нової людини: перший проєкт і профіль; порожній список, коли все зроблено.
+    """A new person's first steps: the first project and the profile; an empty list when everything is done.
 
     The first steps of a new member, shown on top of For You so the first page after sign-up is never a dead end:
     "Add your first project" while the person has no project at all (a draft counts: it is started), and
@@ -191,10 +191,10 @@ def next_steps(user):
     return steps
 
 
-# Сторінка стрічки з вкладками, фільтрами й «Показати ще».
+# The feed page with tabs, filters and "Show more".
 @require_GET
 def feed(request):
-    """Сторінка стрічки з вкладками, фільтрами й «Показати ще».
+    """The feed page with tabs, filters and "Show more".
 
     /feed/: tabs For you (default), Following, News; filters in the URL (social/feed.py); "Load more" as JSON."""
     user = request.user

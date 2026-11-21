@@ -1,4 +1,4 @@
-"""Публічні сторінки новин (лише читання).
+"""Public news pages (read-only).
 
 Public news pages. Read-only: posts are written in the admin (news/admin.py), never through the site.
 
@@ -17,7 +17,7 @@ MAX_PAGE = 100
 
 
 def news_author():
-    """Системний акаунт з бейджами, автор новин.
+    """The system account with badges, the news author.
 
     The system account, with its badges loaded (one query for the badge)."""
     return get_user_model().objects.prefetch_related("badges").get(is_system_account=True)
@@ -25,7 +25,7 @@ def news_author():
 
 @require_GET
 def post_list(request):
-    """Список новин зі сторінками."""
+    """News list with pages."""
     try:
         page = int(request.GET.get("page", 1))
     except ValueError:

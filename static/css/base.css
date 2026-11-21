@@ -1,7 +1,7 @@
-/* Шрифти, типові стилі елементів, макет і утиліти. */
+/* Fonts, default element styles, layout and utilities. */
 /* Fonts, element defaults, layout and utilities. Tokens live in tokens.css. */
 
-/* ---------- Шрифти: власні файли, без сторонніх серверів ---------- */
+/* ---------- Fonts: our own files, no outside servers ---------- */
 /* Fonts (self-hosted, OFL: static/fonts/OFL.txt). */
 /* Inter and Manrope are variable (one file per script covers every weight). The browser
    downloads Cyrillic or Latin Extended only when a page uses those letters. */
@@ -79,7 +79,7 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-/* Запасні шрифти з тими самими метриками: текст не стрибає, коли вантажиться справжній. */
+/* Fallback fonts with the same metrics: text does not jump when the real font loads. */
 /* Fallbacks shown until the real fonts load. Arial (Liberation Sans on Linux) is scaled to the
    metrics of each font, so text keeps its size and line breaks when the real font swaps in.
    Values computed with fontTools from the font files (frequency-weighted average glyph width). */
@@ -119,7 +119,7 @@
   line-gap-override: 0%;
 }
 
-/* ---------- Типові стилі елементів ---------- */
+/* ---------- Default element styles ---------- */
 
 *,
 *::before,
@@ -157,7 +157,7 @@ h1, h2, h3, h4, h5, h6, p, ul, ol, dl, dd, figure, blockquote, pre {
   margin: 0;
 }
 
-/* Налаштовує шрифт і ритм заголовків. */
+/* Set the heading font and rhythm. */
 /* Headlines: Manrope, medium weight, tight. h4 and smaller stay in Inter. */
 h1, h2, h3 {
   font-family: var(--font-display);
@@ -169,7 +169,7 @@ h1, h2, h3 {
 h1, h2 { line-height: var(--lh-tight); }
 h3 { line-height: var(--lh-snug); letter-spacing: -0.02em; }
 
-/* Розміри заголовків ростуть разом з екраном (tokens.css): на телефоні h1 близько 30px, на ноутбуці 52px. */
+/* Heading sizes grow with the screen (tokens.css): h1 is about 30px on a phone and 52px on a laptop. */
 h1 { font-size: var(--fs-h1); }
 h2 { font-size: var(--fs-h2); }
 h3 { font-size: var(--fs-h3); }
@@ -194,7 +194,7 @@ h4 {
 
 p { text-wrap: pretty; }
 
-/* Посилання: тихе підкреслення, що стає чіткішим при наведенні. */
+/* Links: a quiet underline that gets clearer on hover. */
 /* Links are text with a quiet underline that firms up on hover. Color is never the only cue. */
 a {
   color: inherit;
@@ -256,7 +256,7 @@ hr {
   color: var(--paper);
 }
 
-/* Менше руху: кожен елемент одразу в кінцевому стані. */
+/* Less motion: every element is in its final state right away. */
 /* Reduced motion: every element shows its final, static state. */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -268,7 +268,7 @@ hr {
   }
 }
 
-/* ---------- Макет: контейнер і головна частина ---------- */
+/* ---------- Layout: container and main area ---------- */
 
 .container {
   width: 100%;
@@ -282,7 +282,7 @@ hr {
   flex: 1 0 auto;
 }
 
-/* ---------- Оболонка сторінки: відступи під шапкою й над футером ---------- */
+/* ---------- Page shell: spacing under the header and above the footer ---------- */
 /* Page shell: every page below the header (docs/DESIGN.md "Layout").
    <div class="container shell [shell--narrow|shell--card]">
      <header class="page-head"> eyebrow, h1, lede, actions </header>   (components.css)
@@ -311,7 +311,7 @@ hr {
   .shell--card { padding-top: var(--s-8); }
 }
 
-/* ---------- Утиліти: великий заголовок, мітки, лід, приховане ---------- */
+/* ---------- Utilities: large heading, labels, lede, hidden ---------- */
 
 /* Largest headline (landing hero, closing band). */
 .display {
@@ -399,7 +399,7 @@ hr {
 /* Controls that only work with JavaScript. The "js" class is set in <head> before paint. */
 html:not(.js) .needs-js { display: none !important; }
 
-/* Цитати, код і таблиці в довгих текстах: м'які кути, тонкі лінії. */
+/* Quotes, code and tables in long texts: soft corners, hairlines. */
 /* Notes inside long pages, e.g. "Draft, last updated ..." at the top of the legal pages. */
 .prose blockquote {
   padding: var(--s-3) var(--s-4);

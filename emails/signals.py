@@ -1,4 +1,4 @@
-"""Обробник вебхуків провайдера (anymail tracking): жорстка відмова чи скарга — адреса стає недоставною.
+"""Provider webhook handler (anymail tracking): a hard bounce or a complaint makes the address undeliverable.
 
 Anymail checks the webhook's basic-auth secret (ANYMAIL["WEBHOOK_SECRET"]) before this runs; the routes exist only
 when ANYMAIL_WEBHOOK_SECRET is set (emails/urls.py). "bounced" in anymail is a permanent bounce (temporary ones are
@@ -21,7 +21,7 @@ logger = logging.getLogger(__name__)
 STOP_EVENTS = {"bounced", "rejected", "complained"}
 
 
-# Позначає адресу недоставною на всіх акаунтах, що її використовують, і скасовує її листи в черзі.
+# Mark the address undeliverable on every account that uses it and cancel its queued emails.
 def mark_undeliverable(email, reason, when=None):
     """Returns how many accounts were marked."""
     email = (email or "").strip()
@@ -41,7 +41,7 @@ def mark_undeliverable(email, reason, when=None):
     return marked
 
 
-# Приймає подію tracking від anymail; реагує лише на відмову, відхилення чи скаргу.
+# Take a tracking event from anymail; react only to a bounce, rejection or complaint.
 @receiver(tracking)
 def handle_tracking(sender, event, esp_name, **kwargs):
     if event.event_type not in STOP_EVENTS:

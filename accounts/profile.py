@@ -1,4 +1,4 @@
-"""Дані для публічної сторінки профілю.
+"""Data for the public profile page.
 
 Data for the public profile page."""
 from django.db.models import Count
@@ -12,9 +12,9 @@ from social.queries import follower_count, project_rows
 from verification.uptime import with_uptime
 
 
-# Опубліковані проєкти людини, нові спершу.
+# The person's published projects, newest first.
 def profile_projects(person, *, history=False, card_user=None):
-    """Опубліковані проєкти людини, нові спершу.
+    """The person's published projects, newest first.
 
     Published projects of `person`, newest first. Others' drafts and hidden ones never appear."""
     public = Project.objects.filter(owner=person, status=Project.Status.PUBLISHED).order_by("-launched_at", "-created_at")
@@ -28,18 +28,18 @@ def profile_projects(person, *, history=False, card_user=None):
     return list(rows.prefetch_related("hallmark_records") if history else rows)
 
 
-# Чернетки й приховані проєкти (лише для власника).
+# Drafts and hidden projects (for the owner only).
 def profile_drafts(person, user):
-    """Чернетки й приховані проєкти (лише для власника).
+    """Drafts and hidden projects (for the owner only).
 
     Unpublished and hidden projects. Shown to the owner only (the view checks that)."""
     drafts = Project.objects.filter(owner=person).exclude(status=Project.Status.PUBLISHED)
     return list(project_rows(drafts, user).order_by("-updated_at", "-pk"))
 
 
-# Лічильники під іменем: проєкти, марки, підписники.
+# Counters under the name: projects, marks, followers.
 def profile_stats(person, projects=None):
-    """Лічильники під іменем: проєкти, марки, підписники.
+    """Counters under the name: projects, marks, followers.
 
     Counts shown under the name. Hallmarks are counted over published projects only.
 
@@ -57,9 +57,9 @@ LOG_SHOWN = 30
 BUILT_WITH_SHOWN = 6
 
 
-# Закріплені проєкти, які досі публічні, у порядку закріплення (не більше ліміту: 3, з Pro — 10).
+# Pinned projects that are still public, in pin order (no more than the limit: 3, or 10 with Pro).
 def profile_pinned(person, projects, limit=None):
-    """Закріплені проєкти, які досі публічні, у порядку закріплення.
+    """Pinned projects that are still public, in pin order.
 
     The pinned projects that are still public, in pin order. `projects` is the list from profile_projects,
     so a project that was unpublished, removed or hidden since is simply not there (no extra query).
@@ -70,9 +70,9 @@ def profile_pinned(person, projects, limit=None):
     return shown[:limit] if limit is not None else shown
 
 
-# Останні записи журналу збірки з усіх проєктів людини.
+# The latest build log entries from all of the person's projects.
 def profile_log(person):
-    """Останні записи журналу збірки з усіх проєктів людини.
+    """The latest build log entries from all of the person's projects.
 
     Newest build-log updates across the person's published projects, with the project (one query)."""
     return list(
@@ -81,9 +81,9 @@ def profile_log(person):
     )
 
 
-# AI-інструменти, які людина вказує найчастіше.
+# The AI tools the person lists most often.
 def profile_built_with(person):
-    """AI-інструменти, які людина вказує найчастіше.
+    """The AI tools the person lists most often.
 
     The AI tools used most often across published projects. Self-declared, so the page says so."""
     return list(
@@ -92,7 +92,7 @@ def profile_built_with(person):
     )
 
 
-# Поєднує чинні штампи з датами історії для профілю та проєкту.
+# Combine valid stamps with their history dates for the profile and the project.
 def dated_marks(project, include_unearned=False):
     from verification.domain import current_row
 
@@ -113,7 +113,7 @@ def dated_marks(project, include_unearned=False):
     return marks
 
 
-# Групує чинні штампи за проєктами для стіни доказів.
+# Group valid stamps by project for the Proof wall.
 def proof_wall(projects):
     groups = []
     for project in projects:
@@ -123,7 +123,7 @@ def proof_wall(projects):
     return groups
 
 
-# Повертає вісім кроків заповнення та посилання на потрібні дії.
+# Return the eight profile completion steps and links to the needed actions.
 def completion_steps(person, projects):
     settings_url = reverse("accounts:settings")
     new = reverse("projects:new")

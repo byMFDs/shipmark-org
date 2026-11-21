@@ -1,15 +1,15 @@
-"""Форма розділу Notifications у налаштуваннях: категорії листів і власна адреса."""
+"""The Notifications section form in settings: email categories and a custom address."""
 from django import forms
 from django.utils.translation import gettext_lazy as _
 
 from .models import EmailPreferences
 
 
-# Перемикачі категорій і необов'язкова інша адреса (з підтвердженням за посиланням).
+# Category switches and an optional other address (confirmed through a link).
 class NotificationsForm(forms.ModelForm):
     """Categories and an optional other address. A new address is used only after its signed link is opened."""
 
-    # Поля й підписи.
+    # Fields and labels.
     class Meta:
         model = EmailPreferences
         fields = ("digest", "project_alerts", "new_followers", "news", "custom_email")
@@ -35,6 +35,6 @@ class NotificationsForm(forms.ModelForm):
             "news": forms.CheckboxInput(attrs={"class": "checkbox", "aria-describedby": "id_news_hint"}),
         }
 
-    # Прибирає пробіли навколо адреси.
+    # Remove spaces around the address.
     def clean_custom_email(self):
         return (self.cleaned_data.get("custom_email") or "").strip()

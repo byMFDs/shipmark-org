@@ -1,4 +1,4 @@
-"""Команда backfill_repo_facts: дозаповнює нові факти наявних посилань з GitHub.
+"""The backfill_repo_facts command: fills in the new facts of existing links from GitHub.
 
 Fill new facts of existing repo links from GitHub. Run once after deploying; later runs skip done links.
 
@@ -23,14 +23,14 @@ DEFINITE = ("not_found", "private", "moved", "invalid", "taken")
 
 
 class Command(BaseCommand):
-    """Команда backfill_repo_facts."""
+    """The backfill_repo_facts command."""
     help = "Fill missing facts of existing repo links from GitHub. Never removes a hallmark."
 
     def add_arguments(self, parser):
         parser.add_argument("--dry-run", action="store_true")
 
     def handle(self, *args, **options):
-        """Проходить посилання без нових фактів (з --dry-run лише показує)."""
+        """Go through links without the new facts (with --dry-run only show them)."""
         dry = options["dry_run"]
         counts = {"filled": 0, "review": 0, "recheck": 0, "unavailable": 0}
         links = (RepoLink.objects.filter(Q(github_owner_id__isnull=True) | Q(repo_created_at__isnull=True))
@@ -47,7 +47,7 @@ class Command(BaseCommand):
         )
 
     def _one(self, link, dry):
-        """Дозаповнює одне посилання."""
+        """Fill in one link."""
         name = link.repo_full_name
         try:
             facts = fetch_facts(name, github_id(link.project.owner), link.project)

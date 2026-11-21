@@ -1,4 +1,4 @@
-"""Уявний провайдер для локальної роботи (BILLING_PROVIDER=fake, лише з DEBUG): увесь потік без ключів.
+"""A pretend provider for local work (BILLING_PROVIDER=fake, DEBUG only): the whole flow without keys.
 
 The checkout and the portal are pages on this site (/billing/fake/...). Every change they make is sent as a SIGNED
 webhook through the same pipeline as real providers (signature check, BillingEvent idempotency, lifecycle, emails), so
@@ -25,27 +25,27 @@ TOLERANCE_SECONDS = 300
 CHECKOUT_SALT = "billing.fake.checkout"
 
 
-# Ключ підпису уявних вебхуків (похідний від SECRET_KEY, лише для цього сайту).
+# Signing key for pretend webhooks (derived from SECRET_KEY, only for this site).
 def _key():
     return hashlib.sha256(f"billing-fake-webhook:{settings.SECRET_KEY}".encode()).digest()
 
 
-# Підписує тіло так само, як це роблять справжні провайдери (мітка часу + HMAC).
+# Sign the body the same way real providers do (timestamp + HMAC).
 def sign(body, stamp=None):
     stamp = int(stamp if stamp is not None else time.time())
     digest = hmac.new(_key(), f"{stamp}.".encode() + body, hashlib.sha256).hexdigest()
     return f"t={stamp},v1={digest}"
 
 
-# Уявний провайдер.
+# The pretend provider.
 class FakeProvider(Provider):
     name = "fake"
 
-    # Ключі не потрібні.
+    # No keys are needed.
     def configured(self):
         return True
 
-    # «Оплата» — сторінка на цьому ж сайті з кнопками.
+    # "Payment" is a page on this same site with buttons.
     def create_checkout(self, *, user, plan, period, customer_id, success_url, cancel_url):
         from billing.pricing import offer_token
 
@@ -54,15 +54,15 @@ class FakeProvider(Provider):
                               salt=CHECKOUT_SALT)
         return CheckoutSession(checkout_id, reverse("billing:fake_checkout", args=[token]))
 
-    # Локальну спробу блокує перевірка рядка OpenCheckout на POST.
+    # A local attempt is blocked by checking the OpenCheckout row on POST.
     def expire_checkout(self, checkout_id):
         return ""
 
-    # «Портал» — сторінка на цьому ж сайті.
+    # The "portal" is a page on this same site.
     def create_portal(self, *, customer_id, subscription_id, return_url):
         return reverse("billing:fake_portal")
 
-    # Перевіряє підпис X-Fake-Signature.
+    # Check the X-Fake-Signature signature.
     def parse_webhook(self, body, headers):
         header = headers.get(HEADER) or ""
         parts = dict(piece.partition("=")[::2] for piece in header.split(",") if "=" in piece)
@@ -90,20 +90,20 @@ class FakeProvider(Provider):
             event.subscription = state_from(obj)
         return [event]
 
-    # Продукт — просто назва.
+    # A product is just a name.
     def ensure_product(self, plan):
         return f"fake_prod_{plan.code}"
 
-    # Ціна з сумою в самому id, щоб її можна було «прочитати назад».
+    # A price with the amount inside the id itself, so it can be "read back".
     def create_price(self, *, plan, product_id, period, amount, currency):
         return Price(price_id=f"fake_price_{period}_{currency}_{amount}_{uuid.uuid4().hex[:6]}", amount=amount,
                      currency=currency, period=period)
 
-    # Архівувати нічого не треба.
+    # Nothing needs archiving.
     def archive_price(self, price_id):
         return None
 
-    # Читає суму з id ціни.
+    # Read the amount from the price id.
     def read_price(self, price_id):
         try:
             _fake, _price, period, currency, amount, _suffix = price_id.split("_")
@@ -111,7 +111,7 @@ class FakeProvider(Provider):
         except ValueError:
             return Price(price_id=price_id, amount=0, currency="", period="", active=False)
 
-    # Скасування: «провайдер» одразу надсилає вебхук про зміну.
+    # Cancellation: the "provider" sends a change webhook right away.
     def cancel(self, subscription_id, *, at_period_end):
         from billing.models import Subscription
 
@@ -125,7 +125,7 @@ class FakeProvider(Provider):
             data["status"] = "canceled"
         transaction.on_commit(lambda: deliver("subscription", "subscription.updated", data), robust=True)
 
-    # Стан з бази (у уявного провайдера немає іншого джерела).
+    # State from the database (the pretend provider has no other source).
     def fetch_subscription(self, subscription_id):
         from billing.models import Subscription
 
@@ -133,7 +133,7 @@ class FakeProvider(Provider):
         return state_from(data_from(sub)) if sub else None
 
 
-# Словник уявної підписки -> SubscriptionState.
+# Pretend subscription dictionary -> SubscriptionState.
 def state_from(obj):
     return SubscriptionState(
         external_id=obj.get("id", ""), customer_id=obj.get("customer", ""), status=obj.get("status"),
@@ -143,7 +143,7 @@ def state_from(obj):
     )
 
 
-# Підписка з бази -> словник уявного провайдера.
+# Subscription from the database -> pretend provider dictionary.
 def data_from(sub):
     end = sub.current_period_end or timezone.now()
     return {"id": sub.external_id, "customer": sub.customer_id, "status": sub.status, "period": sub.period,
@@ -152,7 +152,7 @@ def data_from(sub):
             "user_id": sub.user_id}
 
 
-# Нова уявна підписка після «оплати».
+# A new pretend subscription after the "payment".
 def new_subscription_data(user, plan, period, customer_id):
     days = 365 if period == "year" else 30
     end = timezone.now() + timedelta(days=days)
@@ -162,7 +162,7 @@ def new_subscription_data(user, plan, period, customer_id):
             "period_end": int(end.timestamp()), "cancel_at_period_end": False, "user_id": user.pk}
 
 
-# Підписує й передає подію в той самий обробник вебхуків, що й для справжніх провайдерів.
+# Sign the event and pass it to the same webhook handler that real providers use.
 def deliver(kind, event_type, data):
     from billing.webhooks import receive
 

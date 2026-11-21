@@ -1,4 +1,4 @@
-"""Налаштування production: обов'язкові секрети, HTTPS, SMTP, журнали."""
+"""Production settings: required secrets, HTTPS, SMTP, logs."""
 from urllib.parse import urlsplit
 
 from django.core.exceptions import ImproperlyConfigured
@@ -9,7 +9,7 @@ from .base import *  # noqa: F403
 
 DEBUG = False
 
-# Блокує створення синтетичних акаунтів і матеріалів у production навіть зі старим Config Var.
+# Block creating synthetic accounts and content in production even with an old Config Var.
 TEST_DATA_ADMIN_ENABLED = False
 
 # Both are required in production: a missing value raises ImproperlyConfigured at startup.

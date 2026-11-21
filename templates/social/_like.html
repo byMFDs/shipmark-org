@@ -1,4 +1,4 @@
-{# Кнопка «Подобається»; без JS звичайний POST. #}{% load i18n ui %}
+{# The "Like" button; without JS a normal POST. #}{% load i18n ui %}
 {% if user.is_authenticated and user.pk == project.owner_id %}
   {% if count or show_zero %}<p class="social-note muted">{% blocktranslate count n=count trimmed %}{{ n }} like{% plural %}{{ n }} likes{% endblocktranslate %}</p>{% endif %}
 {% elif user.is_authenticated %}

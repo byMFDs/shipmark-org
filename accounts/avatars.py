@@ -1,4 +1,4 @@
-"""Аватарки: єдине місце, яке зберігає й видаляє картинки профілю.
+"""Avatars: the only place that saves and deletes profile pictures.
 
 Profile pictures: the only code that stores or removes them.
 
@@ -23,7 +23,7 @@ GITHUB_AVATAR_SIZE = 512
 
 
 def github_avatar_url(user):
-    """Адреса аватарки з GitHub з останнього входу або порожній рядок.
+    """The GitHub avatar address from the last sign-in, or an empty string.
 
     The picture URL GitHub reported at the last sign-in (falls back to the one saved at sign-up), or ""."""
     account = SocialAccount.objects.filter(user=user, provider="github").first()
@@ -35,7 +35,7 @@ def github_avatar_url(user):
 
 
 def download_github_avatar(user):
-    """Завантажує аватарку GitHub через safe_fetch і повертає обрізаний WebP.
+    """Download the GitHub avatar through safe_fetch and return a cropped WebP.
 
     Returns the cropped WebP ContentFile, or raises ValidationError with a message for the person."""
     url = github_avatar_url(user)
@@ -52,7 +52,7 @@ def download_github_avatar(user):
 
 
 def drop(file_field):
-    """Видаляє збережений файл після коміту транзакції.
+    """Delete the saved file after the transaction commits.
 
     Delete the stored file after the transaction commits (never before: a rollback must keep it).
 

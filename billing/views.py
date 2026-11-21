@@ -1,4 +1,4 @@
-"""Сторінки Pro: Pricing, оплата (редирект до провайдера), «Дякуємо», Settings → Billing, портал, вебхук, fake.
+"""Pro pages: Pricing, payment (redirect to the provider), "Thank you", Settings → Billing, portal, webhook, fake.
 
 Every view is a 404 while billing is off (`billing_on`). Pro changes only through webhooks: the "Thank you" page reads
 the database and never trusts the redirect it came from. Card details never touch this site.
@@ -37,9 +37,9 @@ STRIPE_PAYMENT_HOSTS = {"checkout.stripe.com", "billing.stripe.com"}
 PADDLE_PORTAL_HOSTS = {"customer-portal.paddle.com", "sandbox-customer-portal.paddle.com"}
 
 
-# Декоратор: маршрут існує лише з увімкненим Pro.
+# Decorator: the route exists only while Pro is on.
 def billing_on(view):
-    # Перевіряє прапорець перед викликом view.
+    # Check the flag before calling the view.
     @wraps(view)
     def wrapper(request, *args, **kwargs):
         if not flags.enabled():
@@ -49,9 +49,9 @@ def billing_on(view):
     return wrapper
 
 
-# Декоратор: уявний провайдер лише локально (DEBUG і BILLING_PROVIDER=fake).
+# Decorator: the pretend provider works only locally (DEBUG and BILLING_PROVIDER=fake).
 def fake_only(view):
-    # Перевіряє, що маршрут обслуговує локальна симуляція.
+    # Check that the route is served by the local simulation.
     @wraps(view)
     def wrapper(request, *args, **kwargs):
         if not (flags.enabled() and flags.provider_name() == "fake" and settings.DEBUG):
@@ -61,7 +61,7 @@ def fake_only(view):
     return wrapper
 
 
-# Дані для сторінки Pricing: тариф, суми за обраний період, економія.
+# Data for the Pricing page: plan, amounts for the chosen period, savings.
 def _offer(period):
     provider = flags.provider_name()
     plans = pricing.offered_plans(provider)
@@ -85,7 +85,7 @@ def _offer(period):
     }
 
 
-# Сторінка Pricing: Free проти Pro, перемикач місяць/рік (посилання, без JS), FAQ.
+# Pricing page: Free versus Pro, a month/year switch (links, no JS), FAQ.
 @billing_on
 @require_GET
 def pricing_page(request):
@@ -98,7 +98,7 @@ def pricing_page(request):
     })
 
 
-# Починає оплату: перевіряє тариф і період, створює сесію в провайдера, відправляє туди (303).
+# Start a payment: check the plan and period, create a session at the provider, send the person there (303).
 @billing_on
 @login_required
 @require_POST
@@ -132,7 +132,7 @@ def checkout(request):
     return _provider_redirect(url) if url else redirect("billing:thanks")
 
 
-# Перенаправляє лише на HTTPS провайдера або на локальний маршрут fake.
+# Redirect only to the provider's HTTPS address or to the local fake route.
 def _provider_redirect(url):
     provider = flags.provider_name()
     if provider == "fake" and url.startswith("/billing/fake/") and "\\" not in url:
@@ -153,7 +153,7 @@ def _provider_redirect(url):
     return HttpResponseBadRequest(_("The payment provider returned an invalid link."))
 
 
-# «Дякуємо»: стан із бази; поки вебхук не прийшов — «Activating…» з оновленням сторінки (meta refresh).
+# "Thank you": state from the database; until the webhook arrives, "Activating…" with a page refresh (meta refresh).
 @billing_on
 @login_required
 @require_GET
@@ -172,7 +172,7 @@ def thanks(request):
     return response
 
 
-# Settings → Billing: поточний тариф, стан, дати, дії, історія; перемикач значка Pro.
+# Settings → Billing: current plan, state, dates, actions, history; the Pro mark switch.
 @billing_on
 @login_required
 @require_http_methods(["GET", "POST"])
@@ -204,7 +204,7 @@ def settings_page(request):
     return response
 
 
-# Портал провайдера: картка, рахунки, скасування.
+# Provider portal: card, invoices, cancellation.
 @billing_on
 @login_required
 @require_POST
@@ -228,7 +228,7 @@ def portal(request):
     return _provider_redirect(url)
 
 
-# Скасування наприкінці періоду: запит до провайдера; стан зміниться, коли прийде вебхук.
+# Cancel at the end of the period: a request to the provider; the state changes when the webhook arrives.
 @billing_on
 @login_required
 @require_POST
@@ -251,7 +251,7 @@ def cancel(request):
     return redirect("billing:settings")
 
 
-# Вебхук провайдера: лише POST, без CSRF (підпис провайдера замість нього), обмеження розміру, підпис ДО обробки.
+# Provider webhook: POST only, no CSRF (the provider's signature replaces it), size limit, signature checked BEFORE processing.
 @csrf_exempt
 @require_POST
 def webhook(request, provider):
@@ -281,7 +281,7 @@ def webhook(request, provider):
     return HttpResponse(json.dumps({"ok": True, "results": results}), content_type="application/json")
 
 
-# Уявна оплата (лише локально): кнопки «Оплатити» й «Скасувати»; оплата надсилає підписані вебхуки.
+# Pretend payment (local only): "Pay" and "Cancel" buttons; paying sends signed webhooks.
 @fake_only
 @login_required
 @require_http_methods(["GET", "POST"])
@@ -327,7 +327,7 @@ def fake_checkout(request, token):
     })
 
 
-# Уявний портал (лише локально): скасувати, поновити, невдалий платіж, завершити, повернути кошти.
+# Pretend portal (local only): cancel, renew, failed payment, end, refund.
 @fake_only
 @login_required
 @require_http_methods(["GET", "POST"])

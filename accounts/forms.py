@@ -1,4 +1,4 @@
-"""Форми акаунта: підтвердження реєстрації, налаштування, нові умови, видалення."""
+"""Account forms: sign-up confirmation, settings, new terms, deletion."""
 from allauth.socialaccount.forms import SignupForm
 from django import forms
 from django.conf import settings
@@ -43,15 +43,15 @@ SECTION_FIELDS = {
 }
 
 
-# Додає нашим полям CSS-класи та атрибути доступності.
+# Add CSS classes and accessibility attributes to our fields.
 class StyledFormMixin:
-    """Додає нашим полям CSS-класи та атрибути доступності.
+    """Add CSS classes and accessibility attributes to our fields.
 
     Adds our CSS classes and accessibility attributes to every widget."""
 
     WIDGET_CLASSES = {"textarea": "textarea", "select": "select", "checkbox": "checkbox", "radio": "radio"}
 
-    # Підключає дані й атрибути полів форми.
+    # Attach the data and field attributes of the form.
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         for name, field in self.fields.items():
@@ -62,9 +62,9 @@ class StyledFormMixin:
             if field.help_text:
                 widget.attrs["aria-describedby"] = f"{self[name].auto_id}_hint"
 
-    # Позначає поля з помилками aria-invalid і зв'язує їх з текстом помилки.
+    # Mark fields with errors as aria-invalid and link them to the error text.
     def full_clean(self):
-        """Позначає поля з помилками aria-invalid і зв'язує їх з текстом помилки."""
+        """Mark fields with errors as aria-invalid and link them to the error text."""
         super().full_clean()
         for name in self.errors:
             if name in self.fields:
@@ -74,9 +74,9 @@ class StyledFormMixin:
                 attrs["aria-describedby"] = described
 
 
-# Крок після першого входу через GitHub: ім'я користувача й згода з умовами.
+# The step after the first GitHub sign-in: username and agreement to the terms.
 class SignupConfirmForm(StyledFormMixin, SignupForm):
-    """Крок після першого входу через GitHub: ім'я користувача й згода з умовами.
+    """The step after the first GitHub sign-in: username and agreement to the terms.
 
     The step after the first GitHub login: confirm the username and accept the Terms."""
 
@@ -85,7 +85,7 @@ class SignupConfirmForm(StyledFormMixin, SignupForm):
         error_messages={"required": _("You need to accept the Terms to create an account.")},
     )
 
-    # Підключає дані й атрибути полів форми.
+    # Attach the data and field attributes of the form.
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         # The email comes from GitHub and is private; the user is not asked for it.
@@ -93,27 +93,27 @@ class SignupConfirmForm(StyledFormMixin, SignupForm):
         self.fields["username"].help_text = _("Your profile will be at /u/username/. Use small letters, numbers, - and _.")
         self.fields["username"].widget.attrs.update({"autocapitalize": "none", "autocorrect": "off", "spellcheck": "false"})
 
-    # Перевіряє правила й зайнятість імені користувача.
+    # Check the username rules and whether the name is taken.
     def clean_username(self):
-        """Перевіряє правила й зайнятість імені користувача."""
+        """Check the username rules and whether the name is taken."""
         value = self.cleaned_data["username"].strip().lower()
         validate_username(value)
         if is_taken(value):
             raise ValidationError(User._meta.get_field("username").error_messages["unique"], code="unique")
         return value
 
-    # Зберігає версію прийнятих умов і час згоди.
+    # Save the accepted terms version and the time of agreement.
     def save(self, request):
-        """Зберігає версію прийнятих умов і час згоди."""
+        """Save the accepted terms version and the time of agreement."""
         user = self.sociallogin.user
         user.terms_version_accepted = settings.TERMS_VERSION
         user.terms_accepted_at = timezone.now()
         return super().save(request)
 
 
-# Уся сторінка налаштувань, яка зберігається однією кнопкою.
+# The whole settings page, saved with one button.
 class SettingsForm(StyledFormMixin, forms.ModelForm):
-    """Уся сторінка налаштувань, яка зберігається однією кнопкою.
+    """The whole settings page, saved with one button.
 
     Everything on the settings page, saved together with one button (so a chosen picture is never lost).
 
@@ -158,7 +158,7 @@ class SettingsForm(StyledFormMixin, forms.ModelForm):
         choices=[("", _("Automatic (browser language)"))] + list(settings.LANGUAGES),
     )
 
-    # Визначає поля форми користувача.
+    # Define the user form fields.
     class Meta:
         model = User
         fields = ["display_name", "headline", "location", "status", "specialization", "contact_url", "about", "preferred_language"]
@@ -175,7 +175,7 @@ class SettingsForm(StyledFormMixin, forms.ModelForm):
             "about": _("Markdown works: links, lists, bold and code. Up to 1000 characters. HTML and images are not allowed."),
         }
 
-    # Підключає дані й атрибути полів форми.
+    # Attach the data and field attributes of the form.
     def __init__(self, *args, can_edit_profile=True, section=None, **kwargs):
         super().__init__(*args, **kwargs)
         # A muted person keeps the language setting only: every public profile field is read-only (shown, not
@@ -238,38 +238,38 @@ class SettingsForm(StyledFormMixin, forms.ModelForm):
                 if name != "preferred_language":
                     field.disabled = True  # rendered as disabled; the posted value is ignored, the saved one is used
 
-    # Групує поля посилань у рядки.
+    # Group the link fields into rows.
     @property
     def link_rows(self):
         return [(self[f"link{i}_kind"], self[f"link{i}_url"]) for i in range(MAX_LINKS)]
 
-    # Нормалізує видиме ім’я.
+    # Normalise the display name.
     def clean_display_name(self):
         value = " ".join(self.cleaned_data["display_name"].split())
         validate_display_name(value, self.instance)
         return value
 
-    # Прибирає зайві пробіли в короткому описі.
+    # Remove extra spaces from the headline.
     def clean_headline(self):
         return " ".join(self.cleaned_data["headline"].split())
 
-    # Нормалізує текст локації.
+    # Normalise the location text.
     def clean_location(self):
         return " ".join(self.cleaned_data["location"].split())
 
-    # Нормалізує переноси рядків опису.
+    # Normalise the line breaks of the about text.
     def clean_about(self):
         return self.cleaned_data["about"].replace("\r\n", "\n").strip()
 
-    # Перевіряє і нормалізує окремо вказаний публічний контакт.
+    # Check and normalise the separate public contact.
     def clean_contact_url(self):
         return clean_contact(self.cleaned_data["contact_url"])
 
-    # Перевіряє список навичок і ліміт тегів.
+    # Check the skill list and the tag limit.
     def clean_skills_text(self):
         return parse_tag_names(self.cleaned_data["skills_text"], MAX_SKILLS, _("Use at most 10 skills."))
 
-    # Не більше 3 закріплених проєктів (з Pro — 10); збережені раніше з Pro можна лишити (вони сховані, не видалені).
+    # At most 3 pinned projects (10 with Pro); pins saved earlier with Pro may stay (they are hidden, not deleted).
     def clean_pinned(self):
         """Free: 3. Pro: 10. After Pro ends, pins saved with Pro may stay selected (the profile shows the first three;
         the rest come back with Pro), but no new pin beyond the limit can be added."""
@@ -283,14 +283,14 @@ class SettingsForm(StyledFormMixin, forms.ModelForm):
             raise ValidationError(_("Pin at most 3 projects."))
         raise ValidationError(_("Pin at most %(n)s projects.") % {"n": self.pin_limit})
 
-    # Акцент профілю: лише з Pro; без Pro лишається збережений (повернеться разом із Pro).
+    # Profile accent: Pro only; without Pro the saved one stays (it comes back with Pro).
     def clean_profile_accent(self):
         value = self.cleaned_data.get("profile_accent") or ""
         return value if self.can_accent else self.instance.profile_accent
 
-    # Пропускає завантажену картинку через спільний конвеєр зображень.
+    # Pass an uploaded picture through the shared image pipeline.
     def _image(self, field, cleaner, limit_name):
-        """Пропускає завантажену картинку через спільний конвеєр зображень.
+        """Pass an uploaded picture through the shared image pipeline.
 
         Run an uploaded picture through the pipeline. Returns the ContentFile or None (error added)."""
         upload = self.cleaned_data.get(field)
@@ -305,9 +305,9 @@ class SettingsForm(StyledFormMixin, forms.ModelForm):
                 self.add_error(field, error)
         return None
 
-    # Перевіряє картинки й посилання; приглушеній людині змінює лише мову.
+    # Check pictures and links; a muted person can only change the language.
     def clean(self):
-        """Перевіряє картинки й посилання; приглушеній людині змінює лише мову."""
+        """Check pictures and links; a muted person can only change the language."""
         data = super().clean()
         user = self.instance
         self.links_clean = []
@@ -343,9 +343,9 @@ class SettingsForm(StyledFormMixin, forms.ModelForm):
                 self.links_clean.append((kind, url))
         return data
 
-    # Зберігає профіль, картинки, посилання й закріплені проєкти в одній транзакції.
+    # Save the profile, pictures, links and pinned projects in one transaction.
     def save(self, commit=True):
-        """Зберігає профіль, картинки, посилання й закріплені проєкти в одній транзакції."""
+        """Save the profile, pictures, links and pinned projects in one transaction."""
         user = super().save(commit=False)
         data = self.cleaned_data
         if not self.can_edit_profile:
@@ -394,9 +394,9 @@ class SettingsForm(StyledFormMixin, forms.ModelForm):
         return user
 
 
-# Згода з новою версією умов після зміни TERMS_VERSION.
+# Agreement to a new terms version after TERMS_VERSION changes.
 class AcceptTermsForm(StyledFormMixin, forms.Form):
-    """Згода з новою версією умов після зміни TERMS_VERSION.
+    """Agreement to a new terms version after TERMS_VERSION changes.
 
     Shown after settings.TERMS_VERSION is bumped."""
 
@@ -405,31 +405,31 @@ class AcceptTermsForm(StyledFormMixin, forms.Form):
         error_messages={"required": _("Accept the updated Terms to keep using your account.")},
     )
 
-    # Зберігає перевірені зміни цього розділу.
+    # Save the checked changes of this section.
     def save(self, user):
         user.terms_version_accepted = settings.TERMS_VERSION
         user.terms_accepted_at = timezone.now()
         user.save(update_fields=["terms_version_accepted", "terms_accepted_at"])
 
 
-# Підтвердження видалення: людина вводить своє ім'я користувача.
+# Deletion confirmation: the person types their username.
 class DeleteAccountForm(StyledFormMixin, forms.Form):
-    """Підтвердження видалення: людина вводить своє ім'я користувача.
+    """Deletion confirmation: the person types their username.
 
     The user types their username to confirm. Case and surrounding spaces do not matter."""
 
     confirm = forms.CharField(label=_("Type your username to confirm"), max_length=60)
 
-    # Підключає дані й атрибути полів форми.
+    # Attach the data and field attributes of the form.
     def __init__(self, *args, user, **kwargs):
         self.user = user
         super().__init__(*args, **kwargs)
         widget = self.fields["confirm"].widget
         widget.attrs.update({"autocomplete": "off", "autocapitalize": "none", "autocorrect": "off", "spellcheck": "false"})
 
-    # Введене ім'я має збігатися з іменем акаунта.
+    # The typed name must match the account's username.
     def clean_confirm(self):
-        """Введене ім'я має збігатися з іменем акаунта."""
+        """The typed name must match the account's username."""
         value = self.cleaned_data["confirm"].strip().lower()
         if value != self.user.username:
             raise ValidationError(_("This is not your username. Type it exactly as shown."), code="mismatch")

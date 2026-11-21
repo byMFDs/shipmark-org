@@ -1,4 +1,4 @@
-"""Сторінки пошти: налаштування Notifications, відписка (звичайна й one-click), підтвердження адреси."""
+"""Mail pages: Notifications settings, unsubscribe (normal and one-click), address confirmation."""
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import Http404, HttpResponse
@@ -23,20 +23,20 @@ from .tokens import confirm_token, matches_address, read_confirm, read_unsubscri
 PRIVATE = "private, no-store"
 
 
-# 404, коли листи учасникам вимкнено (немає жодного сліду налаштувань пошти).
+# 404 when member emails are off (no trace of mail settings at all).
 def _require_enabled():
     if not mail_prefs.enabled():
         raise Http404
 
 
-# Сторінка «недійсне посилання» (підробка, зіпсований або прострочений токен).
+# The "invalid link" page (forged, broken or expired token).
 def _invalid(request):
     response = render(request, "emails/invalid_link.html", status=404)
     response["Cache-Control"] = PRIVATE
     return response
 
 
-# Налаштування листів: адреса з її станом і перемикачі категорій; лише коли пошта ввімкнена.
+# Email settings: the address with its state and the category switches; only while mail is on.
 @login_required
 @require_http_methods(["GET", "POST"])
 def notifications(request):
@@ -73,7 +73,7 @@ def notifications(request):
     return response
 
 
-# Відписка від однієї категорії за підписаним посиланням з листа (без входу), з можливістю повернути підписку.
+# Unsubscribe from one category through the signed link in an email (no sign-in), with a way to resubscribe.
 @require_http_methods(["GET", "POST"])
 def unsubscribe(request, token):
     """GET shows the state and one button; POST (CSRF-protected) unsubscribes or subscribes again.
@@ -100,7 +100,7 @@ def unsubscribe(request, token):
     return response
 
 
-# One-click відписка з поштового клієнта (RFC 8058): POST без CSRF-токена, авторизує лише підписаний токен.
+# One-click unsubscribe from a mail client (RFC 8058): POST without a CSRF token, only the signed token authorises it.
 @csrf_exempt
 @require_http_methods(["GET", "POST"])
 def unsubscribe_one_click(request, token):
@@ -122,7 +122,7 @@ def unsubscribe_one_click(request, token):
     return HttpResponse("Unsubscribed.\n", content_type="text/plain; charset=utf-8")
 
 
-# Підтвердження нової адреси за підписаним посиланням (3 дні): GET показує кнопку, POST підтверджує.
+# Confirm a new address through a signed link (3 days): GET shows a button, POST confirms.
 @require_http_methods(["GET", "POST"])
 def confirm(request, token):
     _require_enabled()

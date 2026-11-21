@@ -1,4 +1,4 @@
-"""Налаштування розробки: DEBUG, небезпечні ключі за замовчуванням, localhost."""
+"""Development settings: DEBUG, unsafe default keys, localhost."""
 from .base import *  # noqa: F403
 
 DEBUG = env.bool("DEBUG", default=True)  # noqa: F405

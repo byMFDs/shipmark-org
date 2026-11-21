@@ -11,39 +11,39 @@ from django.test import SimpleTestCase
 CSS = Path(settings.BASE_DIR) / "static" / "css"
 
 
-# Виділяє правило CSS зі стилів.
+# Pick a CSS rule out of the styles.
 def block(text, selector_start):
     """The declarations of the first rule whose selector list starts with `selector_start`."""
     start = text.index(selector_start)
     return text[text.index("{", start) + 1:text.index("}", start)]
 
 
-# Читає токени кольору.
+# Read the colour tokens.
 def tokens(declarations):
     return dict(re.findall(r"--([\w-]+):\s*(#[0-9A-Fa-f]{6})\s*;", declarations))
 
 
-# Обчислює відносну яскравість кольору.
+# Compute the relative luminance of a colour.
 def luminance(hex_colour):
     channels = [int(hex_colour[i:i + 2], 16) / 255 for i in (1, 3, 5)]
     channels = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
     return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2]
 
 
-# Обчислює коефіцієнт контрасту.
+# Compute the contrast ratio.
 def contrast(a, b):
     high, low = sorted((luminance(a), luminance(b)), reverse=True)
     return (high + 0.05) / (low + 0.05)
 
 
-# Змішує кольори по каналах.
+# Mix colours channel by channel.
 def mix(a, b, t):
     return "#" + "".join(f"{round(int(a[i:i + 2], 16) * (1 - t) + int(b[i:i + 2], 16) * t):02X}" for i in (1, 3, 5))
 
 
 class HaloTests(SimpleTestCase):
-    """Кільце halo видно в обох темах (≥ 3:1)."""
-    # Готує стилі для перевірки кільця.
+    """The halo ring is visible in both themes (≥ 3:1)."""
+    # Prepare the styles for checking the ring.
     def setUp(self):
         text = (CSS / "tokens.css").read_text()
         self.themes = {
@@ -52,7 +52,7 @@ class HaloTests(SimpleTestCase):
         }
         self.components = (CSS / "components.css").read_text()
 
-    # Звіряє контраст усіх кольорів кільця на поверхнях.
+    # Confirm the contrast of every ring colour on the surfaces.
     def test_every_colour_of_the_lit_ring_is_at_least_3_to_1_on_page_and_surface(self):
         """Part 7: the ring is visible in both themes (it was lost on the light page)."""
         for theme, t in self.themes.items():
@@ -61,13 +61,13 @@ class HaloTests(SimpleTestCase):
                     with self.subTest(theme=theme, part=part, background=background):
                         self.assertGreaterEqual(contrast(t[part], t[background]), 3.0)
 
-    # Перевіряє різницю яскравості світла і доріжки.
+    # Check the brightness difference between the light and the track.
     def test_the_light_stands_out_from_the_lit_track(self):
         for theme, t in self.themes.items():
             with self.subTest(theme=theme):
                 self.assertGreaterEqual(contrast(t["halo-spark"], t["halo-lit"]), 3.0)
 
-    # Звіряє безперервний лінійний оберт без стрибка.
+    # Confirm a continuous linear turn without a jump.
     def test_the_ring_turns_without_end_and_never_jumps_back(self):
         """The bug of part 6: one 900ms turn, then the light stopped half way round. Now: an endless linear turn that is
         paused at rest and only played on hover / focus / busy, so it stops in place when the pointer leaves."""
@@ -87,7 +87,7 @@ class HaloTests(SimpleTestCase):
         frames = self.components[self.components.index("@keyframes halo-spin"):]
         self.assertIn("rotate(1turn)", frames[:frames.index("}\n}")])
 
-    # Перевіряє рамку в спокої й статичний запасний варіант.
+    # Check the frame at rest and the static fallback.
     def test_resting_ring_matches_a_plain_control_edge_and_has_a_fallback(self):
         halo = block(self.components, ".btn--halo {")
         self.assertIn("--halo-base: var(--halo-track)", halo)

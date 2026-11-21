@@ -1,4 +1,4 @@
-"""Канонічні абсолютні адреси для всього, що виходить за межі сайту.
+"""Canonical absolute addresses for everything that leaves the site.
 
 Canonical absolute URLs for anything shared outside the site.
 
@@ -10,7 +10,7 @@ from django.conf import settings
 
 
 def absolute_url(path):
-    """Перетворює шлях сайту на повну адресу з SITE_URL.
+    """Turn a site path into a full address with SITE_URL.
 
     "/u/ann/" -> "https://shipmark.org/u/ann/". URLs that are already absolute (a CDN) stay as they are."""
     path = str(path or "")

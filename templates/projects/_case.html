@@ -1,9 +1,9 @@
-{# Показує лише заповнені самостійно задекларовані факти про розробку. #}{% load i18n %}
+{# Shows only the filled-in self-declared facts about how it was built. #}{% load i18n %}
 {% if tools or project.build_time or case_sections %}
   <section class="record project-case" aria-labelledby="case-title">
     <div class="record__head"><h2 class="label" id="case-title">{% translate "How it was built" %}</h2><span class="status-chip status-chip--quiet">{% translate "self-declared" %}</span></div>
     <div class="record__body stack">
-      {# Інструменти й тривалість зберігають одиниці, вибрані власником. #}
+      {# Tools and duration keep the units the owner chose. #}
       {% if tools %}
         <div><h3 class="label">{% translate "Built with" %}</h3><ul class="chip-list">{% for tool in tools %}<li class="chip">{{ tool.name }}</li>{% endfor %}</ul></div>
       {% endif %}
@@ -12,7 +12,7 @@
           <p>{% if project.build_time_unit == "days" %}{% blocktranslate count n=project.build_time trimmed %}{{ n }} day{% plural %}{{ n }} days{% endblocktranslate %}{% else %}{% blocktranslate count n=project.build_time trimmed %}{{ n }} hour{% plural %}{{ n }} hours{% endblocktranslate %}{% endif %}</p>
         </div>
       {% endif %}
-      {# Три короткі відповіді власника проходять санітизацію на сервері. #}
+      {# The owner's three short answers are sanitised on the server. #}
       {% for label, html in case_sections %}
         <div><h3 class="label">{{ label }}</h3><div class="prose">{{ html|safe }}</div></div>
       {% endfor %}

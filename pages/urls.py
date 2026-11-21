@@ -1,4 +1,4 @@
-"""Маршрути загальних сторінок."""
+"""Routes of the general pages."""
 from django.urls import path
 
 from . import seo, views

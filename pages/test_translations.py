@@ -50,7 +50,7 @@ def catalog_dirs():
 
 
 class CatalogTests(SimpleTestCase):
-    """Повнота каталогів перекладів."""
+    """Completeness of the translation catalogs."""
     def test_no_empty_or_fuzzy_translations(self):
         for locale_dir in catalog_dirs():
             text = (locale_dir / "LC_MESSAGES" / "django.po").read_text(encoding="utf-8")
@@ -112,7 +112,7 @@ class CatalogTests(SimpleTestCase):
 # ---------- Rendered pages ----------
 
 class _Text(HTMLParser):
-    """Видимий текст сторінки для перевірки перекладу.
+    """Visible page text for the translation check.
 
     Visible text nodes and text attributes, without scripts, styles, code and inline SVG."""
 
@@ -171,7 +171,7 @@ def english_ui_strings(code):
 
 @override_settings(DEBUG=True)  # for the /_dev/errors/ previews
 class RenderedPagesTests(TestCase):
-    """На сторінках кожною мовою не лишилось англійського тексту.
+    """Pages in every language have no English text left.
 
     The main pages, signed out and signed in, in every language: no English UI text left."""
 

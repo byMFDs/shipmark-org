@@ -1,4 +1,4 @@
-"""Публічні SVG-бейджі без входу, сесії й cookie.
+"""Public SVG badges without sign-in, session or cookies.
 
 Public SVG badges. No login, no session, no cookies.
 
@@ -25,9 +25,9 @@ FOUND_MAX_AGE = 3600
 NOT_FOUND_MAX_AGE = 300  # short, so a badge pasted before publishing starts working soon
 
 
-# SVG-відповідь з кешем і суворою CSP.
+# An SVG response with caching and a strict CSP.
 def _svg(svg, max_age):
-    """SVG-відповідь з кешем і суворою CSP."""
+    """An SVG response with caching and a strict CSP."""
     response = HttpResponse(svg, content_type="image/svg+xml; charset=utf-8")
     patch_cache_control(response, public=True, max_age=max_age)
     # If the file is opened on its own, it may not run anything or load anything.
@@ -35,10 +35,10 @@ def _svg(svg, max_age):
     return response
 
 
-# Повертає публічний SVG опублікованого проєкту.
+# Return the public SVG of a published project.
 @require_safe
 def project_badge(request, username, slug):
-    """Бейдж проєкту; невідомий чи прихований дає нейтральний бейдж."""
+    """Project badge; an unknown or hidden one gives a neutral badge."""
     project = (
         with_uptime(visible_owner(Project.objects).select_related("owner", "repo_link").prefetch_related("domain_verifications"))
         .filter(owner__username__iexact=username, slug=slug, status=Project.Status.PUBLISHED)
@@ -50,10 +50,10 @@ def project_badge(request, username, slug):
     return _svg(badges.project_badge(project.name, earned), FOUND_MAX_AGE)
 
 
-# Повертає класичний або локалізований бейдж білдера.
+# Return the classic or localised builder badge.
 @require_safe
 def profile_badge(request, username):
-    """Бейдж профілю з кількістю марок."""
+    """Profile badge with the number of marks."""
     person = visible_users(get_user_model().objects.filter(is_system_account=False)).filter(username__iexact=username).first()
     if person is None:
         return _svg(badges.not_found_badge(), NOT_FOUND_MAX_AGE)

@@ -1,4 +1,4 @@
-"""Загальні сторінки: лендинг, Discover, styleguide, контент і юридичні сторінки."""
+"""General pages: landing, Discover, styleguide, content and legal pages."""
 from datetime import timedelta
 
 from django.conf import settings
@@ -33,9 +33,9 @@ EXAMPLE_CHECKS_PER_DAY = 96  # one check every 15 minutes
 EXAMPLE_INCIDENT_DAY = 12
 
 
-# Вигадані дані аптайму для прикладу на лендингу.
+# Invented uptime data for the example on the landing page.
 def example_uptime():
-    """Вигадані дані аптайму для прикладу на лендингу.
+    """Invented uptime data for the example on the landing page.
 
     Example data for the illustrative project on the landing page only (it is labelled "Example data" there).
     Never used for a real project: real pages read UptimeCheck rows through uptime_summary().
@@ -46,9 +46,9 @@ def example_uptime():
     return Summary(ok=sum(d.ok for d in days), total=sum(d.total for d in days), last_checked_at=None, days=days)
 
 
-# Стовпчики прикладу на лендингу: стан із даних, висота — візуальний ритм.
+# Bars of the landing example: state from the data, height is a visual rhythm.
 def example_bars(summary):
-    """Стовпчики прикладу на лендингу: стан із даних, висота — візуальний ритм.
+    """Bars of the landing example: state from the data, height is a visual rhythm.
 
     The landing example only (pages/_example_uptime.html), drawn after the reference in docs/details: the colour
     is the day's real state in the example data (lime: every check up, teal: some checks failed); the height is
@@ -65,9 +65,9 @@ def example_bars(summary):
     return bars
 
 
-# Вибирає опублікований проєкт для героя за відбором і чинними штампами.
+# Pick a published project for the hero by editorial choice and valid stamps.
 def hero_project(user, now=None):
-    """Дає пріоритет редакційно відібраному проєкту з чинним штампом."""
+    """Prefer an editorially chosen project with a valid stamp."""
     now = now or timezone.now()
     public = published_projects()
     evidence = uptime.with_uptime(
@@ -88,9 +88,9 @@ def hero_project(user, now=None):
     return project_rows(public, user).filter(pk=best.pk).first() if best else None
 
 
-# Перевірені факти для картки в герої: репозиторій, домен, аптайм (лише те, що підтверджено).
+# Verified facts for the hero card: repository, domain, uptime (only what is confirmed).
 def hero_facts(project):
-    """Перевірені факти для картки в герої: репозиторій, домен, аптайм (лише те, що підтверджено).
+    """Verified facts for the hero card: repository, domain, uptime (only what is confirmed).
 
     What the hero card lists under "Checked, not self-reported": the repository while Repo owner holds, the domain
     while Domain verified holds, and the 30-day uptime once there are checks (from the with_uptime annotations)."""
@@ -104,16 +104,16 @@ def hero_facts(project):
     }
 
 
-# Приклад рядка Markdown для README, коли справжнього проєкту з марками ще немає (підписано «Example»).
+# An example Markdown line for a README when there is no real project with marks yet (labelled "Example").
 def example_badge():
-    """Приклад рядка Markdown для README, коли справжнього проєкту з марками ще немає (підписано «Example»)."""
+    """An example Markdown line for a README when there is no real project with marks yet (labelled "Example")."""
     return {"markdown": f"[![{branding.SITE_NAME}: your project]({absolute_url('/badge/you/your-project.svg')})]"
                         f"({absolute_url('/u/you/your-project/')})"}
 
 
-# Числа правил перевірок з коду (критерії марок і FAQ на головній), щоб текст ніколи не розходився з proof.py.
+# Check rule numbers from the code (mark criteria and the home page FAQ), so the text never drifts from proof.py.
 def proof_numbers():
-    """Числа правил перевірок з коду (критерії марок і FAQ на головній), щоб текст ніколи не розходився з proof.py."""
+    """Check rule numbers from the code (mark criteria and the home page FAQ), so the text never drifts from proof.py."""
     return {
         "steady_percent": uptime.STEADY_MIN_PERCENT,
         "steady_checks": uptime.STEADY_MIN_CHECKS,
@@ -123,9 +123,9 @@ def proof_numbers():
     }
 
 
-# Головна для гостей; людина з акаунтом одразу йде в For You.
+# Home page for guests; a signed-in person goes straight to For You.
 def landing(request):
-    """Головна для гостей; людина з акаунтом одразу йде в For You.
+    """Home page for guests; a signed-in person goes straight to For You.
 
     Signed-out visitors only: people with an account go straight to their feed (/feed/, "For You").
     Shows the current week of launches and updates, with a recent-project fallback when there are fewer than three."""
@@ -151,9 +151,9 @@ def landing(request):
     })
 
 
-# Discover з вкладками Projects і People.
+# Discover with the Projects and People tabs.
 def explore_view(request):
-    """Відкриває проєкти або каталог Builders на сумісному URL."""
+    """Open projects or the Builders directory at the compatible URL."""
     if request.GET.get("tab") in ("people", "builders"):
         return people_view(request)
     params = ExploreForm(request.GET).values()
@@ -181,9 +181,9 @@ def explore_view(request):
 MAX_PEOPLE_PAGE = 50
 
 
-# Discover → People: пошук за іменем користувача.
+# Discover → People: search by username.
 def people_view(request):
-    """Показує спільний каталог з пошуком, фільтрами й пагінацією."""
+    """Show the shared directory with search, filters and pages."""
     query = people.clean_query(request.GET.get("q", ""))
     filters = people.clean_filters(request.GET)
     try:
@@ -232,9 +232,9 @@ STYLEGUIDE_TOKENS = [
 ]
 
 
-# Усі компоненти в обох темах (лише з DEBUG).
+# Every component in both themes (DEBUG only).
 def styleguide(request):
-    """Усі компоненти в обох темах (лише з DEBUG).
+    """Every component in both themes (DEBUG only).
 
     Every component in both themes. Development only: 404 when DEBUG is off."""
     if not settings.DEBUG:
@@ -254,18 +254,18 @@ def styleguide(request):
     })
 
 
-# Markdown-сторінка за slug або 404.
+# A Markdown page by slug, or 404.
 def content_page(request, slug):
-    """Markdown-сторінка за slug або 404."""
+    """A Markdown page by slug, or 404."""
     page = load_page(slug, link_community_rules=slug != "terms" or community_enabled())
     if page is None:
         raise Http404
     return render(request, "pages/content_page.html", {"page": page})
 
 
-# How proof works: зміст угорі й повний штамп біля розділу кожної марки.
+# How proof works: contents at the top and a full stamp next to each mark's section.
 def how_proof_works(request):
-    """How proof works: зміст угорі й повний штамп біля розділу кожної марки.
+    """How proof works: contents at the top and a full stamp next to each mark's section.
 
     The text is content/<lang>/how-proof-works.md, as before (editing the file changes the page). The page splits it
     at its "## Title {#anchor}" headings: a table of contents is built from them, and the sections whose anchor is a
@@ -283,9 +283,9 @@ HALLMARK_IDS = ("authored", "live", "steady")
 LEGAL_PAGES = ("privacy", "terms", "cookies")
 
 
-# Юридичні сторінки: privacy, terms, cookies.
+# Legal pages: privacy, terms, cookies.
 def legal_page(request, slug):
-    """Юридичні сторінки: privacy, terms, cookies.
+    """Legal pages: privacy, terms, cookies.
 
     /legal/privacy/, /legal/terms/, /legal/cookies/. Only these: other content pages have their own URLs."""
     if slug not in LEGAL_PAGES:

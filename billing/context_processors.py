@@ -1,7 +1,7 @@
-"""Змінні шаблонів для Pro: чи ввімкнено підписки (без запитів до бази)."""
+"""Template variables for Pro: whether subscriptions are on (no database queries)."""
 from . import flags
 
 
-# Додає `billing_enabled` у кожен шаблон; без прапорця шаблони не показують нічого про Pro.
+# Add `billing_enabled` to every template; without the flag templates show nothing about Pro.
 def billing(request):
     return {"billing_enabled": flags.enabled()}

@@ -1,4 +1,4 @@
-"""Змінні для всіх шаблонів: бренд (`brand.<NAME>` з config/branding.py)."""
+"""Variables for every template: the brand (`brand.<NAME>` from config/branding.py)."""
 from types import SimpleNamespace
 
 from django.conf import settings
@@ -10,9 +10,9 @@ from config.languages import document_alternates
 _BRAND = SimpleNamespace(**{name: getattr(branding, name) for name in dir(branding) if name.isupper()})
 
 
-# Додає бренд і прапорець листів до кожного шаблону.
+# Add the brand and the email flag to every template.
 def brand(request):
-    """Додає `brand` (назва, домен, слоган, логотипи) до контексту кожного шаблону.
+    """Add `brand` (name, domain, tagline, logos) to the context of every template.
 
     Also `email_notifications_enabled` (read on every request, so the flag never sticks): templates show anything
     about email settings only when it is on."""

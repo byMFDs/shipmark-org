@@ -1,4 +1,4 @@
-"""Фіксує дати життя штампів за результатом спільних правил."""
+"""Record the life dates of stamps from the result of the shared rules."""
 from collections import deque
 
 from django.db import connections, transaction
@@ -17,7 +17,7 @@ AUDIT_STATES = {"earned": True, "approved": True, "removed": False,
                 "needs_review": False, "needs_recheck": False}
 
 
-# Оновлює історію лише для штампів, яких стосується зміна; з notify=True повідомляє про зміни (emails/alerts.py).
+# Update the history only for stamps the change affects; with notify=True report changes (emails/alerts.py).
 def record_hallmarks(project_id, kinds, *, using="default", backfill=False, notify=False):
     """Record first-earned / confirmed / lost dates. With `notify`, every mark that appeared or went is passed to
     emails.alerts.hallmarks_changed after the commit (only checks pass notify, never the owner's own edits)."""
@@ -86,7 +86,7 @@ def record_hallmarks(project_id, kinds, *, using="default", backfill=False, noti
         transaction.on_commit(lambda: hallmarks_changed(project_id, changes), using=using)
 
 
-# Знаходить перший збережений зразок із достатнім аптаймом.
+# Find the first saved sample with enough uptime.
 def first_sample_with_steady(project, verified_at, now):
     samples = (project.uptime_checks.filter(checked_at__lte=now)
                .order_by("checked_at", "pk").values_list("checked_at", "ok"))
@@ -102,7 +102,7 @@ def first_sample_with_steady(project, verified_at, now):
     return None
 
 
-# Витягає перше отримання й останню відому зміну з журналу перевірок.
+# Pull the first earning and the last known change from the check log.
 def audited_dates(project):
     dates = {}
     events = (AuditLog.objects.using(project._state.db)

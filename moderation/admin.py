@@ -1,4 +1,4 @@
-"""Адмінка модерації: скарги, санкції, повідомлення, журнал, хеші банів."""
+"""Moderation admin: reports, sanctions, notices, the log, ban hashes."""
 from django import forms
 from django.contrib import admin, messages
 from django.core.exceptions import PermissionDenied, ValidationError
@@ -17,7 +17,7 @@ from .models import AuditLog, BannedIdentity, Notice, Report, Sanction
 
 @admin.register(Report)
 class ReportAdmin(AuditedModelAdmin):
-    """Скарги в адмінці."""
+    """Reports in the admin."""
     list_display = ("target_repr", "kind", "reason", "status", "reporter", "created_at", "handled_by")
     list_filter = ("status", "reason", "created_at")
     search_fields = ("target_repr", "details", "reporter__username")
@@ -38,7 +38,7 @@ class ReportAdmin(AuditedModelAdmin):
 
     @admin.display(description=_("Target"))
     def target_link(self, obj):
-        """Посилання на предмет скарги в адмінці."""
+        """A link to the subject of a report in the admin."""
         if obj.project_id:
             url = reverse("admin:projects_project_change", args=[obj.project_id])
         elif obj.log_entry_id:
@@ -51,7 +51,7 @@ class ReportAdmin(AuditedModelAdmin):
 
     @action(description=_("Resolve selected reports"), permissions=["change"])
     def resolve(self, request, queryset):
-        """Дія адмінки: закрити вибрані скарги."""
+        """Admin action: close the selected reports."""
         done = sum(actions.resolve_report(r, request.user) for r in queryset)
         message = ngettext("Resolved %(count)s report.",
                            "Resolved %(count)s reports.", done)
@@ -60,7 +60,7 @@ class ReportAdmin(AuditedModelAdmin):
 
 @admin.register(AuditLog)
 class AuditLogAdmin(ReadOnlyModelAdmin):
-    """Журнал змін лише для читання.
+    """Read-only change log.
 
     Append-only: nobody edits or deletes history, not even in the admin."""
 
@@ -75,7 +75,7 @@ class AuditLogAdmin(ReadOnlyModelAdmin):
 
 
 class SanctionForm(forms.ModelForm):
-    """Форма санкції в адмінці з перевіркою правил.
+    """Sanction form in the admin, with rule checks.
 
     Admin form. `actor` is set by SanctionAdmin.get_form; the target rules live in moderation.sanctions."""
 
@@ -86,7 +86,7 @@ class SanctionForm(forms.ModelForm):
         fields = ("user", "kind", "reason", "starts_at", "expires_at", "report")
 
     def clean(self):
-        """Перевіряє, чи можна накласти санкцію на цю людину."""
+        """Check whether a sanction can be placed on this person."""
         data = super().clean()
         user = data.get("user") or getattr(self.instance, "user", None)
         if user is not None and not self.instance.pk:
@@ -101,7 +101,7 @@ class SanctionForm(forms.ModelForm):
 
 
 class SanctionStateFilter(admin.SimpleListFilter):
-    """Фільтр санкцій за станом."""
+    """Filter sanctions by state."""
     title = _("state")
     parameter_name = "state"
 
@@ -110,7 +110,7 @@ class SanctionStateFilter(admin.SimpleListFilter):
                 ("revoked", _("Revoked"))]
 
     def queryset(self, request, queryset):
-        """Санкції в обраному стані."""
+        """Sanctions in the chosen state."""
         now = timezone.now()
         value = self.value()
         if value == "active":
@@ -126,7 +126,7 @@ class SanctionStateFilter(admin.SimpleListFilter):
 
 @admin.register(Sanction)
 class SanctionAdmin(ModelAdmin):
-    """Санкції в адмінці: видає й знімає суперкористувач.
+    """Sanctions in the admin: a superuser places and lifts them.
 
     Superusers issue, change and revoke here (any length, also permanent). Other staff only look.
     Sanctions are never deleted, only revoked, so the history stays."""
@@ -173,7 +173,7 @@ class SanctionAdmin(ModelAdmin):
                 "revoked": _("Revoked")}[obj.state()]
 
     def save_model(self, request, obj, form, change):
-        """Зберігає санкцію, хеш бану й запис в AuditLog."""
+        """Save the sanction, the ban hash and an AuditLog entry."""
         if not change:
             obj.issued_by = request.user
         super().save_model(request, obj, form, change)
@@ -185,7 +185,7 @@ class SanctionAdmin(ModelAdmin):
 
     @action(description=_("Revoke selected sanctions"), permissions=["change"])
     def revoke(self, request, queryset):
-        """Дія адмінки: зняти вибрані санкції."""
+        """Admin action: lift the selected sanctions."""
         done = sum(sanctions.revoke(s, request.user) for s in queryset.select_related("user"))
         message = ngettext("Revoked %(count)s sanction.",
                            "Revoked %(count)s sanctions.", done)
@@ -194,7 +194,7 @@ class SanctionAdmin(ModelAdmin):
 
 @admin.register(Notice)
 class NoticeAdmin(ReadOnlyModelAdmin):
-    """Повідомлення людям про рішення (лише читання).
+    """Notices telling people about decisions (read-only).
 
     What affected people were told. Written by moderation.decisions only."""
 
@@ -209,7 +209,7 @@ class NoticeAdmin(ReadOnlyModelAdmin):
 
 @admin.register(BannedIdentity)
 class BannedIdentityAdmin(ReadOnlyModelAdmin):
-    """Солені хеші забанених GitHub id (лише читання).
+    """Salted hashes of banned GitHub ids (read-only).
 
     Salted hashes of banned GitHub ids (never the id). Deleted when the ban ends or is revoked."""
 

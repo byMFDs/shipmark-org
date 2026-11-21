@@ -24,7 +24,7 @@ def leak_in(html):
 
 
 class LeakAssertions:
-    """Перевірки, що сторінка не показує внутрішнощів шаблону."""
+    """Checks that a page shows no template internals."""
     def assertNoLeak(self, response, label=""):
         html = response.content.decode()
         marker = leak_in(html)
@@ -46,7 +46,7 @@ class LeakAssertions:
 
 
 class TemplateSourceTests(TestCase):
-    """Перевірки джерел шаблонів."""
+    """Checks of template sources."""
     def test_no_template_reads_a_variable_named_block(self):
         """Inside {% block %} Django sets `block` to the BlockNode (for block.super), so a view's own `block`
         variable is shadowed and the node is printed. Only `block.super` may be used."""
@@ -65,7 +65,7 @@ class TemplateSourceTests(TestCase):
 
 
 class MainPageLeakTests(LeakAssertions, TestCase):
-    """Основні сторінки й сторінки помилок без витоків."""
+    """Main pages and error pages without leaks."""
     def setUp(self):
         cache.clear()
         self.owner = make_user("ann", display_name="Ann")

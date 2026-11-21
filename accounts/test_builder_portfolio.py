@@ -1,4 +1,4 @@
-"""Перевіряє докази, каталог, контакт, серії й перенесення статусів."""
+"""Check proof, the directory, contact, streaks and the status migration."""
 from datetime import UTC, datetime, timedelta
 from io import StringIO
 from xml.etree import ElementTree
@@ -23,9 +23,9 @@ from projects.tests import make_project, make_user
 from verification.models import DomainVerification, RepoLink, UptimeCheck
 
 
-# Перевіряє нормалізацію та відхилення адрес з небезпечними схемами.
+# Check normalisation and the rejection of addresses with unsafe schemes.
 class ContactValidationTests(SimpleTestCase):
-    # Приймає тільки повні адреси дозволених схем.
+    # Accept only full addresses with allowed schemes.
     def test_validate_contact(self):
         self.assertEqual(clean_contact(" MAILTO:me+hire@example.com "), "mailto:me+hire@example.com")
         self.assertEqual(clean_contact("HTTPS://example.com/hello?via=profile"), "https://example.com/hello?via=profile")
@@ -39,9 +39,9 @@ class ContactValidationTests(SimpleTestCase):
                     clean_contact(value)
 
 
-# Перевіряє межі ISO-тижнів і правила серії.
+# Check ISO week boundaries and the streak rules.
 class ShipWeekRulesTests(SimpleTestCase):
-    # Недільна хвилина й понеділок потрапляють до різних років ISO.
+    # A Sunday minute and a Monday fall into different ISO years.
     def test_utc_week_boundary_and_year(self):
         sunday = datetime(2021, 1, 3, 23, 59, tzinfo=UTC)
         monday = sunday + timedelta(minutes=1)
@@ -51,7 +51,7 @@ class ShipWeekRulesTests(SimpleTestCase):
         self.assertEqual(last_weeks(weeks, monday)[-2:], [(53, True), (1, True)])
         self.assertEqual(streak(weeks, monday), 2)
 
-    # Поточний порожній тиждень зберігає серію, завершений розриває.
+    # The current empty week keeps the streak; a finished one breaks it.
     def test_open_and_skipped_week(self):
         now = datetime(2026, 11, 20, tzinfo=UTC)
         previous = week_start(now - timedelta(weeks=1))
@@ -60,9 +60,9 @@ class ShipWeekRulesTests(SimpleTestCase):
         self.assertEqual(streak({previous, old}, now + timedelta(weeks=1)), 0)
 
 
-# Перевіряє тижні з бази та скидання кешу після змін.
+# Check weeks from the database and the cache reset after changes.
 class ShipWeekFactsTests(TestCase):
-    # Публікує проєкт, додає запис і прибирає обидва факти приховуванням.
+    # Publish a project, add an entry and remove both facts by hiding.
     def test_only_published_projects_and_cache_invalidation(self):
         cache.clear()
         person = make_user("maker")
@@ -89,9 +89,9 @@ class ShipWeekFactsTests(TestCase):
         self.assertEqual(shipped_weeks(person.pk), {week_start(draft.launched_at)})
 
 
-# Перевіряє життєвий цикл штампа та управління профілем.
+# Check the stamp life cycle and profile controls.
 class BuilderPortfolioTests(TestCase):
-    # Налаштовує публічного власника та один проєкт.
+    # Set up a public owner and one project.
     @classmethod
     def setUpTestData(cls):
         cls.person = make_user("proof-builder", display_name="River Coast", email="private@example.com",
@@ -101,7 +101,7 @@ class BuilderPortfolioTests(TestCase):
         cls.page = reverse("accounts:profile", args=[cls.person.username])
         cls.contact = reverse("accounts:contact", args=[cls.person.username])
 
-    # Перевіряє отримання, повторне підтвердження, втрату й Proof wall.
+    # Check earning, re-confirmation, loss and the Proof wall.
     def test_hallmark_lifecycle(self):
         at = timezone.now() - timedelta(days=2)
         link = RepoLink.objects.create(project=self.project, repo_full_name=self.project.repo_full_name,
@@ -119,7 +119,7 @@ class BuilderPortfolioTests(TestCase):
         self.assertIsNotNone(row.lost_at)
         self.assertNotContains(self.client.get(self.page + "?tab=proof"), 'data-kind="authored"')
 
-    # Перевіряє факти домену та втрату Steady після невдалих запитів.
+    # Check domain facts and the loss of Steady after failed requests.
     def test_domain_and_uptime_update_their_own_records(self):
         self.project.live_url = "https://product.example.com"
         self.project.save(update_fields=["live_url"])
@@ -145,7 +145,7 @@ class BuilderPortfolioTests(TestCase):
         self.assertContains(self.client.get(self.page + "?tab=proof"), 'data-kind="live"')
         self.assertNotContains(self.client.get(self.page + "?tab=proof"), 'data-kind="steady"')
 
-    # Перевіряє, що повторний перенос історії дає ті самі записи.
+    # Check that moving the history again gives the same records.
     def test_backfill_uses_audit_dates_and_is_idempotent(self):
         for suffix in ("earned", "removed"):
             AuditLog.objects.create(action=f"hallmark.authored.{suffix}", target_type="projects.project",
@@ -157,7 +157,7 @@ class BuilderPortfolioTests(TestCase):
         self.assertLessEqual(row.first_earned_at, row.lost_at)
         self.assertEqual(len(build_export(self.person)["projects"][0]["hallmark_history"]), 1)
 
-    # Перевіряє приватність контакту й старих даних входу.
+    # Check the privacy of the contact and of old sign-in data.
     def test_hidden_profile_removes_contact_and_builder_badge(self):
         self.assertContains(self.client.get(self.page), self.contact)
         self.assertNotContains(self.client.get(self.page), self.person.email)
@@ -170,7 +170,7 @@ class BuilderPortfolioTests(TestCase):
         badge_url = reverse("projects:badge_profile", args=[self.person.username]) + "?style=builder"
         self.assertContains(self.client.get(badge_url), "not found")
 
-    # Перевіряє окреме збереження, експорт і доступ до бейджа.
+    # Check separate saving, export and access to the badge.
     def test_hiring_settings_and_badge_snippets(self):
         self.assertNotContains(self.client.get(self.page), "Embed badge")
         self.client.force_login(self.person)
@@ -191,7 +191,7 @@ class BuilderPortfolioTests(TestCase):
         self.person.refresh_from_db()
         self.assertEqual(self.person.contact_url, "https://example.com/contact")
 
-    # Перевіряє SVG як XML, заголовки й екранування значень.
+    # Check the SVG as XML, its headers and the escaping of values.
     def test_builder_svg_escapes_username_and_omits_display_name(self):
         malicious_name = 'A <marker> & "quoted"'
         User.objects.filter(pk=self.person.pk).update(display_name=malicious_name)
@@ -212,7 +212,7 @@ class BuilderPortfolioTests(TestCase):
         self.assertIn(malicious_name, root.attrib["aria-label"])
         self.assertNotIn("<marker>", svg)
 
-    # Перевіряє поєднання фільтрів, пріоритет доказів та найновіших.
+    # Check combined filters, proof priority and newest first.
     def test_catalog_filters_and_sort(self):
         self.person.skills.add(Tag.objects.create(name="Python", slug="python"))
         latest = make_user("latest", status=User.Status.NOT_AVAILABLE, specialization=User.Specialization.FRONTEND)
@@ -232,7 +232,7 @@ class BuilderPortfolioTests(TestCase):
             with self.subTest(params=params):
                 self.assertEqual(self.client.get("/builders/", params).context["results"], expected)
 
-    # Перевіряє очищення адреси з журналом аудиту та читання історії в Users.
+    # Check clearing the address with an audit entry and reading the history in Users.
     def test_staff_contact_action(self):
         admin = User.objects.create_superuser("root-admin", password="test")
         self.client.force_login(admin)
@@ -245,9 +245,9 @@ class BuilderPortfolioTests(TestCase):
         self.assertTrue(AuditLog.objects.filter(action="moderation.user.contact_cleared", actor=admin).exists())
 
 
-# Перевіряє перенесення старих записів реальною міграцією.
+# Check moving old records with the real migration.
 class HiringMigrationTests(TransactionTestCase):
-    # Переносить усі старі статуси та повертає однозначні значення.
+    # Move all old statuses and restore unambiguous values.
     def test_status_forward_and_safe_reverse(self):
         old_target = [("accounts", "0008_user_is_system_account")]
         new_target = [("accounts", "0009_hiring_profile")]

@@ -1,4 +1,4 @@
-{# Показує зароблені штампи та дати за проєктами. #}{% load i18n ui %}
+{# Shows earned stamps and their dates, grouped by project. #}{% load i18n ui %}
 <section class="proof-wall" aria-labelledby="proof-title">
   <h2 id="proof-title">{% translate "Proof wall" %}</h2>
   {% for project, marks in proof_groups %}

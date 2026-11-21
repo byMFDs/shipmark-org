@@ -1,4 +1,4 @@
-"""Перевіряє видимі запуски та оновлення на межі ISO-тижня."""
+"""Check visible launches and updates at the ISO week boundary."""
 from datetime import UTC, datetime, timedelta
 
 from django.contrib.auth.models import AnonymousUser
@@ -10,9 +10,9 @@ from projects.tests import make_project, make_user
 from .shipweek import shipped_this_week
 
 
-# Відбирає проєкти за подіями в UTC і приховує приватні.
+# Pick projects by UTC events and hide private ones.
 class ShippedProjectsTests(TestCase):
-    # Перевіряє межі року, дублікати й видимість одним набором фактів.
+    # Check year boundaries, duplicates and visibility with one set of facts.
     def test_week_boundaries_deduplication_and_visibility(self):
         start = datetime(2025, 12, 29, tzinfo=UTC)
         before = start - timedelta(seconds=1)

@@ -1,4 +1,4 @@
-"""Адмінка налаштувань сайту: один рядок, лише суперкористувач, кожна зміна перемикача — в AuditLog."""
+"""Site settings admin: one row, superuser only, every switch change goes to the AuditLog."""
 from django import forms
 from django.contrib import admin
 from django.http import HttpResponseRedirect
@@ -14,9 +14,9 @@ from .models import SiteSettings
 
 
 class SiteSettingsForm(forms.ModelForm):
-    """Форма налаштувань: Community трьома радіокнопками замість списку, щоб усі варіанти було видно одразу."""
+    """Settings form: Community as three radio buttons instead of a list, so every option is visible at once."""
 
-    # Модель і віджет поля: радіокнопки.
+    # Model and field widget: radio buttons.
     class Meta:
         model = SiteSettings
         fields = ("community",)
@@ -25,7 +25,7 @@ class SiteSettingsForm(forms.ModelForm):
 
 @admin.register(SiteSettings)
 class SiteSettingsAdmin(ModelAdmin):
-    """Перемикач Community (і майбутні налаштування) без правки коду й без деплою.
+    """The Community switch (and future settings) without changing code or deploying.
 
     Superusers only: switching a whole section of the site on or off is not a moderator's or a staff member's
     decision. The page always opens the one row (or the form that creates it); there is no list and no delete:
@@ -34,39 +34,39 @@ class SiteSettingsAdmin(ModelAdmin):
     fields = ("community", "community_now", "updated_at", "updated_by")
     readonly_fields = ("community_now", "updated_at", "updated_by")
 
-    # Чи має людина право бачити й змінювати налаштування (лише активний суперкористувач).
+    # Whether the person may see and change the settings (active superuser only).
     def _superuser(self, request):
         return request.user.is_active and request.user.is_superuser
 
-    # Пункт у бічній панелі й на головній адмінки — лише суперкористувачу.
+    # The sidebar item and the admin home entry: superuser only.
     def has_module_permission(self, request):
         return self._superuser(request)
 
-    # Перегляд — лише суперкористувачу.
+    # Viewing: superuser only.
     def has_view_permission(self, request, obj=None):
         return self._superuser(request)
 
-    # Зміна — лише суперкористувачу.
+    # Changing: superuser only.
     def has_change_permission(self, request, obj=None):
         return self._superuser(request)
 
     def has_add_permission(self, request):
-        """Додати можна лише перший (єдиний) рядок."""
+        """Only the first (single) row can be added."""
         return self._superuser(request) and not SiteSettings.objects.exists()
 
-    # Видаляти рядок не потрібно: повернення до env — це вибір «Follow the environment».
+    # The row never needs deleting: going back to env is the "Follow the environment" choice.
     def has_delete_permission(self, request, obj=None):
         return False
 
     @admin.display(description=_("Community right now"))
     def community_now(self, obj):
-        """Що діє зараз: увімкнено чи вимкнено, і що каже змінна оточення."""
+        """What is in force now: on or off, and what the environment variable says."""
         state = gettext("On") if flags.enabled() else gettext("Off")
         env = gettext("on") if flags.env_enabled() else gettext("off")
         return gettext("%(state)s (COMMUNITY_ENABLED in the environment: %(env)s)") % {"state": state, "env": env}
 
     def changelist_view(self, request, extra_context=None):
-        """Одразу відкриває єдиний рядок (або форму створення), без списку з одного запису."""
+        """Open the single row (or the create form) right away, without a one-item list."""
         if not self._superuser(request):
             return super().changelist_view(request, extra_context)
         row = SiteSettings.objects.first()
@@ -75,7 +75,7 @@ class SiteSettingsAdmin(ModelAdmin):
         return HttpResponseRedirect(reverse("admin:pages_sitesettings_change", args=[row.pk]))
 
     def save_model(self, request, obj, form, change):
-        """Зберігає, хто змінив, і пише зміну перемикача в AuditLog (старе й нове значення)."""
+        """Save who changed it and write the switch change to the AuditLog (old and new value)."""
         previous = form.initial.get("community", SiteSettings.Community.ENV) if change else SiteSettings.Community.ENV
         obj.updated_by = request.user
         super().save_model(request, obj, form, change)
@@ -85,5 +85,5 @@ class SiteSettingsAdmin(ModelAdmin):
 
 
 def superuser_only(request):
-    """Показувати пункт бічної панелі лише суперкористувачу (UNFOLD SIDEBAR "permission")."""
+    """Show the sidebar item to a superuser only (UNFOLD SIDEBAR "permission")."""
     return request.user.is_active and request.user.is_superuser

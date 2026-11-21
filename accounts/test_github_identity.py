@@ -31,7 +31,7 @@ def _response(status, body):
 
 
 class FakeGitHub:
-    """Підробний GitHub для тестів входу.
+    """A fake GitHub for sign-in tests.
 
     Stands in for requests.Session: answers the token URL and the two API endpoints."""
 
@@ -58,7 +58,7 @@ class FakeGitHub:
 
 @override_settings(SOCIALACCOUNT_PROVIDERS=FAKE_GITHUB_APP)
 class GitHubLoginFlowTests(TestCase):
-    """Повний вхід через GitHub, зокрема перейменований логін."""
+    """A full GitHub sign-in, including a renamed login."""
     @contextmanager
     def github(self, uid, login):
         fake = FakeGitHub({"id": uid, "login": login, "name": login, "bio": "", "avatar_url": ""})

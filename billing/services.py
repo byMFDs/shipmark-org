@@ -1,4 +1,4 @@
-"""Життєвий цикл підписки: застосування подій провайдера, ручне Pro, скасування, щоденна звірка, листи.
+"""Subscription life cycle: applying provider events, manual Pro, cancellation, daily reconciliation, emails.
 
 Rules:
 - A provider subscription changes ONLY through `apply_event` (called by the webhook pipeline after the signature
@@ -24,7 +24,7 @@ from .models import BillingCustomer, OpenCheckout, Plan, Subscription
 S = Subscription.Status
 
 
-# Тариф за id ціни провайдера (поточної або архівованої — порівнюємо з усіма відомими id).
+# The plan for a provider price id (current or archived; compared with every known id).
 def plan_for_price(provider, price_id):
     for plan in Plan.objects.all():
         ids = (plan.provider_price_ids or {}).get(provider) or {}
@@ -34,7 +34,7 @@ def plan_for_price(provider, price_id):
     return None
 
 
-# Людина за id з метаданих або за клієнтом провайдера.
+# The person by the id in the metadata or by the provider customer.
 def _resolve_user(provider, user_id, customer_id):
     User = get_user_model()
     link = BillingCustomer.objects.filter(provider=provider, external_id=customer_id).first() if customer_id else None
@@ -44,7 +44,7 @@ def _resolve_user(provider, user_id, customer_id):
     return User.objects.select_for_update().filter(pk=owner_id).first() if owner_id else None
 
 
-# Запам'ятовує клієнта провайдера, не перепризначаючи його іншій людині.
+# Remember the provider customer without reassigning it to another person.
 def remember_customer(user, provider, customer_id):
     if not customer_id:
         return
@@ -53,7 +53,7 @@ def remember_customer(user, provider, customer_id):
         raise ValueError("billing customer belongs to a different user")
 
 
-# Під блокуванням акаунта перевикористовує відкриту оплату або закриває її перед новою.
+# Under an account lock, reuse an open payment or close it before a new one.
 @transaction.atomic
 def begin_checkout(user, plan, period, provider_name, *, success_url, cancel_url):
     from . import pricing
@@ -90,7 +90,7 @@ def begin_checkout(user, plan, period, provider_name, *, success_url, cancel_url
     return session.url
 
 
-# Застосовує одну подію провайдера; повертає (результат, підписка або None).
+# Apply one provider event; return (result, subscription or None).
 def apply_event(provider, event):
     """Outcome: "processed", "ignored" or "stale". Raises when the event cannot be applied yet (an unknown customer):
     the webhook answers 500 and the provider delivers it again later."""
@@ -113,7 +113,7 @@ def apply_event(provider, event):
     return "ignored", None
 
 
-# Застосовує стан підписки, якщо подія не старіша за збережений стан.
+# Apply the subscription state if the event is not older than the saved state.
 def apply_state(provider, state, occurred_at, *, authoritative=False):
     now = timezone.now()
     if not state.external_id:
@@ -175,7 +175,7 @@ def apply_state(provider, state, occurred_at, *, authoritative=False):
     return "processed", sub
 
 
-# Пільговий період після невдалого платежу й дата завершення.
+# Grace period after a failed payment, and the end date.
 def _set_grace_and_end(sub, previous, occurred_at):
     if sub.status == S.PAST_DUE:
         if previous != S.PAST_DUE or sub.grace_until is None:
@@ -189,7 +189,7 @@ def _set_grace_and_end(sub, previous, occurred_at):
         sub.ended_at = None
 
 
-# Платіж не пройшов: past_due з пільговим періодом (якщо підписка ще не в цьому стані).
+# The payment failed: past_due with a grace period (if the subscription is not in that state yet).
 def payment_failed(provider, event):
     if not event.subscription_id:
         return "ignored", None
@@ -219,7 +219,7 @@ def payment_failed(provider, event):
     return "processed", sub
 
 
-# Повне повернення коштів: Pro закінчується одразу, підписку скасовуємо в провайдера.
+# Full refund: Pro ends at once, and the subscription is cancelled at the provider.
 def refunded(provider, event):
     from .providers import get_provider
 
@@ -247,7 +247,7 @@ def refunded(provider, event):
     return "processed", sub
 
 
-# Після зміни стану: AuditLog і постановка листа в чергу в тій самій транзакції.
+# After a state change: AuditLog and a queued email in the same transaction.
 def _after_change(sub, previous):
     if previous == sub.status:
         return
@@ -257,7 +257,7 @@ def _after_change(sub, previous):
         _email(sub, kind)
 
 
-# Який лист надіслати для переходу стану (або None).
+# Which email to send for a state change (or None).
 def _email_kind(previous, status):
     from emails.models import EmailOutbox
 
@@ -271,7 +271,7 @@ def _email_kind(previous, status):
     return None
 
 
-# Ставить лист про підписку в чергу (пошта сама перевіряє прапорець і адресу).
+# Queue a subscription email (mail checks the flag and the address itself).
 def _email(sub, kind):
     from config.site import absolute_url
     from django.urls import reverse
@@ -286,7 +286,7 @@ def _email(sub, kind):
     })
 
 
-# Видає Pro вручну до дати; запис в AuditLog.
+# Grant Pro by hand until a date; AuditLog entry.
 def grant_manual(user, plan, until, note, actor):
     with transaction.atomic():
         sub = Subscription.objects.create(
@@ -298,7 +298,7 @@ def grant_manual(user, plan, until, note, actor):
     return sub
 
 
-# Скасовує ручне Pro одразу; запис в AuditLog.
+# Cancel a manual Pro right away; AuditLog entry.
 def revoke_manual(sub, actor):
     if sub.source != Subscription.Source.MANUAL or not sub.is_live:
         return False
@@ -310,7 +310,7 @@ def revoke_manual(sub, actor):
     return True
 
 
-# Жива підписка людини (для сторінки Billing і дій), найновіша.
+# The person's live subscription (for the Billing page and actions), the newest.
 def live_subscription(user, *, source=None, provider=None):
     from .models import granting_q
 
@@ -322,7 +322,7 @@ def live_subscription(user, *, source=None, provider=None):
     return qs.annotate(granting=granting_q(timezone.now())).order_by("-granting", "-started_at", "-pk").first()
 
 
-# Знаходить підписку, яку провайдер ще може поновити або намагатися оплатити.
+# Find the subscription that the provider may still renew or try to charge.
 def provider_subscription(user, provider=None):
     qs = Subscription.objects.filter(user=user, source=Subscription.Source.PROVIDER).exclude(status=S.CANCELED)
     if provider:
@@ -330,7 +330,7 @@ def provider_subscription(user, provider=None):
     return qs.first()
 
 
-# Перед видаленням акаунта: скасовує живі підписки в провайдера одразу (помилка зупиняє видалення).
+# Before account deletion: cancel live subscriptions at the provider right away (an error stops the deletion).
 def cancel_for_deletion(user):
     """Cancel every live provider subscription now. Raises ProviderError when a provider refuses, so the account is
     not deleted while it is still being charged. Returns the number cancelled."""
@@ -348,7 +348,7 @@ def cancel_for_deletion(user):
     return len(subscriptions)
 
 
-# Визнає вже скасовану підписку під час повтору після мережевої помилки.
+# Accept an already cancelled subscription when retrying after a network error.
 def _cancel_now(adapter, subscription_id):
     from .providers.base import ProviderError
 
@@ -360,7 +360,7 @@ def _cancel_now(adapter, subscription_id):
             raise
 
 
-# Щоденна звірка: завершує прострочене, перечитує розбіжності з провайдером; ідемпотентна.
+# Daily reconciliation: end what expired, re-read differences from the provider; idempotent.
 def maintenance(now=None, fetch=True):
     """Returns a dict of counts. Safe to run any number of times a day."""
     now = now or timezone.now()
@@ -398,7 +398,7 @@ def maintenance(now=None, fetch=True):
     return counts
 
 
-# Перечитує підписку з провайдера; True, якщо вдалося.
+# Re-read a subscription from the provider; True if it worked.
 def _resync(sub):
     from .providers import get_provider
     from .providers.base import ProviderError
@@ -421,7 +421,7 @@ def _resync(sub):
     return True
 
 
-# Завершує підписку з записом в AuditLog і листом.
+# End a subscription with an AuditLog entry and an email.
 def _end(sub, status, now, action):
     with transaction.atomic():
         sub = Subscription.objects.select_for_update().filter(pk=sub.pk, updated_at=sub.updated_at).first()

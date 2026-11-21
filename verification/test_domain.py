@@ -26,16 +26,16 @@ from .net import BlockedURL, FetchError, FetchResult
 V = DomainVerification
 
 
-# Створює TXT-відповідь із переданих частин.
+# Create a TXT answer from the given parts.
 def txt(*values):
     """A fake dnspython TXT answer. A value given as a tuple is split into chunks, like long records."""
     return [SimpleNamespace(strings=tuple(p.encode() for p in (v if isinstance(v, tuple) else (v,)))) for v in values]
 
 
-# Готує підмінений DNS-пошук.
+# Prepare a replaced DNS lookup.
 def fake_dns(records):
     """records: name -> list of TXT values, or an exception class to raise."""
-    # Повертає імітовані DNS-записи.
+    # Return simulated DNS records.
     def resolve(self, name, rdtype, **kwargs):
         value = records.get(str(name), dns.resolver.NXDOMAIN)
         if isinstance(value, type) and issubclass(value, Exception):
@@ -46,15 +46,15 @@ def fake_dns(records):
     return patch.object(dns.resolver.Resolver, "resolve", resolve)
 
 
-# Створює HTML із метатегами для перевірки.
+# Create HTML with meta tags for the check.
 def page(html, status=200, url="https://example.com/"):
     return FetchResult(url=url, status_code=status, headers=httpx.Headers({"content-type": "text/html"}),
                        content=html.encode())
 
 
-# Готує підмінене безпечне завантаження.
+# Prepare a replaced safe download.
 def fake_fetch(result=None, error=None):
-    # Повертає імітовану HTTP-відповідь.
+    # Return a simulated HTTP response.
     def fetch(url, **kwargs):
         fetch.urls.append(url)
         if error:
@@ -65,8 +65,8 @@ def fake_fetch(result=None, error=None):
 
 
 class HostTests(TestCase):
-    """Розбір хоста з адреси."""
-    # Перевіряє виділення хоста з URL.
+    """Parsing the host from an address."""
+    # Check picking the host out of a URL.
     def test_host_from_url(self):
         self.assertEqual(host_from_url("https://WWW.Example.com:8443/path?q=1"), "www.example.com")
         self.assertEqual(host_from_url("https://example.com./"), "example.com")
@@ -74,7 +74,7 @@ class HostTests(TestCase):
         for bad in ("", "https://127.0.0.1/", "https://[::1]/", "https://localhost/", "https://box.local/", "https://intranet/"):
             self.assertIsNone(host_from_url(bad), bad)
 
-    # Порівнює хости з www і без нього.
+    # Compare hosts with and without www.
     def test_www_is_ignored_for_comparison(self):
         self.assertEqual(domain_key("www.example.com"), "example.com")
         self.assertEqual(domain_key("example.com"), "example.com")
@@ -82,15 +82,15 @@ class HostTests(TestCase):
 
 
 class DomainTestCase(TestCase):
-    """Спільні дані для тестів доменів."""
-    # Готує проєкт із перевірюваною адресою.
+    """Shared data for the domain tests."""
+    # Prepare a project with an address to check.
     def setUp(self):
         cache.clear()
         self.owner = make_user("ann")
         self.project = make_project(self.owner, live_url="https://www.example.com/app")
         self.row = verification_for(self.project, create=True)
 
-    # Зберігає позитивний результат перевірки.
+    # Save a positive check result.
     def verified(self, project=None, days_ago=0, method=V.Method.DNS):
         row = verification_for(project or self.project, create=True)
         when = timezone.now() - timedelta(days=days_ago)
@@ -100,13 +100,13 @@ class DomainTestCase(TestCase):
 
 
 class RowTests(DomainTestCase):
-    """Рядки перевірки домену."""
-    # Звіряє точний хост і ключ порівняння.
+    """Domain check rows."""
+    # Confirm the exact host and the comparison key.
     def test_row_keeps_exact_host_and_comparison_key(self):
         self.assertEqual((self.row.domain, self.row.domain_key), ("www.example.com", "example.com"))
         self.assertEqual(len(self.row.token), 32)
 
-    # Генерує окремі токени для проєктів і доменів.
+    # Generate separate tokens for projects and domains.
     def test_tokens_are_per_project_and_domain(self):
         other = make_project(make_user("bob"), live_url="https://example.com/")
         other_row = verification_for(other, create=True)
@@ -117,7 +117,7 @@ class RowTests(DomainTestCase):
         self.project.save()
         self.assertNotEqual(verification_for(self.project, create=True).token, self.row.token)
 
-    # Відкидає підтвердження старого домену після зміни адреси.
+    # Drop the confirmation of the old domain after the address changes.
     def test_changing_live_url_forgets_the_old_domain(self):
         self.verified()
         form = ProjectForm({"name": self.project.name, "tagline": "t", "live_url": "https://another.dev/",
@@ -127,15 +127,15 @@ class RowTests(DomainTestCase):
         self.assertFalse(V.objects.filter(domain_key="example.com").exists())
         self.assertTrue(AuditLog.objects.filter(action="hallmark.live.removed", metadata__reason="live_url_changed").exists())
 
-    # Перевіряє відсутність запису для адреси IP.
+    # Check there is no record for an IP address.
     def test_ip_address_gets_no_row(self):
         project = make_project(self.owner, name="Ip", live_url="https://203.0.113.5/")
         self.assertIsNone(verification_for(project, create=True))
 
 
 class DnsMethodTests(DomainTestCase):
-    """Спосіб DNS TXT."""
-    # Перевіряє TXT-запис точного хоста.
+    """The DNS TXT method."""
+    # Check the TXT record of the exact host.
     def test_txt_record_on_the_exact_host(self):
         with fake_dns({"www.example.com": [f"shipmark-verify={self.row.token}"]}):
             self.assertTrue(verify(self.row, "dns", actor=self.owner))
@@ -147,19 +147,19 @@ class DnsMethodTests(DomainTestCase):
         entry = AuditLog.objects.get(action="hallmark.live.earned")
         self.assertEqual((entry.actor, entry.metadata["method"]), (self.owner, "dns"))
 
-    # Зараховує кореневий TXT-запис для www.
+    # Count the root TXT record for www.
     def test_record_on_bare_domain_counts_for_www(self):
         with fake_dns({"www.example.com": [], "example.com": ["v=spf1 -all", f"shipmark-verify={self.row.token}"]}):
             check_dns("www.example.com", self.row.token)
 
-    # Звіряє складання довгих TXT-записів із частин.
+    # Confirm long TXT records are assembled from parts.
     def test_long_record_split_in_chunks_and_quotes(self):
         with fake_dns({"www.example.com": [("shipmark-verify=", self.row.token)]}):
             check_dns("www.example.com", self.row.token)
         with fake_dns({"www.example.com": [f'"shipmark-verify={self.row.token}"']}):
             check_dns("www.example.com", self.row.token)
 
-    # Звіряє зрозумілі коди різних збоїв.
+    # Confirm clear codes for different failures.
     def test_failures_have_clear_codes(self):
         cases = {
             "dns_no_txt": {"www.example.com": [], "example.com": []},
@@ -172,7 +172,7 @@ class DnsMethodTests(DomainTestCase):
                 check_dns("www.example.com", self.row.token)
             self.assertEqual(ctx.exception.code, code)
 
-    # Зберігає код невдачі без видачі штампа.
+    # Save the failure code without giving the stamp.
     def test_failed_check_stores_the_error_and_earns_nothing(self):
         with fake_dns({"www.example.com": ["other"]}), self.assertRaises(DomainCheckError):
             verify(self.row, "dns")
@@ -180,7 +180,7 @@ class DnsMethodTests(DomainTestCase):
         self.assertEqual((self.row.status, self.row.last_error), (V.Status.PENDING, "dns_wrong_txt"))
         self.assertFalse(compute_hallmarks(self.project)["live"].earned)
 
-    # Відхиляє токен іншого проєкту.
+    # Reject another project's token.
     def test_token_of_another_project_does_not_work(self):
         other = verification_for(make_project(make_user("bob"), live_url="https://other.dev/"), create=True)
         with fake_dns({"www.example.com": [f"shipmark-verify={other.token}"], "example.com": []}), \
@@ -189,8 +189,8 @@ class DnsMethodTests(DomainTestCase):
 
 
 class MetaMethodTests(DomainTestCase):
-    """Спосіб meta-тегу."""
-    # Перевіряє метатег у HTML головної.
+    """The meta tag method."""
+    # Check the meta tag in the home page HTML.
     def test_meta_tag_on_the_homepage(self):
         html = f'<html><head><META name="Shipmark-Verify" content="{self.row.token}"/></head></html>'
         patcher, fetch = fake_fetch(page(html, url="https://www.example.com/"))
@@ -200,7 +200,7 @@ class MetaMethodTests(DomainTestCase):
         self.row.refresh_from_db()
         self.assertEqual((self.row.status, self.row.method), (V.Status.VERIFIED, "meta"))
 
-    # Зберігає схему HTTP для метаперевірки.
+    # Keep the HTTP scheme for the meta check.
     def test_http_live_url_is_fetched_over_http(self):
         self.project.live_url = "http://www.example.com/"
         self.project.save()
@@ -209,7 +209,7 @@ class MetaMethodTests(DomainTestCase):
             check_meta(domain.homepage_url(self.project, "www.example.com"), "www.example.com", self.row.token)
         self.assertEqual(fetch.urls, ["http://www.example.com/"])
 
-    # Перевіряє типові помилки метаперевірки.
+    # Check common meta check errors.
     def test_meta_failures(self):
         token = self.row.token
         cases = {
@@ -228,7 +228,7 @@ class MetaMethodTests(DomainTestCase):
                 check_meta("https://www.example.com/", "www.example.com", token)
             self.assertEqual(ctx.exception.code, code)
 
-    # Дозволяє переадресацію в межах домену.
+    # Allow a redirect within the domain.
     def test_redirect_within_the_same_domain_is_fine(self):
         patcher, _fetch = fake_fetch(page(f'<meta name="shipmark-verify" content="{self.row.token}">',
                                           url="https://example.com/home"))
@@ -237,14 +237,14 @@ class MetaMethodTests(DomainTestCase):
 
 
 class UniquenessTests(DomainTestCase):
-    """Один домен — один проєкт."""
-    # Готує два проєкти для перевірки унікальності.
+    """One domain, one project."""
+    # Prepare two projects for the uniqueness check.
     def setUp(self):
         super().setUp()
         self.other = make_project(make_user("bob"), name="Copy", live_url="https://example.com/")
         self.other_row = verification_for(self.other, create=True)
 
-    # Перевіряє блокування домену після підтвердження.
+    # Check the domain is locked after confirmation.
     def test_verified_domain_blocks_other_projects(self):
         self.verified()
         with fake_dns({"example.com": [f"shipmark-verify={self.other_row.token}"]}), \
@@ -253,20 +253,20 @@ class UniquenessTests(DomainTestCase):
         self.assertEqual(ctx.exception.code, "taken")
         self.assertFalse(compute_hallmarks(self.other)["live"].earned)
 
-    # Дозволяє непідтверджені дублікати.
+    # Allow unconfirmed duplicates.
     def test_pending_rows_block_nobody(self):
         with fake_dns({"example.com": [f"shipmark-verify={self.other_row.token}"]}):
             verify(self.other_row, "dns")
         self.assertTrue(compute_hallmarks(self.other)["live"].earned)
 
-    # Звіряє обмеження унікальності в самій БД.
+    # Confirm the uniqueness constraint in the database itself.
     def test_database_refuses_two_verified_rows(self):
         self.verified()
         self.other_row.status = V.Status.VERIFIED
         with self.assertRaises(IntegrityError), transaction.atomic():
             self.other_row.save()
 
-    # Звільняє домен після зняття штампа.
+    # Free the domain after the stamp is removed.
     def test_domain_is_free_again_after_removal(self):
         self.verified(days_ago=31)
         with fake_dns({"www.example.com": [], "example.com": []}):
@@ -277,15 +277,15 @@ class UniquenessTests(DomainTestCase):
 
 
 class LiveRuleTests(DomainTestCase):
-    """Правило марки Live."""
-    # Звіряє межу 35 днів для Live.
+    """The Live mark rule."""
+    # Confirm the 35-day limit for Live.
     def test_live_needs_confirmation_within_35_days(self):
         self.verified(days_ago=34)
         self.assertTrue(compute_hallmarks(self.project)["live"].earned)
         self.verified(days_ago=36)
         self.assertFalse(compute_hallmarks(self.project)["live"].earned)
 
-    # Відкидає штамп, якщо збережено інший хост.
+    # Drop the stamp if a different host is saved.
     def test_live_needs_the_current_domain(self):
         self.verified()
         self.project.live_url = "https://another.dev/"  # saved without the form: row still there
@@ -293,7 +293,7 @@ class LiveRuleTests(DomainTestCase):
         self.project.live_url = "https://example.com/"  # same domain without www
         self.assertTrue(compute_hallmarks(self.project)["live"].earned)
 
-    # Зберігає Live після невдалої ручної спроби.
+    # Keep Live after a failed manual attempt.
     def test_failed_manual_check_does_not_remove_live(self):
         """The owner may be trying the other method; only the scheduled re-check removes Live."""
         self.verified()
@@ -304,14 +304,14 @@ class LiveRuleTests(DomainTestCase):
 
 
 class ReverifyTests(DomainTestCase):
-    """Повторна перевірка доменів."""
-    # Запускає команду повторної перевірки.
+    """Domain re-checks."""
+    # Run the re-check command.
     def run_command(self):
         out = StringIO()
         call_command("reverify_domains", stdout=out)
         return out.getvalue()
 
-    # Зберігає нову дату після успіху.
+    # Save the new date after a success.
     def test_success_confirms_again(self):
         row = self.verified(days_ago=31)
         old = row.last_confirmed_at
@@ -322,7 +322,7 @@ class ReverifyTests(DomainTestCase):
         self.assertEqual(row.verified_at, old)  # first success stays
         self.assertTrue(compute_hallmarks(self.project)["live"].earned)
 
-    # Перевіряє втрату штампа й аудит після невдачі.
+    # Check the stamp is lost, with an audit entry, after a failure.
     def test_failure_removes_hallmark_and_logs(self):
         self.verified(days_ago=31)
         with fake_dns({"www.example.com": ["something else"], "example.com": []}):
@@ -333,7 +333,7 @@ class ReverifyTests(DomainTestCase):
         entry = AuditLog.objects.get(action="hallmark.live.removed")
         self.assertEqual((entry.target_id, entry.metadata["reason"], entry.actor), (str(self.project.pk), "dns_wrong_txt", None))
 
-    # Повторно перевіряє метатеги їхнім способом.
+    # Re-check meta tags with their own method.
     def test_meta_rows_are_rechecked_with_meta(self):
         self.verified(days_ago=31, method=V.Method.META)
         patcher, fetch = fake_fetch(page("<html>tag removed</html>", url="https://www.example.com/"))
@@ -342,7 +342,7 @@ class ReverifyTests(DomainTestCase):
         self.assertEqual(fetch.urls, ["https://www.example.com/"])
         self.assertEqual(V.objects.get(pk=self.row.pk).status, V.Status.FAILED)
 
-    # Звіряє повтори тимчасової помилки до 35 днів.
+    # Confirm retries of a temporary error up to 35 days.
     def test_temporary_problem_is_retried_until_35_days(self):
         self.verified(days_ago=31)
         down = {"www.example.com": dns.exception.Timeout, "example.com": dns.exception.Timeout}
@@ -356,7 +356,7 @@ class ReverifyTests(DomainTestCase):
             self.assertIn("removed 1", self.run_command())
         self.assertEqual(V.objects.get(pk=self.row.pk).status, V.Status.FAILED)
 
-    # Пропускає нещодавно підтверджені записи.
+    # Skip recently confirmed records.
     def test_recent_rows_are_not_checked(self):
         self.verified(days_ago=29)
         with patch.object(domain, "run_method") as run:
@@ -365,29 +365,29 @@ class ReverifyTests(DomainTestCase):
 
 
 class ViewTests(DomainTestCase):
-    """«Перевірити зараз»."""
-    # Готує власника й адресу редактора.
+    """The "Check now" button."""
+    # Prepare the owner and the editor address.
     def setUp(self):
         super().setUp()
         self.client.force_login(self.owner)
         self.url = reverse("projects:domain_verify", args=["ann", self.project.slug])
         self.good_dns = fake_dns({"www.example.com": [f"shipmark-verify={self.row.token}"]})
 
-    # Звіряє інструкції на сторінці редагування.
+    # Confirm the instructions on the edit page.
     def test_edit_page_shows_instructions(self):
         response = self.client.get(reverse("projects:edit", args=["ann", self.project.slug]))
         self.assertContains(response, f"shipmark-verify={self.row.token}")
         self.assertContains(response, f'&lt;meta name=&quot;shipmark-verify&quot; content=&quot;{self.row.token}&quot;&gt;')
         self.assertContains(response, "Verify now")
 
-    # Звіряє перенаправлення й повідомлення після POST.
+    # Confirm the redirect and the message after POST.
     def test_plain_post_redirects_with_message(self):
         with self.good_dns:
             response = self.client.post(self.url, {"method": "dns"}, follow=True)
         self.assertContains(response, "Verified. You earned Domain verified.")
         self.assertEqual(V.objects.get(pk=self.row.pk).status, V.Status.VERIFIED)
 
-    # Звіряє HTML статусу у відповіді JSON.
+    # Confirm the status HTML in the JSON response.
     def test_json_post_returns_status_html(self):
         with self.good_dns:
             response = self.client.post(self.url, {"method": "dns"}, HTTP_ACCEPT="application/json")
@@ -395,38 +395,38 @@ class ViewTests(DomainTestCase):
         self.assertTrue(data["ok"])
         self.assertIn("You earned Domain verified", data["html"])
 
-    # Звіряє повідомлення про збій у JSON.
+    # Confirm the failure message in JSON.
     def test_json_failure_message(self):
         with fake_dns({"www.example.com": [], "example.com": []}):
             data = self.client.post(self.url, {"method": "dns"}, HTTP_ACCEPT="application/json").json()
         self.assertFalse(data["ok"])
         self.assertIn("No TXT records", data["message"])
 
-    # Вичерпує ліміт доменних перевірок.
+    # Use up the domain check limit.
     def test_rate_limited(self):
         with fake_dns({"www.example.com": [], "example.com": []}):
             codes = [self.client.post(self.url, {"method": "dns"}, HTTP_ACCEPT="application/json").status_code
                      for _ in range(6)]
         self.assertEqual(codes, [200] * 5 + [429])
 
-    # Перевіряє 404 для іншого акаунта.
+    # Check 404 for another account.
     def test_other_user_gets_404(self):
         self.client.force_login(make_user("eve"))
         with patch.object(domain, "run_method") as run:
             self.assertEqual(self.client.post(self.url, {"method": "dns"}).status_code, 404)
         run.assert_not_called()
 
-    # Відхиляє перевірку через GET.
+    # Refuse a check through GET.
     def test_get_is_not_allowed(self):
         self.assertEqual(self.client.get(self.url).status_code, 405)
 
-    # Відхиляє перевірку від призупиненого акаунта.
+    # Refuse a check from a suspended account.
     def test_suspended_user_cannot_verify(self):
         self.owner.is_suspended = True
         self.owner.save()
         self.assertEqual(self.client.post(self.url, {"method": "dns"}).status_code, 403)
 
-    # Показує чинний повний штамп домену.
+    # Show the valid full domain stamp.
     def test_live_shows_on_the_public_page(self):
         self.verified()
         self.client.logout()
@@ -435,8 +435,8 @@ class ViewTests(DomainTestCase):
 
 
 class SharedHostTests(DomainTestCase):
-    """Спільні хостинги."""
-    # Відхиляє корінь спільного хостингу з окремим кодом.
+    """Shared hosting."""
+    # Reject the root of shared hosting with its own code.
     def test_bare_shared_hosts_are_refused_with_a_clear_code(self):
         for host in ("github.io", "www.vercel.app", "netlify.app", "pages.dev", "herokuapp.com"):
             project = make_project(self.owner, name=host, live_url=f"https://{host}/")
@@ -447,7 +447,7 @@ class SharedHostTests(DomainTestCase):
             self.assertEqual(ctx.exception.code, "shared_host")
             self.assertIn("yourname.github.io", ctx.exception.message)
 
-    # Дозволяє піддомен власника на спільному хостингу.
+    # Allow the owner's subdomain on shared hosting.
     def test_own_subdomain_on_a_shared_host_is_fine(self):
         self.assertFalse(domain.is_shared_host("ann.github.io"))
         project = make_project(self.owner, name="Pages", live_url="https://ann.github.io/")
@@ -455,7 +455,7 @@ class SharedHostTests(DomainTestCase):
         with fake_dns({"ann.github.io": [f"shipmark-verify={row.token}"]}):
             self.assertTrue(verify(row, "dns"))
 
-    # Звіряє пояснення до мережевого запиту.
+    # Confirm the explanation before the network request.
     def test_edit_page_and_view_explain_it_without_a_request(self):
         project = make_project(self.owner, name="Apex", live_url="https://github.io/")
         self.client.force_login(self.owner)
@@ -468,8 +468,8 @@ class SharedHostTests(DomainTestCase):
 
 
 class TokenUniquenessTests(DomainTestCase):
-    """Токени не повторюються."""
-    # Перевіряє унікальність і неповторність токенів.
+    """Tokens are never reused."""
+    # Check tokens are unique and never repeat.
     def test_tokens_are_random_per_project_and_domain_and_never_reused(self):
         tokens = {self.row.token}
         for i in range(15):
@@ -488,7 +488,7 @@ class TokenUniquenessTests(DomainTestCase):
         self.assertNotIn(verification_for(self.project, create=True).token, (old, new))
         self.assertRegex(new, r"^[0-9a-f]{32}$")
 
-    # Перевіряє повторне використання токена саме цього домену.
+    # Check reuse of the token of this very domain.
     def test_reverify_checks_this_rows_own_token(self):
         row = self.verified(days_ago=31)
         other = make_project(make_user("bob"), name="Bob", live_url="https://bob.example.org/")

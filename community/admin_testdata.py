@@ -30,7 +30,7 @@ from .models import Board, TestAccount, TestReply, TestThread
 
 
 def unfold_widgets(form):
-    """Віджети unfold замість стилів сайту, щоб поля виглядали як решта адмінки."""
+    """Unfold widgets instead of the site styles, so the fields look like the rest of the admin."""
     for field in form.fields.values():
         old = field.widget
         if isinstance(old, forms.CheckboxInput):
@@ -50,7 +50,7 @@ def unfold_widgets(form):
 
 
 class TestAdmin(ModelAdmin):
-    """Спільні права: усе лише для активного суперкористувача в локальній розробці; видалення немає."""
+    """Shared permissions: everything only for an active superuser in local development; no deletion."""
     def has_module_permission(self, request):
         return tools.can_use(request.user)
 
@@ -147,7 +147,7 @@ class TestAdmin(ModelAdmin):
         pass  # everything is written by save_model
 
     def save_model(self, request, obj, form, change):
-        """Запис через інструменти; відмова сервера скасовує все."""
+        """Write through the tools; a server refusal cancels everything."""
         if not tools.can_use(request.user):  # the admin checked already; a second look costs nothing
             raise PermissionDenied
         try:
@@ -162,7 +162,7 @@ class TestAdmin(ModelAdmin):
 # ---------- Test users ----------
 
 class TestUserForm(SettingsForm):
-    """Профіль тестового акаунта: ті самі поля й перевірки, що в Налаштуваннях, плюс ім'я користувача.
+    """Test account profile: the same fields and checks as in Settings, plus the username.
 
     The Settings form (name, headline, location, status, About, language, picture, cover, skills, links) with the
     username added. Pictures go through the same pipeline; the per-person upload limit is not applied (the
@@ -178,14 +178,14 @@ class TestUserForm(SettingsForm):
         fields = ["username", *SettingsForm.Meta.fields]
 
     def __init__(self, *args, **kwargs):
-        """Форма налаштувань без закріплених проєктів і GitHub, у стилі адмінки."""
+        """Settings form without pinned projects and GitHub, in the admin style."""
         super().__init__(*args, can_edit_profile=True, **kwargs)
         for name in ("pinned", "use_github_avatar"):
             self.fields.pop(name, None)  # test accounts have no projects and no GitHub
         unfold_widgets(self)
 
     def clean_username(self):
-        """Ті самі правила імені, що при реєстрації; зайнятість без урахування регістру."""
+        """The same name rules as at sign-up; taken names are checked ignoring letter case."""
         value = self.cleaned_data["username"].strip().lower()
         validate_username(value)
         if is_taken(value, exclude_pk=self.instance.pk):
@@ -198,7 +198,7 @@ class TestUserForm(SettingsForm):
         return data
 
     def _image(self, field, cleaner, limit_name):
-        """Картинка через спільний конвеєр, без ліміту частоти для суперкористувача."""
+        """A picture through the shared pipeline, without a rate limit for the superuser."""
         upload = self.cleaned_data.get(field)
         if not upload:
             return None
@@ -211,7 +211,7 @@ class TestUserForm(SettingsForm):
 
 @admin.register(TestAccount)
 class TestAccountAdmin(TestAdmin):
-    """Тестові акаунти: створення, профіль, аватар, перехід на публічний профіль."""
+    """Test accounts: creation, profile, avatar, a link to the public profile."""
     form = TestUserForm
     list_display = ("username", "display_name", "location", "date_joined", "profile_link")
     search_fields = ("username", "display_name")
@@ -234,7 +234,7 @@ class TestAccountAdmin(TestAdmin):
         return reverse("accounts:profile", args=[obj.username])
 
     def write(self, request, obj, form, change):
-        """Створює чи змінює тестовий акаунт і синхронізує реєстр."""
+        """Create or change a test account and sync the registry."""
         if change:
             stored = tools.require_test_user(obj)  # the row in the database, checked again
             old_files = [name for name in (stored.avatar.name, stored.cover.name) if name]
@@ -249,7 +249,7 @@ class TestAccountAdmin(TestAdmin):
         audit.log("testdata.user.saved", obj, actor=request.user, created=not change)
 
     def response_add(self, request, obj, post_url_continue=None):
-        """Після створення відкриває акаунт для подальшого редагування."""
+        """After creation, open the account for further editing."""
         # Like Django's own user admin: after "Save" a new account opens for more editing.
         if "_addanother" not in request.POST and "_continue" not in request.POST:
             request.POST = request.POST.copy()
@@ -260,7 +260,7 @@ class TestAccountAdmin(TestAdmin):
 # ---------- Test threads ----------
 
 class TestThreadForm(forms.ModelForm):
-    """Нова тема: тестовий автор, дошка, заголовок, текст, картинки; зміна — лише текст і заголовок (за правилами)."""
+    """New thread: test author, board, title, text, pictures; a change edits only text and title (by the rules)."""
     author = forms.ModelChoiceField(label=_("Author (test account)"), queryset=User.objects.none())
     board = BoardChoiceField(label=_("Board"), queryset=Board.objects.none())
     title = forms.CharField(label=_("Title"), min_length=limits.MIN_TITLE, max_length=limits.MAX_TITLE, strip=True)
@@ -275,7 +275,7 @@ class TestThreadForm(forms.ModelForm):
         pass  # the row is written by community.services, not from this form's instance (nothing to validate there)
 
     def __init__(self, *args, **kwargs):
-        """Поля нової теми або (для збереженої) лише текст і заголовок."""
+        """Fields of a new thread, or (for a saved one) only text and title."""
         super().__init__(*args, **kwargs)
         thread = self.instance
         if thread.pk:
@@ -293,14 +293,14 @@ class TestThreadForm(forms.ModelForm):
         unfold_widgets(self)
 
     def clean_images(self):
-        """Перевіряє кількість і кожен файл через конвеєр зображень."""
+        """Check the count and each file through the image pipeline."""
         files = self.cleaned_data.get("images") or []
         if len(files) > limits.MAX_THREAD_IMAGES:
             raise ValidationError(_("Too many images."))
         return [clean_upload(upload) for upload in files]
 
     def clean(self):
-        """Текст чи картинка обов'язкові; автор — лише тестовий акаунт."""
+        """Text or a picture is required; the author must be a test account."""
         data = super().clean()
         has_images = bool(self.instance.pk) and self.instance.images.exists()
         if not data.get("body") and not data.get("images") and not has_images and "images" not in self.errors:
@@ -315,7 +315,7 @@ class TestThreadForm(forms.ModelForm):
 
 @admin.register(TestThread)
 class TestThreadAdmin(TestAdmin):
-    """Теми тестових акаунтів."""
+    """Threads of test accounts."""
     form = TestThreadForm
     list_display = ("title", "board", "author", "reply_count", "status", "created_at")
     list_select_related = ("board", "author")
@@ -332,7 +332,7 @@ class TestThreadAdmin(TestAdmin):
         return obj.get_absolute_url()
 
     def write(self, request, obj, form, change):
-        """Нова тема через інструменти або зміна тексту наявної."""
+        """A new thread through the tools, or a text change of an existing one."""
         data = form.cleaned_data
         if change:
             tools.edit_thread(obj, data.get("title"), data["body"])
@@ -346,7 +346,7 @@ class TestThreadAdmin(TestAdmin):
 # ---------- Test replies ----------
 
 class TestReplyForm(forms.ModelForm):
-    """Нова відповідь у тестовій темі (за потреби — на тестову відповідь); зміна — лише текст."""
+    """A new reply in a test thread (to a test reply if needed); a change edits only the text."""
     author = forms.ModelChoiceField(label=_("Author (test account)"), queryset=User.objects.none())
     thread = forms.ModelChoiceField(label=_("Thread (test thread)"), queryset=TestThread.objects.none())
     parent = forms.ModelChoiceField(
@@ -364,7 +364,7 @@ class TestReplyForm(forms.ModelForm):
         pass  # the row is written by community.services, not from this form's instance (nothing to validate there)
 
     def __init__(self, *args, **kwargs):
-        """Поля нової відповіді або (для збереженої) лише текст."""
+        """Fields of a new reply, or (for a saved one) only the text."""
         super().__init__(*args, **kwargs)
         reply = self.instance
         if reply.pk:
@@ -388,14 +388,14 @@ class TestReplyForm(forms.ModelForm):
         unfold_widgets(self)
 
     def clean_images(self):
-        """Перевіряє кількість і кожен файл через конвеєр зображень."""
+        """Check the count and each file through the image pipeline."""
         files = self.cleaned_data.get("images") or []
         if len(files) > limits.MAX_REPLY_IMAGES:
             raise ValidationError(_("Too many images."))
         return [clean_upload(upload) for upload in files]
 
     def clean(self):
-        """Текст чи картинка; батько з тієї ж теми; автор лише тестовий."""
+        """Text or a picture; the parent from the same thread; the author must be a test account."""
         data = super().clean()
         if not self.instance.pk and not self.errors and not (data.get("body") or data.get("images")):
             self.add_error("body", _("Write something or add an image."))
@@ -414,7 +414,7 @@ class TestReplyForm(forms.ModelForm):
 
 @admin.register(TestReply)
 class TestReplyAdmin(TestAdmin):
-    """Відповіді тестових акаунтів."""
+    """Replies of test accounts."""
     form = TestReplyForm
     list_display = ("__str__", "author", "depth", "status", "created_at")
     list_select_related = ("thread", "author")
@@ -431,7 +431,7 @@ class TestReplyAdmin(TestAdmin):
         return obj.get_absolute_url()
 
     def write(self, request, obj, form, change):
-        """Нова відповідь через інструменти або зміна тексту наявної."""
+        """A new reply through the tools, or a text change of an existing one."""
         data = form.cleaned_data
         if change:
             tools.edit_reply(obj, data["body"])

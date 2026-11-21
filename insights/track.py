@@ -1,4 +1,4 @@
-"""Підрахунок подій для owner insights: хто не рахується, дедуплікація на добу в кеші, атомарне збільшення.
+"""Counting events for owner insights: who does not count, daily dedup in the cache, atomic increment.
 
 Privacy rules (owner insights):
 - The database gets only +1 on an aggregated counter (insights/models.py).
@@ -47,7 +47,7 @@ PURPOSE_HEADERS = ("HTTP_PURPOSE", "HTTP_SEC_PURPOSE", "HTTP_X_PURPOSE", "HTTP_X
 SPECULATIVE = ("prefetch", "prerender", "preview")
 
 
-# Чи запит зроблено не людиною: бот за user agent, HEAD або попереднє завантаження.
+# Whether the request was not made by a person: a bot by user agent, HEAD or a prefetch.
 def is_automated(request):
     """True for anything that is not a person opening the page: HEAD, bots, empty user agent, prefetch."""
     if request.method not in ("GET", "POST"):
@@ -62,7 +62,7 @@ def is_automated(request):
     return False
 
 
-# Чи рахувати цей запит для власника owner_id: не сам власник, не staff, не бот.
+# Whether to count this request for the owner owner_id: not the owner, not staff, not a bot.
 def counts_for(request, owner_id):
     """True when this request may count for the profile or project of `owner_id`."""
     user = getattr(request, "user", None)
@@ -71,24 +71,24 @@ def counts_for(request, owner_id):
     return not is_automated(request)
 
 
-# Понеділок ISO-тижня для дати.
+# The Monday of the ISO week for a date.
 def week_start(day):
     """Monday of the ISO week that holds `day`."""
     return day - timedelta(days=day.weekday())
 
 
-# Сіль доби: похідна від SECRET_KEY і дати, щодня інша.
+# The day's salt: derived from SECRET_KEY and the date, different every day.
 def _day_salt(day):
     return hmac.new(settings.SECRET_KEY.encode(), f"insights-salt:{day.isoformat()}".encode(), hashlib.sha256).digest()
 
 
-# Скільки секунд лишилось до кінця доби UTC (термін життя запису в кеші).
+# How many seconds are left until the end of the UTC day (how long the cache entry lives).
 def _seconds_to_midnight(now):
     end = datetime.combine(now.date() + timedelta(days=1), time.min, tzinfo=now.tzinfo)
     return max(1, int((end - now).total_seconds()))
 
 
-# Хто дивиться: id акаунта або адреса + user agent; лише як вхід для хешу, ніде не зберігається.
+# Who is looking: the account id or address + user agent; only an input for the hash, never stored.
 def _visitor(request):
     user = getattr(request, "user", None)
     if user is not None and user.is_authenticated:
@@ -96,7 +96,7 @@ def _visitor(request):
     return f"anon:{client_ip(request)}|{request.META.get('HTTP_USER_AGENT', '')}"
 
 
-# True лише для першої такої події цієї людини з цим об'єктом сьогодні (запис у кеші до кінця доби).
+# True only for the first such event of this person with this object today (cache entry until the day ends).
 def first_today(request, kind, target, now=None):
     """True the first time today this visitor causes `kind` on `target` ("u<id>" or "p<id>").
 
@@ -107,7 +107,7 @@ def first_today(request, kind, target, now=None):
     return cache.add(f"insights:seen:{digest}", 1, timeout=_seconds_to_midnight(now))
 
 
-# Атомарно додає 1 до лічильника тижня; правильно і при одночасних запитах (SQLite і PostgreSQL).
+# Atomically add 1 to the week's counter; correct even with simultaneous requests (SQLite and PostgreSQL).
 def add(kind, owner_id, project_id=None, day=None):
     """+1 on the counter of this week. UPDATE ... SET count = count + 1 first; when no row exists, INSERT; when two
     requests insert at once, the unique constraint refuses the second one and it falls back to the UPDATE."""
@@ -122,7 +122,7 @@ def add(kind, owner_id, project_id=None, day=None):
         rows.update(count=F("count") + 1)
 
 
-# Рахує подію, якщо можна; ніколи не кидає виняток. Повертає True, коли лічильник збільшено.
+# Count the event if allowed; never raises. Returns True when the counter went up.
 def track(request, kind, owner_id, project_id=None):
     """Count one event for the owner's profile (project_id None) or project. Never raises."""
     try:

@@ -1,4 +1,4 @@
-"""Ціни: синхронізація з провайдером (нова ціна + архів старої), читання назад, суми й економія для сторінки Pricing.
+"""Prices: provider sync (new price + archive the old one), reading back, amounts and savings for the Pricing page.
 
 How a price change works (both providers, the same reliable path):
 1. The admin saves new amounts on the Plan.
@@ -39,7 +39,7 @@ MAX_MINOR_AMOUNT = 99_999_999
 OFFER_SALT = "billing.checkout-offer.v1"
 
 
-# Скільки знаків після коми має валюта (2 для usd, 0 для jpy); None — невідома валюта.
+# How many decimal places a currency has (2 for usd, 0 for jpy); None for an unknown currency.
 def currency_exponent(currency):
     currency = (currency or "").lower()
     if currency in ZERO_DECIMAL:
@@ -51,13 +51,13 @@ def currency_exponent(currency):
     return None
 
 
-# Скільки знаків після коми можна ввести в адмінці (для 3-знакових валют лише 2: остання цифра має бути 0).
+# How many decimals can be typed in the admin (only 2 for 3-decimal currencies: the last digit must be 0).
 def input_decimals(currency):
     exponent = currency_exponent(currency)
     return None if exponent is None else min(exponent, 2)
 
 
-# Звичайна ціна (Decimal) -> мінімальні одиниці (int), точно, без float; ValueError, якщо так не можна.
+# Normal price (Decimal) -> smallest units (int), exactly, without float; ValueError if that is impossible.
 def to_minor(value, currency):
     """Decimal("9.99"), "usd" -> 999. Raises ValueError for an unknown currency or a value with too many decimals."""
     exponent = currency_exponent(currency)
@@ -69,7 +69,7 @@ def to_minor(value, currency):
     return int(minor)
 
 
-# Мінімальні одиниці -> звичайна ціна для поля форми й журналу ("9.99", "1500"), без символу й локалі.
+# Smallest units -> normal price for the form field and the log ("9.99", "1500"), without symbol or locale.
 def plain_amount(amount, currency):
     if amount is None:
         return ""
@@ -78,7 +78,7 @@ def plain_amount(amount, currency):
     return f"{Decimal(amount).scaleb(-exponent):.{exponent}f}"
 
 
-# Сума в мінімальних одиницях -> рядок для людини ("$9", "9,50 €"), у форматі поточної мови.
+# Amount in smallest units -> text for people ("$9", "9,50 €"), formatted for the current language.
 def format_money(amount, currency, exact=False):
     """`exact` always shows the minor digits ("$9.00"), as the admin list does; Pricing drops ",00"."""
     currency = (currency or "").lower()
@@ -94,28 +94,28 @@ def format_money(amount, currency, exact=False):
     return f"{number} {symbol}" if currency in SUFFIX else f"{symbol}{number}"
 
 
-# Економія річної оплати проти 12 місяців, у відсотках (вниз), або 0.
+# Saving of yearly billing compared with 12 months, in percent (rounded down), or 0.
 def yearly_saving(month, year):
     if not month or not year or year >= month * 12:
         return 0
     return int((month * 12 - year) * 100 // (month * 12))
 
 
-# Чи нова ціна підозріло відрізняється від старої (більш ніж утричі) — потрібне підтвердження.
+# Whether the new price differs suspiciously from the old one (more than 3 times): confirmation needed.
 def suspicious(old, new):
     if not old or not new:
         return False
     return new > old * SUSPICIOUS_FACTOR or new * SUSPICIOUS_FACTOR < old
 
 
-# Прив'язує форму оплати до валюти, суми, періоду й ціни, які людина бачила.
+# Bind the payment form to the currency, amount, period and price the person saw.
 def offer_token(plan, provider, period):
     prices = plan.confirmed_for(provider)
     return signing.dumps([plan.pk, provider, period, plan.price_id(provider, period),
                           prices[period], prices["currency"]], salt=OFFER_SALT)
 
 
-# Читає підписану пропозицію й перевіряє, чи цей тариф усе ще продається за тією самою ціною.
+# Read the signed offer and check that this plan is still sold at the same price.
 def checkout_offer(token, provider):
     try:
         plan_id, name, period, price_id, amount, currency = signing.loads(token or "", salt=OFFER_SALT, max_age=3600)
@@ -130,7 +130,7 @@ def checkout_offer(token, provider):
     return plan, period
 
 
-# Звіряє доступність, цикл і суму за точним ідентифікатором ціни.
+# Check availability, cycle and amount by the exact price ID.
 def validate_price(price, price_id, period, amount, currency):
     if not price.active or (price.price_id, price.period, price.amount, price.currency.lower()) != (
         price_id, period, amount, currency
@@ -138,7 +138,7 @@ def validate_price(price, price_id, period, amount, currency):
         raise ProviderError("the provider returned a different price or billing period")
 
 
-# Створює нові ціни в провайдера для сум тарифу й підтверджує їх; повертає список змін.
+# Create new prices at the provider for the plan amounts and confirm them; return the list of changes.
 @transaction.atomic
 def sync_plan(plan, actor=None, provider_name=None):
     """Raises ProviderError (nothing changed locally) when the provider refuses. Returns [(period, old, new)]."""
@@ -189,7 +189,7 @@ def sync_plan(plan, actor=None, provider_name=None):
     return changes
 
 
-# Архівує старі ціни тільки після збереження нових і журналює невдалий архів.
+# Archive old prices only after the new ones are saved, and log a failed archive.
 def _archive_prices(provider, plan, price_ids, actor):
     for price_id in price_ids:
         try:
@@ -198,7 +198,7 @@ def _archive_prices(provider, plan, price_ids, actor):
             audit.log("billing.plan.archive_failed", plan, actor=actor, provider=provider.name, price_id=price_id)
 
 
-# Читає поточні ціни з провайдера й порівнює з сумами адмінки; оновлює підтверджені суми.
+# Read current prices from the provider and compare them with the admin amounts; update the confirmed amounts.
 @transaction.atomic
 def read_back(plan, provider_name=None, *, actor=None):
     """Returns (matches: bool, details: dict). The Pricing page then shows what the provider really charges."""
@@ -219,7 +219,7 @@ def read_back(plan, provider_name=None, *, actor=None):
                 and price.price_id == plan.price_id(name, period) for period, price in details.items())
     currency = details["month"].currency.lower() if valid else ""
     valid = bool(currency and currency == details["year"].currency.lower())
-    # Великі зовнішні зміни ховають тариф, доки їх не підтвердять через форму тарифу.
+    # Large outside changes hide the plan until they are confirmed through the plan form.
     if valid:
         valid = not any(
             details[period].amount != desired
@@ -242,6 +242,6 @@ def read_back(plan, provider_name=None, *, actor=None):
     return matches, details
 
 
-# Тарифи, які можна купити зараз (активні, з підтвердженими провайдером цінами).
+# Plans that can be bought now (active, with prices confirmed by the provider).
 def offered_plans(provider_name):
     return [plan for plan in Plan.objects.filter(is_active=True) if plan.confirmed_for(provider_name)]

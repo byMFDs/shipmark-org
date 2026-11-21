@@ -1,4 +1,4 @@
-"""Адаптер Stripe: hosted Checkout, Customer Portal, ціни, підписки, вебхуки (офіційна бібліотека `stripe`).
+"""Stripe adapter: hosted Checkout, Customer Portal, prices, subscriptions, webhooks (the official `stripe` library).
 
 The library talks only to api.stripe.com (a fixed host). Webhook signatures are checked with the library's own
 `WebhookSignature.verify_header` (HMAC-SHA256 over "timestamp.body", 5-minute tolerance) BEFORE the body is parsed.
@@ -30,34 +30,34 @@ SUBSCRIPTION_EVENTS = {"customer.subscription.created", "customer.subscription.u
 TOLERANCE_SECONDS = 300
 
 
-# Адаптер Stripe.
+# The Stripe adapter.
 class StripeProvider(Provider):
     name = "stripe"
 
-    # Клієнт Stripe з секретним ключем (ключ ніде не друкується).
+    # Stripe client with the secret key (the key is never printed).
     def __init__(self):
         self._client = (stripe.StripeClient(settings.STRIPE_SECRET_KEY, max_network_retries=2)
                         if settings.STRIPE_SECRET_KEY else None)
 
-    # Відхиляє API-запит, якщо ключ Stripe ще не заданий.
+    # Refuse an API request when the Stripe key is not set yet.
     @property
     def client(self):
         if self._client is None:
             raise ProviderError("STRIPE_SECRET_KEY is not set")
         return self._client
 
-    # Чи задано обидва секрети.
+    # Whether both secrets are set.
     def configured(self):
         return bool(settings.STRIPE_SECRET_KEY and settings.STRIPE_WEBHOOK_SECRET)
 
-    # Виконує виклик API і перетворює помилки Stripe на ProviderError без деталей платежу.
+    # Run an API call and turn Stripe errors into ProviderError without payment details.
     def _call(self, fn, *args, **kwargs):
         try:
             return fn(*args, **kwargs)
         except stripe.StripeError as error:
             raise ProviderError(f"Stripe: {type(error).__name__}") from error
 
-    # Сесія Checkout у режимі підписки; людина платить на сторінці Stripe.
+    # Checkout session in subscription mode; the person pays on Stripe's page.
     def create_checkout(self, *, user, plan, period, customer_id, success_url, cancel_url):
         price = plan.price_id(self.name, period)
         params = {
@@ -83,7 +83,7 @@ class StripeProvider(Provider):
             raise ProviderError("Stripe: checkout total differs from the listed price")
         return CheckoutSession(session["id"], session["url"])
 
-    # Закриває відкритий Stripe Checkout і розрізняє оплату, яка встигла пройти.
+    # Close an open Stripe Checkout and tell apart a payment that already went through.
     def expire_checkout(self, checkout_id):
         api = self.client.v1.checkout.sessions
         session = self._call(api.retrieve, checkout_id)
@@ -100,13 +100,13 @@ class StripeProvider(Provider):
             return session["subscription"]
         raise ProviderError("Stripe: checkout has not settled yet")
 
-    # Сесія Customer Portal.
+    # Customer Portal session.
     def create_portal(self, *, customer_id, subscription_id, return_url):
         session = self._call(self.client.v1.billing_portal.sessions.create,
                              {"customer": customer_id, "return_url": return_url})
         return session["url"]
 
-    # Перевіряє підпис Stripe-Signature і повертає одну подію.
+    # Check the Stripe-Signature and return one event.
     def parse_webhook(self, body, headers):
         signature = headers.get("Stripe-Signature") or ""
         secret = settings.STRIPE_WEBHOOK_SECRET
@@ -123,7 +123,7 @@ class StripeProvider(Provider):
             raise InvalidSignature(type(error).__name__) from error
         return [self._event(data)]
 
-    # Зводить подію Stripe до ProviderEvent.
+    # Turn a Stripe event into a ProviderEvent.
     def _event(self, data):
         kind_of = data.get("type", "")
         obj = (data.get("data") or {}).get("object") or {}
@@ -149,7 +149,7 @@ class StripeProvider(Provider):
             event.payment_intent_id = obj.get("payment_intent") or ""
         return event
 
-    # Визначає підписку зі Stripe Invoice Payments або посилання в старому Charge.
+    # Find the subscription from Stripe Invoice Payments or the link in an old Charge.
     def refund_subscription_id(self, event):
         invoice_id = event.invoice_id
         if not invoice_id and event.payment_intent_id:
@@ -162,7 +162,7 @@ class StripeProvider(Provider):
             invoice_id = invoices.pop()
         return _invoice_subscription(self._call(self.client.v1.invoices.retrieve, invoice_id)) if invoice_id else ""
 
-    # Продукт для цін тарифу (створюється при першій синхронізації).
+    # The product for the plan prices (created at the first sync).
     def ensure_product(self, plan):
         product = (plan.provider_product_ids or {}).get(self.name)
         if product:
@@ -170,7 +170,7 @@ class StripeProvider(Provider):
         created = self._call(self.client.v1.products.create, {"name": plan.name, "metadata": {"plan": plan.code}})
         return created["id"]
 
-    # Нова ціна з повтором щомісяця чи щороку.
+    # A new price that repeats every month or every year.
     def create_price(self, *, plan, product_id, period, amount, currency):
         price = self._call(self.client.v1.prices.create, {
             "product": product_id, "unit_amount": amount, "currency": currency,
@@ -179,27 +179,27 @@ class StripeProvider(Provider):
         })
         return _price(price)
 
-    # Робить стару ціну неактивною.
+    # Make the old price inactive.
     def archive_price(self, price_id):
         self._call(self.client.v1.prices.update, price_id, {"active": False})
 
-    # Читає ціну.
+    # Read a price.
     def read_price(self, price_id):
         return _price(self._call(self.client.v1.prices.retrieve, price_id, {"expand": ["currency_options"]}))
 
-    # Скасування наприкінці періоду або одразу.
+    # Cancel at the end of the period or right away.
     def cancel(self, subscription_id, *, at_period_end):
         if at_period_end:
             self._call(self.client.v1.subscriptions.update, subscription_id, {"cancel_at_period_end": True})
         else:
             self._call(self.client.v1.subscriptions.cancel, subscription_id)
 
-    # Поточний стан підписки.
+    # Current subscription state.
     def fetch_subscription(self, subscription_id):
         return subscription_state(self._call(self.client.v1.subscriptions.retrieve, subscription_id))
 
 
-# Підписка Stripe -> SubscriptionState.
+# Stripe subscription -> SubscriptionState.
 def subscription_state(obj):
     items = ((obj.get("items") or {}).get("data") or [{}])
     item = items[0] if items else {}
@@ -222,7 +222,7 @@ def subscription_state(obj):
     )
 
 
-# Підписка, до якої належить рахунок (стара й нова форми API).
+# The subscription an invoice belongs to (old and new API shapes).
 def _invoice_subscription(invoice):
     if invoice.get("subscription"):
         return str(invoice["subscription"])
@@ -230,7 +230,7 @@ def _invoice_subscription(invoice):
     return str(details.get("subscription") or "")
 
 
-# Ціна Stripe -> Price.
+# Stripe price -> Price.
 def _price(obj):
     recurring = obj.get("recurring") or {}
     active = (obj.get("active") and obj.get("tax_behavior") == "inclusive" and not obj.get("currency_options")

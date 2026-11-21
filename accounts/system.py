@@ -1,4 +1,4 @@
-"""Системний акаунт «shipmark», автор офіційних новин.
+"""The system account "shipmark", the author of official news.
 
 The system account "shipmark": the public author of official news.
 

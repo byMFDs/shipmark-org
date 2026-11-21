@@ -1,4 +1,4 @@
-{# Стовпчики аптайму за 30 днів: висота = відсоток дня. Параметри: summary, example (прапорець), compact (без підписів і легенди). #}
+{# 30-day uptime bars: height = the day's percentage. Parameters: summary, example (flag), compact (no labels or legend). #}
 {% load i18n %}
 {% with counts=summary.day_counts %}
 <div class="uptime-bars{% if compact %} uptime-bars--compact{% endif %}" data-uptime-bars>

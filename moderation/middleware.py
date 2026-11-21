@@ -1,4 +1,4 @@
-"""Бан завершує сесію на наступному запиті й показує сторінку бану.
+"""A ban ends the session on the next request and shows the ban page.
 
 A ban ends the session at the next request and shows the ban page (reason, end date, contact).
 
@@ -14,7 +14,7 @@ from .pages import ban_response
 
 
 class BanMiddleware:
-    """Розлогінює забанену людину й показує причину бану."""
+    """Sign out a banned person and show the reason for the ban."""
     def __init__(self, get_response):
         self.get_response = get_response
 

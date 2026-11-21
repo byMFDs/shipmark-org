@@ -1,4 +1,4 @@
-"""Корінь маршрутів сайту й обробники помилок."""
+"""The root of the site's routes and the error handlers."""
 from django.conf import settings
 from django.contrib import admin
 from django.conf.urls.static import static

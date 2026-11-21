@@ -1,4 +1,4 @@
-"""Спільні налаштування всіх середовищ; значення з .env.
+"""Settings shared by every environment; values come from .env.
 
 Settings shared by all environments. Values come from .env vars (see .env.example)."""
 import sys

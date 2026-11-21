@@ -1,4 +1,4 @@
-"""Аватарка й обкладинка офіційних акаунтів: лише суперкористувач, лише через конвеєр зображень."""
+"""Avatar and cover of official accounts: superuser only, only through the image pipeline."""
 import io
 import re
 import tempfile
@@ -35,7 +35,7 @@ def upload(name="a.png", data=None, content_type="image/png"):
 
 @override_settings(MEDIA_ROOT=MEDIA)
 class OfficialPicturesTests(TestCase):
-    """Один суперкористувач, один персонал без суперправ, системний акаунт «shipmark» і звичайна людина."""
+    """One superuser, one staff member without superuser rights, the "shipmark" system account and an ordinary person."""
     def setUp(self):
         self.boss = User.objects.create_superuser("boss", "boss@example.com", "pw")
         self.staff = User.objects.create_user("staff", "staff@example.com", "pw", is_staff=True)
@@ -50,7 +50,7 @@ class OfficialPicturesTests(TestCase):
         return reverse("admin:accounts_user_change", args=[user.pk])
 
     def form_data(self, user, **extra):
-        """Мінімальний валідний POST форми користувача: поточні значення форми плюс додаткові."""
+        """The smallest valid POST of the user form: the form's current values plus extra ones."""
         self.client.force_login(self.boss if extra.pop("as_boss", True) else self.staff)
         form = self.client.get(self.url(user)).context["adminform"].form
         data = {}

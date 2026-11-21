@@ -1,4 +1,4 @@
-"""Змінна viewer у шаблонах: приглушення, непрочитані повідомлення, відкриті скарги.
+"""The viewer variable in templates: mute, unread notices, open reports.
 
 `viewer` in every template (not "account": allauth uses that name): the signed-in user's mute, unread notices and moderator state.
 
@@ -13,7 +13,7 @@ from .models import OPEN_STATES, Notice, Report
 
 
 class AccountState:
-    """Стан акаунта переглядача, обчислений ліниво."""
+    """The viewer's account state, computed lazily."""
     def __init__(self, user):
         self.user = user
         self.signed_in = bool(user and user.is_authenticated)
@@ -38,7 +38,7 @@ class AccountState:
 
     @cached_property
     def open_reports(self):
-        """Кількість відкритих скарг (лише для модераторів).
+        """The number of open reports (for moderators only).
 
         Only computed for moderators (the account menu shows it)."""
         if not self.can_moderate:

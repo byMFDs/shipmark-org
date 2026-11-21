@@ -1,4 +1,4 @@
-"""Маячок перегляду (POST) і сторінка статистики власника /settings/insights/."""
+"""The view beacon (POST) and the owner's insights page /settings/insights/."""
 import hashlib
 import hmac
 
@@ -28,14 +28,14 @@ from .track import track
 BEACON_LIMIT = 300
 
 
-# Порожня відповідь 204: маячок нічого не повідомляє про те, чи було враховано.
+# An empty 204 response: the beacon never says whether the view was counted.
 def _no_content():
     response = HttpResponse(status=204)
     response["Cache-Control"] = "no-store"
     return response
 
 
-# Приймає маячок перегляду профілю ("u") або проєкту ("p"); рахує лише публічні об'єкти.
+# Accept a view beacon for a profile ("u") or project ("p"); count only public objects.
 @require_POST
 def beacon(request, target, pk):
     """POST /i/view/<u|p>/<id>/ from insights.js once the page was really seen (CSRF-protected like any POST).
@@ -59,7 +59,7 @@ def beacon(request, target, pk):
     return _no_content()
 
 
-# Сторінка статистики лише для власника: тиждень, 12 тижнів, проєкти; ?project=<slug> — один проєкт.
+# The insights page for the owner only: the week, 12 weeks, projects; ?project=<slug> for one project.
 @login_required
 @require_GET
 def insights_page(request):

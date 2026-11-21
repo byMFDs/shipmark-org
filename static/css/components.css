@@ -1,9 +1,9 @@
-/* Компоненти: кнопки, поля, записи, марки, штампи, хедер, футер, тости, вкладки. */
+/* Components: buttons, fields, records, marks, stamps, header, footer, toasts, tabs. */
 /* Components (docs/DESIGN.md). Soft geometry: corners by object size (tokens.css --radius-*), hairline frames,
    depth from layered surfaces; a soft shadow only on floating things and on hovered cards.
    Lime (--accent) marks the one primary action and earned proof; teal (--signal) means "up". */
 
-/* ---------- Іконки ---------- */
+/* ---------- Icons ---------- */
 
 .icon {
   display: inline-block;
@@ -14,7 +14,7 @@
 
 .icon * { vector-effect: non-scaling-stroke; }
 
-/* Маленька стрілка після підпису; на наведенні зсувається на 2px. */
+/* A small arrow after a label; it moves 2px on hover. */
 /* Small arrow after a label ("Explore projects ↗"). Moves 2px toward its direction on hover. */
 .arrow {
   width: 0.875rem;
@@ -26,7 +26,7 @@
   :is(a, button):hover > .arrow { transform: translate(2px, -2px); }
 }
 
-/* ---------- Кнопки: primary, secondary, ghost, danger; розміри sm/md/lg; стани ---------- */
+/* ---------- Buttons: primary, secondary, ghost, danger; sizes sm/md/lg; states ---------- */
 
 /* Each variant sets three values: --btn-bg (fill), --btn-fg (label) and --btn-edge (border). States change only
    those, so hover, press, focus, disabled and loading look the same on every variant.
@@ -66,7 +66,7 @@
   padding-inline: var(--btn-pad-lg);
 }
 
-/* Мала кнопка: 36px на око в щільних рядках; на сенсорних екранах росте до 44px. */
+/* Small button: looks 36px in dense rows; grows to 44px on touch screens. */
 .btn--sm {
   min-height: var(--control-h-sm);
   padding-inline: var(--btn-pad-sm);
@@ -100,7 +100,7 @@
   .btn--danger-solid:hover { --btn-bg: var(--danger-hover); --btn-edge: var(--danger-hover); }
 }
 
-/* Показує реакцію на натискання. */
+/* Show a reaction to pressing. */
 /* Press: a small scale (above) plus the hover colour, so touch screens get an answer too. */
 .btn--primary:active { --btn-bg: var(--accent-hover); --btn-edge: var(--focus-edge); }
 .btn--secondary:active { --btn-bg: var(--tint); --btn-edge: var(--text); }
@@ -110,7 +110,7 @@
 /* Focus follows the rounded corners (outline does, in current browsers). */
 .btn:focus-visible { outline-offset: 3px; }
 
-/* Вимкнена кнопка: тиха заливка й приглушений текст. Кнопка, що чекає відповіді (aria-busy), лишається як є. */
+/* Disabled button: a quiet fill and muted text. A button waiting for an answer (aria-busy) stays as it is. */
 .btn:disabled:not([aria-busy="true"]),
 .btn[aria-disabled="true"] {
   --btn-bg: var(--tint);
@@ -120,7 +120,7 @@
   transform: none;
 }
 
-/* Позначає очікування і блокує повторні натискання. */
+/* Show waiting and block repeated presses. */
 /* Loading: aria-busy="true" (any script) blocks further clicks. busy.js also sets data-busy-ring on the button
    that submitted a normal form: the label turns transparent and a ring turns in its place, so the button keeps its
    size. Scripts with their own busy text (domain check) and like/follow (optimistic) keep their label. */
@@ -159,14 +159,14 @@
 
 .btn--block { width: 100%; }
 
-/* ---------- Halo: світло, що безперервно біжить по краю головних кнопок (вхід через GitHub, «New project») ----------
+/* ---------- Halo: light that keeps running around the edge of the main buttons (GitHub sign-in, "New project") ----------
    At rest the ring is a 1px control edge, like any secondary button beside it. While lit (hover, focus, loading) it
    is 2px and a comet runs round it without end: --halo-lit track, --halo-glow body, --halo-spark head (tokens.css;
    every colour >= 3:1 on the page in both themes). The turning layer is always there and only paused at rest, so the
    light never jumps back to its start when the pointer leaves: it stops where it is and fades out.
    Only transform and opacity change (plus the 1px -> 2px inset of the inner fill, which is not layout). */
 
-/* Кнопка з halo: кольори кільця в спокої. */
+/* Button with a halo: ring colours at rest. */
 .btn--halo {
   --halo-w: 1px;
   --halo-base: var(--halo-track);
@@ -176,10 +176,10 @@
   background: var(--halo-base);
 }
 
-/* Primary: у спокої кільце — власний чорнильний край кнопки. */
+/* Primary: at rest the ring is the button's own ink edge. */
 .btn--halo.btn--primary { --halo-base: var(--focus-edge); }
 
-/* Шари halo: обертовий градієнт (::before) і заливка кнопки поверх нього (::after). */
+/* Halo layers: a rotating gradient (::before) and the button fill above it (::after). */
 .btn--halo::before,
 .btn--halo::after {
   content: "";
@@ -187,7 +187,7 @@
   pointer-events: none;
 }
 
-/* Обертовий конічний градієнт: доріжка + «комета»; стоїть на паузі, доки кнопка не світиться. */
+/* Rotating conic gradient: a track + a "comet"; it is paused until the button lights up. */
 .btn--halo::before {
   z-index: -2;
   top: 50%;
@@ -203,7 +203,7 @@
   animation-play-state: paused;
 }
 
-/* Заливка кнопки всередині кільця. */
+/* The button fill inside the ring. */
 .btn--halo::after {
   z-index: -1;
   inset: var(--halo-w);
@@ -212,11 +212,11 @@
   transition: none;
 }
 
-/* Під час світіння кільце стає 2px, щоб світло було видно; у спокої це звичайний 1px край, як у інших кнопок. */
+/* While lit, the ring becomes 2px so the light is visible; at rest it is a normal 1px edge like other buttons. */
 .btn--halo:focus-visible,
 .btn--halo[aria-busy="true"] { --halo-w: 2px; }
 
-/* Фокус і очікування: світло з'являється й біжить безперервно. */
+/* Focus and waiting: the light appears and keeps running. */
 .btn--halo:focus-visible::before,
 .btn--halo[aria-busy="true"]::before {
   opacity: 1;
@@ -224,7 +224,7 @@
   transition-duration: var(--t-base);
 }
 
-/* Наведення (лише справжній курсор): те саме. */
+/* Hover (only a real pointer): the same. */
 @media (hover: hover) {
   .btn--halo:hover { --halo-w: 2px; }
   .btn--halo:hover::before {
@@ -234,13 +234,13 @@
   }
 }
 
-/* Один повний оберт; лінійно й без кінця, тож кінець циклу збігається з початком. */
+/* One full turn; linear and endless, so the end of the loop matches the start. */
 @keyframes halo-spin {
   from { transform: translate(-50%, -50%) rotate(0deg); }
   to { transform: translate(-50%, -50%) rotate(1turn); }
 }
 
-/* Без conic-gradient: статичне 2px кільце кольору доріжки на hover і focus. */
+/* Without conic-gradient: a static 2px ring in the track colour on hover and focus. */
 @supports not (background: conic-gradient(from 0deg, red, blue)) {
   .btn--halo::before { display: none; }
   .btn--halo:focus-visible,
@@ -255,14 +255,14 @@
   .btn--halo::before { transform: translate(-50%, -50%) rotate(0deg); }
 }
 
-/* Режим примусових кольорів: звичайна рамка без градієнта. */
+/* Forced colours mode: a normal border without a gradient. */
 @media (forced-colors: active) {
   .btn--halo { border: 1px solid ButtonText; }
   .btn--halo::before,
   .btn--halo::after { display: none; }
 }
 
-/* Відблиск на головній кнопці сторінки (один цикл на сторінку). */
+/* A shimmer on the page's main button (one loop per page). */
 .motion-shimmer {
   position: absolute;
   inset: 0;
@@ -297,7 +297,7 @@
   .btn[data-busy-ring]::after { animation: none !important; transform: none; }
 }
 
-/* Текстове посилання зі стрілкою. */
+/* A text link with an arrow. */
 /* A text link with an arrow, used for "Explore projects ↗" and similar. */
 .link-arrow {
   display: inline-flex;
@@ -321,7 +321,7 @@
   .link-arrow:hover > span { text-decoration-color: var(--signal); }
 }
 
-/* ---------- Поля: input, textarea, select, checkbox, radio, switch; підказка й помилка під полем ---------- */
+/* ---------- Fields: input, textarea, select, checkbox, radio, switch; hint and error under the field ---------- */
 /* Fields are quiet wells (--field, a half step toward the page) with a 3:1 edge and 8px corners. Text is at least
    16px, so iOS never zooms in. */
 
@@ -351,7 +351,7 @@
   margin-top: 0.1em;
 }
 
-/* Зведення помилок над формою. */
+/* Error summary above the form. */
 /* Summary above a form that failed. Focused on load (form-errors.js) so screen readers read it first. */
 .form-errors {
   display: grid;
@@ -438,7 +438,7 @@
   pointer-events: none;
 }
 
-/* Чекбокс: квадрат 20px з кутами 6px у рядку заввишки щонайменше 44px. */
+/* Checkbox: a 20px square with 6px corners in a row at least 44px tall. */
 .check {
   display: flex;
   align-items: flex-start;
@@ -485,8 +485,8 @@
   .checkbox::before { background: CanvasText; }
 }
 
-/* Радіокнопка: кругла пара чекбокса. */
-/* Показує вибір у групі радіокнопок. */
+/* Radio button: the round partner of the checkbox. */
+/* Show the choice in a radio group. */
 /* Radio: the round twin of the checkbox (a chosen option is filled with the text color). */
 .radio {
   appearance: none;
@@ -519,7 +519,7 @@
   .radio::before { background: CanvasText; }
 }
 
-/* Перемикач (switch): той самий чекбокс у вигляді доріжки з повзунком; у розмітці role="switch". */
+/* Switch: the same checkbox drawn as a track with a knob; role="switch" in the markup. */
 /* <label class="check"><input class="switch" type="checkbox" role="switch"> Label</label>. The knob moves with
    transform only; "on" is shown by the filled track and the knob's side, never by colour alone. */
 .switch {
@@ -556,7 +556,7 @@
   .switch::before { background: CanvasText; }
 }
 
-/* Значення для вставки (DNS-запис, мета-тег, код бейджа) поруч із кнопкою Copy. */
+/* A value to paste (DNS record, meta tag, badge code) next to the Copy button. */
 /* A literal value to paste (DNS record, meta tag, embed snippet): mono, selectable in one tap.
    Sits next to a .btn--copy button; the text stays selectable when JS is off. */
 .code-value {
@@ -576,7 +576,7 @@
 
 .btn--copy { flex: none; gap: var(--s-2); }
 
-/* ---------- Record: рамка з моно-рядком заголовка (доказ, журнал, бейдж, фільтри) ---------- */
+/* ---------- Record: a frame with a mono header row (proof, log, badge, filters) ---------- */
 /* "Shipmark / Project record   № 0042", "Relay / Build log". Phones: 16px inside, from 30em 24px. */
 
 .record {
@@ -611,7 +611,7 @@
   .record__head { padding: var(--s-5) var(--s-5) var(--s-4); }
 }
 
-/* ---------- Plate: проєкт великим планом ---------- */
+/* ---------- Plate: a project in close-up ---------- */
 
 .plate {
   background: var(--surface);
@@ -685,7 +685,7 @@
   border-top: 1px solid var(--line);
 }
 
-/* Самозадеклароване: «Built with Cursor · self-declared». */
+/* Self-declared: "Built with Cursor · self-declared". */
 .declared {
   font-family: var(--font-mono);
   font-size: var(--fs--2);
@@ -694,7 +694,7 @@
   color: var(--muted);
 }
 
-/* ---------- Картка проєкту (сітки: лендинг) ---------- */
+/* ---------- Project card (grids: landing) ---------- */
 
 .card-grid {
   display: grid;
@@ -730,7 +730,7 @@
   --preview-bg: color-mix(in srgb, var(--text) 5%, var(--paper));
 }
 
-/* Обкладинка зверху картки: кут картки мінус 1px рамки, тож нічого не виступає за край. */
+/* Cover at the top of the card: the card corner minus the 1px border, so nothing sticks out past the edge. */
 .card__media {
   aspect-ratio: 16 / 10;
   overflow: hidden;
@@ -813,7 +813,7 @@
 .card__title a:focus-visible { outline: none; }
 .card:has(.card__title a:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
 
-/* ---------- Компактний список: рядки з тонкими лініями ---------- */
+/* ---------- Compact list: rows with hairlines ---------- */
 
 .plate-list {
   list-style: none;
@@ -831,7 +831,7 @@
   border-bottom: 1px solid var(--line);
 }
 
-/* Переносить усі компактні штампи на окремий рядок у вузьких картках. */
+/* Move all compact stamps to their own line in narrow cards. */
 /* Phones: the marks get the whole row under the thumbnail and text (in the text column alone, 230px wide at 360,
    they stood one per line). */
 .plate-row__marks { grid-column: 1 / -1; }
@@ -875,9 +875,9 @@
   gap: var(--s-1);
 }
 
-/* Мініатюра в рядку: перший скриншот або перша літера назви; кути 6px. */
-/* Discover і профіль: кожен рядок — окрема картка з проміжком, щоб довгий список на телефоні читався як окремі
-   об'єкти, а не одна колона, розрізана лініями. */
+/* Thumbnail in a row: the first screenshot or the first letter of the name; 6px corners. */
+/* Discover and profile: each row is a separate card with a gap, so a long list on a phone reads as separate
+   objects, not one column cut by lines. */
 .explore__list,
 .profile .plate-list {
   display: grid;
@@ -916,7 +916,7 @@
   font-weight: 500;
 }
 
-/* ---------- Бейджі після імені: офіційний акаунт, модератор (один компонент) ----------
+/* ---------- Badges after a name: official account, moderator (one component) ----------
    The same twelve-point rosette symbol, reference blue for official accounts and red for moderators.
    These two reference colours are deliberately independent of the site palette.
    Hover or focus: a short mono tooltip. Click or tap: the shared panel (.badge-pop, badges.js). The glyph has a
@@ -966,7 +966,7 @@
 .user-mark:active { transform: scale(0.92); }
 @media (hover: hover) { .user-mark:hover { transform: scale(1.08); } }
 
-/* Розташовує назву бейджа над іменем. */
+/* Place the badge name above the name. */
 /* Tooltip: the badge's own label. Physical left + translateX keeps it centred in both directions (RTL too). */
 .user-mark::after {
   content: attr(data-tip);
@@ -990,7 +990,7 @@
 @media (hover: hover) { .user-mark:hover::after { opacity: 1; transform: translate(-50%, 0); } }
 .user-mark[aria-expanded="true"]::after { opacity: 0; }
 
-/* Поповер бейджа: біля бейджа на десктопі, шторка знизу на телефоні. */
+/* Badge popover: next to the badge on desktop, a bottom sheet on a phone. */
 /* The panel: a popover next to the badge (position from badges.js), a bottom sheet under 48em. */
 .badge-pop {
   position: fixed;
@@ -1051,7 +1051,7 @@
 @keyframes badge-pop-in { from { opacity: 0; transform: translateY(4px) scale(0.98); } }
 @keyframes badge-sheet-in { from { transform: translateY(100%); } }
 
-/* ---------- Повідомлення модерації й меню «Moderate» ---------- */
+/* ---------- Moderation notices and the "Moderate" menu ---------- */
 /* A notice is a framed record with a danger rule on the left for sanctions (it limits what you can do). */
 
 .account-notices { display: grid; gap: var(--s-3); margin-block: var(--s-4); }
@@ -1089,8 +1089,8 @@
 }
 .mod-menu[open] .mod-menu__panel { animation: menu-in var(--t-base) var(--ease-out); }
 
-/* ---------- Hallmark: пласка марка-«пігулка» «✓ Repo owner» ---------- */
-/* Відрізняє зароблену пробу від порожньої. */
+/* ---------- Hallmark: a flat "pill" mark "✓ Repo owner" ---------- */
+/* Tell an earned mark from an empty one. */
 /* Earned: lime fill, ink mono label, a check. Not earned: dashed outline, muted, "Not yet".
    Names stay English in every language (see docs/EDITING.md), so chips keep one width. */
 
@@ -1164,7 +1164,7 @@
   line-height: var(--lh-snug);
 }
 
-/* Ставить підтверджений факт під великою позначкою. */
+/* Put the confirmed fact under the large mark. */
 /* L: the fact goes under the chip. */
 .hallmark--l {
   flex-direction: column;
@@ -1177,7 +1177,7 @@
   .is-unearned .hallmark__chip { border-style: dashed; }
 }
 
-/* ---------- Примітка доказу «↳ Marks are never permanent.» ---------- */
+/* ---------- Proof note "↳ Marks are never permanent." ---------- */
 /* Light theme: a lime note. Dark theme: a card with a lime edge (a big lime fill glares on graphite; only buttons
    and stamps carry large lime fills there). Tokens: --note-bg, --note-fg, --note-edge. */
 
@@ -1198,7 +1198,7 @@
 
 .proof-note .icon { width: var(--icon-s); height: var(--icon-s); margin-top: 0.05em; }
 
-/* ---------- Band: темна смуга для заяв; в обох темах використовує темні токени ---------- */
+/* ---------- Band: a dark strip for statements; uses the dark tokens in both themes ---------- */
 
 .band {
   --paper: var(--band-bg);
@@ -1206,7 +1206,7 @@
   color: var(--text);
 }
 
-/* ---------- Заголовок секції: мітка, заголовок, лід і посилання праворуч ---------- */
+/* ---------- Section heading: label, heading, lede and a link on the right ---------- */
 
 .section-head {
   display: grid;
@@ -1227,7 +1227,7 @@
   .section-head__aside { grid-column: 2; grid-row: 2 / span 2; align-self: end; }
 }
 
-/* Тонка лінія, що може «намалюватися» (motion.css). */
+/* A hairline that can "draw itself" (motion.css). */
 .rule {
   height: 1px;
   margin: 0;
@@ -1236,7 +1236,7 @@
   transform-origin: left center;
 }
 
-/* ---------- Чипи й теги («пігулки») ---------- */
+/* ---------- Chips and tags ("pills") ---------- */
 
 .chip-list {
   display: flex;
@@ -1285,7 +1285,7 @@ a.chip::after {
   border-color: var(--text);
 }
 
-/* Поле файла: кнопка браузера в стилі нашої secondary. */
+/* File field: the browser's button styled like our secondary. */
 /* File input: the browser's button styled like our secondary button. */
 .input--file { padding: var(--s-2); cursor: pointer; }
 
@@ -1307,7 +1307,7 @@ a.chip::after {
   .input--file:hover::file-selector-button { border-color: var(--text); }
 }
 
-/* Статус людини («Open to work»): «пігулка» з кольоровою крапкою й текстом. */
+/* A person's status ("Open to work"): a "pill" with a coloured dot and text. */
 /* A statement by the person, not proof: a quiet pill in sentence case with a teal dot (the person is available in
    some way). .status-chip--quiet (for example "Not available") has a grey dot. Colour is never the only cue: the
    words say it. */
@@ -1343,7 +1343,7 @@ a.chip::after {
   .status-chip::before { background: CanvasText; }
 }
 
-/* ---------- Аватари: люди завжди круглі; розміри xs 24 · s 32 · m 48 · l 96 · xl 128 ---------- */
+/* ---------- Avatars: people are always round; sizes xs 24 · s 32 · m 48 · l 96 · xl 128 ---------- */
 
 .avatar {
   --size: 2rem;
@@ -1372,8 +1372,8 @@ a.chip::after {
   user-select: none;
 }
 
-/* ---------- Шапка сайту: логотип, навігація, пошук, головна дія, акаунт ---------- */
-/* Вирівнює логотип, меню і швидку дію на різних ширинах. */
+/* ---------- Site header: logo, navigation, search, main action, account ---------- */
+/* Align the logo, menu and quick action at different widths. */
 /* Phones: the logo and the menu button in one 56px row (64px from 48em; --header-h). 48-80em: the main action stays
    beside the menu button (.site-header__quick). From 80em one balanced line: logo · nav · count · search · action ·
    account. Not sticky on purpose: on phones the feed and community tabs stick to the top, and two sticky bars would
@@ -1396,7 +1396,7 @@ a.chip::after {
   min-height: var(--header-h);
 }
 
-/* Тонка лінія під шапкою на ширину вмісту, а не вікна. */
+/* A hairline under the header, as wide as the content, not the window. */
 .site-header__inner::after {
   content: "";
   position: absolute;
@@ -1424,7 +1424,7 @@ a.chip::after {
 .site-logo .logo-mark,
 .site-logo .logo-word { fill: currentColor; }
 
-/* Навігація: прості посилання; поточна сторінка — колір тексту й коротка риска під словом. */
+/* Navigation: plain links; the current page gets the text colour and a short dash under the word. */
 .site-nav__list {
   display: flex;
   gap: var(--s-1);
@@ -1447,7 +1447,7 @@ a.chip::after {
   transition: none;
 }
 
-/* Показує коротке підкреслення активної дії. */
+/* Show the short underline of the active item. */
 /* Hover: the same short bar grows under the word. */
 .site-nav__link::after {
   content: "";
@@ -1485,7 +1485,7 @@ a.chip::after {
   gap: var(--s-2);
 }
 
-/* Частини відкритої панелі сховані на телефоні; меню <details> сховане на десктопі. */
+/* Parts of the open panel are hidden on a phone; the <details> menu is hidden on desktop. */
 .site-header__bar { display: none; }
 
 .site-menu > summary {
@@ -1508,7 +1508,7 @@ a.chip::after {
 
 .site-menu[open] > summary { background: var(--tint); }
 
-/* Меню телефону: окрема панель-картка під шапкою (навігація, головна дія, акаунт, мова й тема). */
+/* Phone menu: a separate card panel under the header (navigation, main action, account, language and theme). */
 /* It never covers the header, never reaches past the screen (it scrolls inside), and is as wide as the content on
    phones (a 26rem card at the right edge on tablets). Escape, a tap outside, a tap on a link and the Back button close
    it; Tab stays inside while it is open (menu.js). Without JS it is a plain <details>: it opens and closes. */
@@ -1552,7 +1552,7 @@ a.chip::after {
 .site-menu__panel .tab-mark { display: none; }
 .site-menu__panel .site-nav__link[aria-current="page"] { background: var(--tint); }
 
-/* Поточна сторінка в меню: лаймова крапка з тонким чорнильним краєм (видно в обох темах) і тиха заливка. */
+/* Current page in the menu: a lime dot with a thin ink edge (visible in both themes) and a quiet fill. */
 .site-menu__panel .site-nav__link[aria-current="page"]::before {
   content: "";
   flex: none;
@@ -1573,7 +1573,7 @@ a.chip::after {
   gap: var(--s-3);
 }
 
-/* Мова й тема в меню: під навігацією й акаунтом, відділені тонкою лінією. */
+/* Language and theme in the menu: under the navigation and account, separated by a hairline. */
 .site-menu__prefs {
   --pref-h: var(--control-h);
   display: grid;
@@ -1596,8 +1596,8 @@ a.chip::after {
   .site-logo { height: 1.5rem; }
 }
 
-/* Від 80em усе в одному рядку. Нижче чотири посилання, лічильник, пошук і дії не вміщаються німецькою чи
-   французькою, тож вузькі екрани мають меню (а головна дія лишається поруч, .site-header__quick). */
+/* From 80em everything is on one line. Below that, four links, the counter, search and actions do not fit in German or
+   French, so narrow screens get a menu (and the main action stays next to it, .site-header__quick). */
 @media (min-width: 80em) {
   .site-header:not(.site-header--compact) .site-header__bar {
     display: flex;
@@ -1613,7 +1613,7 @@ a.chip::after {
   .site-header__bar .site-search { margin-left: auto; }
 }
 
-/* ---------- Лічильник перевірених проєктів у шапці ----------
+/* ---------- Verified projects counter in the header ----------
    "<n> verified projects" (pages/stats.py): published projects with at least one earned hallmark, shown only from
    PUBLIC_VERIFIED_COUNT_MIN. A quiet fact, not a live counter: a static lime dot with a soft halo (no pulse), the
    number in the text colour and a little heavier, the words in muted mono. In the bar from 80em; inside the menu below
@@ -1666,7 +1666,7 @@ a.chip::after {
   .site-header__bar .site-count + .site-search { margin-left: var(--s-2); }
 }
 
-/* ---------- Пошук людей у шапці ----------
+/* ---------- People search in the header ----------
    In the open bar: a search icon (a <details>) that opens a small form under it. In the menu: a plain form at the
    top of the panel. Both submit to Discover → People. */
 
@@ -1703,7 +1703,7 @@ a.chip::after {
 }
 .site-search--panel .input { flex: 1; min-width: 0; }
 
-/* ---------- Меню акаунта (шапка після входу) ---------- */
+/* ---------- Account menu (header after sign-in) ---------- */
 
 .user-menu { position: relative; }
 
@@ -1741,7 +1741,7 @@ a.chip::after {
   .user-menu__button:hover { color: var(--text); }
 }
 
-/* Випадне меню: картка з кутами 14px; пункти всередині з кутами 10px (14 - 4px відступу). */
+/* Dropdown menu: a card with 14px corners; items inside have 10px corners (14 - 4px padding). */
 .user-menu__panel {
   position: absolute;
   right: 0;
@@ -1793,7 +1793,7 @@ a.chip::after {
   .user-menu__item:hover { background: var(--tint); }
 }
 
-/* Меню телефону: ті самі посилання акаунта, відкритим списком у дві колонки (коротше меню). */
+/* Phone menu: the same account links as an open list in two columns (a shorter menu). */
 .user-links {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1829,7 +1829,7 @@ a.chip::after {
   .user-links a:hover { background: var(--tint); }
 }
 
-/* ---------- Футер: бренд, три колонки посилань, «© рік Shipmark», мова й тема ----------
+/* ---------- Footer: brand, three link columns, "© year Shipmark", language and theme ----------
    One 12-column grid. Phones: brand across, link columns two by two, then the bottom bar: the copyright, and the
    language and the theme side by side in one row (the theme options show icons only under 30em; their names stay for
    screen readers). 48em: brand across, three columns of 4. 64em: brand and the three columns take 3 each; the bar
@@ -1854,7 +1854,7 @@ a.chip::after {
   padding-top: var(--s-6);
 }
 
-/* Тонка лінія над футером на ширину вмісту (як у шапці). */
+/* A hairline above the footer, as wide as the content (like the header). */
 .site-footer__inner::before {
   content: "";
   position: absolute;
@@ -1931,7 +1931,7 @@ a.chip::after {
   .site-footer__links a:hover::after { transform: scaleX(1); }
 }
 
-/* Нижній рядок: «© рік Shipmark» і перемикачі мови й теми в одному рядку. */
+/* Bottom row: "© year Shipmark" and the language and theme switches on one line. */
 .site-footer__bar {
   grid-column: 1 / -1;
   display: grid;
@@ -1947,8 +1947,8 @@ a.chip::after {
 .site-footer__controls .lang-form { flex: 1 1 auto; }
 .site-footer__controls .theme-switch { flex: none; }
 
-/* Мова: один контрол. Без JS вибір і кнопка «Change» з'єднані (звичайний POST); з JS вибір сам надсилає форму. */
-/* Об’єднує поле мови з кнопкою надсилання для режиму без JavaScript. */
+/* Language: one control. Without JS the choice and the "Change" button go together (a normal POST); with JS the choice sends the form itself. */
+/* Join the language field with the submit button for the no-JavaScript mode. */
 /* Language: one control. Without JS the select and "Change" are joined (plain POST); with JS the select sends the
    form on change (language.js) and the button is hidden, so the select gets all four corners. */
 .lang-form { display: flex; min-width: 0; }
@@ -1972,7 +1972,7 @@ a.chip::after {
 .js .lang-form__submit { display: none; }
 .js .lang-form__select .select { border-radius: var(--radius-btn); }
 
-/* Тема: доріжка з трьох рівних варіантів (іконка + назва); обраний залитий кольором тексту. */
+/* Theme: a track of three equal options (icon + name); the chosen one is filled with the text colour. */
 /* Where :has() works the fill is one block that slides to the chosen option (transform only). */
 .theme-switch {
   position: relative;
@@ -2032,8 +2032,8 @@ a.chip::after {
   .theme-switch__option[aria-pressed="true"] { background: transparent; }
 }
 
-/* Телефон: у футері варіанти теми — лише іконки (назви лишаються для читачів екрана), щоб мова й тема вмістилися
-   в один рядок. */
+/* Phone: in the footer the theme options are icons only (the names stay for screen readers), so language and theme fit
+   on one line. */
 @media (max-width: 29.99em) {
   .site-footer .theme-switch { min-width: 9.5rem; }
   .site-footer .theme-switch__option { padding: 0 var(--s-2); }
@@ -2067,7 +2067,7 @@ a.chip::after {
   .site-footer__controls { grid-column: 7 / span 6; }
 }
 
-/* ---------- Тост: коротке повідомлення внизу екрана ---------- */
+/* ---------- Toast: a short message at the bottom of the screen ---------- */
 /* Without JS messages sit in the page flow under the header; with JS they float at the bottom. */
 
 .toasts {
@@ -2133,7 +2133,7 @@ html:not(.js) .toasts:not(:empty) {
 
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
 
-/* ---------- Порожній стан: порожній запис, що чекає на марки ---------- */
+/* ---------- Empty state: an empty record waiting for marks ---------- */
 
 .empty {
   display: grid;
@@ -2173,7 +2173,7 @@ html:not(.js) .toasts:not(:empty) {
   color: var(--muted);
 }
 
-/* ---------- Заголовок сторінки: мітка, h1, лід, дії праворуч ---------- */
+/* ---------- Page heading: label, h1, lede, actions on the right ---------- */
 /* Eyebrow (mono label, "Shipmark / Explore"), h1, one lede, and optional actions on the right from 48em.
    A hairline closes the block, like the header row of a record. Same block on every page, so pages line up.
    Phones: tighter (8px between lines, 24px after the block). */
@@ -2203,7 +2203,7 @@ html:not(.js) .toasts:not(:empty) {
 .shell--narrow .page-head h1,
 .shell--card .page-head h1 { font-size: var(--fs-h1-narrow); }
 
-/* ---------- Sheet: сторінка-форма; на телефоні одна колонка, з 64em опис ліворуч (4) і панелі праворуч (8) ---------- */
+/* ---------- Sheet: a form page; one column on a phone, from 64em the description on the left (4) and panels on the right (8) ---------- */
 /* Both columns reach the container edges, so the page is balanced and nothing hangs off-centre. */
 
 .sheet {
@@ -2223,8 +2223,8 @@ html:not(.js) .toasts:not(:empty) {
   .sheet__body { grid-column: 5 / span 8; }
 }
 
-/* Панель: одна секція форми в рамці; червона (danger) лінія зверху = незворотна дія. */
-/* Змінює внутрішній відступ панелей за шириною екрана. */
+/* Panel: one form section in a frame; a red (danger) line on top means an action that cannot be undone. */
+/* Change the inner padding of panels by screen width. */
 /* Phones: 16px inside, 24px from 30em, 32px from 48em. */
 .panel {
   padding: var(--s-4);
@@ -2244,7 +2244,7 @@ html:not(.js) .toasts:not(:empty) {
   .panel { padding: var(--s-6); }
 }
 
-/* ---------- Вкладки: прості посилання; на телефоні гортаються вбік без смуги прокрутки ---------- */
+/* ---------- Tabs: plain links; on a phone they scroll sideways without a scroll bar ---------- */
 
 .tabs {
   overflow-x: auto;
@@ -2311,7 +2311,7 @@ html:not(.js) .toasts:not(:empty) {
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Кнопки «подобається» і «стежити» ---------- */
+/* ---------- "Like" and "Follow" buttons ---------- */
 
 .social-form { margin: 0; }
 .social-btn { gap: var(--s-2); }
@@ -2321,7 +2321,7 @@ html:not(.js) .toasts:not(:empty) {
 .social-note { margin: 0; }
 
 
-/* ---------- Стовпчики аптайму (сторінка проєкту): заокруглені верхівки, підказка з кутами 6px ---------- */
+/* ---------- Uptime bars (project page): rounded tops, a tooltip with 6px corners ---------- */
 /* One bar per day for 30 days; its height is that day's uptime (90-100% fills the track, see bar_height() in
    verification/uptime.py). The height arrives as a class (uptime-bar--h3 ... h20, steps of 5%): the CSP has no
    inline styles. State is never colour alone: up = solid, partial = striped, down = solid ink at the minimum
@@ -2384,7 +2384,7 @@ html:not(.js) .toasts:not(:empty) {
 .uptime-bar--h19 { --h: 95%; }
 .uptime-bar--h20 { --h: 100%; }
 
-/* Показує дату й відсоток вимірювання мишею та клавіатурою. */
+/* Show the date and percentage of a measurement with the mouse and keyboard. */
 /* Tooltip: date and percent. Opens on hover and on keyboard focus; the text alternative is in the item itself. */
 .uptime-bar__tip {
   position: absolute;
@@ -2440,7 +2440,7 @@ html:not(.js) .toasts:not(:empty) {
 .uptime-bar--swatch.is-down { background: var(--text); border: 1px solid var(--text); }
 .uptime-bar--swatch.is-none { border: 1px solid var(--line-strong); }
 
-/* ---------- Штамп hallmark: пласка проба на металі (compact, full, not-yet) ---------- */
+/* ---------- Hallmark stamp: a flat assay mark on metal (compact, full, not-yet) ---------- */
 /* {% hallmark_stamp kind variant earned earned_at confirmed_at %} (pages/templatetags/ui.py,
    includes/hallmark_stamp.html). The brand's own mark for earned proof:
    - compact: a pill for cards and rows (glyph + name);
@@ -2470,13 +2470,13 @@ html:not(.js) .toasts:not(:empty) {
   text-transform: uppercase;
 }
 
-/* Зароблений штамп: пласка лаймова заливка й один тонкий край (≥ 3:1 до фону в обох темах). */
+/* Earned stamp: a flat lime fill and one thin edge (≥ 3:1 to the background in both themes). */
 .stamp.is-earned {
   background: var(--proof-bg);
   border: 1px solid var(--proof-edge);
 }
 
-/* Ще не зароблений: пунктирний край приглушеного кольору, без заливки. */
+/* Not earned yet: a dashed edge in a muted colour, no fill. */
 .stamp.is-unearned {
   --stamp-ink: var(--muted);
   border: 1px dashed var(--line-strong);
@@ -2492,7 +2492,7 @@ html:not(.js) .toasts:not(:empty) {
 .stamp__body { display: grid; gap: 2px; min-width: 0; }
 .stamp__name { font-weight: 400; white-space: nowrap; }
 
-/* Compact: пігулка для карток і рядків. */
+/* Compact: a pill for cards and rows. */
 .stamp--compact {
   min-height: 1.75rem;
   padding: 0 var(--s-3) 0 0.5rem;
@@ -2501,7 +2501,7 @@ html:not(.js) .toasts:not(:empty) {
 .stamp--compact .stamp__glyph { width: 0.875rem; height: 0.875rem; }
 .stamp--compact .stamp__body { display: inline-flex; gap: 0.35em; }
 
-/* Full: рамка-штамп з назвою й датами. */
+/* Full: a stamp frame with the name and dates. */
 .stamp--full {
   --stamp-r: var(--radius-btn);
   align-items: center;
@@ -2536,13 +2536,13 @@ html:not(.js) .toasts:not(:empty) {
   gap: var(--s-2);
 }
 
-/* Режим примусових кольорів: той самий один край системним кольором. */
+/* Forced colours mode: the same single edge in a system colour. */
 @media (forced-colors: active) {
   .stamp { border: 1px solid CanvasText; }
   .stamp.is-unearned { border-style: dashed; }
 }
 
-/* Сітка спільних карток і смуги, що гортаються всередині секції. */
+/* A grid of shared cards and strips that scroll inside a section. */
 .project-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
@@ -2572,7 +2572,7 @@ html:not(.js) .toasts:not(:empty) {
   .project-grid--scroll > li { scroll-snap-align: start; }
 }
 
-/* Спільна картка з обкладинкою, доказами й вирівняними діями. */
+/* The shared card with a cover, proof and aligned actions. */
 .project-card { container: project-card / inline-size; display: flex; flex-direction: column; }
 .project-card__cover {
   display: grid;
@@ -2638,7 +2638,7 @@ html:not(.js) .toasts:not(:empty) {
 .project-card__actions .btn { min-height: var(--control-h); }
 .project-card__actions > a:last-child { margin-inline-start: auto; }
 
-/* Компактна добірка та великі варіанти для стрічки й героя. */
+/* Compact picks and large variants for the feed and the hero. */
 .project-card--compact .project-card__cover { aspect-ratio: 2 / 1; }
 .project-card--compact .project-card__body { padding: var(--s-3); }
 .project-card--large .project-card__cover { aspect-ratio: auto; height: clamp(8rem, 39vw, 14rem); }
@@ -2646,7 +2646,7 @@ html:not(.js) .toasts:not(:empty) {
 .project-card--hero .project-card__body { padding: var(--s-4) var(--s-5); }
 .project-card--hero .checks { margin-block: var(--s-1) 0; }
 
-/* На вузьких картках усі три штампи вміщуються як піктограми з доступними назвами. */
+/* On narrow cards all three stamps fit as icons with accessible names. */
 @container project-card (max-width: 22rem) {
   .project-card__marks:has(.stamp:nth-child(3)) .stamp { padding-inline: var(--s-3); }
   .project-card__marks:has(.stamp:nth-child(3)) .stamp__body {
@@ -2658,7 +2658,7 @@ html:not(.js) .toasts:not(:empty) {
   }
 }
 
-/* Довгі українські назви лишають місце для всіх штампів у вузькій картці. */
+/* Long Ukrainian names leave room for all the stamps in a narrow card. */
 @container project-card (max-width: 26rem) {
   .project-card__marks:lang(uk):has(.stamp:nth-child(2)) .stamp { padding-inline: var(--s-3); }
   .project-card__marks:lang(uk):has(.stamp:nth-child(2)) .stamp__body {
@@ -2670,7 +2670,7 @@ html:not(.js) .toasts:not(:empty) {
   }
 }
 
-/* ---------- Підказка «Available with Pro» (лише з BILLING_ENABLED): тихий рядок із замком і посиланням ---------- */
+/* ---------- "Available with Pro" hint (only with BILLING_ENABLED): a quiet line with a lock and a link ---------- */
 .pro-hint {
   display: flex;
   align-items: flex-start;
@@ -2682,7 +2682,7 @@ html:not(.js) .toasts:not(:empty) {
 .pro-hint .icon { flex: none; width: var(--icon-s); height: var(--icon-s); margin-top: 0.2em; }
 .pro-hint a { color: var(--text); font-weight: 500; }
 
-/* Значок «Pro» біля імені власника: маленька моно-пігулка з контуром, не лаймова (це не доказ). */
+/* The "Pro" mark next to the owner's name: a small outlined mono pill, not lime (it is not proof). */
 .pro-badge {
   display: inline-flex;
   align-items: center;

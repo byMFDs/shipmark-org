@@ -1,4 +1,4 @@
-"""Приймає лише автентифіковані події доставки від налаштованого поштового провайдера."""
+"""Accept only authenticated delivery events from the configured mail provider."""
 import base64
 import binascii
 import hmac
@@ -25,7 +25,7 @@ TRACKING = {
 }
 
 
-# Перевіряє підпис Resend (Svix) на сирому тілі й час надсилання.
+# Check the Resend (Svix) signature on the raw body and the sending time.
 def resend_signed(body, headers, secret):
     if not secret.startswith("whsec_"):
         return False
@@ -44,7 +44,7 @@ def resend_signed(body, headers, secret):
                for signature in signatures)
 
 
-# Обмежує розмір і передає подію до Anymail, який перевіряє налаштовані облікові дані до розбору.
+# Limit the size and pass the event to Anymail, which checks the configured credentials before parsing.
 @csrf_exempt
 @require_POST
 def tracking(request, provider):

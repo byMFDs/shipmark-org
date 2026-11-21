@@ -1,4 +1,4 @@
-"""Скарги на проєкт, профіль, запис журналу, тему чи відповідь.
+"""Reports about a project, profile, build log entry, thread or reply.
 
 Report a project, a profile, a build-log entry, a community thread or a reply. Signed-in users who can write; moderators handle them in /mod/."""
 from django.contrib import messages
@@ -31,7 +31,7 @@ REPORT_LIMIT = (5, 3600)
 
 
 def _handle(request, *, target_kwargs, target_owner, target_repr, title, back_url):
-    """Спільна обробка форми скарги.
+    """Shared handling of the report form.
 
     Shared by the report views. The target was already checked: it is public and not the reporter's own."""
     user = request.user
@@ -60,7 +60,7 @@ def _handle(request, *, target_kwargs, target_owner, target_repr, title, back_ur
 
 
 def _public_project(username, slug):
-    """Опублікований проєкт видимої людини або 404."""
+    """A published project of a visible person, or 404."""
     # Published, and the owner is not suspended or banned, like every public page: anything else is a 404.
     return get_object_or_404(
         visible_owner(Project.objects.filter(status=Project.Status.PUBLISHED)).select_related("owner"),
@@ -71,7 +71,7 @@ def _public_project(username, slug):
 @login_required
 @require_http_methods(["GET", "POST"])
 def report_project(request, username, slug):
-    """Скарга на проєкт."""
+    """Report a project."""
     project = _public_project(username, slug)
     if project.owner_id == request.user.pk:
         messages.error(request, _("You cannot report your own project."))
@@ -85,7 +85,7 @@ def report_project(request, username, slug):
 @login_required
 @require_http_methods(["GET", "POST"])
 def report_user(request, username):
-    """Скарга на профіль.
+    """Report a profile.
 
     A profile: picture, cover, headline, About, links."""
     # The system account has no profile to report (its posts can still be reported one by one).
@@ -103,7 +103,7 @@ def report_user(request, username):
 @login_required
 @require_http_methods(["GET", "POST"])
 def report_log_entry(request, username, slug, pk):
-    """Скарга на запис журналу збірки."""
+    """Report a build log entry."""
     project = _public_project(username, slug)
     entry = get_object_or_404(BuildLogEntry, pk=pk, project=project)
     back = f"{project.get_absolute_url()}#log-{entry.pk}"
@@ -123,7 +123,7 @@ def report_log_entry(request, username, slug, pk):
 @login_required
 @require_http_methods(["GET", "POST"])
 def report_thread(request, pk):
-    """Скарга на тему спільноти."""
+    """Report a community thread."""
     thread = get_object_or_404(Thread.objects.public().select_related("author"), pk=pk)
     back = thread.get_absolute_url()
     if thread.author_id == request.user.pk:
@@ -139,7 +139,7 @@ def report_thread(request, pk):
 @login_required
 @require_http_methods(["GET", "POST"])
 def report_reply(request, pk):
-    """Скарга на відповідь спільноти."""
+    """Report a community reply."""
     reply = get_object_or_404(
         Reply.objects.filter(status=Reply.Status.PUBLISHED, deleted_at__isnull=True, thread__in=Thread.objects.public())
         .select_related("author", "thread"), pk=pk)

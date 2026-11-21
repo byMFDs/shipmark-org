@@ -1,4 +1,4 @@
-// Форма допису: картинки перетягуванням або кнопкою, прев'ю з видаленням.
+// Post form: pictures by drag and drop or the button, a preview with removal.
 // Composer: images by drag and drop or the "Add images" button, previews with a remove button.
 // Without this file the form still works: a plain file input.
 // Previews are blob: URLs (the page's own memory, nothing is uploaded until the form is sent); the CSP allows blob:

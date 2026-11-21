@@ -1,4 +1,4 @@
-"""Перевірки реєстру, повторних запусків, хронології та захисту справжніх даних."""
+"""Checks of the registry, repeated runs, chronology and protection of real data."""
 import json
 import tempfile
 from datetime import timedelta
@@ -28,7 +28,7 @@ from .models import (Board, CommunityImage, Reply, ReplyNotification, TestDataFi
                      TestDataObject, TestDataRun, TestDataSet, Thread, Vote)
 
 
-# Виконує локальну команду й читає JSON-звіт.
+# Run the local command and read the JSON report.
 def run(mode, *args):
     output = StringIO()
     call_command("community_testdata", mode, *args, stdout=output)
@@ -38,8 +38,8 @@ def run(mode, *args):
 @override_settings(DEBUG=True, SITE_URL="http://localhost:8000", COMMUNITY_ENABLED=True)
 @skipUnless(connection.vendor == "sqlite", "The test-data command requires a local SQLite file.")
 class TestDataTests(TestCase):
-    """Тестові дані не захоплюють справжні записи та очищуються лише за реєстром."""
-    # Готує ізольоване сховище і справжні записи для контролю.
+    """Test data does not take over real records and is cleaned up only by the registry."""
+    # Prepare an isolated storage and real records for control.
     def setUp(self):
         self.media = tempfile.TemporaryDirectory()
         self.addCleanup(self.media.cleanup)
@@ -55,17 +55,17 @@ class TestDataTests(TestCase):
         self.news = NewsPost.objects.create(title="Official news", slug="official", body="Keep", created_by=self.real)
         self.real_thread = services.create_thread(self.real, self.board, "Real work", "Keep me too")
 
-    # Запускає створення синтетичних даних.
+    # Run the creation of synthetic data.
     def seed(self, mode="seed", *args):
         return run(mode, *args)
 
-    # Запускає очищення з імітованим резервним копіюванням.
+    # Run the cleanup with a simulated backup.
     def clean(self):
         with patch.object(testdata, "backup", return_value="verified-test-backup"):
             with self.captureOnCommitCallbacks(execute=True):
                 return testdata.clean("local-preview")
 
-    # Звіряє розміри набору, повтори й додаткові сценарії.
+    # Confirm the set sizes, repeats and extra scenarios.
     def test_default_counts_repeat_activity_and_append(self):
         before = count_people()
         self.assertEqual(public_user_count(), before)
@@ -85,7 +85,7 @@ class TestDataTests(TestCase):
             self.seed("activity", "--append", "--threads", "17")
         self.assertEqual(TestDataRun.objects.count(), 2)
 
-    # Перевіряє окреме створення людей і подальше доповнення.
+    # Check creating people separately and adding more later.
     def test_users_only_then_combined_and_user_append(self):
         result = self.seed("users", "--users", "20")
         self.assertEqual(result["counts"], {"accounts.user": 20})
@@ -95,7 +95,7 @@ class TestDataTests(TestCase):
         result = self.seed("users", "--append", "--users", "5")
         self.assertEqual(result["counts"]["accounts.user"], 30)
 
-    # Вимагає наявних людей для створення активності.
+    # Require existing people before creating activity.
     def test_activity_requires_existing_users_and_never_adds_them(self):
         with self.assertRaisesMessage(CommandError, "At least 9"):
             self.seed("activity")
@@ -105,7 +105,7 @@ class TestDataTests(TestCase):
         self.seed("activity")
         self.assertEqual(User.objects.count(), before)
 
-    # Звіряє аватарки, час, голоси й розподіл дописів.
+    # Confirm avatars, time, votes and the spread of posts.
     def test_profiles_avatars_chronology_votes_and_distribution(self):
         result = self.seed()
         people = User.objects.filter(pk__in=result["ids"]["accounts.user"])
@@ -149,7 +149,7 @@ class TestDataTests(TestCase):
             self.assertEqual(notice.created_at, notice.reply.created_at)
         self.assertEqual(sum(1 for p in people if p.about), 16)
 
-    # Перевіряє пробне та повторне очищення без втрати контрольних записів.
+    # Check a trial and a repeated cleanup without losing control records.
     def test_dry_run_complete_cleanup_and_repeat_preserve_official_and_real(self):
         result = self.seed()
         paths = [Path(self.media.name) / f["name"] for f in result["files"]]
@@ -173,7 +173,7 @@ class TestDataTests(TestCase):
         self.assertEqual(self.seed("clean")["counts"], {})
         self.assertEqual(self.seed()["counts"]["accounts.user"], 25)
 
-    # Блокує очищення при справжній вкладеній відповіді.
+    # Block the cleanup when there is a real nested reply.
     def test_real_nested_reply_blocks_the_entire_cleanup(self):
         result = self.seed()
         thread = Thread.objects.get(pk=result["ids"]["community.thread"][0])
@@ -186,7 +186,7 @@ class TestDataTests(TestCase):
         self.assertEqual((User.objects.count(), Thread.objects.count(), Reply.objects.count()), before)
         self.assertTrue(all((Path(self.media.name) / row["name"]).exists() for row in result["files"]))
 
-    # Звіряє захист зовнішніх голосів, підписок та nullable-посилань.
+    # Confirm protection of outside votes, follows and nullable links.
     def test_external_vote_follow_and_set_null_reference_are_blocked(self):
         result = self.seed()
         person = User.objects.get(pk=result["ids"]["accounts.user"][0])
@@ -199,7 +199,7 @@ class TestDataTests(TestCase):
         with self.assertRaisesMessage(CommandError, "news.newspost"):
             self.seed("clean")
 
-    # Виявляє тестовий голос, перенесений під справжній допис.
+    # Detect a test vote moved under a real post.
     def test_tracked_vote_moved_to_real_content_is_protected(self):
         result = self.seed()
         vote = Vote.objects.get(pk=result["ids"]["community.vote"][0])
@@ -208,7 +208,7 @@ class TestDataTests(TestCase):
             self.seed("clean", "--all")
         self.assertTrue(Thread.objects.filter(pk=self.real_thread.pk).exists())
 
-    # Блокує очищення спільного або зміненого файлу.
+    # Block the cleanup of a shared or changed file.
     def test_shared_or_modified_file_blocks_cleanup(self):
         result = self.seed()
         person = User.objects.get(pk=result["ids"]["accounts.user"][0])
@@ -223,7 +223,7 @@ class TestDataTests(TestCase):
         with self.assertRaisesMessage(CommandError, "File changed"):
             self.seed("clean")
 
-    # Перевіряє захист зареєстрованого справжнього акаунта від видалення.
+    # Check that a registered real account is protected from deletion.
     def test_protected_account_in_registry_is_never_deleted(self):
         result = self.seed()
         person = User.objects.get(pk=result["ids"]["accounts.user"][0])
@@ -233,7 +233,7 @@ class TestDataTests(TestCase):
         with self.assertRaisesMessage(CommandError, "Protected"):
             self.seed("activity", "--append")
 
-    # Виявляє незареєстровану активність тестового акаунта.
+    # Detect unregistered activity of a test account.
     def test_unknown_activity_by_test_account_is_not_silently_deleted(self):
         result = self.seed()
         person = User.objects.get(pk=result["ids"]["accounts.user"][0])
@@ -241,7 +241,7 @@ class TestDataTests(TestCase):
         with self.assertRaisesMessage(CommandError, f"projects.project #{project.pk}"):
             self.seed("clean")
 
-    # Звіряє атомарність при конфлікті імені чи параметрів.
+    # Confirm atomicity on a name or parameter conflict.
     def test_username_collision_and_seed_mismatch_are_atomic(self):
         User.objects.create_user("olena-ruta", password=None)
         with self.assertRaisesMessage(CommandError, "collision"):
@@ -250,7 +250,7 @@ class TestDataTests(TestCase):
         self.assertFalse(TestDataRun.objects.exists())
         self.assertEqual(list(Path(self.media.name).rglob("*.webp")), [])
 
-    # Перевіряє відсутність неповного набору після помилки генерації.
+    # Check that no partial set is left after a generation error.
     def test_seed_and_media_failure_leave_no_partial_dataset(self):
         self.seed("users", "--users", "9", "--seed", "42")
         with self.assertRaisesMessage(CommandError, "Dataset seed is 42"):
@@ -262,7 +262,7 @@ class TestDataTests(TestCase):
         self.assertEqual(User.objects.count(), before)
         self.assertEqual(TestDataFile.objects.count(), 9)
 
-    # Перевіряє відсутність змін після збою бекапу.
+    # Check that nothing changes after a backup failure.
     def test_backup_failure_never_changes_data(self):
         self.seed()
         before = User.objects.count(), Thread.objects.count(), TestDataObject.objects.count()
@@ -271,7 +271,7 @@ class TestDataTests(TestCase):
                 self.seed("clean")
         self.assertEqual((User.objects.count(), Thread.objects.count(), TestDataObject.objects.count()), before)
 
-    # Повторює невдале видалення файлів і перевіряє відкат.
+    # Retry a failed file deletion and check the rollback.
     def test_file_delete_failure_is_retryable_and_rollback_keeps_files(self):
         result = self.seed("users", "--users", "1")
         path = Path(self.media.name) / result["files"][0]["name"]
@@ -291,7 +291,7 @@ class TestDataTests(TestCase):
         self.assertFalse(path.exists())
         self.assertFalse(TestDataFile.objects.exists())
 
-    # Повторює очищення, коли файл уже видалено.
+    # Repeat the cleanup when a file is already deleted.
     def test_pending_file_already_removed_is_safe_to_retry(self):
         result = self.seed("users", "--users", "1")
         path = Path(self.media.name) / result["files"][0]["name"]
@@ -301,7 +301,7 @@ class TestDataTests(TestCase):
         self.clean()
         self.assertFalse(TestDataFile.objects.exists())
 
-    # Звіряє обмеження команди та звіт.
+    # Confirm the command limits and the report.
     def test_guards_and_report(self):
         for overrides in ({"DEBUG": False}, {"SITE_URL": "https://shipmark.org"}, {"SETTINGS_MODULE": "config.settings.prod"}):
             with override_settings(**overrides), self.assertRaises(CommandError):
@@ -311,7 +311,7 @@ class TestDataTests(TestCase):
         self.assertEqual(report[0]["dataset"], "local-preview")
         self.assertEqual(len(report[0]["users"]), 9)
 
-    # Перевіряє пошук, сортування, профілі й лічильники дошок.
+    # Check search, sorting, profiles and board counters.
     def test_all_batches_search_sort_profiles_and_board_counts(self):
         from . import ranking
 
@@ -346,12 +346,12 @@ class TestDataTests(TestCase):
         titles = Thread.objects.filter(pk__in=result["ids"]["community.thread"]).values_list("title", flat=True)
         self.assertEqual(len(set(titles)), 32)
 
-    # Прибирає вже записані файли після перерваної генерації.
+    # Remove files already written after an interrupted generation.
     def test_mid_generation_failure_removes_written_files(self):
         original = testdata.avatar_content
         calls = 0
 
-        # Імітує збій на другому зображенні.
+        # Simulate a failure on the second picture.
         def fail_second(*args):
             nonlocal calls
             calls += 1
@@ -367,14 +367,14 @@ class TestDataTests(TestCase):
         self.assertEqual(list(Path(self.media.name).rglob("*.webp")), [])
 
     def legacy_fixture(self):
-        """Відтворює точний старий корпус у тестовій БД, без старої seed-команди."""
+        """Reproduce the exact old corpus in the test database, without the old seed command."""
         from .management.commands.seed_community import PEOPLE, THREADS
         people = [User.objects.create_user(name, email=f"{name}@example.invalid", password=None,
                                           display_name=name.removeprefix("demo-").title()) for name in PEOPLE]
         for slug, who, title, body, _images, answers in THREADS:
             thread = services.create_thread(people[who], Board.objects.get(slug=slug), title, body)
 
-            # Реєструє об’єкт для сценарію старого тестового набору.
+            # Register an object for the old test set scenario.
             def add(items, parent=None):
                 for who, text, _sizes, children in items:
                     reply = services.create_reply(people[who], thread, parent=parent, body=text)
@@ -382,7 +382,7 @@ class TestDataTests(TestCase):
             add(answers)
         return people
 
-    # Перевіряє очищення старих даних зі збереженням справжніх і системних учасників.
+    # Check cleaning up old data while keeping real and system members.
     def test_confirmed_legacy_cleanup_keeps_similar_real_and_official_accounts(self):
         people = self.legacy_fixture()
         uncertain = User.objects.create_user("demo-unknown", email="unknown@example.invalid", password=None)
@@ -397,7 +397,7 @@ class TestDataTests(TestCase):
         self.assertTrue(Thread.objects.filter(pk=self.real_thread.pk).exists())
         self.assertEqual(self.seed("legacy-clean")["counts"], {})
 
-    # Звіряє атомарну відмову старому очищенню за наявності справжніх відповідей.
+    # Confirm an atomic refusal of the old cleanup when real replies exist.
     def test_legacy_with_real_replies_is_blocked_without_partial_changes(self):
         people = self.legacy_fixture()
         thread = Thread.objects.filter(author=people[-1]).first()
@@ -406,7 +406,7 @@ class TestDataTests(TestCase):
             self.seed("legacy-clean")
         self.assertEqual(User.objects.filter(pk__in=[p.pk for p in people]).count(), 6)
 
-    # Впізнає стару тестову відповідь, що містила лише стікер.
+    # Recognise an old test reply that held only a sticker.
     def test_historical_sticker_only_reply_is_proven_from_the_old_corpus(self):
         from .management.commands.seed_community import PEOPLE
         self.legacy_fixture()
@@ -417,8 +417,8 @@ class TestDataTests(TestCase):
 
 
 class ModerationMenuCountTests(SimpleTestCase):
-    """Нуль і додатний badge в усіх мовах та обох варіантах меню."""
-    # Звіряє лічильник у всіх мовах на телефоні й десктопі.
+    """Zero and a positive badge in every language and both menu versions."""
+    # Confirm the counter in every language on phone and desktop.
     def test_all_locales_desktop_and_mobile(self):
         for language, _name in settings.LANGUAGES:
             with translation.override(language):

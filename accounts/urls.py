@@ -1,4 +1,4 @@
-"""Маршрути акаунта: налаштування, експорт, видалення, умови, профіль."""
+"""Account routes: settings, export, deletion, terms, profile."""
 from django.urls import path
 
 from . import views

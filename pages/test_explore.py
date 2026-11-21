@@ -20,43 +20,43 @@ EXPLORE = reverse("pages:explore")
 
 
 class Facts:
-    """Помічники, що створюють факти для кожної марки.
+    """Helpers that create the facts for each mark.
 
     Helpers that create the facts behind each hallmark."""
 
-    # Додає чинний штамп володіння репозиторієм.
+    # Add a valid repo owner stamp.
     def make_authored(self, project, **extra):
         values = {"repo_full_name": project.repo_full_name, "github_repo_id": project.pk,
                   "checked_at": timezone.now(), "is_owner": True}
         return RepoLink.objects.create(project=project, **{**values, **extra})
 
-    # Додає підтверджений домен.
+    # Add a verified domain.
     def make_live(self, project, days_ago=0):
         row = verification_for(project, create=True)
         when = timezone.now() - timedelta(days=days_ago)
         row.status, row.verified_at, row.last_confirmed_at = DomainVerification.Status.VERIFIED, when, when
         row.save()
 
-    # Готує успішні виміри для штампа Steady.
+    # Prepare successful measurements for the Steady stamp.
     def make_steady(self, project):
         now = timezone.now()
         UptimeCheck.objects.bulk_create(
             UptimeCheck(project=project, checked_at=now - timedelta(hours=3 * i + 1), ok=True) for i in range(40)
         )
 
-    # Повертає імена проєктів у відповіді.
+    # Return the project names in the response.
     def names(self, response):
         return [p.name for p in response.context["projects"]]
 
 
 class LandingTests(Facts, TestCase):
-    """Головна для гостя: герой, порожня база, справжні проєкти, приховані порожні секції, поведінка з акаунтом."""
-    # Готує власника публічного проєкту.
+    """Home page for a guest: hero, empty database, real projects, hidden empty sections, signed-in behaviour."""
+    # Prepare the owner of a public project.
     def setUp(self):
         isolate_media(self)
         self.ann = make_user("ann")
 
-    # Звіряє призначення головної та доступні дії гостя.
+    # Confirm the purpose of the home page and the actions available to a guest.
     def test_signed_out_sees_what_it_is_for_whom_and_what_to_do(self):
         response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
@@ -73,7 +73,7 @@ class LandingTests(Facts, TestCase):
         self.assertEqual(html.count('class="faq__item"'), 6)
         self.assertIn("How proof works", html)
 
-    # Перевіряє halo входу та один відблиск.
+    # Check the sign-in halo and a single shimmer.
     def test_halo_on_sign_in_and_one_idle_shimmer(self):
         html = self.client.get("/").content.decode()
         self.assertEqual(html.count("btn--halo-idle"), 1)  # the hero's main action, the only ambient loop
@@ -82,7 +82,7 @@ class LandingTests(Facts, TestCase):
         login = self.client.get(reverse("account_login")).content.decode()
         self.assertNotIn("btn--halo-idle", login)
 
-    # Перевіряє відсутність висновків про авторство коду.
+    # Check there are no claims about who wrote the code.
     def test_no_code_authorship_claims(self):
         """We check repository ownership, not who wrote the code (en and uk)."""
         for lang, words in (("en", ("Authored", "wrote the code")), ("uk", ("Авторство", "написа"))):
@@ -91,12 +91,12 @@ class LandingTests(Facts, TestCase):
             for word in words:
                 self.assertNotContains(response, word)
 
-    # Спрямовує авторизованого учасника до For You.
+    # Send a signed-in member to For You.
     def test_signed_in_goes_to_for_you(self):
         self.client.force_login(self.ann)
         self.assertRedirects(self.client.get("/"), reverse("social:feed"), fetch_redirect_response=False)
 
-    # Звіряє підписаний приклад і приховані порожні секції.
+    # Confirm the labelled example and hidden empty sections.
     def test_empty_site_shows_the_labelled_example_and_hides_empty_sections(self):
         response = self.client.get("/")
         html = response.content.decode()
@@ -108,7 +108,7 @@ class LandingTests(Facts, TestCase):
         self.assertNotIn("Recently shipped", html)  # no real projects: the block is left out, not shown empty
         self.assertNotIn("/badge/ann", html)
 
-    # Зберігає приклад героя без проєктів із доказами.
+    # Keep the hero example when no project has proof.
     def test_projects_without_marks_keep_the_example(self):
         for name in ("One", "Two", "Three"):
             make_project(self.ann, name=name)
@@ -117,7 +117,7 @@ class LandingTests(Facts, TestCase):
         self.assertContains(response, "proof-card--example")
         self.assertContains(response, "Shipped this week")  # three launches in the current week
 
-    # Перевіряє картку героя з найбільшою кількістю штампів.
+    # Check the hero card with the most stamps.
     def test_hero_is_the_real_project_with_the_most_marks(self):
         one = make_project(self.ann, name="One mark", repo_full_name="ann/one")
         self.make_authored(one)
@@ -137,7 +137,7 @@ class LandingTests(Facts, TestCase):
         self.assertIn(reverse("projects:badge_project", args=["ann", two.slug]), html)
         self.assertNotIn('class="stamp stamp--compact is-unearned"', html)
 
-    # Відсіює чернетки, приховані й призупинені проєкти з героя.
+    # Leave drafts, hidden and suspended projects out of the hero.
     def test_hero_ignores_hidden_drafts_and_suspended_owners(self):
         for status in (Project.Status.DRAFT, Project.Status.HIDDEN):
             project = make_project(self.ann, name=f"Not public {status}", repo_full_name=f"ann/{status}", status=status)
@@ -146,7 +146,7 @@ class LandingTests(Facts, TestCase):
         self.make_authored(banned)
         self.assertIsNone(self.client.get("/").context["hero"])
 
-    # Перевіряє тижневу добірку й запасний список на головній.
+    # Check the weekly picks and the fallback list on the home page.
     def test_recent_needs_three_visible_projects(self):
         make_project(self.ann, name="Shown")
         make_project(self.ann, name="Draft one", status=Project.Status.DRAFT)
@@ -172,13 +172,13 @@ class LandingTests(Facts, TestCase):
             Project.objects.filter(pk=project.pk).update(launched_at=now - timedelta(days=8))
         self.assertEqual(len(self.client.get("/").context["recent"]), 6)
 
-    # Звіряє числа в FAQ з правилами штампів.
+    # Confirm the FAQ numbers match the stamp rules.
     def test_faq_numbers_come_from_the_rules(self):
         html = self.client.get("/").content.decode()
         self.assertIn("at least 95% of checks to succeed over the last 30 days, with at least 40 checks", html)
         self.assertIn("confirmed for 35 days", html)
 
-    # Перевіряє сталу кількість запитів за однакового складу секцій.
+    # Check a constant number of queries with the same set of sections.
     def test_query_count_does_not_grow_with_projects(self):
         self.make_authored(make_project(self.ann, name="One", repo_full_name="ann/one"))
         for i in range(2):
@@ -196,8 +196,8 @@ class LandingTests(Facts, TestCase):
 
 
 class ExploreFilterTests(Facts, TestCase):
-    """Фільтри Discover."""
-    # Готує проєкти з різними тегами й інструментами.
+    """Discover filters."""
+    # Prepare projects with different tags and tools.
     def setUp(self):
         self.ann = make_user("ann")
         self.webhooks = make_project(self.ann, name="Tallyhook")
@@ -205,7 +205,7 @@ class ExploreFilterTests(Facts, TestCase):
         Project.objects.filter(pk=self.webhooks.pk).update(tagline="Replay webhooks without a tunnel")
         Project.objects.filter(pk=self.notes.pk).update(tagline="Notes for meetings")
 
-    # Перевіряє лише опубліковані результати.
+    # Check that only published results appear.
     def test_lists_published_only(self):
         make_project(self.ann, name="Draft one", status=Project.Status.DRAFT)
         make_project(self.ann, name="Hidden one", status=Project.Status.HIDDEN)
@@ -214,14 +214,14 @@ class ExploreFilterTests(Facts, TestCase):
         self.assertEqual(sorted(self.names(response)), ["Quill", "Tallyhook"])
         self.assertEqual(response.context["total"], 2)
 
-    # Шукає назву й слоган незалежно від регістру.
+    # Search the name and tagline ignoring letter case.
     def test_search_name_and_tagline_ignoring_case(self):
         self.assertEqual(self.names(self.client.get(EXPLORE, {"q": "tally"})), ["Tallyhook"])
         self.assertEqual(self.names(self.client.get(EXPLORE, {"q": "WEBHOOKS"})), ["Tallyhook"])
         self.assertEqual(self.names(self.client.get(EXPLORE, {"q": "  for   meetings "})), ["Quill"])
         self.assertContains(self.client.get(EXPLORE, {"q": "nothing like this"}), "No published projects match")
 
-    # Перевіряє фільтри тегів та інструментів.
+    # Check the tag and tool filters.
     def test_tag_and_tool_filters(self):
         tag = Tag.objects.create(name="devtools", slug="devtools")
         tool = Tool.objects.first()
@@ -232,14 +232,14 @@ class ExploreFilterTests(Facts, TestCase):
         self.assertEqual(self.names(self.client.get(EXPLORE, {"tag": "devtools", "tool": tool.slug})), [])
         self.assertIn(tag, self.client.get(EXPLORE).context["tags"])
 
-    # Відкидає невідомі значення фільтрів.
+    # Drop unknown filter values.
     def test_invalid_values_are_ignored(self):
         response = self.client.get(EXPLORE, {"sort": "drop table", "hallmark": "used", "page": "x", "q": "a" * 500})
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context["params"]["sort"], "newest")
         self.assertEqual(response.context["params"]["hallmark"], "")
 
-    # Зберігає вибрані фільтри у формі.
+    # Keep the chosen filters in the form.
     def test_filters_stay_in_the_form(self):
         response = self.client.get(EXPLORE, {"q": "tally", "hallmark": "live", "sort": "liked"})
         self.assertContains(response, 'value="tally"')
@@ -249,11 +249,11 @@ class ExploreFilterTests(Facts, TestCase):
 
 
 class ExploreHallmarkTests(Facts, TestCase):
-    """Фільтр і сортування за марками збігаються з compute_hallmarks.
+    """Filtering and sorting by marks match compute_hallmarks.
 
     The filter and the sort must agree with compute_hallmarks, including the edge cases."""
 
-    # Готує проєкти з різним набором штампів.
+    # Prepare projects with different sets of stamps.
     def setUp(self):
         ann = make_user("ann")
         self.a = make_project(ann, name="Owned", repo_full_name="ann/owned")
@@ -273,21 +273,21 @@ class ExploreHallmarkTests(Facts, TestCase):
         self.make_live(self.steady)
         self.make_steady(self.steady)
 
-    # Перевіряє фільтр Repo owner.
+    # Check the Repo owner filter.
     def test_authored_filter(self):
         self.assertEqual(sorted(self.names(self.client.get(EXPLORE, {"hallmark": "authored"}))), ["Owned", "Steady"])
 
-    # Перевіряє фільтр Domain verified.
+    # Check the Domain verified filter.
     def test_live_filter(self):
         self.assertEqual(sorted(self.names(self.client.get(EXPLORE, {"hallmark": "live"}))), ["Live", "Steady"])
 
-    # Перевіряє фільтр Steady.
+    # Check the Steady filter.
     def test_steady_filter(self):
         response = self.client.get(EXPLORE, {"hallmark": "steady"})
         self.assertEqual(self.names(response), ["Steady"])
         self.assertEqual(response.context["total"], 1)
 
-    # Перевіряє сортування за кількістю доказів.
+    # Check sorting by the amount of proof.
     def test_most_proven_sort(self):
         names = self.names(self.client.get(EXPLORE, {"sort": "proven"}))
         self.assertEqual(names[0], "Steady")  # 3 marks
@@ -295,14 +295,14 @@ class ExploreHallmarkTests(Facts, TestCase):
         self.assertEqual(names[1:3], ["Live", "Owned"])
         self.assertEqual(len(names), 7)
 
-    # Поєднує пошук, фільтр штампа й сортування.
+    # Combine search, a stamp filter and sorting.
     def test_filter_with_search_and_sort(self):
         response = self.client.get(EXPLORE, {"hallmark": "live", "sort": "proven", "q": "live"})
         self.assertEqual(self.names(response), ["Live"])
 
-    # Порівнює кількість SQL-запитів при різній кількості проєктів.
+    # Compare the number of SQL queries for different numbers of projects.
     def test_query_count_does_not_grow_with_projects(self):
-        # Рахує запити для Explore за обраними фільтрами.
+        # Count the queries for Explore with the chosen filters.
         def count():
             with CaptureQueriesContext(connection) as ctx:
                 self.client.get(EXPLORE, {"sort": "proven", "hallmark": "authored"})
@@ -316,20 +316,20 @@ class ExploreHallmarkTests(Facts, TestCase):
 
 
 class ExploreSortAndPagesTests(Facts, TestCase):
-    """Сортування й сторінки Discover."""
-    # Готує автора для перевірки сторінок і порядку.
+    """Discover sorting and pages."""
+    # Prepare an author for checking pages and order.
     def setUp(self):
         isolate_media(self)
         self.ann = make_user("ann")
 
-    # Звіряє порядок найновіших проєктів.
+    # Confirm the order of the newest projects.
     def test_newest_first(self):
         old = make_project(self.ann, name="Old")
         Project.objects.filter(pk=old.pk).update(launched_at=timezone.now() - timedelta(days=3))
         make_project(self.ann, name="New")
         self.assertEqual(self.names(self.client.get(EXPLORE)), ["New", "Old"])
 
-    # Звіряє порядок за вподобаннями.
+    # Confirm the order by likes.
     def test_most_liked(self):
         quiet = make_project(self.ann, name="Quiet")
         loved = make_project(self.ann, name="Loved")
@@ -339,7 +339,7 @@ class ExploreSortAndPagesTests(Facts, TestCase):
         Like.objects.create(user=make_user("gone", is_suspended=True), project=quiet)  # does not count
         self.assertEqual(self.names(self.client.get(EXPLORE, {"sort": "liked"})), ["Loved", "Quiet"])
 
-    # Перевіряє збереження фільтрів при пагінації.
+    # Check that filters are kept when paging.
     def test_pages_keep_the_filters(self):
         for i in range(PAGE_SIZE + 1):
             make_project(self.ann, name=f"Tool {i}")
@@ -351,7 +351,7 @@ class ExploreSortAndPagesTests(Facts, TestCase):
         self.assertContains(second, 'rel="prev"')
         self.assertEqual(self.client.get(EXPLORE, {"q": "tool", "page": 3}).status_code, 404)
 
-    # Перевіряє пагінацію сортування за доказами.
+    # Check paging when sorting by proof.
     def test_proven_pages(self):
         for i in range(PAGE_SIZE + 2):
             make_project(self.ann, name=f"P {i}")
@@ -361,26 +361,26 @@ class ExploreSortAndPagesTests(Facts, TestCase):
 
 
 class OpenGraphTests(TestCase):
-    """Теги Open Graph."""
-    # Готує профіль і проєкт для тесту Open Graph.
+    """Open Graph tags."""
+    # Prepare a profile and a project for the Open Graph test.
     def setUp(self):
         isolate_media(self)
         self.ann = make_user("ann", about="I build small tools.")
         self.project = make_project(self.ann)
 
-    # Збирає Open Graph метатеги відповіді.
+    # Collect the Open Graph meta tags of the response.
     def og(self, url, prop):
         html = self.client.get(url).content.decode()
         self.assertEqual(html.count(f'property="{prop}"'), 1, f"{url} {prop}")
         return html
 
-    # Перевіряє єдиний набір тегів на кожній публічній сторінці.
+    # Check one set of tags on every public page.
     def test_every_public_page_has_one_set_of_tags(self):
         for url in ("/", EXPLORE, reverse("accounts:profile", args=["ann"]), self.project.get_absolute_url()):
             for prop in ("og:title", "og:description", "og:url", "og:type", "og:image"):
                 self.og(url, prop)
 
-    # Зображення поширення має власну адресу, незалежну від скриншотів.
+    # The sharing image has its own address, independent of the screenshots.
     def test_project_og_uses_content_addressed_png(self):
         before = self.client.get(self.project.get_absolute_url()).context["share_image_url"]
         shot = make_shot(self.project)
@@ -390,16 +390,16 @@ class OpenGraphTests(TestCase):
         self.assertNotIn(f'<meta property="og:image" content="{settings.SITE_URL}{shot.image.url}">', html)
         self.assertIn('<meta property="og:description" content="A tagline">', html)
 
-    # Додає число перевірених проєктів до опису картки поширення.
+    # Add the number of verified projects to the sharing card description.
     def test_profile_type_and_bio(self):
         html = self.og(reverse("accounts:profile", args=["ann"]), "og:type")
         self.assertIn('<meta property="og:type" content="profile">', html)
         self.assertIn('<meta property="og:description" content="I build small tools. · 0 verified projects">', html)
 
 
-# Перевіряє пакетне завантаження спільної картки в результатах і добірці.
+# Check batch loading of the shared card in results and picks.
 class ProjectCardQueriesTests(TestCase):
-    # Порівнює кількість запитів Discover з двома і п'ятнадцятьма проєктами.
+    # Compare the number of Discover queries with two and fifteen projects.
     def test_featured_and_results_use_fixed_query_count(self):
         tool = Tool.objects.get(name="Cursor")
         for index in range(15):

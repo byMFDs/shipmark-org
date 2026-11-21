@@ -1,4 +1,4 @@
-{# Сторінка Pricing: чесне порівняння Free і Pro, перемикач місяць/рік (посилання без JS), оформлення, FAQ. #}{% extends "base.html" %}
+{# Pricing page: an honest Free versus Pro comparison, a month/year switch (links without JS), checkout, FAQ. #}{% extends "base.html" %}
 {% load i18n static ui %}
 
 {% block title %}{% translate "Pricing" %} · {{ brand.SITE_NAME }}{% endblock %}
@@ -13,15 +13,15 @@
     </header>
 
     {% if offer %}
-      {# Перемикач періоду: два посилання, поточне позначене; економія рахується з реальних цін. #}
+      {# Period switch: two links with the current one marked; savings are computed from the real prices. #}
       <nav class="period-switch" aria-label="{% translate 'Billing period' %}">
         <a href="?period=month"{% if period == "month" %} aria-current="page"{% endif %}>{% translate "Monthly" %}</a>
         <a href="?period=year"{% if period == "year" %} aria-current="page"{% endif %}>{% translate "Yearly" %}{% if offer.saving %} <span class="period-switch__save">{% blocktranslate with n=offer.saving %}save {{ n }}%{% endblocktranslate %}</span>{% endif %}</a>
       </nav>
 
-      {# Дві картки тарифів одна біля одної (на телефоні — одна під одною); дії внизу на одній лінії. #}
+      {# Two plan cards side by side (stacked on a phone); the actions at the bottom line up. #}
       <div class="plans">
-        {# Безкоштовні перевірки, докази й публічне портфоліо. #}
+        {# Free checks, proof and the public portfolio. #}
         <section class="plan-card plan-card--free" aria-labelledby="plan-free">
           <h2 class="plan-card__amount" id="plan-free">{% translate "Free" context "price" %}</h2>
           <p class="plan-card__note muted">{% translate "Everything you need to prove your work." %}</p>
@@ -38,7 +38,7 @@
           </div>
         </section>
 
-        {# Підтверджена провайдером ціна й дія для поточного акаунта. #}
+        {# The price confirmed by the provider and the action for the current account. #}
         <section class="plan-card plan-card--pro" aria-labelledby="plan-pro">
           <h2 class="plan-card__name" id="plan-pro">{{ offer.plan.name }}</h2>
           <p class="plan-card__price">
@@ -72,10 +72,10 @@
         </section>
       </div>
 
-      {# Що завжди безкоштовне — окремим рядком, щоб ніхто не подумав, що доказ можна купити. #}
+      {# What is always free, in its own row, so nobody thinks proof can be bought. #}
       <p class="free-note">{% icon "check" %}<span><strong>{% translate "Verification is always free." %}</strong> {% translate "Checks, hallmarks, their dates, your place in Discover and Builders, ranking and the Contact button are the same for everyone. Pro never buys proof or attention." %}</span></p>
 
-      {# Таблиця порівняння: можливість, Free, Pro. #}
+      {# Comparison table: feature, Free, Pro. #}
       <section class="record pricing__compare" aria-labelledby="compare-title">
         <div class="record__head"><h2 class="label" id="compare-title">{% translate "Free and Pro, side by side" %}</h2></div>
         <table class="compare">
@@ -93,11 +93,11 @@
         </table>
       </section>
     {% else %}
-      {# Стан без активного тарифу з підтвердженими цінами. #}
+      {# The state without an active plan with confirmed prices. #}
       <section class="empty empty--plain"><p class="empty__text">{% translate "Pro is not on sale right now. Everything that proves your work stays free." %}</p></section>
     {% endif %}
 
-    {# Часті питання: скасування, повернення, дані після завершення, безпека оплати, чек. #}
+    {# Common questions: cancelling, refunds, data after it ends, payment safety, receipts. #}
     <section class="qa" aria-labelledby="faq-title">
       <h2 id="faq-title">{% translate "Questions" %}</h2>
       <details class="qa__item"><summary class="qa__q">{% translate "How do I cancel?" %}{% icon "chevron-down" "qa__icon" %}</summary>

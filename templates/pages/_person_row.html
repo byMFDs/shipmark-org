@@ -1,6 +1,6 @@
-{# Картка білдера, публічні докази й доступні дії. #}{% load i18n ui %}{% url 'accounts:profile' person.username as profile_url %}
+{# A builder card, public proof and available actions. #}{% load i18n ui %}{% url 'accounts:profile' person.username as profile_url %}
 <li class="card builder-card">
-  {# Ідентичність і публічна інформація про роботу. #}
+  {# Identity and public work information. #}
   <div class="builder-card__identity">
     {% user_avatar person 48 %}
     <div class="builder-card__name">
@@ -20,7 +20,7 @@
       {% for tag in person.card_skills %}<li><span class="chip">{{ tag.name }}</span></li>{% endfor %}
     </ul>
   {% endif %}
-  {# Підтверджені результати та посилання для взаємодії. #}
+  {# Confirmed results and links for interaction. #}
   <div class="builder-card__proof">
     <p class="muted">
       {% blocktranslate count n=person.project_count trimmed %}{{ n }} project{% plural %}{{ n }} projects{% endblocktranslate %} ·

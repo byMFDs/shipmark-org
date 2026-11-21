@@ -1,4 +1,4 @@
-"""Команда send_test_email: тестовий лист і пояснення, що не так з поштою.
+"""The send_test_email command: a test email and an explanation of what is wrong with mail.
 
 `python manage.py send_test_email [--to ADDRESS] [--smtp]`: send one test email the way the support notice is sent,
 print the settings in use (the password only as set / not set) and say in plain words what is wrong when it fails.
@@ -37,7 +37,7 @@ HINTS = (
 
 
 class Command(BaseCommand):
-    """Надсилає тестовий лист і пояснює помилки."""
+    """Send a test email and explain errors."""
     help = "Send a test email like the support notice and explain what is wrong when it fails."
 
     def add_arguments(self, parser):
@@ -45,7 +45,7 @@ class Command(BaseCommand):
         parser.add_argument("--smtp", action="store_true", help="Use SMTP even when EMAIL_BACKEND is the console (dev).")
 
     def handle(self, *args, to="", smtp=False, **options):
-        """Друкує налаштування й проблеми, надсилає лист, пояснює помилку."""
+        """Print the settings and problems, send the email, explain the error."""
         backend = SMTP_BACKEND if smtp else settings.EMAIL_BACKEND
         self.stdout.write("Email settings in use:")
         for line in describe(backend):

@@ -1,4 +1,4 @@
-"""Каталог публічних профілів, фільтри й пакетний підрахунок доказів."""
+"""Directory of public profiles, filters and batch counting of proof."""
 import hashlib
 import hmac
 from collections import defaultdict
@@ -33,23 +33,23 @@ ROW_FIELDS = ("pk", "username", "display_name", "headline", "avatar", "status",
               "specialization", "contact_url", "date_joined", "last_login")
 
 
-# Нормалізує ім’я або логін для пошуку.
+# Normalise a name or login for search.
 def clean_query(raw):
     return (raw or "").strip().removeprefix("@").strip()[:100]
 
 
-# Перевіряє мінімальну довжину пошукового запиту.
+# Check the minimum length of a search query.
 def query_problem(query):
     return "short" if len(query) < MIN_LENGTH else ""
 
 
-# Відбирає активних людей з публічними профілями.
+# Pick active people with public profiles.
 def searchable_people():
     people = visible_users(get_user_model().objects.filter(is_active=True, is_system_account=False))
     return people.exclude(username__startswith=DEMO_PREFIX, email__endswith=DEMO_DOMAIN)
 
 
-# Приймає підтримувані значення фільтрів.
+# Accept only supported filter values.
 def clean_filters(data):
     status, specialization = data.get("status", ""), data.get("specialization", "")
     return {
@@ -62,7 +62,7 @@ def clean_filters(data):
     }
 
 
-# Додає докази й активність до всіх кандидатів незалежно від сторінки.
+# Add proof and activity to all candidates, whatever the page.
 def attach_activity(people, projects, now):
     counts = defaultdict(int)
     verified = defaultdict(int)
@@ -91,7 +91,7 @@ def attach_activity(people, projects, now):
         person.activity = max(filter(None, (person.date_joined, person.last_login, activity.get(pk))))
 
 
-# Вибирає кандидатів, впорядковує їх і завантажує дані карток поточної сторінки.
+# Pick candidates, sort them and load the card data for the current page.
 def directory(query, filters, page, viewer):
     builders = searchable_people()
     if query:
@@ -133,9 +133,9 @@ def directory(query, filters, page, viewer):
     return rows, len(candidates) > start + PER_PAGE
 
 
-# Ключ ліміту: id акаунта або солений хеш адреси.
+# Rate-limit key: the account id or a salted hash of the address.
 def visitor_key(request):
-    """Ключ ліміту: id акаунта або солений хеш адреси.
+    """Rate-limit key: the account id or a salted hash of the address.
 
     The account id, or a salted one-way hash of the address for anonymous visitors (a cache key only)."""
     if request.user.is_authenticated:
@@ -144,9 +144,9 @@ def visitor_key(request):
     return f"ip:{digest.hexdigest()[:32]}"
 
 
-# Рахує пошук і каже, чи перевищено ліміт.
+# Count a search and say whether the limit is exceeded.
 def search_limited(request):
-    """Рахує пошук і каже, чи перевищено ліміт.
+    """Count a search and say whether the limit is exceeded.
 
     Counts this search; True once the visitor is over the limit for the window."""
     limit = RATE_LIMIT_USER if request.user.is_authenticated else RATE_LIMIT_ANON

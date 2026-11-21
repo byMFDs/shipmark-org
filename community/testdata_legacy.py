@@ -1,4 +1,4 @@
-"""Точні старі варіанти відповідей зі стікерами для перевірки походження."""
+"""Exact old reply variants with stickers, used to check where data came from."""
 # Source: bddff020fe7e96b52582c4a5f918d3eced6230f5 community/management/commands/seed_community.py
 REPLY_VARIANTS = {
     ('Domain verification stuck on "pending" after adding the TXT record', 0, 'That was it. The registrar UI added quotes around my quotes. Verified now, thank you!'): ('That was it. The registrar UI added quotes around my quotes. Verified now, thank you!', 'party'),

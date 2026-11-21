@@ -1,4 +1,4 @@
-// Анімації: пауза циклів поза екраном і у фоні, поява при прокрутці, лічба чисел.
+// Animations: pause loops off screen and in the background, reveal on scroll, count numbers.
 // Ambient motion helpers (styles in css/motion.css).
 // - [data-loop]: loops inside run only while the block is on screen (.is-inview).
 // - [data-reveal]: children fade in once when the block scrolls into view (.is-revealed).
@@ -6,7 +6,7 @@
 // Without this script nothing loops and nothing is hidden.
 
 const root = document.documentElement;
-// Додає кільце до кнопок зі знаком GitHub.
+// Add the ring to buttons with the GitHub mark.
 document.querySelectorAll('.btn:has(svg path[d^="M6.766 11.328"])').forEach((el) => el.classList.add("btn--halo"));
 const primary = document.querySelector(".btn--halo-idle.btn--primary") || document.querySelector("#main .btn--primary");
 if (primary) {
@@ -17,7 +17,7 @@ if (primary) {
   primary.append(sweep);
 }
 const loops = document.querySelectorAll(".btn[data-loop]");
-// Запускає одну появу секції та її внутрішніх елементів.
+// Run one reveal of a section and its inner items.
 const sections = [...document.querySelectorAll("#main section")];
 const reveals = [...sections, ...[...document.querySelectorAll("[data-reveal]")].filter((el) =>
   !sections.some((section) => section.contains(el)))];
@@ -33,7 +33,7 @@ reveals.forEach((el) => {
 });
 
 root.classList.toggle("is-paused", document.hidden);
-// Ставить рух на паузу, коли вкладку сховано.
+// Pause motion while the tab is hidden.
 document.addEventListener("visibilitychange", () => {
   root.classList.toggle("is-paused", document.hidden);
 });
@@ -42,13 +42,13 @@ if (!("IntersectionObserver" in window)) {
   // No observer: leave the shimmer static.
   reveals.forEach((el) => el.classList.add("is-revealed"));
 } else {
-  // Ставить цикли на паузу поза видимою ділянкою.
+  // Pause loops outside the visible area.
   const loopObserver = new IntersectionObserver((entries) => {
     entries.forEach((entry) => entry.target.classList.toggle("is-inview", entry.isIntersecting));
   }, { threshold: 0.1 });
   loops.forEach((el) => loopObserver.observe(el));
 
-  // Показує секцію один раз при першій появі.
+  // Show a section once, when it first appears.
   const revealObserver = new IntersectionObserver((entries, observer) => {
     entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
@@ -64,13 +64,13 @@ if (!("IntersectionObserver" in window)) {
 const counters = document.querySelectorAll("[data-count]");
 const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-// Анімує підсумкове число профілю один раз.
+// Animate a profile total once.
 function countUp(el) {
   const target = Number.parseInt(el.textContent.trim(), 10);
   if (!Number.isInteger(target) || target <= 0 || String(target) !== el.textContent.trim()) return;
   const start = performance.now();
   const duration = 700;
-  // Плавно оновлює число лише доки його не змінила інша дія.
+  // Smoothly update the number only until another action changes it.
   const step = (now) => {
     const t = calm.matches ? 1 : Math.min(1, (now - start) / duration);
     const eased = 1 - (1 - t) ** 3;
@@ -84,7 +84,7 @@ function countUp(el) {
 }
 
 if (!calm.matches && counters.length && "IntersectionObserver" in window) {
-  // Запускає лічбу, коли число з’явилося в межах екрана.
+  // Start the count when the number appears on screen.
   const countObserver = new IntersectionObserver((entries, observer) => {
     entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
@@ -95,7 +95,7 @@ if (!calm.matches && counters.length && "IntersectionObserver" in window) {
   counters.forEach((el) => countObserver.observe(el));
 }
 
-// Удар штампа: кожен зароблений штамп «вибивається» один раз, коли вперше з'являється на екрані.
+// Stamp strike: each earned stamp is "struck" once, when it first appears on screen.
 // Earned hallmark stamps (.stamp.is-earned) are struck once when they first come into view: html.motion-stamps hides
 // the ones still waiting (motion.css), .is-stamped plays the strike. Stamps in one row follow each other 60 ms apart.
 // Reduced motion or no IntersectionObserver: nothing is hidden, nothing plays.
@@ -105,7 +105,7 @@ if (stamps.length && !calm.matches && "IntersectionObserver" in window) {
     const row = stamp.parentElement ? [...stamp.parentElement.querySelectorAll(":scope > .stamp.is-earned")] : [];
     stamp.style.setProperty("--stamp-at", `${Math.max(0, row.indexOf(stamp)) * 60}ms`);
   });
-  // Вибиває зароблений штамп при першому показі.
+  // Strike an earned stamp when it is first shown.
   const stampObserver = new IntersectionObserver((entries, observer) => {
     entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
@@ -126,7 +126,7 @@ try {
     root.classList.add("motion-arrival");
   }
 } catch (e) {}
-// Запам’ятовує напрямок переходу для анімації вкладок.
+// Remember the direction of a move for the tab animation.
 document.addEventListener("click", (event) => {
   if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   const link = event.target.closest("a[href]");
@@ -140,7 +140,7 @@ document.addEventListener("click", (event) => {
   try { sessionStorage.setItem("motion-direction", current >= 0 && next < current ? "back" : "forward"); } catch (e) {}
 });
 
-// Позначає запис запуску при першій появі у видимій частині журналу.
+// Mark a launch entry when it first appears in the visible part of the log.
 const timelineObserver = "IntersectionObserver" in window ? new IntersectionObserver((entries, observer) => {
     entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
@@ -148,7 +148,7 @@ const timelineObserver = "IntersectionObserver" in window ? new IntersectionObse
       observer.unobserve(entry.target);
     });
   }, { threshold: 0.5 }) : null;
-// Підключає спостереження за ще не показаними записами запуску.
+// Start watching launch entries that have not been shown yet.
 function observeTimeline(scope) {
   if (!timelineObserver) return;
   scope.querySelectorAll(".log-entry--launch:not(.motion-node-seen)").forEach((node) => timelineObserver.observe(node));

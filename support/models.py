@@ -1,4 +1,4 @@
-"""Звернення з /support/ без IP і даних браузера.
+"""Messages from /support/ without IP or browser data.
 
 Messages sent through /support/. No IP address and no browser details are stored (docs/DATA_INVENTORY.md)."""
 import uuid
@@ -17,7 +17,7 @@ MAX_ATTACHMENTS = 3
 
 
 class SupportMessage(models.Model):
-    """Звернення в підтримку."""
+    """A support message."""
     class Category(models.TextChoices):
         BUG = "bug", _("Bug")
         IDEA = "idea", _("Idea or feedback")
@@ -56,7 +56,7 @@ class SupportMessage(models.Model):
 
 
 def attachment_path(instance, filename):
-    """Випадкова назва файлу вкладення.
+    """A random file name for an attachment.
 
     Random name; the extension comes from what the file became (webp or txt), never from the upload."""
     now = timezone.now()
@@ -65,7 +65,7 @@ def attachment_path(instance, filename):
 
 
 class SupportAttachment(models.Model):
-    """Вкладення до звернення (у приватному сховищі)."""
+    """An attachment to a message (in private storage)."""
     class Kind(models.TextChoices):
         IMAGE = "image", _("Image")
         TEXT = "text", _("Text")

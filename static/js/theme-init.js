@@ -1,4 +1,4 @@
-// Застосовує збережену тему до першого малювання й позначає, що JS працює.
+// Apply the saved theme before the first paint and mark that JS is working.
 // Runs before the first paint: applies the saved theme (no flash) and marks that JS works.
 // A separate file (not inline) so the Content-Security-Policy can forbid inline scripts.
 (function () {

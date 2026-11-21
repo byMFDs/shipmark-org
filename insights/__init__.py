@@ -1,1 +1,1 @@
-"""Приватна статистика власника: агреговані лічильники переглядів і кліків по тижнях."""
+"""Private owner insights: aggregated weekly counters of views and clicks."""

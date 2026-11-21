@@ -1,4 +1,4 @@
-"""Регресії приватності журналів і CSRF для маршрутів із записом даних."""
+"""Regressions for log privacy and CSRF on routes that write data."""
 import json
 import logging
 import sys
@@ -12,9 +12,9 @@ from config.jsonlog import JsonFormatter
 
 
 class LogPrivacyTests(SimpleTestCase):
-    """IP, адреси, облікові ключі й імена в маршрутах не потрапляють у власні журнали."""
+    """IPs, addresses, account keys and names in routes do not reach our own logs."""
 
-    # Звіряє очищення stdout-повідомлень і винятків.
+    # Confirm that stdout messages and exceptions are cleaned.
     def test_stdout_scrubs_access_messages_and_exceptions(self):
         secret = "sample-secret-value"
         text = f"GET /report/user/privateperson/ from 198.51.100.23 2001:db8::1 mail private@example.invalid token={secret}"
@@ -28,7 +28,7 @@ class LogPrivacyTests(SimpleTestCase):
             self.assertNotIn(private, data["exception"])
         self.assertIn("ValueError", data["exception"])
 
-    # Перевіряє приховування імен та IP у файлових журналах.
+    # Check that names and IPs are hidden in log files.
     def test_file_log_paths_are_scrubbed_for_every_username_route_and_raw_ip(self):
         for path in ("/follow/privateperson/", "/report/user/privateperson/", "/report/project/privateperson/app/",
                      "/report/log/privateperson/app/1/", "/mod/act/user/privateperson/", "/missing/198.51.100.23/"):
@@ -42,7 +42,7 @@ class LogPrivacyTests(SimpleTestCase):
                 self.assertNotIn("198.51.100.23", data["path"])
                 self.assertNotIn("privateperson", data["message"])
 
-    # Журнали приховують увесь підписаний токен у маршруті.
+    # Logs hide the whole signed token in a route.
     def test_signed_links_are_removed_from_log_messages_and_paths(self):
         for route in ("email/confirm", "email/unsubscribe", "billing/fake/checkout"):
             path = f"/{route}/encoded-data:timestamp:signature/"
@@ -55,9 +55,9 @@ class LogPrivacyTests(SimpleTestCase):
 
 
 class WriteCsrfTests(TestCase):
-    """POST без CSRF відхиляється до виконання кожної групи дій."""
+    """A POST without CSRF is refused before any group of actions runs."""
 
-    # Звіряє CSRF на всіх групах дій після входу.
+    # Confirm CSRF on every group of actions after sign-in.
     def test_write_endpoints_require_csrf_even_for_a_signed_in_user(self):
         user = User.objects.create_user("csrf-audit", terms_version_accepted=settings.TERMS_VERSION)
         client = Client(enforce_csrf_checks=True)

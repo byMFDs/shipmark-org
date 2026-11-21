@@ -1,4 +1,4 @@
-// Бейджі official і moderator: підказка й спільна панель з датою.
+// Official and moderator badges: a tooltip and a shared panel with the date.
 // Official and moderator badges (one component: templates/includes/user_marks.html + badge_popover.html).
 // Hover, keyboard focus and tap open one shared panel filled from the badge's
 // <template>: a popover next to the badge, a bottom sheet on small screens. Escape, the close button and a click

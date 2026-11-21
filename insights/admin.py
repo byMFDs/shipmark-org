@@ -1,11 +1,11 @@
-"""Адмінка статистики: лише агреговані лічильники, тільки читання."""
+"""Insights admin: aggregated counters only, read-only."""
 from django.contrib import admin
 from unfold.admin import ModelAdmin
 
 from .models import InsightCounter
 
 
-# Тижневі лічильники: перегляд без змін (даних про відвідувачів немає взагалі).
+# Weekly counters: view without changes (there is no visitor data at all).
 @admin.register(InsightCounter)
 class InsightCounterAdmin(ModelAdmin):
     """Read-only list of weekly aggregates. There is nothing about visitors to show."""
@@ -16,10 +16,10 @@ class InsightCounterAdmin(ModelAdmin):
     list_select_related = ("owner", "project")
     ordering = ("-week_start", "kind")
 
-    # Ніхто не додає лічильники вручну.
+    # Nobody adds counters by hand.
     def has_add_permission(self, request):
         return False
 
-    # Ніхто не змінює лічильники вручну.
+    # Nobody changes counters by hand.
     def has_change_permission(self, request, obj=None):
         return False

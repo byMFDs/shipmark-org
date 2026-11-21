@@ -1,4 +1,4 @@
-{# Навігація й дії шапки: відкрита панель (з 80em) або меню телефону (in_panel). #}{% load i18n ui %}
+{# Header navigation and actions: the open panel (from 80em) or the phone menu (in_panel). #}{% load i18n ui %}
 {% if in_panel and links %}{% include "includes/people_search.html" %}{% endif %}
 {% if links %}
   <nav class="site-nav" aria-label="{% translate 'Main' %}">
@@ -45,6 +45,6 @@
   {% endif %}
 </div>
 {% if in_panel %}
-  {# Меню телефону: мова й тема внизу панелі (у футері вони теж є). #}
+  {# Phone menu: language and theme at the bottom of the panel (the footer has them too). #}
   <div class="site-menu__prefs">{% include "includes/prefs.html" with where="menu" %}</div>
 {% endif %}

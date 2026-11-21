@@ -1,4 +1,4 @@
-"""Перевірки домену shipmark.org і єдиної контактної адреси."""
+"""Checks of the shipmark.org domain and the single contact address."""
 import re
 import subprocess
 from pathlib import Path
@@ -23,7 +23,7 @@ def tracked():
 
 
 class OldDomainTests(SimpleTestCase):
-    """Старий домен і старі адреси не лишились у tracked коді, шаблонах, контенті й перекладах."""
+    """The old domain and old addresses are not left in tracked code, templates, content or translations."""
     def test_no_old_domain_or_address_in_tracked_files(self):
         found = []
         for rel in tracked():
@@ -37,7 +37,7 @@ class OldDomainTests(SimpleTestCase):
 
 
 class ContactLinkTests(SimpleTestCase):
-    """Кожен mailto у контентних сторінках дорівнює CONTACT_EMAIL, текст і href однакові."""
+    """Every mailto in content pages equals CONTACT_EMAIL, with the same text and href."""
     def test_every_mailto_matches_contact_email(self):
         pages = ("about", "privacy", "terms", "cookies", "community-rules", "how-proof-works")
         for lang in LANGS:

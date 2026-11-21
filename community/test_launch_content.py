@@ -1,4 +1,4 @@
-"""Стартові теми запуску й захист демо-команд від production."""
+"""Launch starter threads and protecting demo commands from production."""
 import os
 from io import StringIO
 from unittest.mock import patch
@@ -25,7 +25,7 @@ def run(*args):
 
 
 class LaunchContentTests(TestCase):
-    """seed_launch_content: лише від shipmark, ідемпотентно, без вигаданих людей."""
+    """seed_launch_content: only from shipmark, idempotent, no invented people."""
     def test_creates_the_threads_from_the_system_account_only(self):
         users_before = User.objects.count()
         run()
@@ -112,7 +112,7 @@ class LaunchContentTests(TestCase):
 
 
 class DemoSafetyTests(TestCase):
-    """seed_community не запускається в production; демо-акаунти не рахуються як люди."""
+    """seed_community does not run in production; demo accounts do not count as people."""
     def seed(self):
         call_command("seed_community", stdout=StringIO())
 

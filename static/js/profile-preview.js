@@ -1,4 +1,4 @@
-// Живе прев'ю картки профілю на сторінці налаштувань.
+// Live preview of the profile card on the settings page.
 // Live preview on the settings page: the profile card follows the fields as you type.
 // Nothing is saved here and nothing is sent: it only copies text. Without JS the card shows the saved values.
 // A chosen picture is read in the browser (FileReader -> data: URL), so it never leaves the device until Save.
@@ -6,20 +6,20 @@
 const card = document.querySelector("[data-profile-preview]");
 
 if (card) {
-  // Знаходить поле форми за іменем.
+  // Find a form field by name.
   const field = (name) => document.getElementById(`id_${name}`);
-  // Знаходить місце даних у картці перегляду.
+  // Find the data spot in the preview card.
   const slot = (name) => card.querySelector(`[data-pv="${name}"]`);
   const avatarSlot = card.querySelector("[data-pv-avatar]");
   const nameSlot = slot("display_name");
 
-  // Будує ініціали з видимого імені.
+  // Build initials from the display name.
   function initials(text) {
     const parts = text.split(/[\s_.-]+/).filter(Boolean);
     return (parts.slice(0, 2).map((p) => p[0]).join("") || "?").toUpperCase();
   }
 
-  // Оновлює підпис без вставлення HTML.
+  // Update a label without inserting HTML.
   function setText(name, value) {
     const el = slot(name);
     if (!el) return;
@@ -27,11 +27,11 @@ if (card) {
     el.hidden = value === "";
   }
 
-  // Синхронізує поле з карткою при введенні.
+  // Sync a field with the card while typing.
   function bind(name, read) {
     const input = field(name);
     if (!input) return;
-    // Передає актуальне значення у відповідний підпис.
+    // Pass the current value to the matching label.
     const update = () => setText(name, read(input).trim());
     input.addEventListener("input", update);
     input.addEventListener("change", update);
@@ -40,21 +40,21 @@ if (card) {
   // Name: falls back to the username while the field is empty.
   const nameInput = field("display_name");
   const username = nameSlot?.dataset.fallback || "";
-  // Показує ім’я або логін, якщо ім’я порожнє.
+  // Show the name, or the login if the name is empty.
   const showName = () => {
     const value = nameInput.value.trim() || username;
     nameSlot.textContent = value;
     return value;
   };
   if (nameInput && nameSlot) {
-    // Оновлює ім’я та ініціали при введенні.
+    // Update the name and initials while typing.
     nameInput.addEventListener("input", () => {
       showName();
       if (avatarSlot?.querySelector(".avatar--initials")) showInitials();
     });
   }
 
-  // Замінює зображення ініціалами.
+  // Replace the picture with initials.
   function showInitials() {
     const span = document.createElement("span");
     span.className = "avatar avatar--96 avatar--initials";
@@ -71,12 +71,12 @@ if (card) {
   // Picture: a chosen file replaces the avatar; "remove" shows initials.
   const picture = document.querySelector("[data-preview-file=avatar]");
   const remove = field("remove_avatar");
-  // Читає вибране зображення прямо у браузері.
+  // Read the chosen picture right in the browser.
   picture?.addEventListener("change", () => {
     const file = picture.files[0];
     if (!file || !file.type.startsWith("image/")) return;
     const reader = new FileReader();
-    // Підставляє нову аватарку в картку перегляду.
+    // Put the new avatar into the preview card.
     reader.addEventListener("load", () => {
       const img = document.createElement("img");
       img.className = "avatar avatar--96";
@@ -88,13 +88,13 @@ if (card) {
     });
     reader.readAsDataURL(file);
   });
-  // Показує ініціали після вибору видалення аватарки.
+  // Show initials after avatar removal is chosen.
   remove?.addEventListener("change", () => {
     if (remove.checked) showInitials();
   });
 }
 
-// Додає запропонований тег у звичайне поле навичок.
+// Add a suggested tag to the normal skills field.
 function addSkill(event) {
   const input = document.getElementById("id_skills_text");
   const skill = event.currentTarget.dataset.addSkill;

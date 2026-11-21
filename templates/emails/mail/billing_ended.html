@@ -1,4 +1,4 @@
-{# Лист: підписка Pro завершилась; нічого не видалено (транзакційний). #}{% extends "emails/mail/base.html" %}{% load i18n %}
+{# Email: the Pro subscription ended; nothing was deleted (transactional). #}{% extends "emails/mail/base.html" %}{% load i18n %}
 {% block content %}
 {% include "emails/mail/_title.html" with title=subject %}
 <p style="margin:0 0 12px;">{% translate "Your account is back on the free plan. Nothing was deleted: projects pinned beyond three are only hidden from your profile, and your accent and badge styles come back if you subscribe again." %}</p>

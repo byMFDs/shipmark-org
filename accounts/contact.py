@@ -1,4 +1,4 @@
-"""Перевіряє добровільно вказану публічну контактну адресу."""
+"""Check the public contact address that a person chose to share."""
 from urllib.parse import urlsplit
 
 from django.core.exceptions import ValidationError
@@ -9,7 +9,7 @@ MAX_LENGTH = 200
 web_address = URLValidator(schemes=["http", "https"])
 
 
-# Нормалізує схему та відхиляє неоднозначні адреси й заголовки mailto.
+# Normalise the scheme and reject ambiguous addresses and mailto headers.
 def clean_contact(value):
     value = (value or "").strip(" ")
     if not value:
@@ -35,12 +35,12 @@ def clean_contact(value):
         raise ValidationError(_("Enter a valid mailto:, http:// or https:// address."), code="invalid") from exc
 
 
-# Застосовує ті самі правила під час перевірки моделі.
+# Apply the same rules when the model is validated.
 def validate_contact(value):
     clean_contact(value)
 
 
-# Повертає перевірену адресу навіть для записів, змінених поза формою.
+# Return a checked address, even for records changed outside the form.
 def public_contact(user):
     try:
         return clean_contact(user.contact_url)

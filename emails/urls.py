@@ -1,4 +1,4 @@
-"""Маршрути пошти: налаштування, відписка, підтвердження адреси, вебхуки провайдера (лише із секретом)."""
+"""Mail routes: settings, unsubscribe, address confirmation, provider webhooks (only with a secret)."""
 from django.conf import settings
 from django.urls import path
 
@@ -13,6 +13,6 @@ urlpatterns = [
     path("email/confirm/<str:token>/", views.confirm, name="confirm"),
 ]
 
-# Підключає лише маршрути відмов і скарг, якщо задано секрет доступу.
+# Connect the bounce and complaint routes only when an access secret is set.
 if settings.ANYMAIL_WEBHOOK_SECRET:
     urlpatterns.append(path("email/webhooks/<slug:provider>/tracking/", webhooks.tracking, name="tracking"))

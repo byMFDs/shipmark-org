@@ -1,4 +1,4 @@
-"""Перевірка контрасту кольорів із static/css/tokens.css (WCAG 2.x) в обох темах.
+"""Colour contrast check of static/css/tokens.css (WCAG 2.x) in both themes.
 
 Reads the light and the dark token blocks of static/css/tokens.css and prints every colour pair the design relies on
 with its WCAG contrast ratio:
@@ -24,13 +24,13 @@ LAYERS = ("paper", "surface", "raised", "field")
 TEXT_ROLES = ("text", "muted", "accent-text", "danger")
 
 
-# Повертає оголошення першого правила, чий селектор починається з заданого рядка.
+# Return the declarations of the first rule whose selector starts with the given text.
 def rule(css, selector_start):
     start = css.index(selector_start)
     return css[css.index("{", start) + 1:css.index("}", start)]
 
 
-# Збирає токени кольорів (#RRGGBB і rgb(... / alpha)) з тексту правила.
+# Collect colour tokens (#RRGGBB and rgb(... / alpha)) from the rule text.
 def tokens(declarations):
     found = {name: value.upper() for name, value in re.findall(r"--([\w-]+):\s*(#[0-9A-Fa-f]{6})\s*;", declarations)}
     for name, r, g, b, a in re.findall(r"--([\w-]+):\s*rgb\((\d+) (\d+) (\d+) / ([\d.]+)\)\s*;", declarations):
@@ -38,7 +38,7 @@ def tokens(declarations):
     return found
 
 
-# Читає tokens.css: світла тема, темна тема, темна з налаштувань системи і константи бренду.
+# Read tokens.css: light theme, dark theme, dark from the system setting, and brand constants.
 def read_themes(css):
     media = css.index("@media (prefers-color-scheme: dark)")
     os_start = css.index(':root:not([data-theme="light"])', media)
@@ -51,27 +51,27 @@ def read_themes(css):
     }
 
 
-# Відносна яскравість кольору за WCAG.
+# Relative luminance of a colour by WCAG.
 def luminance(hex_colour):
     channels = [int(hex_colour[i:i + 2], 16) / 255 for i in (1, 3, 5)]
     channels = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
     return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2]
 
 
-# Контраст двох кольорів (від 1 до 21).
+# Contrast of two colours (from 1 to 21).
 def contrast(a, b):
     high, low = sorted((luminance(a), luminance(b)), reverse=True)
     return (high + 0.05) / (low + 0.05)
 
 
-# Напівпрозорий колір поверх фону: результат як #RRGGBB.
+# A semi-transparent colour over a background: the result as #RRGGBB.
 def over(rgba, background):
     r, g, b, alpha = rgba
     base = [int(background[i:i + 2], 16) for i in (1, 3, 5)]
     return "#" + "".join(f"{round(c * alpha + bg * (1 - alpha)):02X}" for c, bg in zip((r, g, b), base))
 
 
-# Усі пари для однієї теми: (вид, передній план, колір, фон, колір, мінімум).
+# All pairs for one theme: (kind, foreground, colour, background, colour, minimum).
 def pairs(theme, t, brand, band_bg):
     rows = []
     for fg in TEXT_ROLES:
@@ -128,7 +128,7 @@ def pairs(theme, t, brand, band_bg):
     return rows
 
 
-# Друкує таблицю (або рядки для PALETTE.md) і повертає кількість пар нижче мінімуму.
+# Print the table (or rows for PALETTE.md) and return the number of pairs below the minimum.
 def main():
     parser = argparse.ArgumentParser(description="WCAG contrast of the colour tokens in static/css/tokens.css.")
     parser.add_argument("--markdown", action="store_true", help="print the text rows in the docs/PALETTE.md format")

@@ -1,4 +1,4 @@
-"""Хто може отримати лист і куди: прапорець, категорії, адреса, блокування, недоставні адреси."""
+"""Who can get an email and where: the flag, categories, address, blocks, undeliverable addresses."""
 from django.conf import settings
 from django.utils.translation import gettext_lazy as _
 
@@ -32,12 +32,12 @@ CATEGORIES = {
 }
 
 
-# Чи ввімкнено листи учасникам узагалі.
+# Whether emails to members are on at all.
 def enabled():
     return bool(settings.EMAIL_NOTIFICATIONS_ENABLED)
 
 
-# Налаштування людини; якщо рядка ще немає — незбережені значення за замовчуванням.
+# The person's settings; if there is no row yet, unsaved default values.
 def prefs_for(user):
     try:
         return user.email_prefs
@@ -45,13 +45,13 @@ def prefs_for(user):
         return EmailPreferences(user=user)
 
 
-# Налаштування для зміни: створює рядок, якщо його ще немає.
+# Settings for editing: creates the row if it does not exist yet.
 def editable_prefs(user):
     prefs, _created = EmailPreferences.objects.get_or_create(user=user)
     return prefs
 
 
-# Адреса для листів: підтверджена власна або адреса акаунта з GitHub.
+# Address for emails: a confirmed custom one, or the account address from GitHub.
 def address(user, prefs=None):
     prefs = prefs or prefs_for(user)
     if prefs.custom_email and prefs.custom_email_confirmed_at:
@@ -59,17 +59,17 @@ def address(user, prefs=None):
     return user.email or ""
 
 
-# Чи адресу позначено як недоставну (жорстка відмова або скарга).
+# Whether the address is marked undeliverable (hard bounce or complaint).
 def is_undeliverable(prefs, email):
     return bool(email and prefs.undeliverable_email and prefs.undeliverable_email.lower() == email.lower())
 
 
-# Чи людині не можна надсилати нічого: неактивна, системний акаунт, призупинена чи забанена.
+# Whether nothing may be sent to the person: inactive, system account, suspended or banned.
 def blocked(user):
     return user is None or not user.is_active or user.is_system_account or is_hidden_user(user)
 
 
-# Адреса, на яку можна надіслати лист цієї категорії, або "" (заблоковані, системні, без адреси, відписані).
+# The address an email of this category can go to, or "" (blocked, system, no address, unsubscribed).
 def recipient(user, category, prefs=None):
     """The address to use for an email of `category`, or "" when nothing may be sent to this person."""
     if blocked(user):
@@ -83,7 +83,7 @@ def recipient(user, category, prefs=None):
     return email
 
 
-# Стан адреси для сторінки налаштувань: active / pending / undeliverable / missing.
+# Address state for the settings page: active / pending / undeliverable / missing.
 def address_state(user, prefs=None):
     prefs = prefs or prefs_for(user)
     email = address(user, prefs)

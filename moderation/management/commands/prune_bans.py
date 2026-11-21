@@ -1,4 +1,4 @@
-"""Команда prune_bans: видаляє хеші завершених банів (cron).
+"""The prune_bans command: deletes the hashes of finished bans (cron).
 
 python manage.py prune_bans: delete the GitHub-id hashes of bans that have ended (daily cron).
 
@@ -11,7 +11,7 @@ from moderation.bans import prune
 
 
 class Command(BaseCommand):
-    """Команда prune_bans."""
+    """The prune_bans command."""
     help = "Delete the stored hashes of bans that have ended."
 
     def handle(self, *args, **options):

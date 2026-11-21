@@ -1,4 +1,4 @@
-"""Перевірки S-логотипа, растрових експортів і знака модератора."""
+"""Checks of the S logo, raster exports and the moderator mark."""
 import re
 import hashlib
 import io
@@ -23,7 +23,7 @@ def read(path, mode="r"):
 
 
 class BrandFilesTests(SimpleTestCase):
-    """Файли бренду на місці й узгоджені."""
+    """Brand files are in place and consistent."""
     def test_every_svg_uses_the_traced_s(self):
         self.assertEqual(hashlib.sha256(mark_path().encode()).hexdigest(), S_PATH_SHA256)
         for path in (branding.LOGO, branding.LOGO_MARK, branding.LOGO_DARK, branding.LOGO_MARK_DARK):
@@ -68,7 +68,7 @@ class BrandFilesTests(SimpleTestCase):
 
 
 class IconLinksTests(TestCase):
-    """Посилання на іконки в head."""
+    """Icon links in the head."""
     def test_pages_link_icons_with_a_content_version(self):
         html = self.client.get("/").content.decode()
         for path in (branding.FAVICON_ICO, branding.APPLE_TOUCH_ICON, "brand/favicon.png"):
@@ -99,7 +99,7 @@ class IconLinksTests(TestCase):
 
 
 class BrandMarkupTests(TestCase):
-    """Нові знаки присутні в хедері, футері й бейджі без зміни поповера."""
+    """The new marks appear in the header, footer and badge without changing the popover."""
     def test_header_and_footer_inline_the_current_s_mark(self):
         html = self.client.get("/").content.decode()
         for tag in ("header", "footer"):

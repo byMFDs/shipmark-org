@@ -1,4 +1,4 @@
-"""Захист від обходу бану: хеш GitHub id, поки триває бан.
+"""Protection against getting around a ban: a hash of the GitHub id while the ban lasts.
 
 Ban evasion: a keyed hash of the GitHub user id, kept only while the ban lasts (see BannedIdentity).
 
@@ -31,7 +31,7 @@ def _hash(uid):
 
 
 def _legacy_hashes(uid):
-    """Хеші за старою схемою (від SECRET_KEY), лише для пошуку.
+    """Hashes in the old scheme (from SECRET_KEY), only for lookups.
 
     The pre-BAN_HASH_KEY scheme (django salted_hmac keyed from SECRET_KEY and its fallbacks). Lookup only."""
     secrets = [settings.SECRET_KEY, *getattr(settings, "SECRET_KEY_FALLBACKS", [])]
@@ -45,7 +45,7 @@ def github_uid(user):
 
 
 def prune(now=None):
-    """Видаляє хеші завершених банів.
+    """Delete the hashes of finished bans.
 
     Deletes rows of bans that have ended. Returns how many."""
     deleted, _rows = BannedIdentity.objects.filter(expires_at__lte=now or timezone.now()).delete()
@@ -53,7 +53,7 @@ def prune(now=None):
 
 
 def remember(sanction):
-    """Запам'ятовує хеш GitHub id при бані.
+    """Remember the hash of the GitHub id when banning.
 
     Called when a ban is issued. No GitHub account (admin-made users): nothing to remember."""
     uid = github_uid(sanction.user)
@@ -66,7 +66,7 @@ def remember(sanction):
 
 
 def sync(sanction):
-    """Оновлює хеш після зміни чи зняття бану.
+    """Update the hash after a ban is changed or lifted.
 
     After the end date or the reason of a ban changed, or it was revoked."""
     if sanction.revoked_at is not None:
@@ -80,7 +80,7 @@ def _active(now):
 
 
 def find(uid, now=None):
-    """Чинний бан для цього GitHub id або None.
+    """The active ban for this GitHub id, or None.
 
     The active ban for this GitHub id, or None. Prunes ended bans first.
 
@@ -97,7 +97,7 @@ def find(uid, now=None):
 
 
 def rehash(now=None):
-    """Переводить старі хеші на BAN_HASH_KEY.
+    """Move old hashes over to BAN_HASH_KEY.
 
     Converts active old-scheme rows to BAN_HASH_KEY. Returns (converted, left_over).
 

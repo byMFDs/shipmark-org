@@ -1,4 +1,4 @@
-"""Навігація шапки: пункти For You, Discover, News, Community і підсвітка поточного розділу на вкладених сторінках."""
+"""Header navigation: the For You, Discover, News and Community items and the current section highlight on nested pages."""
 import re
 from datetime import timedelta
 
@@ -12,25 +12,25 @@ from social.views import next_steps
 
 
 def current_links(html):
-    """Підписи пунктів навігації з aria-current="page" (у відкритій панелі й у меню телефону)."""
+    """Labels of navigation items with aria-current="page" (in the open panel and the phone menu)."""
     return re.findall(r'class="site-nav__link"[^>]*aria-current="page">([^<]+)<', html)
 
 
 @override_settings(COMMUNITY_ENABLED=True)
 class HeaderNavTests(TestCase):
-    """Поточний пункт навігації світиться і на вкладених сторінках розділу."""
+    """The current navigation item lights up on nested pages of its section too."""
 
-    # Готує сторінки й ролі для навігації.
+    # Prepare pages and roles for the navigation.
     def setUp(self):
         self.post = NewsPost.objects.create(title="Hello", slug="hello", body="x",
                                             published_at=timezone.now() - timedelta(hours=1))
 
-    # Перевіряє одну активну вкладку на адресі.
+    # Check one active tab per address.
     def assert_current(self, url, label):
         html = self.client.get(url).content.decode()
         self.assertEqual(set(current_links(html)), {label}, url)
 
-    # Звіряє підсвітку секцій і вкладених сторінок.
+    # Confirm the highlight of sections and nested pages.
     def test_each_section_and_its_nested_pages(self):
         self.assert_current("/feed/", "For You")
         self.assert_current("/feed/?tab=news", "For You")
@@ -43,27 +43,27 @@ class HeaderNavTests(TestCase):
         self.assert_current(f"/community/b/{board.slug}/", "Community")
         self.assert_current("/community/rules/", "Community")
 
-    # Перевіряє відсутність підсвітки поза секціями.
+    # Check there is no highlight outside sections.
     def test_pages_outside_the_sections_light_nothing(self):
         for url in ("/", "/how-proof-works/", "/about/", "/legal/privacy/"):
             with self.subTest(url=url):
                 self.assertEqual(current_links(self.client.get(url).content.decode()), [])
 
-    # Звіряє порядок чотирьох пунктів.
+    # Confirm the order of the four items.
     def test_four_items_in_order(self):
         html = self.client.get("/explore/").content.decode()
         nav = html.split('class="site-nav"', 1)[1].split("</nav>", 1)[0]
         self.assertEqual(re.findall(r'class="site-nav__link"[^>]*>([^<]+)<', nav),
                          ["For You", "Discover", "News", "Community"])
 
-    # Перевіряє пункт Community за прапорцем.
+    # Check the Community item follows the flag.
     @override_settings(COMMUNITY_ENABLED=False)
     def test_community_item_only_while_on(self):
         html = self.client.get("/explore/").content.decode()
         nav = html.split('class="site-nav"', 1)[1].split("</nav>", 1)[0]
         self.assertNotIn("Community", nav)
 
-    # Звіряє назву For You.
+    # Confirm the For You name.
     def test_for_you_title_is_for_you(self):
         html = self.client.get("/feed/").content.decode()
         self.assertIn("<title>For You · Shipmark</title>", html)
@@ -71,9 +71,9 @@ class HeaderNavTests(TestCase):
 
 
 class NextStepsTests(TestCase):
-    """Перший вхід: над стрічкою For You — «Add your first project» і «Complete your profile», доки не зроблено."""
+    """First sign-in: above the For You feed, "Add your first project" and "Complete your profile" until they are done."""
 
-    # Перевіряє два початкові кроки нового учасника.
+    # Check the two starting steps of a new member.
     def test_new_member_sees_both_steps(self):
         sam = make_user("sam")
         self.assertEqual(next_steps(sam), ["project", "profile"])
@@ -85,7 +85,7 @@ class NextStepsTests(TestCase):
         self.assertIn('href="/new/"', html)
         self.assertIn('href="/settings/"', html)
 
-    # Приховує виконані кроки.
+    # Hide finished steps.
     def test_steps_go_away_when_done(self):
         from projects.tests import make_project
 
@@ -95,7 +95,7 @@ class NextStepsTests(TestCase):
         self.client.force_login(sam)
         self.assertNotContains(self.client.get("/feed/"), "Next steps")
 
-    # Звіряє видимість підказок лише на першій сторінці учасника.
+    # Confirm the hints show only on the member's first page.
     def test_only_on_the_first_page_of_for_you_and_never_for_visitors(self):
         self.assertNotContains(self.client.get("/feed/"), "Next steps")
         self.client.force_login(make_user("sam"))

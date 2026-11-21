@@ -1,4 +1,4 @@
-"""Єдине джерело бренду: назва, слоган, контакти, файли логотипа.
+"""The single source of the brand: name, tagline, contacts, logo files.
 
 Single source of branding. Edit this file to rebrand the site.
 

@@ -1,4 +1,4 @@
-{# How proof works: вступ, зміст розділів угорі, розділи з markdown; біля кожної марки — її повний штамп. #}{% extends "base.html" %}
+{# How proof works: intro, section contents at the top, markdown sections; each mark has its full stamp next to it. #}{% extends "base.html" %}
 {% load i18n static ui %}
 
 {% block title %}{% if page.title %}{{ page.title }} · {% endif %}{{ brand.SITE_NAME }}{% endblock %}
@@ -14,7 +14,7 @@
     <article class="prose doc doc--sections"{% if page.language != LANGUAGE_CODE %} lang="{{ page.language }}"{% endif %}>
       {{ intro|safe }}
 
-      {# Зміст: посилання на розділи (з заголовків ## … {#anchor} у файлі); на телефоні — пігулки в кілька рядків. #}
+      {# Contents: links to sections (from ## … {#anchor} headings in the file); on a phone, pills in several rows. #}
       {% if sections %}
         <nav class="toc" aria-labelledby="toc-title">
           <p class="label toc__title" id="toc-title">{% translate "On this page" %}</p>
@@ -24,7 +24,7 @@
         </nav>
       {% endif %}
 
-      {# Розділи; розділ марки (authored, live, steady) відкривається її штампом, як на сторінці проєкту. #}
+      {# Sections; a mark's section (authored, live, steady) opens with its stamp, like on the project page. #}
       {% for section in sections %}
         <section class="doc-section{% if section.hallmark %} doc-section--mark{% endif %}" aria-labelledby="{{ section.id }}">
           <div class="doc-section__head">

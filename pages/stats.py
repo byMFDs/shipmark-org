@@ -1,4 +1,4 @@
-"""Публічне число в шапці «<n> перевірених проєктів» і правило «хто рахується людиною».
+"""The public "<n> verified projects" number in the header and the "who counts as a person" rule.
 
 The site header shows "<n> verified projects" (header_stat): published projects of visible owners with at least one
 earned hallmark, counted by compute_hallmarks (the one definition, DECISIONS §2.9), cached for 5 minutes and shown
@@ -25,7 +25,7 @@ EXACT_UP_TO = 99_999
 
 
 def count_people():
-    """Скільки людей приєдналося (правило в одному місці; на сайті не показується).
+    """How many people joined (the rule lives in one place; the site does not show it).
 
     How many people have joined: the rule, in one place.
 
@@ -40,7 +40,7 @@ def count_people():
 
 
 def public_user_count():
-    """Те саме число з кешем на 60 секунд.
+    """The same number, cached for 60 seconds.
 
     count_people(), cached for 60 seconds (accounts/signals.py drops the cache when an account is added or removed)."""
     value = cache.get(CACHE_KEY)
@@ -51,7 +51,7 @@ def public_user_count():
 
 
 def count_verified_projects():
-    """Скільки опублікованих проєктів мають хоча б одну зароблену марку.
+    """How many published projects have at least one earned mark.
 
     Published projects of visible owners (social.queries.published_projects) with at least one earned hallmark.
     Hallmarks come from compute_hallmarks, loaded like a list page: one query for the projects with their repo link
@@ -65,7 +65,7 @@ def count_verified_projects():
 
 
 def public_verified_count():
-    """Те саме число з кешем на 5 хвилин (перевірки змінюються щодня, не щосекунди)."""
+    """The same number, cached for 5 minutes (checks change daily, not every second)."""
     value = cache.get(VERIFIED_CACHE_KEY)
     if value is None:
         value = count_verified_projects()
@@ -74,7 +74,7 @@ def public_verified_count():
 
 
 def format_count(value):
-    """Число для показу з групуванням цифр або скорочене.
+    """A number for display, with digit grouping or shortened.
 
     Exact with the language's digit grouping up to 99,999 ("12,480", "12 480"); compact above, rounded down so
     the number is never larger than the truth ("128K", "1.2M")."""
@@ -88,7 +88,7 @@ def format_count(value):
 
 
 def header_stat():
-    """Дані для шапки («<n> verified projects») або None, якщо показ вимкнено чи число ще мале.
+    """Data for the header ("<n> verified projects"), or None if showing is off or the number is still small.
 
     {value, text, before, after, exact, animate} for includes/user_count.html, or None when the stat is switched off
     (PUBLIC_HEADER_STAT_ENABLED, off in the test run) or the number is below PUBLIC_VERIFIED_COUNT_MIN."""

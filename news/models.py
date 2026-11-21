@@ -1,4 +1,4 @@
-"""Офіційні новини; пишуться лише в адмінці.
+"""Official news; written only in the admin.
 
 Official news. Written only in the admin (superusers, or staff given the news permissions); there are
 no public write endpoints. On the site the author is always the system account "shipmark" with the
@@ -14,16 +14,16 @@ from projects.rendering import MAX_LENGTH, render_user_markdown
 
 
 class NewsPostQuerySet(models.QuerySet):
-    """Запити до новин."""
+    """Queries for news."""
     def published(self, now=None):
-        """Новини, час публікації яких настав.
+        """News whose publication time has come.
 
         Visible on the site: has a publish time that has come (a future time = scheduled)."""
         return self.filter(published_at__isnull=False, published_at__lte=now or timezone.now())
 
 
 class NewsPost(models.Model):
-    """Новина: заголовок, текст markdown, час публікації, закріплення."""
+    """A news post: title, markdown text, publication time, pinning."""
     title = models.CharField(_("title"), max_length=140)
     slug = models.SlugField(_("slug"), max_length=80, unique=True,
                             help_text=_("Part of the address: /news/<slug>/. Do not change it after publishing."))
@@ -55,7 +55,7 @@ class NewsPost(models.Model):
 
     @property
     def excerpt(self):
-        """Короткий текст без розмітки для карток і описів.
+        """Short text without markup for cards and descriptions.
 
         Plain text for cards and page descriptions: the first ~200 characters of the body, without markup."""
         text = " ".join(strip_tags(self.body_html).split())

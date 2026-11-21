@@ -1,4 +1,4 @@
-"""Рахує тижні публікацій та оновлень за ISO в UTC."""
+"""Count weeks with launches and updates by ISO week in UTC."""
 from collections import defaultdict
 from datetime import UTC, datetime, time, timedelta
 
@@ -11,13 +11,13 @@ from projects.models import BuildLogEntry, Project
 WEEK = timedelta(weeks=1)
 
 
-# Повертає дату понеділка в UTC для заданого моменту.
+# Return the Monday date in UTC for a given moment.
 def week_start(moment):
     day = moment.astimezone(UTC).date()
     return day - timedelta(days=day.weekday())
 
 
-# Рахує послідовні тижні, залишаючи поточний відкритим.
+# Count consecutive weeks, leaving the current one open.
 def streak(weeks, today):
     current = week_start(today)
     if current not in weeks:
@@ -29,19 +29,19 @@ def streak(weeks, today):
     return count
 
 
-# Готує клітинки з номером ISO-тижня для профілю.
+# Prepare cells with the ISO week number for the profile.
 def last_weeks(weeks, today, length=13):
     current = week_start(today)
     days = (current - offset * WEEK for offset in reversed(range(length)))
     return [(day.isocalendar().week, day in weeks) for day in days]
 
 
-# Формує ключ одного профілю для кешу фактів.
+# Build the cache key of one profile's facts.
 def cache_key(user_id):
     return f"shipweek:v1:{user_id}"
 
 
-# Віддає з кешу тижні одного профілю або збирає їх з бази.
+# Return one profile's weeks from the cache, or collect them from the database.
 def shipped_weeks(user_id):
     key = cache_key(user_id)
     weeks = cache.get(key)
@@ -52,7 +52,7 @@ def shipped_weeks(user_id):
     return weeks
 
 
-# Групує факти в базі за проєктами з переданої вибірки.
+# Group the database facts by project from the given selection.
 def weeks_from_projects(published):
     launches = (published.filter(launched_at__isnull=False).order_by()
                 .annotate(week=TruncWeek("launched_at", output_field=DateTimeField(), tzinfo=UTC))
@@ -67,7 +67,7 @@ def weeks_from_projects(published):
     return {pk: frozenset(weeks) for pk, weeks in observed.items()}
 
 
-# Вибирає видимі запуски й оновлення поточного ISO-тижня по одному на проєкт.
+# Pick visible launches and updates of the current ISO week, one per project.
 def shipped_this_week(user, now, limit=6):
     from social.queries import project_rows, published_projects
 

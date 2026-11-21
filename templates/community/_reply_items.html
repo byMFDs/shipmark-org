@@ -1,1 +1,1 @@
-{# Відповіді верхнього рівня з гілками (сторінка й «Показати ще»). #}{# Top-level replies with their branches. Rendered in the page and returned as JSON "html" by "Load more". #}{% for node in nodes %}{% include "community/_reply.html" with top=True %}{% endfor %}
+{# Top-level replies with branches (the page and "Show more"). #}{# Top-level replies with their branches. Rendered in the page and returned as JSON "html" by "Load more". #}{% for node in nodes %}{% include "community/_reply.html" with top=True %}{% endfor %}

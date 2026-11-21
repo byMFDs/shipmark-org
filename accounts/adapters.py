@@ -1,4 +1,4 @@
-"""Хуки django-allauth: заповнюють нашого User даними з GitHub і лишають вхід лише через GitHub.
+"""django-allauth hooks: fill our User with data from GitHub and allow sign-in only through GitHub.
 
 django-allauth hooks: fill our User from GitHub data and keep sign-in GitHub-only."""
 import re
@@ -21,12 +21,12 @@ def _one_line(text, limit):
 
 
 class AccountAdapter(DefaultAccountAdapter):
-    """Адаптер акаунтів allauth: збереження користувача, мова після входу, наші тексти повідомлень."""
+    """allauth account adapter: saves the user, switches the language after sign-in, uses our own message texts."""
     def is_open_for_signup(self, request):
         return False  # no email/password signup, only GitHub (see SocialAccountAdapter)
 
     def save_user(self, request, user, form, commit=True):
-        """Зберігає нового користувача, не втрачаючи email, який дав GitHub."""
+        """Save a new user without losing the email address GitHub gave us."""
         # allauth would overwrite the email with an empty value (our form has no email field).
         email = user.email
         user = super().save_user(request, user, form, commit=False)
@@ -37,7 +37,7 @@ class AccountAdapter(DefaultAccountAdapter):
         return user
 
     def post_login(self, request, user, **kwargs):
-        """Перемикає запит на збережену мову людини до повідомлення «ви увійшли».
+        """Switch the request to the person's saved language before the "you are signed in" message.
 
         Switch this request to the person's saved language before the "signed in" message is written.
 
@@ -53,7 +53,7 @@ class AccountAdapter(DefaultAccountAdapter):
         return super().post_login(request, user, **kwargs)
 
     def add_message(self, request, level, message_template=None, message_context=None, extra_tags="", message=None):
-        """Підміняє повідомлення allauth про вхід і вихід нашими перекладеними текстами.
+        """Replace allauth's sign-in and sign-out messages with our translated texts.
 
         Our own short texts for sign-in and sign-out (in our translations), written in the active language."""
         if message_template == "account/messages/logged_in.txt":
@@ -65,12 +65,12 @@ class AccountAdapter(DefaultAccountAdapter):
 
 
 class SocialAccountAdapter(DefaultSocialAccountAdapter):
-    """Адаптер входу через GitHub: бани, перейменовані логіни, перше заповнення профілю."""
+    """GitHub sign-in adapter: bans, renamed logins and the first profile fill."""
     def is_open_for_signup(self, request, sociallogin):
         return True  # GitHub sign-up is open
 
     def pre_social_login(self, request, sociallogin):
-        """Кожен вхід через GitHub: перевірка бану й оновлення збереженого логіна.
+        """Every GitHub sign-in: check for a ban and update the saved login.
 
         Every GitHub sign-in. allauth has already refreshed `extra_data` from GET /user by now.
 
@@ -92,7 +92,7 @@ class SocialAccountAdapter(DefaultSocialAccountAdapter):
             raise ImmediateHttpResponse(ban_response(request, identity.reason, identity.expires_at))
 
     def save_user(self, request, sociallogin, form=None):
-        """Перший вхід: звільняє логін у старого локального акаунта, якщо власник перейменувався на GitHub.
+        """First sign-in: free the login from an old local account if its owner renamed themselves on GitHub.
 
         First sign-in: an old local account may still hold this login (its owner renamed on GitHub)."""
         with transaction.atomic():
@@ -100,7 +100,7 @@ class SocialAccountAdapter(DefaultSocialAccountAdapter):
             return super().save_user(request, sociallogin, form)
 
     def populate_user(self, request, sociallogin, data):
-        """Заповнює нового користувача з даних GitHub (ім'я, логін) до кроку підтвердження.
+        """Fill a new user from GitHub data (name, login) before the confirmation step.
 
         Runs on first login, before the confirmation step. Everything here can be edited later."""
         user = super().populate_user(request, sociallogin, data)

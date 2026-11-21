@@ -1,4 +1,4 @@
-/* Стилі головної: герой з карткою перевіреного проєкту, кроки, марки, аудиторії, бейдж, FAQ, закриття. */
+/* Home page styles: hero with a verified project card, steps, marks, audiences, badge, FAQ, closing. */
 /* Landing (upgrade part 3). Mobile first: one column; from 64em the hero and the badge block sit in two columns.
    Phone rule: the first screen (390x844) shows the header, eyebrow, headline, lede, both actions and the top of the
    proof card; 360x640 shows at least the headline and the main action. Sections are compact on phones (small things
@@ -16,7 +16,7 @@
   overflow-wrap: break-word;
 }
 
-/* ---------- Герой: надзаголовок, заголовок, лід, дві дії, дрібний текст ---------- */
+/* ---------- Hero: eyebrow, heading, lede, two actions, small print ---------- */
 
 .hero { padding-block: var(--s-4) var(--s-4); }
 
@@ -49,7 +49,7 @@
 
 .hero__lede { margin-top: var(--s-3); max-width: 46ch; }
 
-/* Ставить дії героя в один ряд; довші переклади переносяться всередині кнопки. */
+/* Put the hero actions in one row; longer translations wrap inside the button. */
 .hero__actions {
   display: grid;
   grid-template-columns: minmax(0, 1.26fr) minmax(0, 1fr);
@@ -98,7 +98,7 @@
   .hero__actions { margin-top: var(--s-6); }
 }
 
-/* ---------- Картка перевіреного проєкту в герої (справжній або «Example») ---------- */
+/* ---------- Verified project card in the hero (a real one or "Example") ---------- */
 
 .proof-card__body { display: grid; gap: var(--s-2); }
 
@@ -169,7 +169,7 @@
 .checks__ok { width: 1rem; height: 1rem; color: var(--accent-text); }
 .checks .pulse-dot { color: var(--accent-text); }
 
-/* ---------- Секції головної: заголовок, лід, відступи ---------- */
+/* ---------- Home page sections: heading, lede, spacing ---------- */
 
 .landing-section { padding-top: var(--section); }
 
@@ -199,7 +199,7 @@
   .landing-section > .container > .landing-section__title { margin-bottom: var(--s-6); }
 }
 
-/* ---------- Як це працює: три кроки (список на телефоні, ряд з 48em) ---------- */
+/* ---------- How it works: three steps (a list on a phone, a row from 48em) ---------- */
 
 .steps {
   display: grid;
@@ -245,7 +245,7 @@
   .steps__text { font-size: var(--fs-0); }
 }
 
-/* ---------- Що перевіряється: три штампи з критерієм і рамка «self-declared» ---------- */
+/* ---------- What is checked: three stamps with their criteria and a "self-declared" frame ---------- */
 
 .proof-list {
   display: grid;
@@ -264,7 +264,7 @@
 
 .proof-list__rule { color: var(--muted); font-size: var(--fs--1); max-width: 44ch; }
 
-/* Стискає внутрішні відступи й гліфи штампів на телефоні. */
+/* Tighten inner padding and the stamp glyphs on a phone. */
 @media (max-width: 47.99em) {
   .proof-list .stamp--full { min-width: 0; gap: var(--s-2); padding: var(--s-2) var(--s-4) var(--s-2) var(--s-2); }
   .proof-list .stamp--full .stamp__glyph { width: 1.5rem; height: 1.5rem; padding: 0.25rem; }
@@ -304,14 +304,14 @@
   .declared-box { margin-top: var(--s-6); padding: var(--s-5); }
 }
 
-/* ---------- Для кого: дві картки поруч з 48em ---------- */
+/* ---------- Who it is for: two cards side by side from 48em ---------- */
 
 .audiences {
   display: grid;
   gap: var(--s-4);
 }
 
-/* Картка аудиторії — колонка: кнопка притиснута до низу, тож у двох картках поруч кнопки стоять на одній лінії. */
+/* An audience card is a column: the button is pushed to the bottom, so in two cards side by side the buttons line up. */
 .audience {
   display: flex;
   flex-direction: column;
@@ -337,7 +337,7 @@
 .audience__list li { display: flex; gap: var(--s-2); align-items: baseline; }
 .audience__list .icon { flex: none; width: 1rem; height: 1rem; color: var(--accent-text); transform: translateY(0.15em); }
 
-/* Дія картки: завжди внизу, незалежно від кількості пунктів у списку. */
+/* The card action: always at the bottom, whatever the number of list items. */
 .audience__action { display: flex; margin-top: auto; padding-top: var(--s-2); }
 
 @media (min-width: 48em) {
@@ -346,7 +346,7 @@
   .audience__list { font-size: var(--fs-0); }
 }
 
-/* ---------- Бейдж для README ---------- */
+/* ---------- README badge ---------- */
 
 .badge-block {
   display: grid;
@@ -371,7 +371,7 @@
   .readme { grid-column: 7 / span 6; }
 }
 
-/* Картинка бейджа для README (приклад, коли справжнього проєкту з марками ще немає). */
+/* The README badge picture (an example while there is no real project with marks yet). */
 .badge-preview {
   display: inline-flex;
   flex-wrap: wrap;
@@ -406,7 +406,7 @@
 
 .badge-preview__marks .icon { width: 1.1em; height: 1.1em; } /* follows the mock badge's text */
 
-/* ---------- Короткий FAQ: питання-рядки з тонкими лініями, відповідь розгортається ---------- */
+/* ---------- Short FAQ: question rows with hairlines, the answer expands ---------- */
 
 .faq-block { display: grid; gap: 0; }
 
@@ -454,7 +454,7 @@
   .faq-block__more { grid-column: 5 / span 8; }
 }
 
-/* ---------- Закриття: фірмовий рядок і основна дія на темній смузі ---------- */
+/* ---------- Closing: the brand line and the main action on a dark strip ---------- */
 
 .closing {
   margin-top: var(--section);
@@ -493,7 +493,7 @@
   .closing__action .btn--lg { justify-content: space-between; }
 }
 
-/* ---------- Приклад аптайму в картці «Example» ----------
+/* ---------- Uptime example in the "Example" card ----------
    Flat lime bars of one width with small equal gaps, one shared bottom edge; the day with a failed check is teal and
    lowest. Landing only: the real project bars (components.css, .uptime-bars) keep their own look and meaning. */
 .example-uptime__head {

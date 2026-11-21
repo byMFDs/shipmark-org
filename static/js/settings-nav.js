@@ -1,9 +1,9 @@
-// Прокручує горизонтальну навігацію налаштувань на телефоні так, щоб активний розділ було видно.
+// Scroll the horizontal settings navigation on a phone so the active section is visible.
 // Only the nav's own scroll position changes (never the page); without JS the row still scrolls by hand.
 const nav = document.querySelector(".settings-nav");
 const current = nav && nav.querySelector("[aria-current='page']");
 
-// Ставить активний пункт приблизно в центр смуги, якщо він за її краєм.
+// Put the active item roughly in the middle of the strip if it is past its edge.
 function revealCurrent() {
   if (!current || nav.scrollWidth <= nav.clientWidth) return;
   const offset = current.getBoundingClientRect().left - nav.getBoundingClientRect().left + nav.scrollLeft;

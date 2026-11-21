@@ -1,4 +1,4 @@
-"""Моделі акаунтів: User, бейджі, посилання профілю, закріплені проєкти."""
+"""Account models: User, badges, profile links, pinned projects."""
 import uuid
 
 from django.conf import settings
@@ -11,30 +11,30 @@ from .contact import MAX_LENGTH as CONTACT_MAX_LENGTH, validate_contact
 from .usernames import MAX_LENGTH, validate_username
 
 
-# Випадкова назва файлу для аватарки чи обкладинки.
+# A random file name for an avatar or cover.
 def avatar_path(instance, filename):
-    """Випадкова назва файлу для аватарки чи обкладинки.
+    """A random file name for an avatar or cover.
 
     Random file name: the uploaded name (which the user controls) is never used."""
     return f"avatars/{uuid.uuid4().hex}.webp"
 
 
-# Надає випадкове ім’я файлу обкладинки.
+# Give the cover file a random name.
 def cover_path(instance, filename):
     return f"covers/{uuid.uuid4().hex}.webp"
 
 
-# Користувач Shipmark: профіль, мова, згода з умовами, призупинення.
+# A Shipmark user: profile, language, agreement to the terms, suspension.
 class User(AbstractUser):
-    """Користувач Shipmark: профіль, мова, згода з умовами, призупинення."""
-    # Позначає доступність користувача для роботи.
+    """A Shipmark user: profile, language, agreement to the terms, suspension."""
+    # Whether the user is available for work.
     class Status(models.TextChoices):
         OPEN_TO_WORK = "open_to_work", _("Open to work")
         AVAILABLE_FOR_FREELANCE = "available_for_freelance", _("Available for freelance")
         BUILDING_OWN_PRODUCTS = "building_own_products", _("Building own products")
         NOT_AVAILABLE = "not_available", _("Not available")
 
-    # Визначає основний напрям роботи користувача.
+    # The user's main field of work.
     class Specialization(models.TextChoices):
         FULL_STACK = "full_stack", _("Full-stack")
         FRONTEND = "frontend", _("Frontend")
@@ -44,7 +44,7 @@ class User(AbstractUser):
         NO_CODE = "no_code", _("No-code & low-code")
         PRODUCT = "product_design", _("Product & design")
 
-    # Акцент сторінки профілю (Pro): готові палітри в межах бренду; порожньо — стандартний вигляд.
+    # Profile page accent (Pro): ready-made palettes within the brand; empty means the standard look.
     class Accent(models.TextChoices):
         LIME = "lime", _("Lime")
         TEAL = "teal", _("Teal")
@@ -52,7 +52,7 @@ class User(AbstractUser):
         OLIVE = "olive", _("Olive")
         INK = "ink", _("Ink")
 
-    # Розрізняє джерела аватарки.
+    # Where the avatar comes from.
     class AvatarSource(models.TextChoices):
         NONE = "", _("Initials")
         UPLOAD = "upload", _("Uploaded")
@@ -98,7 +98,7 @@ class User(AbstractUser):
     # 0008. A stable mark, not the username: it has no public profile, cannot be followed and is not counted.
     is_system_account = models.BooleanField(default=False, editable=False)
 
-    # Описує обмеження та порядок зберігання.
+    # Describe constraints and storage order.
     class Meta:
         constraints = [
             # One Shipmark account per GitHub account; many users may have it empty.
@@ -112,14 +112,14 @@ class User(AbstractUser):
             ),
         ]
 
-    # Повертає підпис запису для журналів та адмінки.
+    # Return the record's label for logs and the admin.
     def __str__(self):
         return self.username
 
 
-# Бейдж біля імені (official, moderator); видає лише суперкористувач.
+# A badge next to the name (official, moderator); only a superuser grants it.
 class UserBadge(models.Model):
-    """Бейдж біля імені (official, moderator); видає лише суперкористувач.
+    """A badge next to the name (official, moderator); only a superuser grants it.
 
     A mark next to a person's name. Granted and revoked only by superusers (admin or `grant_badge`).
 
@@ -127,7 +127,7 @@ class UserBadge(models.Model):
     moderation permission (`accounts.roles.can_moderate`), never `is_staff`. Every change is in AuditLog.
     """
 
-    # Перелічує дозволені типи запису.
+    # List the allowed record types.
     class Kind(models.TextChoices):
         OFFICIAL = "official", _("Official")
         MODERATOR = "moderator", _("Moderator")
@@ -140,26 +140,26 @@ class UserBadge(models.Model):
     granted_at = models.DateTimeField(auto_now_add=True)
     note = models.CharField(max_length=200, blank=True)
 
-    # Описує обмеження та порядок зберігання.
+    # Describe constraints and storage order.
     class Meta:
         ordering = ["kind"]
         constraints = [models.UniqueConstraint(fields=["user", "kind"], name="one_badge_of_a_kind_per_user")]
         verbose_name = _("badge")
         verbose_name_plural = _("badges")
 
-    # Повертає підпис запису для журналів та адмінки.
+    # Return the record's label for logs and the admin.
     def __str__(self):
         return f"{self.user} · {self.get_kind_display()}"
 
 
-# Посилання в профілі (до шести).
+# A link in the profile (up to six).
 class ProfileLink(models.Model):
-    """Посилання в профілі (до шести).
+    """A link in the profile (up to six).
 
     Up to 6 links on a profile. http(s) only; GitHub, X, LinkedIn and Telegram must point to their own sites
     (accounts/links.py), so an icon never leads somewhere else. Shown with rel="nofollow ugc noopener"."""
 
-    # Перелічує дозволені типи запису.
+    # List the allowed record types.
     class Kind(models.TextChoices):
         WEBSITE = "website", _("Website")
         GITHUB = "github", _("GitHub")
@@ -173,20 +173,20 @@ class ProfileLink(models.Model):
     url = models.URLField(max_length=200)
     order = models.PositiveSmallIntegerField(default=0)
 
-    # Описує обмеження та порядок зберігання.
+    # Describe constraints and storage order.
     class Meta:
         ordering = ["order", "id"]
         verbose_name = _("profile link")
         verbose_name_plural = _("profile links")
 
-    # Повертає підпис запису для журналів та адмінки.
+    # Return the record's label for logs and the admin.
     def __str__(self):
         return f"{self.user} · {self.get_kind_display()}"
 
 
-# Закріплений проєкт у профілі (до трьох).
+# A project pinned to the profile (up to three).
 class PinnedProject(models.Model):
-    """Закріплений проєкт у профілі (до трьох).
+    """A project pinned to the profile (up to three).
 
     Up to 3 of a person's own published projects, shown first on the profile."""
 
@@ -194,13 +194,13 @@ class PinnedProject(models.Model):
     project = models.ForeignKey("projects.Project", on_delete=models.CASCADE, related_name="pins")
     order = models.PositiveSmallIntegerField(default=0)
 
-    # Описує обмеження та порядок зберігання.
+    # Describe constraints and storage order.
     class Meta:
         ordering = ["order", "id"]
         constraints = [models.UniqueConstraint(fields=["user", "project"], name="one_pin_per_project")]
         verbose_name = _("pinned project")
         verbose_name_plural = _("pinned projects")
 
-    # Повертає підпис запису для журналів та адмінки.
+    # Return the record's label for logs and the admin.
     def __str__(self):
         return f"{self.user} · {self.project}"

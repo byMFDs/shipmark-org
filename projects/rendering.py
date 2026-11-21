@@ -1,4 +1,4 @@
-"""Markdown користувача в безпечний HTML.
+"""User Markdown into safe HTML.
 
 User markdown (project descriptions, build log entries) to safe HTML.
 
@@ -22,24 +22,24 @@ MAX_LENGTH = 5000
 _HEADING = re.compile(r"<(/?)h([1-6])>")
 
 
-# Знижує рівень заголовків усередині опису.
+# Lower the heading levels inside a description.
 def _demote(match):
     level = min(max(int(match.group(2)), 3), 4)
     return f"<{match.group(1)}h{level}>"
 
 
-# Парсер markdown для описів.
+# The markdown parser for descriptions.
 def _parser():
-    """Парсер markdown для описів."""
+    """The markdown parser for descriptions."""
     md = markdown.Markdown(extensions=["fenced_code"])
     md.preprocessors.deregister("html_block")  # <div> ... </div> blocks stay text
     md.inlinePatterns.deregister("html")  # inline <b>, <script>, ... stay text
     return md
 
 
-# Опис проєкту в очищений HTML (без картинок).
+# A project description as cleaned HTML (no pictures).
 def render_user_markdown(text, max_length=MAX_LENGTH):
-    """Опис проєкту в очищений HTML (без картинок).
+    """A project description as cleaned HTML (no pictures).
 
     Markdown to sanitized HTML. Images are not allowed (screenshots have their own upload).
     `max_length` is for callers with their own limit (community threads)."""
@@ -64,9 +64,9 @@ _LOG_BLOCKS_OFF = ("indent", "code", "hashheader", "setextheader", "hr", "olist"
 _LOG_INLINE_OFF = ("html", "image_link", "image_reference", "short_image_ref", "automail")
 
 
-# Парсер markdown для журналу збірки.
+# The markdown parser for the build log.
 def _log_parser():
-    """Парсер markdown для журналу збірки."""
+    """The markdown parser for the build log."""
     md = markdown.Markdown(extensions=["nl2br"])  # one Enter = a line break in short updates
     md.preprocessors.deregister("html_block")
     for name in _LOG_BLOCKS_OFF:
@@ -76,9 +76,9 @@ def _log_parser():
     return md
 
 
-# Очищає короткий Markdown журналу або кейсу.
+# Clean short Markdown of a log entry or a case.
 def render_log_markdown(text, max_length=LOG_MAX_LENGTH):
-    """Запис журналу: жирний, курсив, посилання, код.
+    """A log entry: bold, italic, links, code.
 
     Bold, italic, links and inline code (build log). Everything else stays text. Same nh3 layer."""
     text = (text or "")[:max_length]

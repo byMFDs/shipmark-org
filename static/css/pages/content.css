@@ -1,8 +1,8 @@
-/* Стилі markdown-сторінок. */
+/* Styles for markdown pages. */
 /* Long text pages from content/<lang>/*.md: about, how proof works, privacy, terms, cookies.
    The page is one .prose column; headlines are separated by hairlines so a long page reads as sections. */
 
-/* Заголовок і лід довгої сторінки. */
+/* Heading and lede of a long page. */
 .doc h1 { font-size: var(--fs-h1); margin-bottom: var(--s-4); }
 
 /* The first paragraph after the title is the lede. */
@@ -16,7 +16,7 @@
   .doc h1 + p { font-size: var(--fs-1); }
 }
 
-/* Розділи відділені тонкими лініями; на телефоні менші відступи. */
+/* Sections are separated by hairlines; smaller spacing on a phone. */
 .doc h2 {
   margin-top: var(--s-6);
   padding-top: var(--s-4);
@@ -39,7 +39,7 @@
 .doc:lang(en),
 .doc:lang(uk) { hyphens: manual; }
 
-/* ---------- Зміст сторінки (How proof works): пігулки-посилання на розділи ---------- */
+/* ---------- Page contents (How proof works): pill links to sections ---------- */
 /* Under the lede, before the first section. Phones: the links wrap in a few rows of pills; nothing scrolls sideways. */
 .toc {
   margin-top: var(--s-5);
@@ -82,7 +82,7 @@
   .toc__link:hover { border-color: var(--line-strong); background: var(--tint); }
 }
 
-/* ---------- Розділи з якорями: лінія зверху; розділ марки відкривається її штампом ---------- */
+/* ---------- Sections with anchors: a line on top; a mark's section opens with its stamp ---------- */
 .doc-section { scroll-margin-top: var(--s-4); }
 
 /* Inside a section the same rhythm as .prose (its "> * + *" rule reaches only the article's own children). */

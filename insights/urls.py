@@ -1,4 +1,4 @@
-"""Маршрути статистики: маячок перегляду й сторінка власника."""
+"""Insights routes: the view beacon and the owner's page."""
 from django.urls import path
 
 from . import views

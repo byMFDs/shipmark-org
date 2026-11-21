@@ -1,4 +1,4 @@
-/* ---------- Переглядач зображень (нативний <dialog>), завжди темний ---------- */
+/* ---------- Image viewer (native <dialog>), always dark ---------- */
 /* .lightbox takes the dark tokens in both themes (tokens.css lists it with .band): pictures read best on dark. */
 
 .lightbox {

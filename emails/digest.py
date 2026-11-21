@@ -1,4 +1,4 @@
-"""Тижневий дайджест «Your week on Shipmark · Week N» і щоденне зведення нових підписників.
+"""The weekly digest "Your week on Shipmark · Week N" and the daily summary of new followers.
 
 The digest covers the ISO week that just ended (Monday 00:00 UTC to Monday 00:00 UTC). `send_weekly_digest` runs
 daily (Heroku Scheduler has no weekly job): it works from Monday to Wednesday, so a failed Monday run is caught up,
@@ -39,19 +39,19 @@ FOLLOWERS_EVERY = timedelta(hours=20)
 FOLLOWER_NAMES = 5
 
 
-# Межі тижня в UTC: (початок, кінець).
+# Week boundaries in UTC: (start, end).
 def week_bounds(monday):
     start = datetime.combine(monday, time.min, UTC)
     return start, start + WEEK
 
 
-# Проєкт як рядок листа: назва, автор, абсолютна адреса.
+# A project as an email line: name, author, absolute address.
 def _project_line(project):
     return {"name": project.name, "owner": project.owner.display_name or project.owner.username,
             "url": absolute_url(project.get_absolute_url())}
 
 
-# Збирає вміст дайджесту за тиждень `monday`; None, якщо сказати нічого.
+# Collect the digest content for the week starting `monday`; None if there is nothing to say.
 def digest_context(user, monday, now=None):
     """Everything the digest of `monday`'s week says to `user`, or None when there is nothing personal to say."""
     now = now or timezone.now()
@@ -101,12 +101,12 @@ def digest_context(user, monday, now=None):
     }
 
 
-# Чи сьогодні день дайджесту (понеділок–середа, у середу — останній шанс наздогнати).
+# Whether today is a digest day (Monday to Wednesday; Wednesday is the last chance to catch up).
 def is_digest_day(now):
     return now.weekday() <= LAST_DIGEST_WEEKDAY
 
 
-# Ставить у чергу дайджести за щойно завершений тиждень; повертає лічильники.
+# Queue digests for the week that just ended; return the counters.
 def queue_digests(now=None, force=False):
     """Queue last week's digest for everyone who opted in. Returns {"queued", "skipped", "done_before"}."""
     now = now or timezone.now()
@@ -135,7 +135,7 @@ def queue_digests(now=None, force=False):
     return counts
 
 
-# Щоденне зведення нових підписників (не частіше одного листа на добу).
+# Daily summary of new followers (at most one email a day).
 def queue_follower_summaries(now=None):
     """One email a day at most, listing people who followed since the last summary (or the last 24 hours)."""
     now = now or timezone.now()

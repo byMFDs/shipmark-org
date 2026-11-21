@@ -1,4 +1,4 @@
-"""Команда make_icons: перемальовує растрові іконки й картинку поширення.
+"""The make_icons command: redraws the raster icons and the sharing picture.
 
 Redraw the raster icons from docs/new_logo/logo.png and the share image from static/brand/logo.svg.
 
@@ -14,11 +14,11 @@ from pages.brand_icons import apple_touch_icon, favicon_ico, favicon_png, og_def
 
 
 class Command(BaseCommand):
-    """Команда make_icons."""
+    """The make_icons command."""
     help = "Redraw the tab and touch icons from docs/new_logo/logo.png and the share image from the logo."
 
     def handle(self, *args, **options):
-        """Записує favicon.ico і apple-touch-icon."""
+        """Write favicon.ico and apple-touch-icon."""
         static_dir = settings.STATICFILES_DIRS[0]
         for name, data in ((branding.FAVICON_ICO, favicon_ico()), ("brand/favicon.png", favicon_png()),
                            (branding.APPLE_TOUCH_ICON, apple_touch_icon()), (branding.OG_DEFAULT_IMAGE, og_default_image())):

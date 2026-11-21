@@ -1,4 +1,4 @@
-{# Сторінка проєкту: обкладинка, опис, марки, аптайм, журнал, бейдж. #}{% extends "base.html" %}
+{# Project page: cover, description, marks, uptime, log, badge. #}{% extends "base.html" %}
 {% load i18n static ui %}
 
 {% block title %}{{ project.name }} — {{ project.tagline }} · {{ brand.SITE_NAME }}{% endblock %}
@@ -16,7 +16,7 @@
 
 {% block content %}
   <div class="container shell">
-    {# Власник бачить стан публікації й дії редагування. #}
+    {# The owner sees the publication state and edit actions. #}
     {% if is_owner %}
       <div class="owner-bar" role="region" aria-label="{% translate 'Owner controls' %}">
         <p class="owner-bar__state is-{{ project.status }}">
@@ -43,7 +43,7 @@
       </div>
     {% endif %}
 
-    {# Назва, власник і дії проєкту. #}
+    {# Project name, owner and actions. #}
     <article class="project">
       <header class="project__head">
         <h1 class="project__title">{{ project.name }}</h1>
@@ -70,7 +70,7 @@
         {% if project.repo_url and not hallmarks.authored.earned %}<p class="project__link-note label muted">{% translate "Unverified link" %}</p>{% endif %}
       </header>
 
-      {# Галерея стоїть перед Proof і в порядку клавіатурної навігації. #}
+      {# The gallery comes before Proof, also in keyboard order. #}
       {% if screenshots %}
         {% include "projects/_gallery.html" %}
         {% include "includes/_lightbox.html" %}
@@ -81,7 +81,7 @@
         {% if embed %}<details class="record project-embed"><summary>{% translate "Project badge for README" %}</summary>{% include "projects/_embed_badge.html" %}</details>{% endif %}
       </aside>
 
-      {# Кейс, опис і журнал збірки. #}
+      {# Case, description and build log. #}
       <div class="project__story">
         {% include "projects/_case.html" %}
         {% if project.description %}
@@ -96,7 +96,7 @@
         {% include "projects/_build_log.html" %}
       </div>
 
-      {# Інші публічні проєкти власника та дії модерації. #}
+      {# The owner's other public projects and moderation actions. #}
       {% if more_projects %}
         <section class="project__more" aria-labelledby="more-projects-title">
           <h2 id="more-projects-title">{% blocktranslate with name=person.display_name|default:person.username %}More from {{ name }}{% endblocktranslate %}</h2>
@@ -106,7 +106,7 @@
       {% if public_project and not is_owner %}<div class="project__report"><a class="btn btn--quiet" href="{% url 'moderation:report_project' person.username project.slug %}">{% translate "Report" %}</a>{% moderate_menu project=project %}</div>{% endif %}
     </article>
   </div>
-  {# Маячок перегляду проєкту для статистики власника (не для власника й staff); надсилає insights.js. #}
+  {# Project view beacon for the owner's insights (not for the owner or staff); insights.js sends it. #}
   {% if public_project and not is_owner and not user.is_staff %}<form class="insight-beacon" hidden method="post" action="{% url 'insights:beacon' 'p' project.pk %}" data-insight-beacon>{% csrf_token %}</form>{% endif %}
 {% endblock %}
 {% block scripts %}

@@ -1,4 +1,4 @@
-"""Рейтинг «Рекомендоване»: один бал на проєкт, обчислений у SQL.
+"""The "Recommended" ranking: one score per project, computed in SQL.
 
 The "For you" ranking: one score per project, computed in SQL (SQLite and PostgreSQL, no new dependency).
 
@@ -44,7 +44,7 @@ def _int(condition):
 
 
 def has_repo_mark():
-    """SQL-аналог марки «Repo owner».
+    """The SQL version of the "Repo owner" mark.
 
     SQL twin of proof._authored: a checked link for the project's current repository name."""
     link = (
@@ -57,7 +57,7 @@ def has_repo_mark():
 
 
 def has_live_mark(now):
-    """SQL-аналог марки «Domain verified».
+    """The SQL version of the "Domain verified" mark.
 
     SQL twin of proof._live, without the host comparison (see the docstring)."""
     verified = DomainVerification.objects.filter(
@@ -67,7 +67,7 @@ def has_live_mark(now):
 
 
 def with_marks(queryset, now):
-    """Додає кількість марок (0-3).
+    """Add the number of marks (0-3).
 
     Annotate `marks` (0-3). Needs the with_uptime() annotations (uptime_total, uptime_ok) on the queryset."""
     queryset = queryset.annotate(_ok100=F("uptime_ok") * 100, _need=F("uptime_total") * STEADY_MIN_PERCENT)
@@ -78,7 +78,7 @@ def with_marks(queryset, now):
 
 
 def with_score(queryset, now):
-    """Додає бал рейтингу.
+    """Add the ranking score.
 
     Annotate `score`. Needs `event_at`, `like_count` and the with_uptime() annotations (project_rows gives all)."""
     followers = Follow.objects.filter(following=OuterRef("owner"), follower__is_suspended=False).order_by().values("following")
@@ -100,7 +100,7 @@ def with_score(queryset, now):
 
 
 def with_latest_update(queryset):
-    """Додає останнє оновлення журналу збірки.
+    """Add the latest build log update.
 
     Annotate the newest build-log update (not the launch entry): `update_text`, `update_at`, `update_id`."""
     newest = BuildLogEntry.objects.filter(project=OuterRef("pk")).exclude(kind=BuildLogEntry.Kind.LAUNCH).order_by("-created_at", "-pk")

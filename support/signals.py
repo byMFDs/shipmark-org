@@ -1,4 +1,4 @@
-"""Сигнали підтримки: прибирання файлів вкладень."""
+"""Support signals: cleaning up attachment files."""
 from django.db import transaction
 from django.db.models.signals import post_delete
 from django.dispatch import receiver
@@ -8,7 +8,7 @@ from .models import SupportAttachment
 
 @receiver(post_delete, sender=SupportAttachment)
 def delete_attachment_file(sender, instance, **kwargs):
-    """Видаляє файл вкладення разом з його рядком.
+    """Delete an attachment file together with its row.
 
     The file goes with its row (also by cascade: message, account), through the storage API, after the commit."""
     if instance.file:

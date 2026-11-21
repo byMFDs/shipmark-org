@@ -1,4 +1,4 @@
-"""Агреговані лічильники: тип події, профіль або проєкт, тиждень, кількість. Нічого про відвідувачів.
+"""Aggregated counters: event kind, profile or project, week, count. Nothing about visitors.
 
 Only aggregated counters live in the database (owner insights): which event, whose profile
 or which project, which ISO week (stored as the date of its Monday, UTC) and how many. No IP address, user agent,
@@ -11,11 +11,11 @@ from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 
 
-# Один рядок = скільки разів сталася подія з профілем чи проєктом за ISO-тиждень.
+# One row = how many times an event happened to a profile or project in an ISO week.
 class InsightCounter(models.Model):
     """How many times one event happened to one profile or project in one ISO week."""
 
-    # Види подій, які рахуємо.
+    # The event kinds we count.
     class Kind(models.TextChoices):
         PROFILE_VIEW = "profile_view", _("Profile views")
         PROJECT_VIEW = "project_view", _("Project views")
@@ -31,7 +31,7 @@ class InsightCounter(models.Model):
     week_start = models.DateField()
     count = models.PositiveIntegerField(default=0)
 
-    # Один рядок на подію, об'єкт і тиждень (окремо для профілів і проєктів, бо NULL не унікальний).
+    # One row per event, object and week (separately for profiles and projects, because NULL is not unique).
     class Meta:
         constraints = [
             models.UniqueConstraint(fields=["kind", "owner", "week_start"], condition=Q(project__isnull=True),
@@ -46,16 +46,16 @@ class InsightCounter(models.Model):
         verbose_name = _("insight counter")
         verbose_name_plural = _("insight counters")
 
-    # ISO-рік тижня.
+    # ISO year of the week.
     @property
     def iso_year(self):
         return self.week_start.isocalendar().year
 
-    # Номер ISO-тижня.
+    # ISO week number.
     @property
     def iso_week(self):
         return self.week_start.isocalendar().week
 
-    # Підпис рядка в адмінці.
+    # Row label in the admin.
     def __str__(self):
         return f"{self.kind} {self.week_start:%G-W%V}: {self.count}"

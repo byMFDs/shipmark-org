@@ -1,4 +1,4 @@
-"""Сторінки помилок 400, 403, 404, 500 і збою CSRF.
+"""Error pages 400, 403, 404, 500 and the CSRF failure.
 
 Error pages: 400, 403, 404, 500 and the CSRF failure (wired in config/urls.py and CSRF_FAILURE_VIEW).
 
@@ -27,7 +27,7 @@ _FALLBACK = (
 
 
 def _back_url(request):
-    """Попередня сторінка, якщо вона з цього сайту.
+    """The previous page, if it is on this site.
 
     The previous page, if it was on this site. Never fails: the 400 page can be shown for a bad Host."""
     referer = request.META.get("HTTP_REFERER", "")
@@ -43,7 +43,7 @@ def _back_url(request):
 
 
 def _support_url(request):
-    """Посилання «Повідомити про проблему» з id запиту.
+    """The "Report a problem" link with the request id.
 
     /support/ with the topic "Bug" and this request's id filled in ("Report a problem"). Never fails."""
     try:
@@ -55,7 +55,7 @@ def _support_url(request):
 
 
 def _context(request, code, reference):
-    """Спільний контекст сторінок помилок."""
+    """Shared context of error pages."""
     return {
         "code": code,
         "back_url": _back_url(request),
@@ -67,7 +67,7 @@ def _context(request, code, reference):
 
 
 def _site_page(request, template, status, reference=False):
-    """Сторінка помилки всередині сайту (404, 403)."""
+    """An error page inside the site (404, 403)."""
     context = _context(request, str(status), reference)
     user = getattr(request, "user", None)
     if user is not None and user.is_authenticated:
@@ -78,7 +78,7 @@ def _site_page(request, template, status, reference=False):
 
 
 def _standalone_page(request, template, status, code=None, reference=True):
-    """Сторінка помилки без бази й контекстних процесорів (500, 400, CSRF)."""
+    """An error page without the database and context processors (500, 400, CSRF)."""
     context = _context(request, code or str(status), reference)
     try:
         html = loader.get_template(template).render(context)  # no request: no context processors, no DB
@@ -119,7 +119,7 @@ PREVIEWS = {
 
 
 def preview(request, code):
-    """Перегляд усіх сторінок помилок у розробці (/_dev/errors/<code>/).
+    """Preview of all error pages in development (/_dev/errors/<code>/).
 
     /_dev/errors/<code>/: every error page, as the real views render it. Development only (404 without DEBUG)."""
     if not settings.DEBUG or code not in PREVIEWS:

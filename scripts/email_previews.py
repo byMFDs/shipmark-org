@@ -1,4 +1,4 @@
-"""Превʼю листів для самоперевірки: HTML кожного виду листа й скриншоти (світлий і темний режим, 390 і 700 px).
+"""Email previews for self-checks: the HTML of every email kind and screenshots (light and dark mode, 390 and 700 px).
 
     python scripts/email_previews.py                # -> .upgrade-screens/emails/
     python scripts/email_previews.py --lang uk      # one more language (the default is English)
@@ -22,7 +22,7 @@ WIDTHS = (390, 700)
 SCHEMES = ("light", "dark")
 
 
-# Налаштовує Django (dev-налаштування, без бази).
+# Set up Django (dev settings, no database).
 def setup_django():
     sys.path.insert(0, str(ROOT))
     os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.dev")
@@ -31,7 +31,7 @@ def setup_django():
     django.setup()
 
 
-# Приклади даних для кожного виду листа.
+# Sample data for every email kind.
 def samples():
     from emails.models import EmailOutbox
 
@@ -72,7 +72,7 @@ def samples():
     }
 
 
-# Рендерить усі листи й зберігає HTML і текст; повертає список HTML-файлів.
+# Render every email and save its HTML and text; return the list of HTML files.
 def render_all(languages):
     from accounts.models import User
     from emails.outbox import render_email
@@ -90,7 +90,7 @@ def render_all(languages):
     return files
 
 
-# Знімає кожен HTML-файл у двох ширинах і двох схемах кольорів.
+# Shoot every HTML file at two widths and in two colour schemes.
 def screenshot(files):
     from playwright.sync_api import sync_playwright
 
@@ -106,7 +106,7 @@ def screenshot(files):
         browser.close()
 
 
-# Точка входу: аргументи, рендер, скриншоти.
+# Entry point: arguments, rendering, screenshots.
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--lang", action="append", default=[], help="Extra language (repeatable), e.g. uk")

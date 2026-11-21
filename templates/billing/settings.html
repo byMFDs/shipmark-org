@@ -1,4 +1,4 @@
-{# Settings → Billing: тариф, стан, дати, керування в порталі провайдера, скасування, історія, значок Pro. #}{% extends "base.html" %}
+{# Settings → Billing: plan, state, dates, management in the provider portal, cancelling, history, the Pro mark. #}{% extends "base.html" %}
 {% load i18n static ui %}
 
 {% block title %}{% translate "Billing" %} · {{ brand.SITE_NAME }}{% endblock %}
@@ -12,7 +12,7 @@
     <div class="settings-layout">
       {% include "accounts/_settings_nav.html" %}
       <div class="settings-content">
-        {# Поточний тариф і стан. #}
+        {# Current plan and state. #}
         <section class="record" aria-labelledby="plan-title">
           <div class="record__head"><h2 class="label" id="plan-title">{% translate "Your plan" %}</h2></div>
           <div class="record__body stack">
@@ -40,7 +40,7 @@
           </div>
         </section>
 
-        {# Дії: портал провайдера (картка, рахунки, скасування) і скасування наприкінці періоду. #}
+        {# Actions: the provider portal (card, invoices, cancellation) and cancelling at the end of the period. #}
         {% if has_portal or can_cancel %}
           <section class="panel stack" aria-labelledby="manage-title">
             <h2 id="manage-title">{% translate "Manage" %}</h2>
@@ -53,7 +53,7 @@
           </section>
         {% endif %}
 
-        {# Значок «Pro» біля імені: можна вимкнути. #}
+        {# The "Pro" mark next to the name: it can be turned off. #}
         {% if show_badge_setting %}
           <form method="post" class="panel stack" aria-labelledby="badge-title">{% csrf_token %}
             <h2 id="badge-title">{% translate "Pro badge" %}</h2>
@@ -64,7 +64,7 @@
           </form>
         {% endif %}
 
-        {# Історія попередніх підписок; рахунки — у порталі провайдера. #}
+        {# History of earlier subscriptions; invoices are in the provider portal. #}
         {% if history %}
           <section class="record" aria-labelledby="history-title">
             <div class="record__head"><h2 class="label" id="history-title">{% translate "History" %}</h2></div>

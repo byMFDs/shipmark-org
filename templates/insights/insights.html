@@ -1,4 +1,4 @@
-{# Приватна статистика власника: цей тиждень проти минулого, 12 тижнів (SVG + таблиця), проєкти. #}{% extends "base.html" %}
+{# The owner's private insights: this week versus last week, 12 weeks (SVG + table), projects. #}{% extends "base.html" %}
 {% load i18n static ui %}
 
 {% block title %}{% translate "Insights" %} · {{ brand.SITE_NAME }}{% endblock %}
@@ -18,7 +18,7 @@
       <div class="settings-content insights">
         {% if project %}<p><a class="link-arrow" href="{% url 'insights:page' %}"><span>{% translate "All insights" %}</span>{% icon "arrow-up-right" "arrow" %}</a></p>{% endif %}
 
-        {# Порожній стан: ще жодного перегляду — пропонуємо поділитися посиланням на профіль. #}
+        {# Empty state: no views yet, so we suggest sharing the profile link. #}
         {% if empty %}
           <section class="empty insights-empty">
             <h2 class="empty__title">{% translate "No views yet. Share your profile link" %}</h2>
@@ -28,7 +28,7 @@
           </section>
         {% endif %}
 
-        {# Чотири (або два для проєкту) показники цього тижня зі зміною. #}
+        {# Four (or two for a project) numbers for this week with the change. #}
         <section class="record" aria-labelledby="week-title">
           <div class="record__head"><h2 class="label" id="week-title">{% blocktranslate with n=week_number %}This week · Week {{ n }}{% endblocktranslate %}</h2></div>
           <dl class="insights-metrics">
@@ -43,10 +43,10 @@
           <p class="insights-note muted">{% translate "Weeks start on Monday, 00:00 UTC. The owner, staff, bots and link previews are not counted; one person counts once a day." %}</p>
         </section>
 
-        {# Без Pro (лише коли Pro увімкнено): тиха підказка про історію й розбивку по проєктах. #}
+        {# Without Pro (only while Pro is on): a quiet hint about the history and the per-project breakdown. #}
         {% if not can_history %}{% translate "History of 12 weeks and numbers for every project." as pro_text %}{% include "billing/_pro_hint.html" with text=pro_text %}{% endif %}
 
-        {# Історія за 12 тижнів: стовпчики SVG, підписи тижнів HTML, таблиця як текстова альтернатива. #}
+        {# 12-week history: SVG bars, HTML week labels, a table as the text alternative. #}
         {% if can_history and chart and not empty %}
           <section class="record" aria-labelledby="history-title">
             <div class="record__head"><h2 class="label" id="history-title">{% if project %}{% translate "Project views, last 12 weeks" %}{% else %}{% translate "Views, last 12 weeks" %}{% endif %}</h2></div>
@@ -80,7 +80,7 @@
           </section>
         {% endif %}
 
-        {# Розбивка по проєктах: перегляди й Visit live цього тижня та за 12 тижнів. #}
+        {# Per-project breakdown: views and Visit live this week and over 12 weeks. #}
         {% if projects %}
           <section class="record" aria-labelledby="projects-title">
             <div class="record__head"><h2 class="label" id="projects-title">{% translate "By project" %}</h2></div>

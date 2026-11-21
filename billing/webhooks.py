@@ -1,4 +1,4 @@
-"""Обробка вебхуків: підпис → журнал BillingEvent (ідемпотентність) → життєвий цикл; помилка → 500 для повтору.
+"""Webhook handling: signature → BillingEvent log (idempotency) → life cycle; an error → 500 so the provider retries.
 
 Order of checks (nothing is parsed or stored before the signature is valid):
 1. The provider's signature and timestamp (`provider.parse_webhook`), else InvalidSignature (the view answers 400).
@@ -20,12 +20,12 @@ from . import services
 logger = logging.getLogger(__name__)
 
 
-# Подію не вдалося застосувати (провайдер має надіслати її знову).
+# The event could not be applied (the provider should send it again).
 class ProcessingError(Exception):
     pass
 
 
-# Приймає тіло вебхука провайдера: перевіряє підпис, обробляє кожну подію; повертає список результатів.
+# Take a provider webhook body: check the signature, process each event; return the list of results.
 def receive(provider_name, body, headers):
     provider = get_provider(provider_name)
     try:
@@ -35,7 +35,7 @@ def receive(provider_name, body, headers):
     return [process(provider_name, event) for event in events]
 
 
-# Обробляє одну подію рівно один раз.
+# Process one event exactly once.
 def process(provider_name, event):
     if not event.id or len(event.id) > 100 or event.occurred_at is None:
         raise InvalidSignature("event without a valid id or timestamp")

@@ -1,7 +1,7 @@
-/* Стилі налаштувань, видалення акаунта й карток входу. */
+/* Styles for settings, account deletion and sign-in cards. */
 /* Settings, delete account, and the auth cards (sign in, sign out, signup, errors). */
 
-/* ---------- Картки входу, виходу й реєстрації ---------- */
+/* ---------- Sign-in, sign-out and sign-up cards ---------- */
 
 .auth {
   display: grid;
@@ -24,7 +24,7 @@
 .auth > p { max-width: none; }
 .auth__actions { display: flex; flex-wrap: wrap; gap: var(--s-3); }
 
-/* Що вхід просить у GitHub (галочки) і чого не просить (замок): короткий список над кнопкою. */
+/* What sign-in asks GitHub for (ticks) and what it does not (lock): a short list above the button. */
 .auth__scopes {
   display: grid;
   gap: var(--s-2);
@@ -45,7 +45,7 @@
 
 .auth__legal a { color: inherit; }
 
-/* ---------- Налаштування й видалення акаунта (.sheet з панелей) ---------- */
+/* ---------- Settings and account deletion (a .sheet of panels) ---------- */
 
 .settings__facts {
   display: grid;
@@ -65,7 +65,7 @@
 
 .panel__action { margin-top: var(--s-3); }
 
-/* ---------- Налаштування: групи, посилання, живий попередній перегляд ---------- */
+/* ---------- Settings: groups, links, live preview ---------- */
 
 .settings-form { display: grid; gap: var(--s-5); min-width: 0; }
 .settings-form__actions { display: flex; }
@@ -74,7 +74,7 @@
 .settings-cover img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 1; object-fit: cover; }
 
 .link-rows { display: grid; gap: var(--s-3); }
-/* На телефоні лишає достатню ширину для поля адреси. */
+/* On a phone, leave enough width for the address field. */
 /* Phones: the kind gets a fixed 7.5rem and the address the rest (the kind took half the row and the address was
    cut off at 360px). From 48em there is room for a wider kind. */
 .link-rows__head, .link-row { display: grid; gap: var(--s-2); grid-template-columns: 7.5rem minmax(0, 1fr); align-items: start; }
@@ -89,7 +89,7 @@
 .preview-card__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); margin: 0; font-size: var(--fs--1); }
 .preview-card [hidden] { display: none; }
 
-/* Бічна навігація налаштувань переходить у горизонтальний ряд на телефоні. */
+/* The settings side navigation becomes a horizontal row on a phone. */
 .settings-layout { display: grid; gap: var(--s-5); align-items: start; min-width: 0; }
 .settings-content { min-width: 0; display: grid; gap: var(--s-4); overflow-wrap: anywhere; }
 .settings-nav {
@@ -107,11 +107,11 @@
 }
 .skill-suggestions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 
-/* ---------- Перемикач із підказкою (Settings → Notifications): підказка одразу під своєю міткою ---------- */
+/* ---------- Switch with a hint (Settings → Notifications): the hint right under its label ---------- */
 /* The hint lives inside the label, right under its text, so the whole block is one tap target. */
 .field--check .check__text { display: grid; gap: 2px; min-width: 0; }
 
-/* ---------- Вибір акценту профілю (Pro): радіокнопки зі зразком кольору, у рядки з переносом ---------- */
+/* ---------- Profile accent choice (Pro): radio buttons with a colour sample, wrapping into rows ---------- */
 .accent-picker { display: flex; flex-wrap: wrap; gap: 0 var(--s-4); }
 .accent-option { align-items: center; }
 .accent-swatch {

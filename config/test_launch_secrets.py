@@ -1,9 +1,9 @@
-"""Не дозволяє запуск production зі слабкими або відомими dev-ключами."""
+"""Do not let production start with weak or known dev keys."""
 from django.test import SimpleTestCase
 
 
 class ProductionSecretTests(SimpleTestCase):
-    """Production відмовляється працювати з порожнім або dev-ключем сесій чи банів."""
+    """Production refuses to run with an empty or dev session or ban key."""
 
     def test_production_refuses_empty_short_or_known_development_secret(self):
         from config.tests import ProductionSettingsTests

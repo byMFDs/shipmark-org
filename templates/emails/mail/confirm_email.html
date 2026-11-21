@@ -1,4 +1,4 @@
-{# Лист: підтвердження нової адреси для листів. #}{% extends "emails/mail/base.html" %}{% load i18n %}
+{# Email: confirming a new address for emails. #}{% extends "emails/mail/base.html" %}{% load i18n %}
 {% block content %}
 {% include "emails/mail/_title.html" with title=subject %}
 <p style="margin:0 0 12px;">{% blocktranslate with name=site_name %}Someone, probably you, asked {{ name }} to send emails to this address. Open the link to confirm it. It works for 3 days.{% endblocktranslate %}</p>

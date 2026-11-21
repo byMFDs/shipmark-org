@@ -1,4 +1,4 @@
-"""Числа для головної сторінки адмінки й бічної панелі.
+"""Numbers for the admin home page and the sidebar.
 
 Numbers for the admin dashboard and the sidebar badge."""
 from datetime import timedelta
@@ -15,23 +15,23 @@ from .models import Report
 from .visibility import visible_owner
 
 
-# Число відкритих скарг для значка в бічній панелі адмінки.
+# The number of open reports for the badge in the admin sidebar.
 def open_reports_badge(request):
     count = Report.objects.filter(status=Report.Status.OPEN).count()
     return count or None
 
 
-# Публічні проєкти для лічильників адмінки.
+# Public projects for the admin counters.
 def public_projects():
-    """Опубліковані проєкти не призупинених людей.
+    """Published projects of people who are not suspended.
 
     Published projects of users who are not suspended: what visitors can see."""
     return visible_owner(Project.objects.filter(status=Project.Status.PUBLISHED))
 
 
-# Скільки публічних проєктів має кожну позначку.
+# How many public projects have each mark.
 def hallmark_counts():
-    """Скільки публічних проєктів має кожну марку.
+    """How many public projects have each mark.
 
     How many public projects hold each hallmark right now. One pass, no per-project queries."""
     projects = list(with_uptime(
@@ -44,9 +44,9 @@ def hallmark_counts():
     return counts
 
 
-# Дані головної сторінки адмінки, зокрема рядок пошти.
+# Data for the admin home page, including the mail row.
 def dashboard_callback(request, context):
-    """Дані головної сторінки адмінки: люди, проєкти, марки, скарги."""
+    """Data for the admin home page: people, projects, marks, reports."""
     people = get_user_model().objects.exclude(is_system_account=True)  # the system account is not a person
     week_ago = timezone.now() - timedelta(days=7)
     marks = hallmark_counts()

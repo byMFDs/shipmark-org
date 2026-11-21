@@ -17,13 +17,13 @@ TOKENS = (Path(settings.BASE_DIR) / "static" / "css" / "tokens.css").read_text()
 LAYERS = ("paper", "surface", "raised", "field")
 
 
-# Читає значення CSS-правила.
+# Read the values of a CSS rule.
 def rule(selector_start):
     start = TOKENS.index(selector_start)
     return TOKENS[TOKENS.index("{", start) + 1:TOKENS.index("}", start)]
 
 
-# Збирає кольори темної теми для системного режиму.
+# Collect the dark theme colours for the system mode.
 def os_dark():
     """The dark values chosen by the operating system (inside @media prefers-color-scheme: dark)."""
     media = TOKENS.index("@media (prefers-color-scheme: dark)")
@@ -37,13 +37,13 @@ THEMES = {"light": LIGHT, "dark": DARK}
 
 
 class TokenTests(SimpleTestCase):
-    """Контраст кольорових токенів (WCAG AA) і шари поверхонь."""
+    """Contrast of colour tokens (WCAG AA) and surface layers."""
     databases = {"default"}  # the styleguide page's header reads the community switch (one query, upgrade part 3)
-    # Звіряє два набори темних токенів.
+    # Confirm the two sets of dark tokens.
     def test_the_two_dark_blocks_are_the_same(self):
         self.assertEqual(DARK, tokens(os_dark()))
 
-    # Звіряє текстовий контраст 4,5 до 1 або вище.
+    # Confirm text contrast of 4.5 to 1 or higher.
     def test_text_pairs_are_at_least_4_5_to_1(self):
         for theme, t in THEMES.items():
             for fg in ("text", "muted", "accent-text", "danger"):
@@ -57,7 +57,7 @@ class TokenTests(SimpleTestCase):
             with self.subTest(theme=theme, pair="on-danger on danger"):
                 self.assertGreaterEqual(contrast(t["on-danger"], t["danger"]), 4.5)
 
-    # Звіряє контраст країв полів і фокуса 3 до 1 або вище.
+    # Confirm the contrast of field edges and focus of 3 to 1 or higher.
     def test_control_edges_and_focus_are_at_least_3_to_1(self):
         for theme, t in THEMES.items():
             for bg in LAYERS:
@@ -65,20 +65,20 @@ class TokenTests(SimpleTestCase):
                     with self.subTest(theme=theme, pair=f"{fg} on {bg}"):
                         self.assertGreaterEqual(contrast(t[fg], t[bg]), 3.0)
 
-    # Перевіряє контраст лаймової заливки й темного краю.
+    # Check the contrast of the lime fill and the dark edge.
     def test_lime_focus_and_primary_fill_contrast_with_the_ink_edge(self):
         for t in THEMES.values():
             self.assertGreaterEqual(contrast(t["focus"], t["focus-edge"]), 3.0)
             self.assertGreaterEqual(contrast(t["accent"], t["focus-edge"]), 3.0)
 
-    # Розрізняє три світлі поверхні.
+    # Tell the three light surfaces apart.
     def test_light_layers_are_three_different_colours(self):
         """Before part 2 the page, the cards and the fields were one colour, separated only by dark frames."""
         self.assertNotEqual(LIGHT["paper"], LIGHT["surface"])
         self.assertNotEqual(LIGHT["field"], LIGHT["surface"])
         self.assertNotEqual(LIGHT["field"], LIGHT["paper"])
 
-    # Розрізняє тонкі рамки й межі контролів.
+    # Tell hairlines and control edges apart.
     def test_hairlines_are_light_and_control_edges_are_not(self):
         """Decorative frames are soft (well under 3:1); only control edges reach 3:1."""
         for theme, t in THEMES.items():
@@ -86,14 +86,14 @@ class TokenTests(SimpleTestCase):
                 self.assertLess(contrast(t["line"], t["surface"]), 2.0)
                 self.assertGreater(contrast(t["line-strong"], t["surface"]), contrast(t["line"], t["surface"]))
 
-    # Звіряє відмінність темних поверхонь.
+    # Confirm the dark surfaces differ.
     def test_dark_levels_stand_apart(self):
         """Cards must not melt into the page: surface, raised and the hairlines each one visible step apart."""
         self.assertGreaterEqual(contrast(DARK["surface"], DARK["paper"]), 1.12)
         self.assertGreaterEqual(contrast(DARK["raised"], DARK["surface"]), 1.1)
         self.assertGreaterEqual(contrast(DARK["line"], DARK["surface"]), 1.4)
 
-    # Перевіряє графітове тло й пом’якшений текст.
+    # Check the graphite background and softened text.
     def test_dark_theme_is_soft_graphite_not_black_and_not_harsh_white(self):
         paper = DARK["paper"]
         self.assertNotEqual(paper, "#000000")
@@ -101,7 +101,7 @@ class TokenTests(SimpleTestCase):
         self.assertNotEqual(DARK["text"], "#FFFFFF")
         self.assertLess(contrast(DARK["text"], DARK["paper"]), 17)  # softer than white on black (21:1)
 
-    # Звіряє основні кольори бренду.
+    # Confirm the main brand colours.
     def test_brand_colours_are_unchanged(self):
         for t in THEMES.values():
             self.assertEqual(t["accent"], "#C7F36B")
@@ -110,7 +110,7 @@ class TokenTests(SimpleTestCase):
         self.assertEqual(LIGHT["paper"], "#F3F6F7")
         self.assertEqual(LIGHT["text"], "#071C1E")
 
-    # Звіряє таблицю стилів із фактичними токенами.
+    # Confirm the stylesheet matches the actual tokens.
     def test_the_styleguide_table_shows_the_real_values(self):
         values = design_tokens.theme_tokens()
         for name, _use in STYLEGUIDE_TOKENS:
@@ -119,14 +119,14 @@ class TokenTests(SimpleTestCase):
                 self.assertEqual(values["dark"][name], (DARK.get(name) or values["dark"][name]).upper())
                 self.assertRegex(values["light"][name], r"^#[0-9A-F]{6}$")
 
-    # Перевіряє назви й значення токенів у Styleguide.
+    # Check the token names and values in the Styleguide.
     @override_settings(DEBUG=True)
     def test_the_styleguide_page_lists_the_token_values(self):
         html = self.client.get("/styleguide/").content.decode()
         self.assertIn(f"<code>--surface</code> {LIGHT['surface']}", html)
         self.assertIn(f"<code>--surface</code> {DARK['surface']}", html)
 
-    # Виявляє застарілі кольори темної теми.
+    # Detect outdated dark theme colours.
     def test_no_old_dark_value_is_left_in_the_css(self):
         # Earlier dark themes: green-black (Polish-3) and teal-black (palette round); graphite replaced both.
         old = ("#141A17", "#1B231F", "#EFEDE4", "#2B3530", "#6D7771", "#F5803F",
@@ -139,7 +139,7 @@ class TokenTests(SimpleTestCase):
                 with self.subTest(file=path.name, value=value):
                     self.assertNotIn(value, text)
 
-    # Перевіряє використання токенів у CSS сторінок.
+    # Check that page CSS uses tokens.
     def test_page_css_uses_tokens_not_hard_coded_colours(self):
         """Colours live in tokens.css. The admin palette (vendor overrides) and the styleguide comparison are apart."""
         css = Path(settings.BASE_DIR) / "static" / "css"
@@ -151,14 +151,14 @@ class TokenTests(SimpleTestCase):
                 self.assertEqual(re.findall(r"#[0-9A-Fa-f]{3,8}\b", text), [])
                 self.assertEqual(re.findall(r"\brgba?\(\s*\d", text), [])
 
-    # Запускає автоматичну перевірку контрасту.
+    # Run the automatic contrast check.
     def test_the_contrast_script_passes(self):
         result = subprocess.run([sys.executable, "scripts/contrast.py"], cwd=settings.BASE_DIR,
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("0 below the minimum", result.stderr)
 
-    # Штамп має один край: без внутрішнього обідка (::after), кільця чи тіні (частина 6).
+    # The stamp has one edge: no inner rim (::after), ring or shadow (part 6).
     def test_earned_stamp_has_one_edge_and_no_ring(self):
         css = (Path(settings.BASE_DIR) / "static" / "css" / "components.css").read_text()
         self.assertNotIn(".stamp.is-earned::after", css)

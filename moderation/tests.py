@@ -22,8 +22,8 @@ from .views import REPORT_LIMIT
 
 
 class ModerationTestCase(TestCase):
-    """Спільні дані для тестів модерації."""
-    # Готує адміністратора, людей і публічні дані.
+    """Shared data for the moderation tests."""
+    # Prepare an administrator, people and public data.
     def setUp(self):
         cache.clear()
         self.boss = User.objects.create_superuser("boss", "boss@example.com", "pw")
@@ -35,8 +35,8 @@ class ModerationTestCase(TestCase):
 # ---------- Access ----------
 
 class AdminAccessTests(ModerationTestCase):
-    """Доступ до адмінки."""
-    # Перенаправляє гостя на вхід в адмінку.
+    """Admin access."""
+    # Redirect a guest to the admin sign-in.
     def test_anonymous_is_sent_to_the_admin_login(self):
         for url in (reverse("admin:index"), reverse("admin:accounts_user_changelist"),
                     reverse("admin:moderation_report_changelist")):
@@ -44,7 +44,7 @@ class AdminAccessTests(ModerationTestCase):
             self.assertEqual(response.status_code, 302)
             self.assertIn(reverse("admin:login"), response["Location"])
 
-    # Звіряє відмову учаснику без staff.
+    # Confirm the refusal for a member without staff.
     def test_signed_in_non_staff_cannot_open_the_admin(self):
         self.client.force_login(self.visitor)
         for url in (reverse("admin:index"), reverse("admin:projects_project_changelist"),
@@ -53,7 +53,7 @@ class AdminAccessTests(ModerationTestCase):
             self.assertEqual(response.status_code, 302)
             self.assertIn(reverse("admin:login"), response["Location"])
 
-    # Блокує адмінську дію для звичайного учасника.
+    # Block an admin action for an ordinary member.
     def test_non_staff_cannot_run_an_admin_action(self):
         self.client.force_login(self.visitor)
         response = self.client.post(reverse("admin:accounts_user_changelist"),
@@ -62,14 +62,14 @@ class AdminAccessTests(ModerationTestCase):
         self.ana.refresh_from_db()
         self.assertFalse(self.ana.is_suspended)
 
-    # Звіряє 403 на моделях без дозволу.
+    # Confirm 403 on models without permission.
     def test_staff_without_permissions_gets_403_on_models(self):
         staff = make_user("clerk", is_staff=True)
         self.client.force_login(staff)
         self.assertEqual(self.client.get(reverse("admin:index")).status_code, 200)
         self.assertEqual(self.client.get(reverse("admin:accounts_user_changelist")).status_code, 403)
 
-    # Відкриває списки моделей від імені суперкористувача.
+    # Open model lists as a superuser.
     def test_every_model_page_renders_for_a_superuser(self):
         # Rows for every model, so list_display, filters and the dashboard run on real data.
         Report.objects.create(reporter=self.visitor, project=self.project, target_repr=str(self.project),
@@ -103,7 +103,7 @@ class AdminAccessTests(ModerationTestCase):
             with self.subTest(change=name):
                 self.assertEqual(self.client.get(reverse(f"admin:{name}_change", args=[obj.pk])).status_code, 200)
 
-    # Звіряє числа на панелі адміністрування.
+    # Confirm the numbers on the admin dashboard.
     def test_dashboard_shows_the_numbers(self):
         Report.objects.create(reporter=self.visitor, project=self.project, target_repr="x", reason=Report.Reason.SPAM)
         self.client.force_login(self.boss)
@@ -115,7 +115,7 @@ class AdminAccessTests(ModerationTestCase):
         self.assertEqual(stats["Open reports"], 1)
         self.assertEqual(len(response.context["hallmark_stats"]), 3)
 
-    # Відсіює проєкти призупинених власників у підсумках.
+    # Leave out projects of suspended owners from the totals.
     def test_dashboard_does_not_count_projects_of_suspended_users(self):
         actions.suspend_user(self.ana, self.boss)
         self.client.force_login(self.boss)
@@ -124,12 +124,12 @@ class AdminAccessTests(ModerationTestCase):
 
 
 class AdminUrlTests(TestCase):
-    """Адреса адмінки з ADMIN_URL."""
-    # Перевіряє приватний шлях адмінки.
+    """The admin address from ADMIN_URL."""
+    # Check the private admin path.
     def test_admin_lives_at_the_configured_address(self):
         self.assertEqual(reverse("admin:index"), "/" + settings.ADMIN_URL)
 
-    # Завантажує production settings з тестовим шляхом.
+    # Load production settings with a test path.
     def _import_prod(self, admin_url):
         from config.tests import S3_ENV
 
@@ -143,7 +143,7 @@ class AdminUrlTests(TestCase):
             cwd=Path(settings.BASE_DIR), env=env, capture_output=True, text=True,
         )
 
-    # Перевіряє заборону типового шляху адмінки.
+    # Check that the default admin path is not allowed.
     def test_production_refuses_the_default_address(self):
         for value in (None, "admin/", "/admin", "Admin/", ""):
             with self.subTest(value=value):
@@ -151,7 +151,7 @@ class AdminUrlTests(TestCase):
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn("ADMIN_URL", result.stderr)
 
-    # Перевіряє запуск із приватним шляхом.
+    # Check startup with a private path.
     def test_production_accepts_a_private_address(self):
         result = self._import_prod("staff-4f8k2")
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -160,8 +160,8 @@ class AdminUrlTests(TestCase):
 # ---------- Suspend hides content ----------
 
 class SuspendTests(ModerationTestCase):
-    """Призупинення."""
-    # Готує акаунт і проєкт для перевірки призупинення.
+    """Suspension."""
+    # Prepare an account and a project for the suspension check.
     def setUp(self):
         super().setUp()
         # Repo owner earned, so the landing shows Quillbox in its hero card (it shows only projects with a mark).
@@ -173,7 +173,7 @@ class SuspendTests(ModerationTestCase):
             self.project.get_absolute_url(),
         ]
 
-    # Перевіряє видимість до призупинення.
+    # Check visibility before the suspension.
     def test_visible_before_suspension(self):
         for url in self.public_urls:
             self.assertEqual(self.client.get(url).status_code, 200, url)
@@ -181,7 +181,7 @@ class SuspendTests(ModerationTestCase):
         self.assertContains(self.client.get(reverse("pages:explore")), "Quillbox")
         self.assertContains(self.client.get(reverse("pages:landing")), "Quillbox")
 
-    # Звіряє приховування матеріалів після дії в адмінці.
+    # Confirm content is hidden after the admin action.
     def test_suspending_through_the_admin_hides_everything(self):
         self.client.force_login(self.boss)
         self.client.post(reverse("admin:accounts_user_changelist"),
@@ -200,7 +200,7 @@ class SuspendTests(ModerationTestCase):
         Follow.objects.create(follower=self.visitor, following=self.ana)
         self.assertNotContains(self.client.get(reverse("social:feed") + "?tab=following"), "Quillbox")
 
-    # Порівнює нейтральні бейджі призупиненого й невідомого власника.
+    # Compare the neutral badges of a suspended and an unknown owner.
     def test_badges_of_a_suspended_user_look_like_unknown_ones(self):
         actions.suspend_user(self.ana, self.boss)
         unknown_profile = self.client.get(reverse("projects:badge_profile", args=["nobody"])).content
@@ -210,7 +210,7 @@ class SuspendTests(ModerationTestCase):
         self.assertEqual(profile.content, unknown_profile)
         self.assertEqual(project.content, unknown_project)
 
-    # Блокує вподобання й скарги для призупиненого акаунта.
+    # Block likes and reports for a suspended account.
     def test_suspended_user_cannot_like_or_report(self):
         actions.suspend_user(self.visitor, self.boss)
         self.client.force_login(self.visitor)
@@ -223,13 +223,13 @@ class SuspendTests(ModerationTestCase):
         self.assertEqual(response.status_code, 403)
         self.assertFalse(Report.objects.exists())
 
-    # Звіряє повернення матеріалів після відновлення.
+    # Confirm content comes back after restoring.
     def test_unsuspending_brings_the_content_back(self):
         actions.suspend_user(self.ana, self.boss)
         actions.unsuspend_user(self.ana, self.boss)
         self.assertEqual(self.client.get(self.project.get_absolute_url()).status_code, 200)
 
-    # Звіряє 404 для гостя й доступ власника до прихованого проєкту.
+    # Confirm 404 for a guest and the owner's access to a hidden project.
     def test_hidden_project_is_a_404_for_the_public_but_not_the_owner(self):
         actions.hide_project(self.project, self.boss)
         self.assertEqual(self.client.get(self.project.get_absolute_url()).status_code, 404)
@@ -244,19 +244,19 @@ class SuspendTests(ModerationTestCase):
 # ---------- Actions are logged ----------
 
 class AuditTests(ModerationTestCase):
-    """Записи в AuditLog."""
-    # Вибирає записи аудиту за дією.
+    """AuditLog entries."""
+    # Pick audit entries by action.
     def logged(self, action):
         return AuditLog.objects.filter(action=action, actor=self.boss)
 
-    # Надсилає вибрану дію в списку адмінки.
+    # Send the chosen action in the admin list.
     def run_action(self, model, name, objs):
         self.client.force_login(self.boss)
         response = self.client.post(reverse(f"admin:{model}_changelist"),
                                     {"action": name, "_selected_action": [o.pk for o in objs]}, follow=True)
         self.assertEqual(response.status_code, 200)
 
-    # Приховує й відновлює проєкт через адмінку.
+    # Hide and restore a project through the admin.
     def test_hide_and_unhide_project(self):
         self.run_action("projects_project", "hide", [self.project])
         self.project.refresh_from_db()
@@ -270,14 +270,14 @@ class AuditTests(ModerationTestCase):
         self.assertEqual(self.project.status, Project.Status.PUBLISHED)
         self.assertEqual(self.logged("moderation.project.unhidden").count(), 1)
 
-    # Повертає ніколи не запущений проєкт у чернетку.
+    # Return a never-launched project to draft.
     def test_unhiding_a_never_launched_project_gives_a_draft(self):
         draft = make_project(self.ana, name="Draft", status=Project.Status.HIDDEN)
         actions.unhide_project(draft, self.boss)
         draft.refresh_from_db()
         self.assertEqual(draft.status, Project.Status.DRAFT)
 
-    # Призупиняє й відновлює акаунт через адмінку.
+    # Suspend and restore an account through the admin.
     def test_suspend_and_unsuspend_user(self):
         self.run_action("accounts_user", "suspend", [self.ana])
         self.assertEqual(self.logged("moderation.user.suspended").count(), 1)
@@ -286,20 +286,20 @@ class AuditTests(ModerationTestCase):
         self.assertFalse(self.ana.is_suspended)
         self.assertEqual(self.logged("moderation.user.unsuspended").count(), 1)
 
-    # Перевіряє відсутність дубля в аудиті при повторі.
+    # Check there is no duplicate audit entry on a repeat.
     def test_a_repeated_action_is_not_logged_twice(self):
         self.run_action("accounts_user", "suspend", [self.ana])
         self.run_action("accounts_user", "suspend", [self.ana])
         self.assertEqual(self.logged("moderation.user.suspended").count(), 1)
 
-    # Обмежує призупинення власного акаунта й суперкористувача.
+    # Limit suspending your own account and a superuser.
     def test_staff_cannot_suspend_themselves_or_a_superuser(self):
         self.run_action("accounts_user", "suspend", [self.boss])
         self.boss.refresh_from_db()
         self.assertFalse(self.boss.is_suspended)
         self.assertFalse(AuditLog.objects.filter(action="moderation.user.suspended").exists())
 
-    # Позначає скаргу вирішеною.
+    # Mark a report as resolved.
     def test_resolve_report(self):
         report = Report.objects.create(reporter=self.visitor, project=self.project, target_repr="x",
                                        reason=Report.Reason.SPAM)
@@ -310,7 +310,7 @@ class AuditTests(ModerationTestCase):
         self.assertIsNotNone(report.handled_at)
         self.assertEqual(self.logged("moderation.report.resolved").count(), 1)
 
-    # Перевіряє аудит повторної перевірки.
+    # Check the audit of a re-check.
     def test_rerun_verification_is_logged(self):
         row = DomainVerification.objects.create(
             project=self.project, domain="example.com", domain_key="example.com", token="t" * 32,
@@ -325,7 +325,7 @@ class AuditTests(ModerationTestCase):
         entry = self.logged("moderation.verification.rerun").get()
         self.assertEqual(entry.metadata, {"domain": "example.com", "outcome": "confirmed"})
 
-    # Перевіряє аудит зміни статусу з форми.
+    # Check the audit of a status change from the form.
     def test_editing_the_status_in_the_form_is_logged_too(self):
         self.client.force_login(self.boss)
         url = reverse("admin:projects_project_change", args=[self.project.pk])
@@ -340,7 +340,7 @@ class AuditTests(ModerationTestCase):
         entry = self.logged("moderation.project.status_changed").get()
         self.assertEqual((entry.metadata["previous_status"], entry.metadata["new_status"]), ("published", "hidden"))
 
-    # Блокує правку й видалення аудиту.
+    # Block editing and deleting audit entries.
     def test_audit_log_cannot_be_edited_or_deleted(self):
         actions.suspend_user(self.ana, self.boss)
         entry = AuditLog.objects.get()
@@ -349,7 +349,7 @@ class AuditTests(ModerationTestCase):
         self.assertEqual(self.client.post(reverse("admin:moderation_auditlog_change", args=[entry.pk]), {"action": "x"}).status_code, 403)
         self.assertEqual(self.client.get(reverse("admin:moderation_auditlog_add")).status_code, 403)
 
-    # Перевіряє запис аудиту після видалення в адмінці.
+    # Check the audit entry after a deletion in the admin.
     def test_deleting_in_the_admin_is_logged(self):
         self.client.force_login(self.boss)
         self.client.post(reverse("admin:projects_project_delete", args=[self.project.pk]), {"post": "yes"})
@@ -360,17 +360,17 @@ class AuditTests(ModerationTestCase):
 # ---------- Reporting ----------
 
 class ReportTests(ModerationTestCase):
-    """Скарги."""
-    # Повертає маршрут скарги на проєкт.
+    """Reports."""
+    # Return the route for reporting a project.
     def project_url(self, project=None):
         project = project or self.project
         return reverse("moderation:report_project", args=[project.owner.username, project.slug])
 
-    # Повертає маршрут скарги на профіль.
+    # Return the route for reporting a profile.
     def user_url(self, user=None):
         return reverse("moderation:report_user", args=[(user or self.ana).username])
 
-    # Вимагає вхід для подання скарги.
+    # Require sign-in to submit a report.
     def test_signed_out_is_sent_to_sign_in(self):
         for url in (self.project_url(), self.user_url()):
             response = self.client.get(url)
@@ -379,7 +379,7 @@ class ReportTests(ModerationTestCase):
             self.assertEqual(self.client.post(url, {"reason": "spam"}).status_code, 302)
         self.assertFalse(Report.objects.exists())
 
-    # Зберігає скаргу на проєкт.
+    # Save a report about a project.
     def test_report_a_project(self):
         self.client.force_login(self.visitor)
         self.assertContains(self.client.get(self.project_url()), "Choose a reason")
@@ -389,7 +389,7 @@ class ReportTests(ModerationTestCase):
         self.assertEqual((report.reporter, report.project, report.target_user), (self.visitor, self.project, None))
         self.assertEqual((report.reason, report.details, report.status), ("spam", "Sells pills", "open"))
 
-    # Зберігає скаргу на профіль.
+    # Save a report about a profile.
     def test_report_a_profile(self):
         self.client.force_login(self.visitor)
         response = self.client.post(self.user_url(), {"reason": "impersonation"})
@@ -397,7 +397,7 @@ class ReportTests(ModerationTestCase):
         report = Report.objects.get()
         self.assertEqual((report.target_user, report.project), (self.ana, None))
 
-    # Вимагає причину й пояснення для варіанта Other.
+    # Require a reason and an explanation for the Other choice.
     def test_reason_is_required_and_other_needs_details(self):
         self.client.force_login(self.visitor)
         self.assertEqual(self.client.post(self.project_url(), {"reason": ""}).status_code, 200)
@@ -405,20 +405,20 @@ class ReportTests(ModerationTestCase):
         self.assertEqual(self.client.post(self.project_url(), {"reason": "other", "details": "  "}).status_code, 200)
         self.assertFalse(Report.objects.exists())
 
-    # Перевіряє обмеження довжини пояснення.
+    # Check the explanation length limit.
     def test_details_are_limited(self):
         self.client.force_login(self.visitor)
         self.client.post(self.project_url(), {"reason": "spam", "details": "x" * 1001})
         self.assertFalse(Report.objects.exists())
 
-    # Не створює дубль чинної скарги.
+    # Do not create a duplicate of an open report.
     def test_the_same_report_twice_is_stored_once(self):
         self.client.force_login(self.visitor)
         self.client.post(self.project_url(), {"reason": "spam"})
         self.client.post(self.project_url(), {"reason": "fake_proof"})
         self.assertEqual(Report.objects.count(), 1)
 
-    # Дозволяє повторну скаргу після завершеної.
+    # Allow a new report after a finished one.
     def test_a_new_report_is_possible_after_the_old_one_was_resolved(self):
         self.client.force_login(self.visitor)
         self.client.post(self.project_url(), {"reason": "spam"})
@@ -426,14 +426,14 @@ class ReportTests(ModerationTestCase):
         self.client.post(self.project_url(), {"reason": "spam"})
         self.assertEqual(Report.objects.count(), 2)
 
-    # Відхиляє скаргу на власний профіль.
+    # Refuse a report about your own profile.
     def test_you_cannot_report_yourself(self):
         self.client.force_login(self.ana)
         self.client.post(self.project_url(), {"reason": "spam"})
         self.client.post(self.user_url(), {"reason": "spam"})
         self.assertFalse(Report.objects.exists())
 
-    # Звіряє 404 для недоступних цілей.
+    # Confirm 404 for unavailable targets.
     def test_unreachable_targets_are_404(self):
         self.client.force_login(self.visitor)
         draft = make_project(self.ana, name="Draft", status=Project.Status.DRAFT)
@@ -445,7 +445,7 @@ class ReportTests(ModerationTestCase):
         self.assertEqual(self.client.get(self.user_url()).status_code, 404)
         self.assertEqual(self.client.get(reverse("moderation:report_user", args=["nobody"])).status_code, 404)
 
-    # Перевіряє обмеження частоти скарг.
+    # Check the report rate limit.
     def test_reports_are_rate_limited(self):
         self.client.force_login(self.visitor)
         limit = REPORT_LIMIT[0]
@@ -454,7 +454,7 @@ class ReportTests(ModerationTestCase):
             self.client.post(self.project_url(project), {"reason": "spam"})
         self.assertEqual(Report.objects.count(), limit)
 
-    # Перевіряє CSRF під час подання скарги.
+    # Check CSRF when submitting a report.
     def test_csrf_is_enforced(self):
         from django.test import Client
         strict = Client(enforce_csrf_checks=True)
@@ -462,7 +462,7 @@ class ReportTests(ModerationTestCase):
         self.assertEqual(strict.post(self.project_url(), {"reason": "spam"}).status_code, 403)
         self.assertFalse(Report.objects.exists())
 
-    # Зберігає скаргу після видалення акаунтів.
+    # Keep a report after accounts are deleted.
     def test_report_survives_the_reporter_and_the_target(self):
         self.client.force_login(self.visitor)
         self.client.post(self.project_url(), {"reason": "spam"})
@@ -473,7 +473,7 @@ class ReportTests(ModerationTestCase):
         self.assertIsNone(report.project)
         self.assertIn("ana", report.target_repr)
 
-    # Звіряє посилання скарги лише в чужому профілі.
+    # Confirm the report link only on someone else's profile.
     def test_report_links_are_shown_to_others_only(self):
         self.client.force_login(self.visitor)
         self.assertContains(self.client.get(self.project.get_absolute_url()), self.project_url())

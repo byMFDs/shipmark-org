@@ -1,4 +1,4 @@
-{# Футер: бренд, три колонки посилань, «© рік Shipmark», мова й тема. #}{% load i18n ui %}{% comment %}One 12-column grid (components.css "Футер"): brand block and three link columns of 3 each from
+{# Footer: brand, three link columns, "© year Shipmark", language and theme. #}{% load i18n ui %}{% comment %}One 12-column grid (components.css "Footer"): brand block and three link columns of 3 each from
 64em, brand across the top and three columns of 4 from 48em, brand + two columns on phones. Bottom bar: "© <year>
 <SITE_NAME>" (never a person's name) left, language and theme right; on phones both controls share one row.{% endcomment %}
 <footer class="site-footer{% if flush %} site-footer--flush{% endif %}">
@@ -26,7 +26,7 @@
       </nav>
     {% endfor %}
 
-    {# Нижній рядок: лише назва сайту (жодних імен) і перемикачі мови й теми. #}
+    {# Bottom row: only the site name (no personal names) and the language and theme switches. #}
     <div class="site-footer__bar">
       <p class="site-footer__copy">&copy; {{ year }} {{ brand.SITE_NAME }}</p>
 

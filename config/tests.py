@@ -8,19 +8,19 @@ from config.context_processors import brand
 
 
 class SettingsTests(SimpleTestCase):
-    """Базові налаштування."""
-    # Перевіряє завантаження налаштувань і бренду.
+    """Basic settings."""
+    # Check that the settings and the brand load.
     def test_settings_load(self):
         self.assertEqual(settings.AUTH_USER_MODEL, "accounts.User")
         self.assertEqual(settings.ROOT_URLCONF, "config.urls")
         self.assertEqual(settings.LANGUAGE_CODE, "en")
 
-    # Звіряє реєстрацію застосунків Django.
+    # Confirm the Django apps are registered.
     def test_all_local_apps_registered(self):
         for app in ("accounts", "projects", "verification", "social", "pages", "moderation"):
             self.assertIn(app, settings.INSTALLED_APPS)
 
-    # Перевіряє дані бренду в контексті.
+    # Check the brand data in the context.
     def test_brand_context_processor(self):
         context = brand(RequestFactory().get("/"))
         self.assertEqual(context["brand"].SITE_NAME, "Shipmark")
@@ -28,14 +28,14 @@ class SettingsTests(SimpleTestCase):
 
 
 class UserModelTests(TestCase):
-    """Власна модель користувача."""
-    # Звіряє базові поля власної моделі User.
+    """Our own user model."""
+    # Confirm the basic fields of our User model.
     def test_custom_user_has_profile_fields(self):
         user = get_user_model().objects.create_user("taras", password="x" * 12)
         self.assertFalse(user.is_suspended)
         self.assertEqual(user.github_login, "")
 
-    # Перевіряє унікальність непорожнього GitHub імені.
+    # Check that a non-empty GitHub name is unique.
     def test_github_login_unique_only_when_set(self):
         User = get_user_model()
         User.objects.create_user("a")
@@ -64,8 +64,8 @@ from projects.models import Project
 
 
 class SecurityHeadersTests(TestCase):
-    """Заголовки безпеки."""
-    # Перевіряє суворий CSP публічних сторінок.
+    """Security headers."""
+    # Check the strict CSP of public pages.
     def test_pages_send_csp_without_unsafe_inline(self):
         for url in ("/", "/explore/", "/login/", "/legal/privacy/"):
             with self.subTest(url=url):
@@ -78,7 +78,7 @@ class SecurityHeadersTests(TestCase):
                 self.assertIn("camera=()", response["Permissions-Policy"])
                 self.assertEqual(response["X-Frame-Options"], "DENY")
 
-    # Перевіряє відсутність вбудованих скриптів, стилів та обробників.
+    # Check there are no inline scripts, styles or handlers.
     def test_pages_have_no_inline_scripts_styles_or_handlers(self):
         ana = User.objects.create(username="ana")
         Project.objects.create(owner=ana, name="Tool", slug="tool", tagline="t", status=Project.Status.PUBLISHED)
@@ -96,7 +96,7 @@ class SecurityHeadersTests(TestCase):
                 self.assertFalse(re.search(r"\son[a-z]+\s*=", html, re.I), "inline event handler")
                 self.assertNotIn("javascript:", html)
 
-    # Обмежує джерела форм і фреймів адмінки, зберігаючи роботу Unfold.
+    # Limit the form and frame sources of the admin while keeping Unfold working.
     def test_admin_has_document_policy(self):
         response = self.client.get(reverse("admin:login"))
         policy = response["Content-Security-Policy"]
@@ -104,12 +104,12 @@ class SecurityHeadersTests(TestCase):
         self.assertIn("form-action 'self'", policy)
         self.assertNotIn("unsafe-inline", policy)
 
-    # Перевіряє окрему жорсткішу політику SVG.
+    # Check the separate, stricter SVG policy.
     def test_badge_keeps_its_own_stricter_csp(self):
         response = self.client.get("/badge/nobody.svg")
         self.assertIn("sandbox", response["Content-Security-Policy"])
 
-    # Перевіряє відсутність пошти акаунта в публічному HTML.
+    # Check that the account email is not in public HTML.
     def test_no_email_address_in_public_html(self):
         User.objects.create(username="ana", email="ana-private@example.com")
         for url in ("/u/ana/", "/explore/", "/"):
@@ -117,12 +117,12 @@ class SecurityHeadersTests(TestCase):
 
 
 class AdminLoginThrottleTests(TestCase):
-    """Ліміт входу в адмінку."""
-    # Очищає кеш перед перевіркою ліміту входу.
+    """Admin sign-in limit."""
+    # Clear the cache before checking the sign-in limit.
     def setUp(self):
         cache.clear()
 
-    # Звіряє відмову на одинадцятій спробі для одного імені.
+    # Confirm the refusal on the eleventh attempt for one name.
     def test_eleventh_attempt_in_the_window_is_refused(self):
         url = reverse("admin:login")
         for _attempt in range(10):
@@ -130,7 +130,7 @@ class AdminLoginThrottleTests(TestCase):
         self.assertEqual(self.client.post(url, {"username": "boss", "password": "x"}).status_code, 429)  # case ignored
         self.assertNotEqual(self.client.post(url, {"username": "other", "password": "x"}).status_code, 429)
 
-    # Перевіряє, що ліміт входу рахує лише POST.
+    # Check that the sign-in limit counts only POST.
     def test_only_login_posts_are_counted(self):
         url = reverse("admin:login")
         for _attempt in range(15):
@@ -151,8 +151,8 @@ S3_ENV = {"AWS_STORAGE_BUCKET_NAME": "test-bucket", "AWS_S3_REGION_NAME": "test-
 
 
 class ProductionSettingsTests(SimpleTestCase):
-    """Prod-налаштування й check --deploy."""
-    # Запускає management-команду з ізольованими змінними production.
+    """Prod settings and check --deploy."""
+    # Run a management command with isolated production variables.
     def _manage(self, *args, **extra):
         env = {k: v for k, v in os.environ.items() if k not in ("ADMIN_URL", "DEBUG")}
         env.update({"DJANGO_SETTINGS_MODULE": "config.settings.prod", "SECRET_KEY": PROD_SECRET,
@@ -169,25 +169,25 @@ class ProductionSettingsTests(SimpleTestCase):
         return subprocess.run([sys.executable, "-c", bootstrap, *args], cwd=Path(settings.BASE_DIR), env=env,
                               capture_output=True, text=True)
 
-    # Перевіряє відсутність попереджень у повній конфігурації.
+    # Check there are no warnings with the full configuration.
     def test_check_deploy_has_no_warnings(self):
         result = self._manage("check", "--deploy", CLIENT_IP_HEADER="HTTP_X_FORWARDED_FOR", **SMTP_ENV)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("no issues", result.stdout + result.stderr)
 
-    # Перевіряє попередження про відсутню настройку адреси проксі.
+    # Check the warning about the missing proxy address setting.
     def test_check_deploy_warns_when_the_client_ip_header_is_missing(self):
         result = self._manage("check", "--deploy", CLIENT_IP_HEADER="", **SMTP_ENV)
         self.assertEqual(result.returncode, 0, result.stderr)  # a warning: the site still starts, safely (REMOTE_ADDR)
         self.assertIn("config.W001", result.stdout + result.stderr)
 
-    # Звіряє попередження для неповного SMTP.
+    # Confirm the warning for incomplete SMTP.
     def test_production_without_smtp_warns_on_every_check(self):
         result = self._manage("check", **{key: "" for key in SMTP_ENV})
         self.assertEqual(result.returncode, 0, result.stderr)  # a warning, not an error: the site still starts
         self.assertIn("support.W001", result.stdout + result.stderr)
 
-    # Відхиляє запуск без належного ключа бан-хешів.
+    # Refuse to start without a proper ban hash key.
     def test_production_refuses_to_start_without_a_proper_ban_hash_key(self):
         cases = {"missing": None, "empty": "", "too short": "short-key", "same as SECRET_KEY": PROD_SECRET}
         for label, value in cases.items():
@@ -197,20 +197,20 @@ class ProductionSettingsTests(SimpleTestCase):
         ok = self._manage("shell", "-c", "from django.conf import settings as s; print(len(s.BAN_HASH_KEY))")
         self.assertEqual(ok.returncode, 0, ok.stderr)
 
-    # Перевіряє примусове вимкнення DEBUG у production.
+    # Check that DEBUG is forced off in production.
     def test_debug_cannot_be_switched_on_in_production(self):
         result = self._manage("shell", "-c", "from django.conf import settings; print('DEBUG=%s' % settings.DEBUG)", DEBUG="true")
         self.assertIn("DEBUG=False", result.stdout)
 
-    # Звіряє спільний кеш між web-процесами.
+    # Confirm a shared cache between web processes.
     def test_rate_limits_use_a_cache_shared_between_workers(self):
         result = self._manage("shell", "-c", "from django.conf import settings; print(settings.CACHES['default']['BACKEND'])")
         self.assertIn("DatabaseCache", result.stdout)
 
 
 class JsonLoggingTests(SimpleTestCase):
-    """JSON-журнал у stdout."""
-    # Перевіряє один JSON-рядок без підміни полів адресою.
+    """JSON log to stdout."""
+    # Check one JSON line where fields cannot be replaced through the address.
     def test_record_is_one_json_line_and_path_text_cannot_forge_fields(self):
         import json
         import logging
@@ -225,7 +225,7 @@ class JsonLoggingTests(SimpleTestCase):
         self.assertEqual(data["level"], "INFO")
         self.assertEqual(data["message"], evil)
 
-    # Звіряє виняток у структурованому лог-записі.
+    # Confirm the exception in a structured log record.
     def test_exception_is_included(self):
         import json
         import logging
@@ -240,7 +240,7 @@ class JsonLoggingTests(SimpleTestCase):
         data = json.loads(JsonFormatter().format(record))
         self.assertIn("ZeroDivisionError", data["exception"])
 
-    # Звіряє JSON у stdout і повторне використання з’єднання БД.
+    # Confirm JSON to stdout and reuse of the database connection.
     def test_production_logs_json_to_stdout_and_keeps_db_connections_open(self):
         result = ProductionSettingsTests._manage(
             self, "shell", "-c",
@@ -249,7 +249,7 @@ class JsonLoggingTests(SimpleTestCase):
         )
         self.assertIn("ext://sys.stdout 60 True", result.stdout, result.stderr)
 
-    # Перевіряє завантаження резервних ключів підпису з env.
+    # Check that fallback signing keys load from env.
     def test_secret_key_fallbacks_come_from_env(self):
         result = ProductionSettingsTests._manage(
             self, "shell", "-c", "from django.conf import settings as s; print(s.SECRET_KEY_FALLBACKS)",
@@ -261,45 +261,45 @@ class JsonLoggingTests(SimpleTestCase):
 # ---------- Local development: one origin, no stale static files (redesign phase 1 fixes) ----------
 
 class LocalhostRedirectTests(TestCase):
-    """Перенаправлення 127.0.0.1 на localhost."""
-    # Звіряє middleware перенаправлення у dev.
+    """Redirecting 127.0.0.1 to localhost."""
+    # Confirm the redirect middleware in dev.
     def test_middleware_is_on_in_dev_settings(self):
         self.assertEqual(settings.MIDDLEWARE[0], "config.middleware.LocalhostRedirectMiddleware")
 
-    # Перевіряє перенаправлення з IP зі збереженням шляху й параметрів.
+    # Check the redirect from the IP keeps the path and parameters.
     @override_settings(DEBUG=True)
     def test_127_0_0_1_redirects_to_localhost_with_path_and_query(self):
         response = Client().get("/explore/?q=a%20b&sort=new", HTTP_HOST="127.0.0.1:8000")
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response["Location"], "http://localhost:8000/explore/?q=a%20b&sort=new")
 
-    # Звіряє локальну адресу статичних файлів.
+    # Confirm the local address of static files.
     @override_settings(DEBUG=True)
     def test_static_files_redirect_too(self):
         response = Client().get("/static/css/tokens.css", HTTP_HOST="127.0.0.1:8000")
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response["Location"], "http://localhost:8000/static/css/tokens.css")
 
-    # Перевіряє відсутність перенаправлення localhost та схожих доменів.
+    # Check there is no redirect for localhost and similar domains.
     @override_settings(DEBUG=True)
     def test_localhost_and_lookalike_hosts_are_not_redirected(self):
         for host in ("localhost:8000", "127.0.0.10:8000", "127.0.0.1.evil.test"):
             response = Client().get("/static/css/tokens.css", HTTP_HOST=host)
             self.assertNotEqual(response.status_code, 302, host)
 
-    # Перевіряє вимкнення перенаправлення без DEBUG.
+    # Check the redirect is off without DEBUG.
     def test_no_redirect_when_debug_is_off(self):
         response = Client().get("/", HTTP_HOST="127.0.0.1:8000")
         self.assertNotEqual(response.status_code, 302)
 
-    # Звіряє заборону браузерного кешування статики у dev.
+    # Confirm that the browser does not cache static files in dev.
     @override_settings(DEBUG=True)
     def test_static_files_are_not_cached_in_debug(self):
         response = Client().get("/static/css/tokens.css", HTTP_HOST="localhost:8000")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response["Cache-Control"], "no-cache")
 
-    # Перевіряє відсутність dev-перенаправлення й вимкнення кешу у production.
+    # Check there is no dev redirect and the cache switch-off in production.
     def test_production_settings_have_neither(self):
         result = ProductionSettingsTests._manage(
             self, "shell", "-c",
@@ -311,11 +311,11 @@ class LocalhostRedirectTests(TestCase):
 
 
 class ErrorPageTests(TestCase):
-    """Сторінки помилок рендеряться без контексту запиту.
+    """Error pages render without request context.
 
     The styled error pages render: 404 and 403 inside the site, 500, 400 and CSRF failure without any request context."""
 
-    # Звіряє оформлену 404.
+    # Confirm the styled 404.
     def test_404_is_the_styled_page(self):
         with override_settings(DEBUG=False):
             response = self.client.get("/no-such-page/")
@@ -323,14 +323,14 @@ class ErrorPageTests(TestCase):
         self.assertContains(response, "Page not found", status_code=404)
         self.assertContains(response, 'class="site-header', status_code=404)
 
-    # Перевіряє самодостатність сторінок помилок без контексту.
+    # Check that error pages are self-contained without context.
     def test_standalone_pages_need_no_context(self):
         for name in ("500", "400", "403_csrf"):
             html = render_to_string(f"{name}.html")
             self.assertIn("error-page", html, name)
             self.assertNotIn("<main id=", html, name)  # no site header, session or database needed
 
-    # Перевіряє 403 зі спільною оболонкою сайту.
+    # Check the 403 with the shared site shell.
     def test_403_renders_in_the_site(self):
         request = RequestFactory().get("/")
         request.user = AnonymousUser()

@@ -1,4 +1,4 @@
-"""Наскрізні тести адмінки upgrade: суперкористувач відкриває списки, форми й дії кожного нового адмін-класу."""
+"""End-to-end admin tests for the upgrade: a superuser opens the lists, forms and actions of every new admin class."""
 from datetime import timedelta
 from html.parser import HTMLParser
 
@@ -18,11 +18,11 @@ from projects.models import HallmarkRecord, Project
 from projects.tests import make_project, make_user
 
 
-# Збирає поля форми адмінки так, як їх надіслав би браузер (без JavaScript).
+# Collect the admin form fields the way a browser would send them (without JavaScript).
 class AdminFormParser(HTMLParser):
     """Reads the first form whose id ends with "_form" (the admin's add/change form) into POST data."""
 
-    # Початковий стан: поза формою, жодних полів.
+    # Starting state: outside the form, no fields.
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.inside = False
@@ -32,12 +32,12 @@ class AdminFormParser(HTMLParser):
         self.option = None
         self.textarea = None
 
-    # Додає значення до поля (поля зі списком значень — M2M, кілька чекбоксів).
+    # Add a value to a field (fields with a list of values: M2M, several checkboxes).
     def add(self, name, value):
         if name:
             self.data.setdefault(name, []).append(value)
 
-    # Відкривні теги: форма, поля введення, списки, текстові області.
+    # Opening tags: form, inputs, selects, text areas.
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         if tag == "form" and not self.done and (attrs.get("id") or "").endswith("_form"):
@@ -58,14 +58,14 @@ class AdminFormParser(HTMLParser):
         elif tag == "textarea":
             self.textarea = [attrs.get("name"), ""]
 
-    # Текст усередині option і textarea.
+    # Text inside option and textarea.
     def handle_data(self, data):
         if self.option is not None:
             self.option[2] += data
         if self.textarea is not None:
             self.textarea[1] += data
 
-    # Закривні теги: зберігає вибрані варіанти, текст і кінець форми.
+    # Closing tags: keep the selected options, the text and the end of the form.
     def handle_endtag(self, tag):
         if tag == "option" and self.option is not None and self.select is not None:
             value = self.option[0] if self.option[0] is not None else self.option[2].strip()
@@ -85,7 +85,7 @@ class AdminFormParser(HTMLParser):
             self.inside, self.done = False, True
 
 
-# Дані форми зі сторінки адмінки з потрібними замінами.
+# Form data from an admin page with the needed replacements.
 def form_data(response, **overrides):
     parser = AdminFormParser()
     parser.feed(response.content.decode())
@@ -94,10 +94,10 @@ def form_data(response, **overrides):
     return data
 
 
-# Спільні дані: суперкористувач, автор з проєктом, історією штампів, контактом і Pro.
+# Shared data: a superuser, an author with a project, stamp history, a contact and Pro.
 @override_settings(DEBUG=True, BILLING_ENABLED=True, BILLING_PROVIDER="fake", EMAIL_NOTIFICATIONS_ENABLED=True)
 class UpgradeAdminTestCase(TestCase):
-    # Створює людей і записи для кожного розділу.
+    # Create people and records for every section.
     @classmethod
     def setUpTestData(cls):
         cls.admin = make_user("root-admin", is_superuser=True, is_staff=True, email="root@example.com")
@@ -117,21 +117,21 @@ class UpgradeAdminTestCase(TestCase):
         cls.counter = InsightCounter.objects.create(kind=InsightCounter.Kind.values[0], owner=cls.owner,
                                                     project=cls.project, week_start=cls.digest.week_start, count=4)
 
-    # Вхід суперкористувача перед кожним тестом.
+    # Superuser sign-in before each test.
     def setUp(self):
         forget()
         self.client.force_login(self.admin)
 
-    # URL адмінки для моделі.
+    # Admin URL for a model.
     def url(self, model, view, *args):
         return reverse(f"admin:{model._meta.app_label}_{model._meta.model_name}_{view}", args=args)
 
-    # Виконує дію списку для вибраних записів і повертає сторінку після переходу.
+    # Run a list action on the selected records and return the page after the redirect.
     def act(self, model, name, *objects):
         return self.client.post(self.url(model, "changelist"),
                                 {"action": name, "_selected_action": [obj.pk for obj in objects]}, follow=True)
 
-    # Перевіряє сторінку лише для читання: список, перегляд, POST без права зміни, заборона додавання.
+    # Check a read-only page: list, view, POST without the change permission, adding forbidden.
     def assert_read_only(self, model, obj, *queries):
         for query in ("", *queries):
             with self.subTest(model=model.__name__, query=query):
@@ -141,9 +141,9 @@ class UpgradeAdminTestCase(TestCase):
         self.assertEqual(self.client.get(self.url(model, "add")).status_code, 403)
 
 
-# Пошта й статистика: черга з діями, журнал дайджестів, налаштування людей, лічильники — лише читання.
+# Mail and insights: the queue with actions, the digest log, people's settings, counters; read-only.
 class EmailAndInsightAdminTests(UpgradeAdminTestCase):
-    # Черга листів: фільтри, перегляд, повторна відправка з AuditLog і тестовий лист.
+    # Email queue: filters, view, resending with an AuditLog entry, and a test email.
     def test_email_outbox(self):
         self.assert_read_only(EmailOutbox, self.outbox, "?status__exact=failed", "?kind__exact=digest", "?q=maker")
         response = self.act(EmailOutbox, "retry_sending", self.outbox)
@@ -157,21 +157,21 @@ class EmailAndInsightAdminTests(UpgradeAdminTestCase):
         self.assertContains(response, "Test email handed to the mail provider")
         self.assertEqual([m.to for m in mail.outbox], [["root@example.com"]])
 
-    # Журнал дайджестів і налаштування листів: лише перегляд.
+    # Digest log and email settings: view only.
     def test_digest_log_and_preferences(self):
         self.assert_read_only(DigestLog, self.digest, "?q=maker")
         self.assert_read_only(EmailPreferences, self.prefs, "?digest__exact=1")
 
-    # Лічильники статистики: лише перегляд, з фільтром і навігацією за датою.
+    # Insight counters: view only, with a filter and date navigation.
     def test_insight_counters(self):
         week = self.counter.week_start
         self.assert_read_only(InsightCounter, self.counter, f"?kind__exact={self.counter.kind}",
                               f"?week_start__year={week.year}&week_start__month={week.month}", "?q=Relay")
 
 
-# Налаштування сайту: перший рядок через форму додавання, далі лише зміна, кожен перемикач — в AuditLog.
+# Site settings: the first row through the add form, then only changes; every switch goes to the AuditLog.
 class SiteSettingsAdminTests(UpgradeAdminTestCase):
-    # Список веде на форму, додавання і зміна працюють, видалити й додати другий рядок не можна.
+    # The list leads to the form, adding and changing work, deleting and adding a second row do not.
     def test_site_settings_add_and_change(self):
         changelist = self.url(SiteSettings, "changelist")
         self.assertRedirects(self.client.get(changelist), self.url(SiteSettings, "add"))
@@ -191,9 +191,9 @@ class SiteSettingsAdminTests(UpgradeAdminTestCase):
         self.assertEqual(self.client.get(self.url(SiteSettings, "delete", row.pk)).status_code, 403)
 
 
-# Проєкти: черга Featured з Pro, форми додавання й зміни з новими полями, усі дії списку.
+# Projects: the Featured queue with Pro, add and change forms with the new fields, every list action.
 class ProjectAdminTests(UpgradeAdminTestCase):
-    # Список, фільтри черги Featured, додавання й зміна через форми адмінки.
+    # List, Featured queue filters, adding and changing through the admin forms.
     def test_project_pages_and_forms(self):
         billing_services.grant_manual(self.owner, None, timezone.now() + timedelta(days=5), "", self.admin)
         changelist = self.url(Project, "changelist")
@@ -221,7 +221,7 @@ class ProjectAdminTests(UpgradeAdminTestCase):
                          ("Invoices that chase themselves", "Slow invoices", "hidden"))
         self.assertTrue(AuditLog.objects.filter(action="moderation.project.status_changed").exists())
 
-    # Дії: відбір і зняття відбору, приховати й повернути, відновити й видалити прибраний.
+    # Actions: feature and unfeature, hide and unhide, restore and delete a removed one.
     def test_project_actions(self):
         self.assertEqual(self.act(Project, "feature", self.project).status_code, 200)
         self.project.refresh_from_db()
@@ -239,9 +239,9 @@ class ProjectAdminTests(UpgradeAdminTestCase):
         self.assertFalse(Project.objects.filter(pk=removed.pk).exists())
 
 
-# Користувачі: нові колонки, фільтри, історія штампів, форми додавання й зміни, дії.
+# Users: new columns, filters, stamp history, add and change forms, actions.
 class UserAdminTests(UpgradeAdminTestCase):
-    # Список з колонками доказів, форма додавання і форма зміни з історією штампів.
+    # The list with proof columns, the add form and the change form with stamp history.
     def test_user_pages_and_forms(self):
         changelist = self.url(User, "changelist")
         for query in ("", "?status__exact=open", "?specialization__exact=web", "?is_suspended__exact=0", "?q=maker"):
@@ -263,7 +263,7 @@ class UserAdminTests(UpgradeAdminTestCase):
         self.assertEqual((self.owner.headline, self.owner.contact_url),
                          ("Ships invoicing tools", "https://maker.example.com/hire"))
 
-    # Дії: призупинити, повернути, очистити контакт (з AuditLog).
+    # Actions: suspend, unsuspend, clear contact (with AuditLog).
     def test_user_actions(self):
         self.assertContains(self.act(User, "suspend", self.owner), "Suspended 1 user.")
         self.assertContains(self.act(User, "unsuspend", self.owner), "Unsuspended 1 user.")
@@ -273,9 +273,9 @@ class UserAdminTests(UpgradeAdminTestCase):
         self.assertTrue(AuditLog.objects.filter(action="moderation.user.contact_cleared").exists())
 
 
-# Страхувальна сітка: кожен зареєстрований розділ адмінки відкривається без помилки сервера.
+# Safety net: every registered admin section opens without a server error.
 class EveryAdminOpensTests(UpgradeAdminTestCase):
-    # Головна, кожен список, кожна форма додавання й зміна наявного запису.
+    # Home, every list, every add form and the change form of an existing record.
     def test_every_registered_admin_page_opens(self):
         self.assertContains(self.client.get(reverse("admin:index")), "Active Pro")
         for model, model_admin in admin.site._registry.items():

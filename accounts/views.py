@@ -1,4 +1,4 @@
-"""Сторінки акаунта: вхід, вихід, налаштування, умови, експорт, видалення, профіль."""
+"""Account pages: sign-in, sign-out, settings, terms, export, deletion, profile."""
 import json
 
 from django.conf import settings
@@ -43,16 +43,16 @@ from .profile import (TABS, completion_steps, dated_marks, proof_wall, profile_b
                       profile_stats)
 
 
-# Дозволяє повернення лише на адресу цього сайту.
+# Allow a return only to an address on this site.
 def _safe_next(request):
     target = request.POST.get("next") or request.GET.get("next") or ""
     ok = url_has_allowed_host_and_scheme(target, allowed_hosts={request.get_host()}, require_https=request.is_secure())
     return target if ok else ""
 
 
-# Сторінка входу з кнопкою GitHub.
+# Sign-in page with the GitHub button.
 def login_page(request):
-    """Сторінка входу з кнопкою GitHub.
+    """Sign-in page with the GitHub button.
 
     Sign-in page. The button POSTs to allauth's GitHub login (CSRF-protected)."""
     if request.user.is_authenticated:
@@ -63,10 +63,10 @@ def login_page(request):
     })
 
 
-# GET питає «Вийти?», POST виходить.
+# GET asks "Sign out?", POST signs out.
 @require_http_methods(["GET", "POST"])
 def logout_page(request):
-    """GET питає «Вийти?», POST виходить.
+    """GET asks "Sign out?", POST signs out.
 
     GET asks "Sign out?", POST signs out. A plain link must never log anyone out."""
     if not request.user.is_authenticated:
@@ -78,11 +78,11 @@ def logout_page(request):
     return render(request, "accounts/logout.html")
 
 
-# Налаштування поточного користувача.
+# Settings of the current user.
 @login_required
 @require_http_methods(["GET", "POST"])
 def settings_page(request):
-    """Налаштування поточного користувача.
+    """Settings of the current user.
 
     Edit your own settings. There is no user id in the URL, so only request.user can be edited."""
     user = request.user
@@ -124,11 +124,11 @@ def settings_page(request):
     })
 
 
-# Згода з новою версією умов.
+# Agreement to a new terms version.
 @login_required
 @require_http_methods(["GET", "POST"])
 def accept_terms(request):
-    """Згода з новою версією умов.
+    """Agreement to a new terms version.
 
     Asked after settings.TERMS_VERSION changes (see config.middleware.TermsAcceptanceMiddleware)."""
     user = request.user
@@ -143,11 +143,11 @@ def accept_terms(request):
     return render(request, "accounts/accept_terms.html", {"form": form, "next": _safe_next(request)})
 
 
-# Віддає JSON з даними користувача (лише POST).
+# Return JSON with the user's data (POST only).
 @login_required
 @require_http_methods(["POST"])
 def export_data(request):
-    """Віддає JSON з даними користувача (лише POST).
+    """Return JSON with the user's data (POST only).
 
     JSON file with the signed-in user's data. POST, so a link preview or prefetch never triggers it."""
     user = request.user
@@ -164,11 +164,11 @@ def export_data(request):
     return response
 
 
-# Пояснення й підтвердження видалення акаунта.
+# Explanation and confirmation of account deletion.
 @login_required
 @require_http_methods(["GET", "POST"])
 def delete_account_page(request):
-    """Пояснення й підтвердження видалення акаунта.
+    """Explanation and confirmation of account deletion.
 
     Explains what happens, then deletes after the user types their username.
 
@@ -194,9 +194,9 @@ def delete_account_page(request):
     return render(request, "accounts/delete_account.html", {"form": form, "community_enabled": community_flags.enabled()})
 
 
-# Публічний профіль; невідомі й призупинені дають однаковий 404.
+# Public profile; unknown and suspended accounts give the same 404.
 def profile(request, username):
-    """Публічний профіль; невідомі й призупинені дають однаковий 404.
+    """Public profile; unknown and suspended accounts give the same 404.
 
     Public profile. Unknown and suspended users give the same 404: no hint that the account exists.
     The system account (the official author of news and notices) has no profile page for anyone, also not for
@@ -258,7 +258,7 @@ def profile(request, username):
     return render(request, "accounts/profile.html", context)
 
 
-# Повертає профіль, який можна показувати публічно.
+# Return a profile that may be shown publicly.
 def public_person(username):
     try:
         return visible_users(User.objects.filter(is_system_account=False)).get(username__iexact=username)
@@ -266,14 +266,14 @@ def public_person(username):
         raise Http404 from exc
 
 
-# Віддає PNG для публічного профілю та його чинних штампів.
+# Serve the PNG for a public profile and its valid stamps.
 @require_http_methods(["GET", "HEAD"])
 def share_image(request, username, digest):
     person = public_person(username)
     return og.serve_image(og.profile_image(person, profile_projects(person)), "profile", person.pk, digest)
 
 
-# Відкриває лише збережену контактну адресу видимого профілю й рахує клік «Contact» (mailto теж).
+# Open only the saved contact address of a visible profile and count the "Contact" click (mailto too).
 @require_http_methods(["GET", "HEAD"])
 def contact_redirect(request, username):
     """302 to the saved, validated contact address (http(s) or mailto). One server-side path for both kinds counts
@@ -288,7 +288,7 @@ def contact_redirect(request, username):
     return response
 
 
-# Ховає підказки заповнення лише для власника акаунта.
+# Hide the completion hints, for the account owner only.
 @login_required
 @require_http_methods(["POST"])
 def dismiss_completion(request):
@@ -298,7 +298,7 @@ def dismiss_completion(request):
     return redirect("accounts:profile", username=request.user.username)
 
 
-# Друкована сторінка портфоліо (Pro): лише власник; без Pro — пропозиція; без прапорця — 404.
+# Printable portfolio page (Pro): owner only; without Pro an offer; without the flag a 404.
 @login_required
 @require_GET
 def portfolio(request):

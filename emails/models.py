@@ -1,11 +1,11 @@
-"""Моделі пошти: налаштування людини, черга листів, журнал дайджестів, стан сповіщень про недоступність сайту."""
+"""Mail models: a person's settings, the email queue, the digest log, site-down alert state."""
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 
-# Налаштування листів однієї людини: категорії, власна адреса з підтвердженням, позначка «недоставна».
+# One person's email settings: categories, a custom address with confirmation, an "undeliverable" mark.
 class EmailPreferences(models.Model):
     """What one person wants to receive and where. A missing row means the defaults below.
 
@@ -24,21 +24,21 @@ class EmailPreferences(models.Model):
     undeliverable_at = models.DateTimeField(null=True, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
 
-    # Назви в адмінці.
+    # Names in the admin.
     class Meta:
         verbose_name = _("email preferences")
         verbose_name_plural = _("email preferences")
 
-    # Підпис рядка.
+    # Row label.
     def __str__(self):
         return f"email preferences of {self.user_id}"
 
 
-# Один лист у черзі: кому, що, якою мовою, стан відправки.
+# One queued email: to whom, what, in which language, sending state.
 class EmailOutbox(models.Model):
     """A queued email. Events only add rows here; `send_email_queue` sends them with retries (no Celery)."""
 
-    # Види листів.
+    # Email kinds.
     class Kind(models.TextChoices):
         DIGEST = "digest", _("Weekly digest")
         DOMAIN_LOST = "domain_lost", _("Domain no longer verified")
@@ -52,7 +52,7 @@ class EmailOutbox(models.Model):
         BILLING_PAYMENT_FAILED = "billing_failed", _("Pro payment failed")
         BILLING_ENDED = "billing_ended", _("Pro ended")
 
-    # Стани відправки.
+    # Sending states.
     class Status(models.TextChoices):
         PENDING = "pending", _("Pending")
         SENDING = "sending", _("Sending")
@@ -77,7 +77,7 @@ class EmailOutbox(models.Model):
     next_attempt_at = models.DateTimeField(default=timezone.now)
     sent_at = models.DateTimeField(null=True, blank=True)
 
-    # Індекс для вибірки черги.
+    # Index for picking from the queue.
     class Meta:
         ordering = ("-created_at",)
         indexes = [
@@ -87,16 +87,16 @@ class EmailOutbox(models.Model):
         verbose_name = _("queued email")
         verbose_name_plural = _("email queue")
 
-    # Підпис рядка.
+    # Row label.
     def __str__(self):
         return f"{self.kind} to {self.user_id} ({self.status})"
 
 
-# Один дайджест на людину на ISO-тиждень (ідемпотентність команди).
+# One digest per person per ISO week (the command is idempotent).
 class DigestLog(models.Model):
     """The weekly digest of one person for one ISO week: queued, or skipped because there was nothing to say."""
 
-    # Результат для тижня.
+    # Result for the week.
     class Status(models.TextChoices):
         QUEUED = "queued", _("Queued")
         SKIPPED = "skipped", _("Nothing to say")
@@ -106,19 +106,19 @@ class DigestLog(models.Model):
     status = models.CharField(max_length=10, choices=Status.choices)
     created_at = models.DateTimeField(default=timezone.now)
 
-    # Унікальна пара людина + тиждень.
+    # Unique pair of person and week.
     class Meta:
         ordering = ("-week_start", "-created_at")
         constraints = [models.UniqueConstraint(fields=["user", "week_start"], name="one_digest_per_week")]
         verbose_name = _("digest log entry")
         verbose_name_plural = _("digest log")
 
-    # Підпис рядка.
+    # Row label.
     def __str__(self):
         return f"digest {self.week_start:%G-W%V} for {self.user_id}: {self.status}"
 
 
-# Стан сповіщень про недоступність сайту проєкту: з якого часу лежить і чи вже писали.
+# Site-down alert state of a project: since when it is down and whether we already wrote.
 class UptimeAlertState(models.Model):
     """Down since when, whether this outage was announced, and when the last "down" email went (24 h limit)."""
     project = models.OneToOneField("projects.Project", on_delete=models.CASCADE, related_name="uptime_alert")
@@ -126,6 +126,6 @@ class UptimeAlertState(models.Model):
     notified = models.BooleanField(default=False)
     last_down_email_at = models.DateTimeField(null=True, blank=True)
 
-    # Підпис рядка.
+    # Row label.
     def __str__(self):
         return f"uptime alert state of project {self.project_id}"

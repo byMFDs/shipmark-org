@@ -1,4 +1,4 @@
-"""Вибір адаптера провайдера; модулі провайдерів імпортуються лише тут і лише коли їх викликають.
+"""Choose the provider adapter; provider modules are imported only here and only when called.
 
 With billing off nothing calls `get_provider()` in normal requests, so neither `stripe` nor the Paddle client is
 imported (a test checks). Account deletion may still call it for a subscription left from before the switch-off.
@@ -10,7 +10,7 @@ from billing import flags
 from .base import ProviderError
 
 
-# Повертає адаптер провайдера за назвою (типово — з налаштувань).
+# Return the provider adapter by name (by default from the settings).
 def get_provider(name=None):
     name = name or flags.provider_name()
     if name == "stripe":

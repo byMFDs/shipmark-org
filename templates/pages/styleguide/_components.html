@@ -1,4 +1,4 @@
-{# Styleguide: компоненти однієї теми. #}{% load static ui %}
+{# Styleguide: the components of one theme. #}{% load static ui %}
 {# Rendered once per theme; `theme` keeps element ids unique. #}
 
 <section class="sg-block">
@@ -30,7 +30,7 @@
   <pre class="sg-code"><code>_shipmark-verify.relay.example  TXT  "shipmark-verify=4f1c9a2e7b"</code></pre>
 </section>
 
-{# Кнопки: варіанти, розміри, стани, кнопка-іконка, halo. #}
+{# Buttons: variants, sizes, states, icon button, halo. #}
 <section class="sg-block">
   <h3>Buttons and links</h3>
   <p class="sg-label">Variants: primary (lime, one per area) · secondary · ghost · danger (filled only to confirm)</p>
@@ -134,7 +134,7 @@
   <div class="proof-note sg-row--after">{% icon "return" %}<span>Marks are never permanent. If checks start failing, the marks come off.</span></div>
 </section>
 
-{# Штамп hallmark: compact, full з датами, «ще ні»; удар штампа при першій появі. #}
+{# Hallmark stamp: compact, full with dates, "not yet"; the stamp strike on first appearance. #}
 <section class="sg-block">
   <h3>Hallmark stamps</h3>
   <p class="sg-label">Compact · cards and rows</p>
@@ -234,7 +234,7 @@
   </div>
 </section>
 
-{# Аватари: xs 24 · s 32 · m 48 · l 96 · xl 128, завжди круглі. #}
+{# Avatars: xs 24 · s 32 · m 48 · l 96 · xl 128, always round. #}
 <section class="sg-block">
   <h3>Avatars</h3>
   <div class="sg-sizes">
@@ -249,7 +249,7 @@
   <p>Shipmark{% include "includes/user_marks.html" with marks=demo_marks size="m" %}</p>
 </section>
 
-{# Панель форми, меню й поповер (показані на місці). #}
+{# Form panel, menu and popover (shown in place). #}
 <section class="sg-block">
   <h3>Panel</h3>
   <div class="panel stack">

@@ -31,25 +31,25 @@ V = DomainVerification
 VICTIM = 5
 
 
-# Перечитує перевірений проєкт без кешу.
+# Reload the checked project without the cache.
 def fresh(project):
     return (Project.objects.select_related("repo_link").prefetch_related("domain_verifications")
             .get(pk=project.pk))
 
 
 class RepoAttackTests(RepoCheckTestCase):
-    """Спроби обдурити перевірку репозиторію."""
-    # Збирає чинні штампи проєкту.
+    """Attempts to trick the repository check."""
+    # Collect the project's valid stamps.
     def marks(self):
         return compute_hallmarks(fresh(self.project))
 
-    # Читає стан прив’язки репозиторію.
+    # Read the state of the repository link.
     def link_state(self):
         link = RepoLink.objects.filter(project=self.project).first()
         return link.review_state if link else None
 
     # a. Link someone else's repository (even with many merged commits in it).
-    # Відхиляє репозиторій іншого власника.
+    # Reject another owner's repository.
     def test_a_someone_elses_repo_is_refused(self):
         self.project.repo_full_name = "victim/app"
         self.project.save()
@@ -60,14 +60,14 @@ class RepoAttackTests(RepoCheckTestCase):
         self.assertFalse(self.marks()["authored"].earned)
 
     # b. Fork of someone's repository, with or without own commits on top.
-    # Відхиляє форк за правилом володіння.
+    # Reject a fork by the ownership rule.
     def test_b_fork_is_refused(self):
         result = self.check(repo=repo_json(fork=True), contributors=[[person(user_id=VICTIM, commits=400), person(commits=10)]])
         self.assertEqual(result.outcome, FORK)
         self.assertIsNone(self.link_state())
 
     # c. Someone else's code from a zip pushed as a new repository with one commit.
-    # Звіряє обмеження для копії з новою історією.
+    # Confirm the limits for a copy with a new history.
     def test_c_zip_copy_with_fresh_history_limit(self):
         result = self.check(repo=repo_json(created_at="2026-10-01T00:00:00Z"), contributors=[[person(commits=1)]],
                             root=[commit("2026-10-01T01:00:00Z", "1" * 40)], stats=[stats_entry(weeks=[(1, 9000, 0)])])
@@ -78,14 +78,14 @@ class RepoAttackTests(RepoCheckTestCase):
         self.assertNotIn("wrote", str(self.marks()["authored"].reason))
 
     # d. Copy with full history pushed to an own repository.
-    # Вимагає ручної перевірки копії з повною історією.
+    # Require a manual review of a copy with the full history.
     def test_d_copy_with_full_history_needs_review(self):
         self.check(repo=repo_json(created_at="2026-10-01T00:00:00Z"), contributors=[[person(commits=2)]],
                    root=[commit("2021-03-01T00:00:00Z", "2" * 40)])
         self.assertEqual(self.link_state(), RepoLink.Review.NEEDS_REVIEW)
         self.assertFalse(self.marks()["authored"].earned)
 
-    # Звіряє ручну перевірку збігів у двох акаунтів.
+    # Confirm the manual review of matches in two accounts.
     def test_d_same_copy_by_two_accounts_needs_review(self):
         other = make_project(make_user("first"), name="Original", repo_full_name="first/app")
         RepoLink.objects.create(project=other, repo_full_name="first/app", github_repo_id=500, is_owner=True,
@@ -94,12 +94,12 @@ class RepoAttackTests(RepoCheckTestCase):
         self.assertEqual(RepoLink.objects.get(project=self.project).review_reasons, ["duplicate_history"])
 
     # e. Own repository with no commits of the owner, or trivial commits all on one day.
-    # Звіряє перевірку пустих або чужих комітів.
+    # Confirm the check of empty or someone else's commits.
     def test_e_empty_or_foreign_commits_need_review(self):
         self.check(contributors=[[person(user_id=VICTIM, commits=50)]])
         self.assertEqual(self.link_state(), RepoLink.Review.NEEDS_REVIEW)
 
-    # Звіряє обмеження для дрібних комітів одного дня.
+    # Confirm the limits for small commits on one day.
     def test_e_trivial_commits_in_one_day_limit(self):
         self.check(contributors=[[person(commits=30)]], stats=[stats_entry(weeks=[(30, 0, 0), (0, 0, 0)])])
         link = RepoLink.objects.get()
@@ -107,12 +107,12 @@ class RepoAttackTests(RepoCheckTestCase):
         self.assertEqual(link.active_weeks, 1)
 
     # f. GitHub login renamed, then the old login is taken by another account.
-    # Блокує прив’язку репозиторію за повторно зайнятим іменем.
+    # Block linking a repository under a reused name.
     def test_f_reused_login_cannot_claim_the_repo(self):
         result = self.check(repo=repo_json(owner_id=999, name="me/tool"), contributors=[[person(user_id=999, login="me")]])
         self.assertEqual(result.outcome, NOT_YOURS)  # owner compared by numeric id, never by login
 
-    # Звільняє старе ім’я без дублю GitHub акаунта.
+    # Free the old name without a duplicate GitHub account.
     def test_f_stale_login_is_released_not_duplicated(self):
         self.user.github_login = "shared"
         self.user.save()
@@ -124,29 +124,29 @@ class RepoAttackTests(RepoCheckTestCase):
         self.assertEqual(get_user_model().objects.filter(github_login="shared").count(), 1)
 
     # g. Repository deleted and recreated by someone else; transferred; made private afterwards.
-    # Запускає повторну перевірку й перечитує докази.
+    # Run a re-check and reload the proof.
     def reverified(self, **mock_args):
         self.check(contributors=[[person()]])
         patcher, _seen = mock_github(**mock_args)
         with patcher:
             return reverify_link(RepoLink.objects.select_related("project__owner").get())
 
-    # Втрачає штамп після видалення і створення іншого репозиторію.
+    # Lose the stamp after deleting and creating another repository.
     def test_g_deleted_and_recreated_is_removed(self):
         outcome = self.reverified(extra={"/repositories/77": lambda r: httpx.Response(404, json={})},
                                   repo=repo_json(repo_id=4242, owner_id=VICTIM))
         self.assertEqual(outcome, "removed")
         self.assertFalse(self.marks()["authored"].earned)
 
-    # Втрачає штамп після передачі репозиторію.
+    # Lose the stamp after the repository is transferred.
     def test_g_transferred_is_removed(self):
         self.assertEqual(self.reverified(repo=repo_json(owner_id=VICTIM), contributors=[[person()]]), "removed")
 
-    # Втрачає штамп після закриття публічного доступу.
+    # Lose the stamp after public access is closed.
     def test_g_made_private_is_removed(self):
         self.assertEqual(self.reverified(repo=repo_json(private=True)), "removed")
 
-    # Звіряє ручну перевірку нового репозиторію з тією ж назвою.
+    # Confirm the manual review of a new repository with the same name.
     def test_g_manual_check_of_a_recreated_name_is_a_new_repository(self):
         self.check(contributors=[[person()]])
         result = self.check(repo=repo_json(repo_id=4242, owner_id=VICTIM), contributors=[[person()]])
@@ -154,7 +154,7 @@ class RepoAttackTests(RepoCheckTestCase):
         self.assertFalse(RepoLink.objects.exists())
 
     # j. Two users claiming the same repository; a contributor squatting someone's repository.
-    # Перевіряє відмову другій прив’язці того самого репозиторію.
+    # Check that a second link to the same repository is refused.
     def test_j_second_claim_of_a_repo_is_refused(self):
         self.check(contributors=[[person()]])
         thief = make_user("thief")
@@ -164,7 +164,7 @@ class RepoAttackTests(RepoCheckTestCase):
             run_check(stolen, ME)
         self.assertEqual(ctx.exception.code, "taken")
 
-    # Перевіряє, що внески не закріплюють чужий репозиторій.
+    # Check that contributions do not claim someone else's repository.
     def test_j_contributor_cannot_squat(self):
         self.project.repo_full_name = "team/app"
         self.project.save()
@@ -173,7 +173,7 @@ class RepoAttackTests(RepoCheckTestCase):
         self.assertFalse(RepoLink.objects.exists())  # nothing stored, so nothing blocks the real team
 
     # k. Bot-only commits; spoofed author emails in an own copy.
-    # Вимагає ручної перевірки лише бот-комітів.
+    # Require a manual review for bot-only commits.
     def test_k_bot_only_commits_need_review(self):
         bot = {"id": 49699333, "login": "dependabot[bot]", "contributions": 300, "type": "Bot"}
         self.check(contributors=[[bot]], stats=[stats_entry(user_id=49699333, user_type="Bot", weeks=[(5, 50, 5)] * 9)])
@@ -181,7 +181,7 @@ class RepoAttackTests(RepoCheckTestCase):
         self.assertEqual(link.review_state, RepoLink.Review.NEEDS_REVIEW)
         self.assertEqual(link.active_weeks, 0)
 
-    # Вимагає ручної перевірки переписаної історії зі старими датами.
+    # Require a manual review for a rewritten history with old dates.
     def test_k_rewritten_history_with_kept_dates_needs_review(self):
         # Author emails rewritten to the user's own, original dates kept: the history predates the repository.
         self.check(repo=repo_json(created_at="2026-09-01T00:00:00Z"), contributors=[[person(commits=700)]],
@@ -190,12 +190,12 @@ class RepoAttackTests(RepoCheckTestCase):
 
 
 class DomainAttackTests(TestCase):
-    """Спроби обдурити перевірку домену."""
-    # Готує власника й проєкт для сценаріїв контролю домену.
+    """Attempts to trick the domain check."""
+    # Prepare an owner and a project for domain control scenarios.
     def setUp(self):
         self.owner = make_user("ann")
 
-    # Додає чинне підтвердження Live до тестового домену.
+    # Add a valid Live confirmation to the test domain.
     def live(self, project, days_ago=0):
         row = verification_for(project, create=True)
         when = timezone.now() - timedelta(days=days_ago)
@@ -204,7 +204,7 @@ class DomainAttackTests(TestCase):
         return row
 
     # h. Someone else's repository plus an unrelated own domain.
-    # Показує чужий GitHub як непідтверджене посилання.
+    # Show someone else's GitHub as an unconfirmed link.
     def test_h_foreign_repo_with_own_domain_is_an_unverified_link(self):
         project = make_project(self.owner, live_url="https://ann-site.com/", repo_full_name="victim/app")
         self.live(project)
@@ -217,7 +217,7 @@ class DomainAttackTests(TestCase):
         self.assertContains(response, "victim/app is not verified. The project owner supplied the link.")
 
     # i. Verified domain later redirects to another host; shared-host apex domains.
-    # Рахує переадресацію на чужий домен як недоступність.
+    # Count a redirect to another domain as downtime.
     def test_i_redirect_to_another_host_counts_as_down(self):
         project = make_project(self.owner, live_url="https://ann-site.com/")
         self.live(project)
@@ -227,7 +227,7 @@ class DomainAttackTests(TestCase):
         self.assertFalse(check.ok)
         self.assertEqual(check.error, uptime.OTHER_HOST)
 
-    # Блокує кореневий домен спільного хостингу.
+    # Block the root domain of shared hosting.
     def test_i_shared_host_apex_is_refused(self):
         for apex in ("github.io", "vercel.app", "netlify.app", "pages.dev", "herokuapp.com"):
             project = make_project(self.owner, name=apex, live_url=f"https://{apex}/")
@@ -238,7 +238,7 @@ class DomainAttackTests(TestCase):
             self.assertEqual(ctx.exception.code, "shared_host")
 
     # j. One token reused across projects or users; two users claiming the same domain.
-    # Відхиляє токен іншого проєкту.
+    # Reject another project's token.
     def test_j_token_of_another_project_does_not_verify(self):
         first = make_project(self.owner, name="One", live_url="https://ann-site.com/")
         first_row = verification_for(first, create=True)
@@ -247,7 +247,7 @@ class DomainAttackTests(TestCase):
         with fake_dns({"ann-other.com": [f"shipmark-verify={first_row.token}"]}), self.assertRaises(DomainCheckError):
             verify(row, "dns")
 
-    # Відхиляє повторне підтвердження вже зайнятого домену.
+    # Reject a second confirmation of a domain that is already taken.
     def test_j_second_user_cannot_verify_a_verified_domain(self):
         self.live(make_project(self.owner, live_url="https://ann-site.com/"))
         bob_project = make_project(make_user("bob"), name="Bob", live_url="https://www.ann-site.com/")
@@ -257,7 +257,7 @@ class DomainAttackTests(TestCase):
         self.assertEqual(ctx.exception.code, "taken")
 
     # l. Uptime counting a parking page or a redirect as up.
-    # Рахує переадресацію на парковку як недоступність.
+    # Count a redirect to a parking page as downtime.
     def test_l_parking_redirect_counts_as_down(self):
         project = make_project(self.owner, live_url="https://ann-site.com/")
         self.live(project)
@@ -266,7 +266,7 @@ class DomainAttackTests(TestCase):
         with patch.object(uptime, "safe_fetch", return_value=parked):
             self.assertFalse(uptime.check_project(project).ok)
 
-    # Знімає Live після перевірки простроченого домену.
+    # Remove Live after checking an expired domain.
     def test_l_expired_domain_loses_live_at_reverification(self):
         project = make_project(self.owner, live_url="https://ann-site.com/")
         row = self.live(project, days_ago=31)
@@ -274,7 +274,7 @@ class DomainAttackTests(TestCase):
             self.assertEqual(domain.reverify(row), "removed")
         self.assertFalse(compute_hallmarks(fresh(project))["live"].earned)
 
-    # Перевіряє межу визначення парковки на тому самому хості.
+    # Check the edge of parking detection on the same host.
     def test_l_parking_page_on_the_same_host_limit(self):
         # A parking page served from the verified domain itself answers 200: it counts as up. Live still needs
         # the token, which a registrar's parking page does not have, so Live (and Steady) end at re-verification.

@@ -1,4 +1,4 @@
-{# Discover: вкладки Projects і People, фільтри, список. #}{% extends "base.html" %}
+{# Discover: Projects and People tabs, filters, list. #}{% extends "base.html" %}
 {% load i18n static ui %}
 
 {% block title %}{% if tab == "people" %}{% if q %}“{{ q }}” · {% endif %}{% translate "Builders" %} · {% elif params.q %}“{{ params.q }}” · {% endif %}{% translate "Discover" %} · {{ brand.SITE_NAME }}{% endblock %}
@@ -12,7 +12,7 @@
 
 {% block content %}
   <div class="container shell explore">
-    {# Назва Discover та опис активної вкладки. #}
+    {# The Discover title and the active tab's description. #}
     <header class="page-head">
       <h1>{% translate "Discover" %}</h1>
       {% if tab == "people" %}
@@ -22,7 +22,7 @@
       {% endif %}
     </header>
 
-    {# Навігація між каталогами проєктів і білдерів. #}
+    {# Navigation between the project and builder directories. #}
     <nav class="tabs explore-tabs" aria-label="{% translate 'What to discover' %}">
       <ul class="tabs__list">
         <li><a class="tabs__link" href="{% url 'pages:explore' %}"{% if tab != "people" %} aria-current="page"{% endif %}>{% translate "Projects" %}{% if tab != "people" %}<span class="tab-mark" aria-hidden="true"></span>{% endif %}</a></li>
@@ -34,7 +34,7 @@
       {% include "pages/_people.html" %}
     {% else %}
 
-    {# Фільтри проєктів, що працюють через параметри URL. #}
+    {# Project filters that work through URL parameters. #}
     {# A plain GET form: every filter ends up in the URL, so a view can be shared and works without JS. #}
     <div class="explore-filters-desktop">{% include "pages/_project_filters.html" %}</div>
     <details class="explore-filters-mobile"{% if filtered or filter_count %} open{% endif %}>
@@ -42,7 +42,7 @@
       {% include "pages/_project_filters.html" with suffix="-mobile" %}
     </details>
 
-    {# Добірка команди позначена окремо над результатами. #}
+    {# The team's picks are marked separately above the results. #}
     {% if featured %}
       <section class="explore-featured" aria-labelledby="featured-title">
         <h2 id="featured-title">{% translate "Featured by the team" %}</h2>
@@ -50,7 +50,7 @@
       </section>
     {% endif %}
 
-    {# Результати фільтрації проєктів і пагінація. #}
+    {# Project filter results and pages. #}
     <p class="label explore__count">{% blocktranslate count n=total trimmed %}{{ n }} project{% plural %}{{ n }} projects{% endblocktranslate %}{% if params.sort == "proven" %} · {% translate "most hallmarks first, then newest" %}{% endif %}</p>
 
     {% if projects %}

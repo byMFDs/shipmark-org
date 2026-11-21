@@ -26,12 +26,12 @@ from .models import Follow, Like
 from .queries import PAGE_SIZE, project_cards
 
 
-# Збирає назви проєктів зі стрічки.
+# Collect project names from the feed.
 def names(response):
     return [i.obj.name for i in response.context["items"] if i.kind == "project"]
 
 
-# Зміщує час запуску проєкту назад.
+# Move a project's launch time back.
 def age(project, **delta):
     """Move the launch back in time (event_at is launched_at, or created_at without one)."""
     Project.objects.filter(pk=project.pk).update(launched_at=timezone.now() - timedelta(**delta))
@@ -39,29 +39,29 @@ def age(project, **delta):
 
 
 class FeedCase(ProofTestCase):
-    """Спільні дані для тестів сторінки стрічки.
+    """Shared data for the feed page tests.
 
     ProofTestCase gives `self.owner` (ann) and a project with a repo and a live URL, plus the proof helpers."""
 
-    # Ізолює файли карток між тестами стрічки.
+    # Isolate card files between feed tests.
     def setUp(self):
         super().setUp()
         isolate_media(self)
 
-    # Відкриває стрічку з указаними параметрами.
+    # Open the feed with the given parameters.
     def get(self, **params):
         return self.client.get(reverse("social:feed"), params)
 
-    # Створює проєкт вибраного власника.
+    # Create a project of the chosen owner.
     def project_of(self, owner, name, **extra):
         return make_project(owner, name=name, **extra)
 
-    # Створює задану кількість вподобань.
+    # Create the given number of likes.
     def likers(self, project, count):
         for n in range(count):
             Like.objects.create(user=make_user(f"liker-{project.pk}-{n}"), project=project)
 
-    # Створює задану кількість підписників.
+    # Create the given number of followers.
     def followers(self, person, count):
         for n in range(count):
             Follow.objects.create(follower=make_user(f"fan-{person.pk}-{n}"), following=person)
@@ -70,8 +70,8 @@ class FeedCase(ProofTestCase):
 # ---------- URL parameters ----------
 
 class ParameterTests(FeedCase):
-    """Параметри адреси стрічки."""
-    # Звіряє початкову вкладку For You.
+    """Feed address parameters."""
+    # Confirm the default For You tab.
     def test_default_tab_is_for_you_for_everyone(self):
         self.assertEqual(self.get().context["tab"], "foryou")
         self.client.force_login(self.owner)
@@ -79,16 +79,16 @@ class ParameterTests(FeedCase):
         self.assertEqual(self.get(tab="following").context["tab"], "following")
         self.assertEqual(self.get(tab="news").context["tab"], "news")
 
-    # Вимагає вхід для персональних підписок.
+    # Require sign-in for personal follows.
     def test_following_needs_an_account(self):
         self.assertEqual(self.get(tab="following").context["tab"], "foryou")
 
-    # Звіряє стару адресу latest із новою вкладкою.
+    # Confirm the old latest address maps to the new tab.
     def test_old_latest_name_means_for_you_newest_first(self):
         response = self.get(tab="latest")
         self.assertEqual((response.context["tab"], response.context["params"]["sort"]), ("foryou", "newest"))
 
-    # Ігнорує невідомі параметри стрічки.
+    # Ignore unknown feed parameters.
     def test_bad_values_are_ignored_not_errors(self):
         for params in ({"tab": "zzz"}, {"sort": "zzz"}, {"range": "1y"}, {"mark": "gold"}, {"page": "abc"},
                        {"page": "-3"}, {"page": "0"}, {"tag": "x" * 500}, {"tool": "../etc"}):
@@ -96,12 +96,12 @@ class ParameterTests(FeedCase):
             self.assertEqual(response.status_code, 200, params)
         self.assertEqual(self.get(page="abc").context["page"], 1)
 
-    # Повертає 404 за межами пагінації.
+    # Return 404 past the last page.
     def test_page_past_the_limit_is_404(self):
         self.assertEqual(self.get(page="51").status_code, 404)
         self.assertEqual(self.get(page="50").status_code, 200)
 
-    # Зберігає в адресах лише нетипові параметри.
+    # Keep only non-default parameters in addresses.
     def test_urls_carry_only_non_default_values(self):
         params = {"tab": "foryou", "tag": "", "tool": "", "mark": "", "range": "all", "sort": "popular", "page": 1}
         self.assertEqual(feeds.feed_url(params), "/feed/")
@@ -114,8 +114,8 @@ class ParameterTests(FeedCase):
 # ---------- Filters ----------
 
 class FilterTests(FeedCase):
-    """Фільтри стрічки."""
-    # Готує проєкти, теги й інструменти для фільтрів.
+    """Feed filters."""
+    # Prepare projects, tags and tools for the filters.
     def setUp(self):
         super().setUp()
         self.ai, _created = Tag.objects.get_or_create(slug="ai", defaults={"name": "ai"})
@@ -130,7 +130,7 @@ class FilterTests(FeedCase):
         self.b.built_with.add(self.cursor)
         self.project.delete()  # the ProofTestCase project would be a third row
 
-    # Звіряє фільтри за тегами й інструментами.
+    # Confirm the tag and tool filters.
     def test_tag_and_tool(self):
         self.assertEqual(sorted(names(self.get(tag="ai"))), ["Alpha"])
         self.assertEqual(sorted(names(self.get(tag="cli"))), ["Beta"])
@@ -138,7 +138,7 @@ class FilterTests(FeedCase):
         self.assertEqual(sorted(names(self.get(tool="cursor", tag="ai"))), [])  # both must match
         self.assertEqual(sorted(names(self.get())), ["Alpha", "Beta"])
 
-    # Звіряє часовий діапазон.
+    # Confirm the time range.
     def test_time_range(self):
         age(self.a, hours=2)
         age(self.b, days=3)
@@ -150,7 +150,7 @@ class FilterTests(FeedCase):
         self.assertEqual(sorted(names(self.get(range="all"))), ["Alpha", "Beta", "Older", "Oldest"])
         self.assertTrue(old.pk and oldest.pk)
 
-    # Сортує найновіші проєкти за часом запуску.
+    # Sort the newest projects by launch time.
     def test_newest_sort_is_by_launch_time(self):
         age(self.a, days=2)
         age(self.b, hours=1)
@@ -158,7 +158,7 @@ class FilterTests(FeedCase):
         self.assertEqual(names(self.get(sort="newest")), ["Beta", "Alpha"])
         self.assertEqual(names(self.get(sort="popular")), ["Alpha", "Beta"])  # five likes beat a day of freshness
 
-    # Звіряє точну фільтрацію за штампами.
+    # Confirm exact filtering by stamps.
     def test_hallmark_filter_is_exact(self):
         self.a.repo_full_name, self.a.live_url = "ann/alpha", "https://alpha.example/"
         self.a.save()
@@ -175,7 +175,7 @@ class FilterTests(FeedCase):
         for item in self.get(mark="live").context["items"]:
             self.assertTrue(item.obj.hallmarks["live"].earned)
 
-    # Перевіряє фільтри й пагінацію без JavaScript.
+    # Check filters and paging without JavaScript.
     def test_filters_and_pagination_links_work_without_js(self):
         for n in range(PAGE_SIZE + 3):
             project = self.project_of(self.owner, f"Tagged {n}")
@@ -193,20 +193,20 @@ class FilterTests(FeedCase):
         self.assertEqual(len(second.context["items"]), 4)  # 3 new ones and Alpha, which also has the tag
         self.assertContains(second, 'rel="prev"')
 
-    # Звіряє порожню видачу та скидання фільтрів.
+    # Confirm empty results and resetting filters.
     def test_nothing_matching_says_so_and_offers_to_clear(self):
         response = self.get(tag="no-such-tag")
         self.assertContains(response, "No projects match")
         self.assertContains(response, "Clear filters")
 
-    # Звіряє фільтри тільки у For You.
+    # Confirm filters appear only in For You.
     def test_filters_belong_to_for_you_only(self):
         self.client.force_login(self.owner)
         for tab in ("following", "news"):
             self.assertNotContains(self.get(tab=tab), 'name="sort"')
         self.assertContains(self.get(), 'name="sort"')
 
-    # Звіряє заборону індексації фільтрів.
+    # Confirm filters are not indexed.
     def test_filtered_pages_are_not_indexed(self):
         self.assertNotContains(self.get(), "noindex")
         self.assertContains(self.get(tag="ai"), 'content="noindex, follow"')
@@ -216,19 +216,19 @@ class FilterTests(FeedCase):
 # ---------- Ranking ----------
 
 class RankingTests(FeedCase):
-    """Рейтинг «Рекомендоване»."""
-    # Повертає оцінки проєктів із рейтингу.
+    """The "Recommended" ranking."""
+    # Return project scores from the ranking.
     def score_of(self, *projects):
         now = timezone.now()
         rows = ranking.with_score(project_cards(Project.objects.filter(pk__in=[p.pk for p in projects]), AnonymousUser()), now)
         return {row.name: row.score for row in rows}
 
-    # Готує чисті фікстури для перевірки рейтингу.
+    # Prepare clean fixtures for checking the ranking.
     def setUp(self):
         super().setUp()
         self.project.delete()
 
-    # Звіряє формулу рейтингу з цілими числами.
+    # Confirm the ranking formula with whole numbers.
     def test_formula_in_whole_numbers(self):
         """(2 likes + followers/5 + 3 marks + 1) x decay, times 10 for likes/followers/marks and times 2 for the decay."""
         fresh = self.project_of(self.owner, "Fresh")
@@ -244,7 +244,7 @@ class RankingTests(FeedCase):
         self.assertEqual(scores["Week"], 10 * 4)
         self.assertEqual(scores["Three"], 10 * 8)
 
-    # Перевіряє верхню межу внеску підписників.
+    # Check the cap on the followers' contribution.
     def test_followers_count_up_to_a_cap(self):
         self.followers(self.owner, 3)
         project = self.project_of(self.owner, "Followed")
@@ -252,21 +252,21 @@ class RankingTests(FeedCase):
         with mock.patch.object(ranking, "FOLLOWER_CAP", 2):
             self.assertEqual(self.score_of(project)["Followed"], (2 * 2 + 10) * 16)
 
-    # Виключає призупинені акаунти з оцінки.
+    # Leave suspended accounts out of the score.
     def test_suspended_accounts_do_not_count(self):
         project = self.project_of(self.owner, "Liked")
         Like.objects.create(user=make_user("ghost", is_suspended=True), project=project)
         Follow.objects.create(follower=make_user("ghost2", is_suspended=True), following=self.owner)
         self.assertEqual(self.score_of(project)["Liked"], 10 * 16)
 
-    # Додає бали за чинні штампи.
+    # Add points for valid stamps.
     def test_marks_add_points(self):
         project = self.project_of(self.owner, "Proven", live_url="https://example.com/", repo_full_name="ann/tally")
         self.link(project, is_owner=True)
         self.verify(project)
         self.assertEqual(self.score_of(project)["Proven"], (30 * 2 + 10) * 16)
 
-    # Звіряє вагу популярності з часом запуску.
+    # Confirm the weight of popularity against launch time.
     def test_a_popular_older_project_beats_a_fresh_empty_one_but_not_forever(self):
         fresh = self.project_of(self.owner, "Fresh")
         liked_two_days = age(self.project_of(make_user("bob"), "Liked2d"), days=2)
@@ -275,7 +275,7 @@ class RankingTests(FeedCase):
         self.likers(liked_old, 5)  # (100 + 10) * 1 = 110 < 160
         self.assertEqual(names(self.get()), ["Liked2d", "Fresh", "LikedOld"])
 
-    # Звіряє порядок рівних оцінок без повторів між сторінками.
+    # Confirm the order of equal scores without repeats across pages.
     def test_ties_are_broken_by_launch_then_id_and_pages_never_overlap(self):
         for n in range(PAGE_SIZE + 6):
             self.project_of(make_user(f"u{n}"), f"P{n}")
@@ -287,23 +287,23 @@ class RankingTests(FeedCase):
 
 
 class MarkParityTests(FeedCase):
-    """SQL-марки збігаються з compute_hallmarks.
+    """SQL marks match compute_hallmarks.
 
     The SQL marks used for ranking against compute_hallmarks (the definition). SQL may only err upwards."""
 
-    # Готує новий набір проєктів для порівняння штампів.
+    # Prepare a new set of projects for comparing stamps.
     def setUp(self):
         super().setUp()
         self.project.delete()
         self.cases = {}
 
-    # Описує один випадок зі станом перевірок.
+    # Describe one case with a check state.
     def case(self, name, **kwargs):
         project = self.project_of(make_user(f"o-{name}"), name, **kwargs)
         self.cases[name] = project
         return project
 
-    # Створює проєкт для вибраних умов.
+    # Create a project for the chosen conditions.
     def build(self):
         ok = self.case("repo_owner", repo_full_name="a/one"); self.link(ok, is_owner=True)
         tok = self.case("repo_token", repo_full_name="a/two"); self.link(tok, is_owner=False, token_file_found=True)
@@ -332,13 +332,13 @@ class MarkParityTests(FeedCase):
         everything = self.case("everything", repo_full_name="a/all", live_url="https://all.example/")
         self.link(everything, is_owner=True); self.verify(everything); self.checks(ok=45, project=everything)
 
-    # Повертає кількість штампів, обчислену у SQL.
+    # Return the number of stamps computed in SQL.
     def sql_marks(self):
         now = timezone.now()
         qs = ranking.with_marks(with_uptime(Project.objects.filter(pk__in=[p.pk for p in self.cases.values()]), now), now)
         return {p.name: p.marks for p in qs}
 
-    # Порівнює SQL з правилами compute_hallmarks.
+    # Compare SQL with the compute_hallmarks rules.
     def test_sql_matches_compute_hallmarks(self):
         self.build()
         sql = self.sql_marks()
@@ -350,7 +350,7 @@ class MarkParityTests(FeedCase):
         self.assertEqual(sql["steady_92"], 1)
         self.assertEqual(sql["steady_big_low"], 1)
 
-    # Перевіряє різницю за зміненого домену.
+    # Check the difference with a changed domain.
     def test_the_only_known_difference_is_a_changed_domain(self):
         """A verified row for an old domain still counts in SQL; compute_hallmarks compares the live URL's host."""
         project = self.case("moved", live_url="https://first.example/")
@@ -364,8 +364,8 @@ class MarkParityTests(FeedCase):
 # ---------- Cards ----------
 
 class CardTests(FeedCase):
-    """Картки стрічки."""
-    # Готує власника, глядача й проєкт зі скриншотом.
+    """Feed cards."""
+    # Prepare an owner, a viewer and a project with a screenshot.
     def setUp(self):
         super().setUp()
         self.me = make_user("me")
@@ -374,7 +374,7 @@ class CardTests(FeedCase):
         self.p.tagline = "Replay webhooks <b>fast</b>"
         self.p.save()
 
-    # Звіряє мініатюру обкладинки в картці.
+    # Confirm the cover thumbnail in the card.
     def test_cover_uses_the_small_thumbnail(self):
         shot = make_shot(self.p)
         self.assertTrue(shot.thumb)
@@ -384,18 +384,18 @@ class CardTests(FeedCase):
         self.assertIn(f'width="{shot.thumb_width}" height="{shot.thumb_height}"', html)
         self.assertIn('loading="lazy"', html)
 
-    # Звіряє запасний повний скриншот.
+    # Confirm the full screenshot fallback.
     def test_cover_falls_back_to_the_full_image_while_there_is_no_thumbnail(self):
         shot = make_shot(self.p)
         Project.objects.filter(pk=self.p.pk).update()
         type(shot).objects.filter(pk=shot.pk).update(thumb="", thumb_width=0, thumb_height=0)
         self.assertIn(f'src="{shot.image.url}"', self.get().content.decode())
 
-    # Показує фірмову літеру без завантаженого скриншота.
+    # Show the brand letter without an uploaded screenshot.
     def test_no_cover_no_image(self):
         self.assertContains(self.get(), "project-card__initial")
 
-    # Перевіряє бейджі, назву, слоган, штампи й час.
+    # Check badges, name, tagline, stamps and time.
     def test_owner_badges_name_tagline_marks_and_time(self):
         badges.grant(self.owner, "official")
         self.p.repo_full_name = "ann/q"
@@ -410,7 +410,7 @@ class CardTests(FeedCase):
         self.assertIn("Repo owner", html)
         self.assertRegex(html, r'<time datetime="[^"]+" title="[^"]+">')
 
-    # Звіряє очищений уривок останнього оновлення без запису запуску.
+    # Confirm a cleaned excerpt of the latest update without the launch entry.
     def test_latest_update_snippet_is_sanitized_and_skips_the_launch_entry(self):
         BuildLogEntry.objects.create(project=self.p, text="Launched it", kind="launch")
         BuildLogEntry.objects.create(project=self.p, text="Older **update**")
@@ -424,7 +424,7 @@ class CardTests(FeedCase):
         self.assertNotIn("Older", html)
         self.assertNotIn("Launched it", html)
 
-    # Звіряє стан вподобання й підписки після входу.
+    # Confirm the like and follow state after sign-in.
     def test_like_and_follow_state_for_a_signed_in_viewer(self):
         Follow.objects.create(follower=self.me, following=self.owner)
         Like.objects.create(user=self.me, project=self.p)
@@ -435,13 +435,13 @@ class CardTests(FeedCase):
         self.assertRegex(html, r'aria-pressed="true"[^>]*>\s*<span data-label[^>]*>Liked')
         self.assertIn("data-social-form", html)  # social.js makes both optimistic
 
-    # Перевіряє посилання входу замість форм гостя.
+    # Check sign-in links instead of forms for a guest.
     def test_signed_out_sees_links_to_sign_in_not_forms(self):
         html = self.get().content.decode()
         self.assertIn(reverse("account_login"), html)
         self.assertNotIn("data-social-form", html)
 
-    # Забирає підписку на себе та залишає лічильник вподобань.
+    # Remove the follow-yourself option and keep the like counter.
     def test_own_project_has_no_follow_button(self):
         self.client.force_login(self.owner)
         html = self.get().content.decode()
@@ -451,7 +451,7 @@ class CardTests(FeedCase):
         html = self.get().content.decode()
         self.assertIn("social-note", html)  # the like count as text once there is one
 
-    # Показує нуль вподобань на картці для гостя й читача з акаунтом.
+    # Show zero likes on the card for a guest and for a signed-in reader.
     def test_a_zero_like_count_is_visible(self):
         html = self.get().content.decode()
         self.assertIn('<span class="social-btn__count">0</span>', html)
@@ -459,7 +459,7 @@ class CardTests(FeedCase):
         html = self.get().content.decode()
         self.assertIn("data-count>0</span>", html)
 
-    # Обмежує меню модерації роллю модератора.
+    # Limit the moderation menu to the moderator role.
     def test_moderate_menu_only_for_moderators(self):
         act = reverse("moderation:act_project", args=[self.p.pk])
         mod = make_user("mira")
@@ -473,8 +473,8 @@ class CardTests(FeedCase):
 # ---------- What must never show ----------
 
 class ExclusionTests(FeedCase):
-    """Що не потрапляє у стрічку."""
-    # Готує видимі й приховані проєкти для порівняння.
+    """What does not go into the feed."""
+    # Prepare visible and hidden projects for comparison.
     def setUp(self):
         super().setUp()
         self.project.delete()
@@ -482,7 +482,7 @@ class ExclusionTests(FeedCase):
         self.boss = make_user("boss", is_superuser=True)
         self.visible = self.project_of(self.owner, "Visible")
 
-    # Повертає приховані проєкти з фікстур.
+    # Return hidden projects from the fixtures.
     def hidden_ones(self):
         draft = self.project_of(self.owner, "Draft", status=Project.Status.DRAFT)
         hidden = self.project_of(self.owner, "Hidden", status=Project.Status.HIDDEN)
@@ -494,13 +494,13 @@ class ExclusionTests(FeedCase):
         sanctions.issue(banned, "ban", "Fake proof, repeatedly.", self.boss, length=timedelta(days=3))
         return [draft, hidden, removed, from_suspended, from_banned], [suspended, banned]
 
-    # Приховує недоступні проєкти в усіх режимах For You.
+    # Hide unavailable projects in every For You mode.
     def test_for_you_excludes_them_in_every_variant(self):
         self.hidden_ones()
         for params in ({}, {"sort": "newest"}, {"range": "24h"}, {"tab": "latest"}):
             self.assertEqual(names(self.get(**params)), ["Visible"], params)
 
-    # Виключає їх із пошукових фільтрів.
+    # Leave them out of search filters.
     def test_filters_exclude_them_too(self):
         projects, _people = self.hidden_ones()
         tag = Tag.objects.create(name="shared", slug="shared")
@@ -508,7 +508,7 @@ class ExclusionTests(FeedCase):
             project.tags.add(tag)
         self.assertEqual(names(self.get(tag="shared")), ["Visible"])
 
-    # Виключає їх із фільтра штампів.
+    # Leave them out of the stamp filter.
     def test_hallmark_filter_excludes_them(self):
         projects, _people = self.hidden_ones()
         for project in projects + [self.visible]:
@@ -517,7 +517,7 @@ class ExclusionTests(FeedCase):
             self.verify(project)
         self.assertEqual(names(self.get(mark="live")), ["Visible"])
 
-    # Виключає їх і їхні оновлення з підписок.
+    # Leave them and their updates out of follows.
     def test_following_excludes_them_and_their_updates(self):
         projects, people = self.hidden_ones()
         for person in [self.owner, *people]:
@@ -532,7 +532,7 @@ class ExclusionTests(FeedCase):
         self.assertIn("public note", html)
         self.assertNotIn("secret", html)
 
-    # Ховає теги заблокованого власника у фільтрі.
+    # Hide a blocked owner's tags in the filter.
     def test_a_banned_persons_tags_do_not_appear_in_the_filter(self):
         _projects, people = self.hidden_ones()
         banned = next(p for p in people if p.username == "ban")
@@ -540,12 +540,12 @@ class ExclusionTests(FeedCase):
         Project.objects.get(owner=banned).tags.add(secret)
         self.assertNotContains(self.get(), "bannedonly")
 
-    # Звіряє видимість матеріалів під час обмеження дописів.
+    # Confirm content visibility during a posting restriction.
     def test_a_mute_does_not_hide_anything(self):
         sanctions.issue(self.owner, "mute", "Spam, against the rules.", self.boss, length=timedelta(days=1))
         self.assertEqual(names(self.get()), ["Visible"])
 
-    # Приховує заблокованого власника в JSON-пагінації.
+    # Hide a blocked owner in JSON paging.
     def test_a_banned_owner_is_gone_from_load_more_json_too(self):
         self.hidden_ones()
         data = json.loads(self.client.get(reverse("social:feed"), HTTP_ACCEPT="application/json").content)
@@ -557,8 +557,8 @@ class ExclusionTests(FeedCase):
 # ---------- Load more ----------
 
 class LoadMoreTests(FeedCase):
-    """«Показати ще»."""
-    # Звіряє HTML і наступну адресу у відповіді JSON.
+    """The "Show more" button."""
+    # Confirm the HTML and the next address in the JSON response.
     def test_json_has_html_and_the_next_link(self):
         self.project.delete()
         for n in range(PAGE_SIZE + 2):
@@ -571,7 +571,7 @@ class LoadMoreTests(FeedCase):
         self.assertEqual(second["html"].count("data-feed-item"), 2)
         self.assertEqual(second["next_url"], "")
 
-    # Звіряє кнопку продовження й підключений скрипт.
+    # Confirm the continue button and the connected script.
     def test_the_page_has_the_load_more_link_and_the_script(self):
         self.project.delete()
         for n in range(PAGE_SIZE + 1):
@@ -584,8 +584,8 @@ class LoadMoreTests(FeedCase):
 # ---------- News tab ----------
 
 class NewsTabTests(FeedCase):
-    """Вкладка «Новини»."""
-    # Готує новини для вкладки стрічки.
+    """The "News" tab."""
+    # Prepare news for the feed tab.
     def setUp(self):
         super().setUp()
         now = timezone.now()
@@ -594,30 +594,30 @@ class NewsTabTests(FeedCase):
         NewsPost.objects.create(title="Secret draft", slug="draft", body="x")
         NewsPost.objects.create(title="Not yet", slug="later", body="x", published_at=now + timedelta(days=2))
 
-    # Звіряє лише офіційні публікації й пріоритет закріпленої.
+    # Confirm only official posts and the priority of the pinned one.
     def test_lists_only_published_official_posts_pinned_first(self):
         response = self.get(tab="news")
         self.assertEqual([i.obj.title for i in response.context["items"]], ["Read me first", "Hello world"])
         self.assertNotContains(response, "Secret draft")
         self.assertNotContains(response, "Not yet")
 
-    # Звіряє системного автора, бейдж і посилання на статтю.
+    # Confirm the system author, badge and article link.
     def test_byline_is_shipmark_with_the_official_badge_and_links_to_the_post(self):
         html = self.get(tab="news").content.decode()
         self.assertIn("news-byline__name\">Shipmark", html)
         self.assertIn("user-mark--official", html)
         self.assertIn(reverse("news:detail", args=["hello"]), html)
 
-    # Перевіряє читання новин без входу.
+    # Check reading news without sign-in.
     def test_anonymous_visitors_can_read_it(self):
         self.assertEqual(self.get(tab="news").status_code, 200)
 
-    # Виключає проєкти з вкладки новин.
+    # Leave projects out of the news tab.
     def test_user_projects_never_appear_on_the_news_tab(self):
         self.assertNotContains(self.get(tab="news"), self.project.name if self.project.pk else "zzz")
         self.assertEqual(names(self.get(tab="news")), [])
 
-    # Звіряє три новини в бічній панелі інших вкладок.
+    # Confirm three news posts in the sidebar of other tabs.
     def test_the_side_panel_shows_the_latest_three_posts_elsewhere_but_not_on_news(self):
         for n in range(4):
             NewsPost.objects.create(title=f"Extra {n}", slug=f"extra-{n}", body="x", published_at=timezone.now() - timedelta(hours=n))
@@ -626,7 +626,7 @@ class NewsTabTests(FeedCase):
         self.assertContains(response, "Latest news")
         self.assertEqual(self.get(tab="news").context["latest_news"], [])
 
-    # Перевіряє JSON-пагінацію новин.
+    # Check JSON paging of news.
     def test_news_json_for_load_more(self):
         data = json.loads(self.client.get(reverse("social:feed"), {"tab": "news"}, HTTP_ACCEPT="application/json").content)
         self.assertIn("Hello world", data["html"])
@@ -636,8 +636,8 @@ class NewsTabTests(FeedCase):
 # ---------- Page structure ----------
 
 class StructureTests(FeedCase):
-    """Розмітка сторінки стрічки."""
-    # Звіряє структуру стрічки й липкі вкладки.
+    """Feed page markup."""
+    # Confirm the feed structure and sticky tabs.
     def test_three_columns_a_nav_and_sticky_tabs(self):
         self.client.force_login(self.owner)
         html = self.get().content.decode()
@@ -646,13 +646,13 @@ class StructureTests(FeedCase):
         self.assertIn(reverse("pages:explore"), html)  # Explore stays, as its own item
         self.assertIn('class="feed-nav__link" href="/feed/?tab=news"', html)
 
-    # Перевіряє збережене посилання Discover у шапці.
+    # Check the saved Discover link in the header.
     def test_explore_is_untouched_and_in_the_header(self):
         self.assertEqual(self.client.get(reverse("pages:explore")).status_code, 200)
         self.assertContains(self.get(), 'class="site-nav__link" href="/explore/"')
         self.assertContains(self.get(), 'class="site-nav__link" href="/news/"')
 
-    # Звіряє оформлення порожніх станів без пунктирної рамки.
+    # Confirm the styling of empty states without a dashed frame.
     def test_empty_states_have_no_dashed_frame(self):
         self.project.delete()
         response = self.get()
@@ -660,7 +660,7 @@ class StructureTests(FeedCase):
         css = open("static/css/components.css", encoding="utf-8").read()
         self.assertIn(".empty--plain { border: 0;", css)
 
-    # Перевіряє один h1 і доступні підписи полів.
+    # Check one h1 and accessible field labels.
     def test_one_h1_and_labelled_controls(self):
         html = self.get().content.decode()
         self.assertEqual(html.count("<h1"), 1)
@@ -672,11 +672,11 @@ class StructureTests(FeedCase):
 # ---------- No N+1 ----------
 
 class QueryCountTests(FeedCase):
-    """Кількість запитів не залежить від кількості карток.
+    """The number of queries does not depend on the number of cards.
 
     The number of queries does not depend on the number of cards."""
 
-    # Готує потрібну кількість записів для перевірки SQL.
+    # Prepare the needed number of records for the SQL check.
     def populate(self, count, start=0):
         for n in range(start, start + count):
             owner = make_user(f"owner{n}")
@@ -686,19 +686,19 @@ class QueryCountTests(FeedCase):
             BuildLogEntry.objects.create(project=project, text=f"update {n}")
             self.likers(project, 1)
 
-    # Вимірює запити вибраного сценарію стрічки.
+    # Measure the queries of the chosen feed scenario.
     def queries(self, **params):
         with CaptureQueriesContext(connection) as ctx:
             response = self.get(**params)
         self.assertEqual(response.status_code, 200)
         return len(ctx)
 
-    # Підписує учасника на тестових авторів.
+    # Make a member follow the test authors.
     def follow_all(self, me):
         for owner in User.objects.filter(username__startswith="owner"):
             Follow.objects.get_or_create(follower=me, following=owner)
 
-    # Звіряє сталу кількість запитів по вкладках і фільтрах.
+    # Confirm a constant number of queries across tabs and filters.
     def test_constant_for_every_tab_and_filter_path(self):
         self.project.delete()
         me = make_user("me")
@@ -716,7 +716,7 @@ class QueryCountTests(FeedCase):
             self.client.logout()
             User.objects.filter(username__startswith="owner").delete()  # projects, follows and likes go with them
 
-    # Так само вимірює фільтр штампів.
+    # Measure the stamp filter the same way.
     def test_the_hallmark_filter_path_is_constant_too(self):
         self.project.delete()
         for n in range(3):
@@ -728,7 +728,7 @@ class QueryCountTests(FeedCase):
             self.verify(project)
         self.assertEqual(self.queries(mark="live"), few)
 
-    # Звіряє SQL-запити JSON-пагінації.
+    # Confirm the SQL queries of JSON paging.
     def test_json_load_more_is_constant(self):
         self.project.delete()
         self.populate(2)

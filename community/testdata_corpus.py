@@ -1,4 +1,4 @@
-"""Локальні вигадані профілі та узгоджені розмови без мережі й AI API."""
+"""Local invented profiles and coherent conversations, without network or AI APIs."""
 
 # Finite, deliberately varied identities. Never copy a real person's profile or photograph.
 PROFILES = [

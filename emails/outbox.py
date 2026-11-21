@@ -1,4 +1,4 @@
-"""Додає лист у чергу: перевіряє прапорець і категорію, рендерить HTML і текст мовою людини, ставить заголовки.
+"""Add an email to the queue: check the flag and category, render HTML and text in the person's language, set headers.
 
 Nothing here sends: events (checks, follows, the digest command) only add rows to EmailOutbox, and
 `send_email_queue` sends them. Every email to a member carries an unsubscribe link for its category and the
@@ -20,7 +20,7 @@ from .tokens import unsubscribe_token
 Kind = EmailOutbox.Kind
 
 
-# Тема листа кожного виду (рендериться мовою людини).
+# Subject of each email kind (rendered in the person's language).
 def subject_for(kind, context):
     name = context.get("project_name", "")
     subjects = {
@@ -39,12 +39,12 @@ def subject_for(kind, context):
     return subjects[kind]
 
 
-# Мова листа: збережена мова людини або англійська.
+# Email language: the person's saved language, or English.
 def language_for(user):
     return user.preferred_language or "en"
 
 
-# Рендерить тему, HTML і текст одного листа мовою людини; повертає (тема, текст, html, заголовки).
+# Render the subject, HTML and text of one email in the person's language; return (subject, text, html, headers).
 def render_email(user, kind, context, language=None):
     """Subject, plain text, HTML and headers of one email, in the person's language."""
     language = language or language_for(user)
@@ -78,7 +78,7 @@ def render_email(user, kind, context, language=None):
     return subject, text, html, headers
 
 
-# Додає лист у чергу, якщо пошта ввімкнена й людина може його отримати; інакше None.
+# Queue an email if mail is on and the person can receive it; otherwise None.
 def enqueue(user, kind, context=None, project=None, to_email=None):
     """Queue one email for `user`. Returns the EmailOutbox row, or None when nothing may be sent.
 

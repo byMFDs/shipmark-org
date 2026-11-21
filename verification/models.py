@@ -1,13 +1,13 @@
-"""Моделі перевірок: репозиторії, домени, аптайм, блокування."""
+"""Verification models: repositories, domains, uptime, blocks."""
 from django.conf import settings
 from django.db import models
 from django.db.models.functions import Lower
 from django.utils import timezone
 
 
-# Репозиторій GitHub, що пройшов перевірку «Repo owner».
+# A GitHub repository that passed the "Repo owner" check.
 class RepoLink(models.Model):
-    """Репозиторій GitHub, що пройшов перевірку «Repo owner».
+    """A GitHub repository that passed the "Repo owner" check.
 
     A GitHub repository that passed the Repo owner check for a project.
 
@@ -17,7 +17,7 @@ class RepoLink(models.Model):
     A passed link earns the mark unless it waits for a review (`review_state`).
     """
 
-    # Перелічує стани ручного розгляду репозиторію.
+    # List the states of a manual repository review.
     class Review(models.TextChoices):
         CLEAR = "", "Clear"
         NEEDS_REVIEW = "needs_review", "Needs review"  # a fact in review_reasons; staff decides
@@ -50,29 +50,29 @@ class RepoLink(models.Model):
     # First successful check. A failed check deletes the row, so this is when the current Authored began.
     earned_at = models.DateTimeField(default=timezone.now)
 
-    # Описує порядок полів і обмеження.
+    # Describe the field order and constraints.
     class Meta:
         constraints = [
             # GitHub names are case-insensitive: Octo/Repo and octo/repo are the same repository.
             models.UniqueConstraint(Lower("repo_full_name"), name="unique_repolink_name_ci"),
         ]
 
-    # Повертає читабельну назву запису.
+    # Return a readable name for the record.
     def __str__(self):
         return self.repo_full_name
 
-    # Чи посилання зараз дає марку.
+    # Whether the link gives a mark right now.
     @property
     def is_verified(self):
-        """Чи посилання зараз дає марку.
+        """Whether the link gives a mark right now.
 
         Earns Repo owner: the repository passed and is not waiting for a review or re-check."""
         return (self.is_owner or self.token_file_found) and self.review_state in (self.Review.CLEAR, self.Review.APPROVED)
 
 
-# Доказ, що власник контролює домен проєкту.
+# Proof that the owner controls the project's domain.
 class DomainVerification(models.Model):
-    """Доказ, що власник контролює домен проєкту.
+    """Proof that the owner controls the project's domain.
 
     Proof that the project owner controls the domain of the project's live URL (the Live hallmark).
 
@@ -80,12 +80,12 @@ class DomainVerification(models.Model):
     so tokens are never reused. Only verified rows block the domain for other projects.
     """
 
-    # Розрізняє підтвердження через DNS і meta.
+    # Tell DNS and meta confirmation apart.
     class Method(models.TextChoices):
         DNS = "dns", "DNS TXT"
         META = "meta", "Meta tag"
 
-    # Перелічує стани перевірки.
+    # List the check states.
     class Status(models.TextChoices):
         PENDING = "pending", "Pending"  # created, not proven yet
         VERIFIED = "verified", "Verified"
@@ -103,7 +103,7 @@ class DomainVerification(models.Model):
     last_checked_at = models.DateTimeField(null=True, blank=True)
     last_error = models.CharField(max_length=40, blank=True)  # error code from verification/domain.py
 
-    # Описує порядок полів і обмеження.
+    # Describe the field order and constraints.
     class Meta:
         constraints = [
             models.UniqueConstraint(fields=["project", "domain_key"], name="unique_domain_per_project"),
@@ -113,14 +113,14 @@ class DomainVerification(models.Model):
             ),
         ]
 
-    # Повертає читабельну назву запису.
+    # Return a readable name for the record.
     def __str__(self):
         return f"{self.domain} ({self.status})"
 
 
-# Один запит до сайту Live-проєкту (зберігається 90 днів).
+# One request to a Live project's site (kept for 90 days).
 class UptimeCheck(models.Model):
-    """Один запит до сайту Live-проєкту (зберігається 90 днів).
+    """One request to a Live project's site (kept for 90 days).
 
     One request to a Live project's URL (the Steady hallmark). Kept for 90 days.
 
@@ -134,28 +134,28 @@ class UptimeCheck(models.Model):
     response_ms = models.PositiveIntegerField(null=True, blank=True)
     error = models.CharField(max_length=40, blank=True)  # FetchError code when there was no answer
 
-    # Описує порядок полів і обмеження.
+    # Describe the field order and constraints.
     class Meta:
         indexes = [
             models.Index(fields=["project", "checked_at"], name="uptime_project_time"),
             models.Index(fields=["checked_at"], name="uptime_time"),  # pruning
         ]
 
-    # Повертає читабельну назву запису.
+    # Return a readable name for the record.
     def __str__(self):
         return f"{self.project_id} {self.checked_at:%Y-%m-%d %H:%M} {'ok' if self.ok else 'down'}"
 
 
-# Репозиторій або домен, який більше не може отримати марку.
+# A repository or domain that can no longer earn a mark.
 class Block(models.Model):
-    """Репозиторій або домен, який більше не може отримати марку.
+    """A repository or domain that can no longer earn a mark.
 
     A repository or domain staff decided must not earn a mark again (review queue in the admin).
 
     Repositories are blocked by GitHub repo id (a rename does not escape it), domains by domain_key.
     """
 
-    # Розрізняє блокування репозиторію й домену.
+    # Tell repository and domain blocks apart.
     class Kind(models.TextChoices):
         REPO = "repo", "Repository"
         DOMAIN = "domain", "Domain"
@@ -168,32 +168,32 @@ class Block(models.Model):
                                    related_name="+")
     created_at = models.DateTimeField(auto_now_add=True)
 
-    # Описує порядок полів і обмеження.
+    # Describe the field order and constraints.
     class Meta:
         constraints = [models.UniqueConstraint(fields=["kind", "value"], name="unique_block")]
 
-    # Повертає читабельну назву запису.
+    # Return a readable name for the record.
     def __str__(self):
         return f"{self.kind}: {self.label or self.value}"
 
-    # Перевіряє блокування за ідентифікатором репозиторію.
+    # Check for a block by repository id.
     @classmethod
     def repo_blocked(cls, repo_id):
         return cls.objects.filter(kind=cls.Kind.REPO, value=str(repo_id)).exists()
 
-    # Перевіряє блокування за ключем домену.
+    # Check for a block by domain key.
     @classmethod
     def domain_blocked(cls, key):
         return cls.objects.filter(kind=cls.Kind.DOMAIN, value=key).exists()
 
 
-# Черга розгляду в адмінці (ті самі рядки, що RepoLink).
+# The review queue in the admin (the same rows as RepoLink).
 class RepoReview(RepoLink):
-    """Черга розгляду в адмінці (ті самі рядки, що RepoLink).
+    """The review queue in the admin (the same rows as RepoLink).
 
     The admin review queue: repo links waiting for a review or a re-check (same rows as RepoLink)."""
 
-    # Описує порядок полів і обмеження.
+    # Describe the field order and constraints.
     class Meta:
         proxy = True
         verbose_name = "repository review"

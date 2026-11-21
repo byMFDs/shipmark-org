@@ -1,4 +1,4 @@
-"""Захист форми підтримки від спаму без сторонніх сервісів.
+"""Spam protection for the support form without outside services.
 
 Spam protection for /support/ without outside services.
 
@@ -30,12 +30,12 @@ DUPLICATE_WINDOW = 24 * 60 * 60
 # ---------- Fill-time token ----------
 
 def issue_token(now=None):
-    """Підписаний час, коли форму показали."""
+    """A signed time of when the form was shown."""
     return signing.dumps({"t": round(now if now is not None else time.time(), 3)}, salt=TOKEN_SALT)
 
 
 def token_problem(token, now=None):
-    """Чи форму заповнили як людина: '', 'fast' або 'expired'.
+    """Whether the form was filled in like a person would: '', 'fast' or 'expired'.
 
     '' when the form was filled in a human way, else 'fast' or 'expired' (a broken token counts as expired)."""
     try:
@@ -49,7 +49,7 @@ def token_problem(token, now=None):
 # ---------- Rate limits ----------
 
 def _is_ip(value):
-    """Чи рядок — справжня IPv4/IPv6-адреса (а не сміття з заголовка)."""
+    """Whether the text is a real IPv4/IPv6 address (and not junk from a header)."""
     try:
         ipaddress.ip_address(value)
     except ValueError:
@@ -58,7 +58,7 @@ def _is_ip(value):
 
 
 def client_ip(request):
-    """Адреса відвідувача від довіреного проксі або REMOTE_ADDR (лише для солоного хешу лімітів).
+    """The visitor's address from the trusted proxy or REMOTE_ADDR (only for the salted limit hash).
 
     The visitor's address as the trusted proxy reports it (settings.CLIENT_IP_HEADER), else REMOTE_ADDR.
 
@@ -85,14 +85,14 @@ def client_ip(request):
 
 
 def ip_key(ip):
-    """Солений хеш адреси (лише ключ кешу).
+    """A salted hash of the address (only a cache key).
 
     A salted one-way hash of the address. Used only as a cache key; the address itself is never kept."""
     return hmac.new(settings.SECRET_KEY.encode(), f"support-ip:{ip}".encode(), hashlib.sha256).hexdigest()[:32]
 
 
 def client_keys(request):
-    """Хто надсилає: сесія, акаунт, хеш адреси.
+    """Who is sending: session, account, address hash.
 
     Who is sending: the session, the account (when signed in) and the hashed address."""
     if not request.session.session_key:
@@ -104,19 +104,19 @@ def client_keys(request):
 
 
 def _count_key(window, key):
-    """Ключ кешу лічильника для вікна й відправника."""
+    """Cache key of the counter for a window and a sender."""
     return f"support:rl:{window}:{key}"
 
 
 def is_limited(keys):
-    """Чи якийсь ключ уже надіслав максимум за годину чи добу.
+    """Whether any key has already sent the maximum for the hour or the day.
 
     True when any key already sent the most messages allowed in an hour or a day. Counts nothing."""
     return any((cache.get(_count_key(window, key)) or 0) >= limit for key in keys for window, limit, _s in LIMITS)
 
 
 def count(keys):
-    """Рахує одне прийняте звернення для кожного ключа.
+    """Count one accepted message for each key.
 
     Counts one accepted message for every key."""
     for key in keys:
@@ -132,12 +132,12 @@ def count(keys):
 # ---------- Duplicates ----------
 
 def _normalized(text):
-    """Текст без зайвих пробілів і регістру (для пошуку дублів)."""
+    """Text without extra spaces or letter case (for finding duplicates)."""
     return re.sub(r"\s+", " ", text or "").strip().lower()
 
 
 def claim_first(email, body):
-    """Чи це перша копія тексту з цієї адреси за добу.
+    """Whether this is the first copy of the text from this address today.
 
     True for the first copy of this text from this address within 24 hours (cache.add is atomic)."""
     digest = hashlib.sha256(f"{email.strip().lower()}\n{_normalized(body)}".encode()).hexdigest()

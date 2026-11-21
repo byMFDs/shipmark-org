@@ -1,4 +1,4 @@
-"""Єдиний конвеєр картинок: лише зображення, перевірка Pillow, перекодування.
+"""The single picture pipeline: images only, Pillow check, re-encoding.
 
 Screenshot uploads (internal project notes section 6): images only, checked with Pillow, re-encoded.
 
@@ -19,7 +19,7 @@ ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP"}
 
 
 def clean_image(upload, fit=None):
-    """Перевіряє файл і повертає WebP.
+    """Check a file and return a WebP.
 
     Validate an uploaded file and return a ContentFile with WebP bytes. Raises ValidationError.
 
@@ -73,7 +73,7 @@ THUMB_BOX = (640, 640)  # longest sides; lists show it at 80-640 CSS pixels, so 
 
 
 def make_thumbnail(fileobj):
-    """Маленька WebP-копія для списків і карток.
+    """A small WebP copy for lists and cards.
 
     A small WebP copy of an already cleaned image (clean_image output), for lists and cards. Returns ContentFile.
 

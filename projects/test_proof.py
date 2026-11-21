@@ -20,31 +20,31 @@ V = DomainVerification
 
 
 class ProofTestCase(TestCase):
-    """Спільні дані й помічники для тестів марок."""
-    # Готує часову мітку, власника й проєкт із посиланнями.
+    """Shared data and helpers for the mark tests."""
+    # Prepare a timestamp, an owner and a project with links.
     def setUp(self):
         self.now = timezone.now()
         self.owner = make_user("ann")
         self.project = make_project(self.owner, live_url="https://example.com/", repo_full_name="ann/tally")
 
-    # Перечитує проєкт із потрібними передзавантаженими полями.
+    # Reload the project with the needed prefetched fields.
     def fresh(self, project=None):
         """A new instance with the prefetches list views use, so nothing is cached between steps."""
         return (Project.objects.select_related("repo_link").prefetch_related("domain_verifications")
                 .get(pk=(project or self.project).pk))
 
-    # Обчислює актуальні штампи.
+    # Compute the current stamps.
     def marks(self, project=None):
         return compute_hallmarks(self.fresh(project))
 
-    # Додає підтверджений зв’язок із репозиторієм.
+    # Add a confirmed repository link.
     def link(self, project=None, **extra):
         project = project or self.project
         values = {"repo_full_name": project.repo_full_name, "github_repo_id": project.pk,
                   "checked_at": self.now, "earned_at": self.now - timedelta(days=3)}
         return RepoLink.objects.create(project=project, **{**values, **extra})
 
-    # Зберігає результат перевірки домену.
+    # Save the result of a domain check.
     def verify(self, project=None, confirmed_days_ago=0, status=V.Status.VERIFIED):
         row = verification_for(project or self.project, create=True)
         when = self.now - timedelta(days=confirmed_days_ago)
@@ -52,7 +52,7 @@ class ProofTestCase(TestCase):
         row.save()
         return row
 
-    # Створює задану кількість успішних і невдалих перевірок.
+    # Create the given number of successful and failed checks.
     def checks(self, ok, failed=0, project=None):
         UptimeCheck.objects.bulk_create(
             UptimeCheck(project=project or self.project, checked_at=self.now - timedelta(hours=3 * i + 1), ok=i < ok)
@@ -61,8 +61,8 @@ class ProofTestCase(TestCase):
 
 
 class ShapeTests(ProofTestCase):
-    """Форма результату compute_hallmarks."""
-    # Звіряє порядок трьох штампів і доступ за ключем.
+    """The shape of the compute_hallmarks result."""
+    # Confirm the order of the three stamps and lookup by key.
     def test_three_marks_in_order_with_lookup_by_kind(self):
         marks = self.marks()
         self.assertIsInstance(marks, HallmarkSet)
@@ -76,7 +76,7 @@ class ShapeTests(ProofTestCase):
         with self.assertRaises(KeyError):
             marks["used"]  # post-MVP: never computed, never shown
 
-    # Перевіряє кеш обчислення на екземплярі.
+    # Check the computation cache on the instance.
     def test_cached_on_the_instance(self):
         project = self.fresh()
         first = project.hallmarks
@@ -85,8 +85,8 @@ class ShapeTests(ProofTestCase):
 
 
 class AuthoredTests(ProofTestCase):
-    """Марка «Repo owner»."""
-    # Звіряє результат без репозиторію.
+    """The "Repo owner" mark."""
+    # Confirm the result without a repository.
     def test_no_repository(self):
         self.project.repo_full_name = ""
         self.project.save()
@@ -94,11 +94,11 @@ class AuthoredTests(ProofTestCase):
         self.assertFalse(mark.earned)
         self.assertEqual(mark.reason, "No repository linked.")
 
-    # Звіряє результат без перевірки прив’язаного репозиторію.
+    # Confirm the result when the linked repository was not checked.
     def test_repository_not_checked(self):
         self.assertFalse(self.marks()["authored"].earned)
 
-    # Зараховує підтверджене володіння репозиторієм.
+    # Count confirmed repository ownership.
     def test_owner_of_the_repository(self):
         link = self.link(is_owner=True, user_commit_count=0)
         mark = self.marks()["authored"]
@@ -106,12 +106,12 @@ class AuthoredTests(ProofTestCase):
         self.assertEqual(mark.earned_at, link.earned_at)
         self.assertIn("ann/tally", mark.reason)
 
-    # Перевіряє, що самі коміти не дають штампа.
+    # Check that commits alone give no stamp.
     def test_commit_count_alone_never_earns(self):
         self.link(is_owner=False, user_commit_count=500)
         self.assertFalse(self.marks()["authored"].earned)
 
-    # Звіряє різні стани ручної перевірки.
+    # Confirm the different states of a manual review.
     def test_review_states(self):
         link = self.link(is_owner=True, review_state=RepoLink.Review.NEEDS_REVIEW, review_reasons=["imported_history"])
         mark = self.marks()["authored"]
@@ -125,22 +125,22 @@ class AuthoredTests(ProofTestCase):
         link.save()
         self.assertFalse(self.marks()["authored"].earned)
 
-    # Відкидає підтвердження іншого репозиторію.
+    # Reject a confirmation of another repository.
     def test_link_for_another_repository_does_not_count(self):
         self.link(is_owner=True)
         self.project.repo_full_name = "ann/other"
         self.project.save()
         self.assertFalse(self.marks()["authored"].earned)
 
-    # Зіставляє назви репозиторіїв без урахування регістру.
+    # Match repository names ignoring letter case.
     def test_name_case_does_not_matter(self):
         self.link(is_owner=True, repo_full_name="Ann/Tally")
         self.assertTrue(self.marks()["authored"].earned)
 
 
 class LiveTests(ProofTestCase):
-    """Марка «Domain verified»."""
-    # Зараховує недавнє підтвердження домену.
+    """The "Domain verified" mark."""
+    # Count a recent domain confirmation.
     def test_verified_and_recently_confirmed(self):
         row = self.verify(confirmed_days_ago=34)
         mark = self.marks()["live"]
@@ -148,14 +148,14 @@ class LiveTests(ProofTestCase):
         self.assertEqual(mark.earned_at, row.verified_at)
         self.assertIn("example.com", mark.reason)
 
-    # Прибирає штамп після 35 днів без підтвердження.
+    # Remove the stamp after 35 days without confirmation.
     def test_not_confirmed_in_35_days(self):
         self.verify(confirmed_days_ago=36)
         mark = self.marks()["live"]
         self.assertFalse(mark.earned)
         self.assertIn("35 days", mark.reason)
 
-    # Звіряє непідтверджений і відсутній домен.
+    # Confirm an unconfirmed and a missing domain.
     def test_pending_and_missing(self):
         self.assertEqual(self.marks()["live"].reason, "The domain has not been verified yet.")
         self.verify(status=V.Status.PENDING)
@@ -164,27 +164,27 @@ class LiveTests(ProofTestCase):
         self.project.save()
         self.assertEqual(self.marks()["live"].reason, "No live URL.")
 
-    # Відхиляє IP для перевірки Live.
+    # Refuse an IP for the Live check.
     def test_ip_address_cannot_be_live(self):
         self.project.live_url = "http://203.0.113.5/"
         self.project.save()
         self.assertFalse(self.marks()["live"].earned)
 
-    # Прибирає Live після переходу на інший домен.
+    # Remove Live after a move to another domain.
     def test_moving_to_another_domain_drops_live(self):
         self.verify()
         self.project.live_url = "https://other.example.org/"
         self.project.save()
         self.assertFalse(self.marks()["live"].earned)
 
-    # Звіряє відповідність адрес із www і без.
+    # Confirm addresses match with and without www.
     def test_www_counts_as_the_same_domain(self):
         self.verify()
         self.project.live_url = "https://www.example.com/app"
         self.project.save()
         self.assertTrue(self.marks()["live"].earned)
 
-    # Звіряє втрату штампа й аудит після повторної перевірки.
+    # Confirm the stamp is lost, with an audit entry, after a re-check.
     def test_lost_after_failed_reverification_and_logged(self):
         row = self.verify(confirmed_days_ago=31)
         self.assertTrue(self.marks()["live"].earned)
@@ -195,7 +195,7 @@ class LiveTests(ProofTestCase):
         self.assertIn("failed re-verification", mark.reason)
         self.assertTrue(AuditLog.objects.filter(action="hallmark.live.removed", target_id=str(self.project.pk)).exists())
 
-    # Зберігає Live при тимчасовому збої.
+    # Keep Live during a temporary failure.
     def test_temporary_failure_keeps_live(self):
         row = self.verify(confirmed_days_ago=31)
         with patch.object(domain, "run_method", side_effect=DomainCheckError("dns_unavailable")):
@@ -204,8 +204,8 @@ class LiveTests(ProofTestCase):
 
 
 class SteadyTests(ProofTestCase):
-    """Марка «Steady»."""
-    # Зараховує Steady на межі 40 перевірок і 95 відсотків.
+    """The "Steady" mark."""
+    # Count Steady at the edge of 40 checks and 95 percent.
     def test_live_with_40_checks_at_95_percent(self):
         self.verify()
         self.checks(ok=38, failed=2)
@@ -214,7 +214,7 @@ class SteadyTests(ProofTestCase):
         self.assertIsNone(mark.earned_at)  # a rolling 30-day window has no single start date
         self.assertIn("95%", mark.reason)
 
-    # Відхиляє Steady нижче 95 відсотків.
+    # Refuse Steady below 95 percent.
     def test_below_95_percent(self):
         self.verify()
         self.checks(ok=37, failed=3)
@@ -222,7 +222,7 @@ class SteadyTests(ProofTestCase):
         self.assertFalse(mark.earned)
         self.assertIn("92.5%", mark.reason)
 
-    # Відхиляє Steady до 40 перевірок.
+    # Refuse Steady before 40 checks.
     def test_fewer_than_40_checks(self):
         self.verify()
         self.checks(ok=39)
@@ -230,7 +230,7 @@ class SteadyTests(ProofTestCase):
         self.assertFalse(mark.earned)
         self.assertEqual(mark.reason, "39 of 40 uptime checks so far.")
 
-    # Відкидає перевірки поза часовим вікном.
+    # Drop checks outside the time window.
     def test_old_checks_do_not_count(self):
         self.verify()
         UptimeCheck.objects.bulk_create(
@@ -239,7 +239,7 @@ class SteadyTests(ProofTestCase):
         )
         self.assertFalse(self.marks()["steady"].earned)
 
-    # Перевіряє вимогу чинного Live для Steady.
+    # Check that Steady requires a valid Live.
     def test_requires_live(self):
         self.checks(ok=60)  # perfect uptime, but the domain was never verified
         mark = self.marks()["steady"]
@@ -248,7 +248,7 @@ class SteadyTests(ProofTestCase):
         self.verify(confirmed_days_ago=36)  # verified once, but not confirmed in time
         self.assertFalse(self.marks()["steady"].earned)
 
-    # Знімає Steady разом із Live.
+    # Remove Steady together with Live.
     def test_lost_together_with_live(self):
         row = self.verify(confirmed_days_ago=31)
         self.checks(ok=60)
@@ -261,8 +261,8 @@ class SteadyTests(ProofTestCase):
 
 
 class ListTests(ProofTestCase):
-    """Марки в списках."""
-    # Звіряє сталі SQL-запити профільних підсумків.
+    """Marks in lists."""
+    # Confirm constant SQL queries for profile totals.
     def test_profile_counts_without_extra_queries_per_project(self):
         self.link(is_owner=True)
         self.verify()
@@ -274,7 +274,7 @@ class ListTests(ProofTestCase):
             stats = profile_stats(self.owner, projects)
         self.assertEqual(stats["hallmarks"], 3)
 
-    # Перевіряє компактні штампи у списку проєктів.
+    # Check compact stamps in the project list.
     def test_profile_rows_show_small_marks(self):
         self.link(is_owner=True)
         html = self.client.get(reverse("accounts:profile", args=[self.owner.username])).content.decode()
@@ -283,8 +283,8 @@ class ListTests(ProofTestCase):
 
 
 class PageTests(ProofTestCase):
-    """Марки на сторінці проєкту."""
-    # Перевіряє пояснення кожного повного штампа.
+    """Marks on the project page."""
+    # Check the explanation of every full stamp.
     def test_project_page_explains_each_mark(self):
         self.link(is_owner=True)
         response = self.client.get(self.project.get_absolute_url())
@@ -294,7 +294,7 @@ class PageTests(ProofTestCase):
         self.assertContains(response, "needs write access to the repository")  # the rule
         self.assertContains(response, 'href="/how-proof-works/#live"')
 
-    # Відкриває пояснення доказів англійською й українською.
+    # Open the proof explanation in English and Ukrainian.
     def test_how_proof_works_in_english_and_ukrainian(self):
         en = self.client.get("/how-proof-works/", headers={"Accept-Language": "en"})
         self.assertContains(en, "<h1>How proof works</h1>", html=True)
@@ -307,22 +307,22 @@ class PageTests(ProofTestCase):
 
 
 class UnverifiedRepoLinkTests(ProofTestCase):
-    """Неперевірене посилання на репозиторій не дає марки."""
-    # Позначає репозиторій без чинного штампа.
+    """An unverified repository link gives no mark."""
+    # Mark a repository without a valid stamp.
     def test_repo_without_the_mark_is_labelled(self):
         response = self.client.get(self.project.get_absolute_url())
         self.assertContains(response, "https://github.com/ann/tally")
         self.assertContains(response, "Unverified link")
 
-    # Звіряє відсутність попередження зі штампом.
+    # Confirm there is no warning when there is a stamp.
     def test_repo_with_the_mark_is_not_labelled(self):
         self.link(is_owner=True)
         self.assertNotContains(self.client.get(self.project.get_absolute_url()), "Unverified link")
 
 
 class RepoDomainLinkTests(ProofTestCase):
-    """Факт зв'язку репозиторію з доменом."""
-    # Зіставляє сайт репозиторію з підтвердженим доменом.
+    """The fact that links a repository with a domain."""
+    # Match the repository's website with the confirmed domain.
     def test_homepage_on_the_verified_domain(self):
         from .proof import repo_domain_link
 
@@ -333,7 +333,7 @@ class RepoDomainLinkTests(ProofTestCase):
         link.save()
         self.assertIsNone(repo_domain_link(self.fresh()))
 
-    # Перевіряє, що довідковий факт не впливає на штампи.
+    # Check that a reference fact does not affect stamps.
     def test_soft_rule_never_changes_the_marks(self):
         from .proof import repo_domain_link
 
@@ -346,14 +346,14 @@ class RepoDomainLinkTests(ProofTestCase):
 
 
 class WhatWasCheckedTests(ProofTestCase):
-    """Панель «Що перевірено»."""
-    # Збирає тексти підтверджених фактів.
+    """The "What was checked" panel."""
+    # Collect the texts of confirmed facts.
     def texts(self):
         from .proof import checked_facts
 
         return [fact.text for fact in checked_facts(self.fresh())]
 
-    # Перевіряє публічні факти репозиторію й домену з датами.
+    # Check public repository and domain facts with dates.
     def test_verified_repo_and_domain_facts_with_dates(self):
         self.verify()
         self.link(is_owner=True, user_commit_count=12, first_commit_at=self.now - timedelta(days=90),
@@ -370,7 +370,7 @@ class WhatWasCheckedTests(ProofTestCase):
         self.assertContains(response, "What was checked")
         self.assertContains(response, "We cannot check who wrote the code.")
 
-    # Зберігає приватною причину ручного розгляду.
+    # Keep the reason for a manual review private.
     def test_unverified_link_and_review_never_name_the_reason(self):
         self.assertEqual(self.texts(), ["ann/tally is not verified. The project owner supplied the link."])
         self.link(is_owner=True, review_state=RepoLink.Review.NEEDS_REVIEW, review_reasons=["imported_history"])
@@ -378,7 +378,7 @@ class WhatWasCheckedTests(ProofTestCase):
         self.assertIn("routine manual review", joined)
         self.assertNotIn("import", joined)
 
-    # Перевіряє чесне формулювання для спільної історії.
+    # Check honest wording for a shared history.
     def test_shared_history_is_not_claimed_unique(self):
         other = make_project(make_user("bob"), name="Copy", repo_full_name="bob/copy")
         RepoLink.objects.create(project=other, repo_full_name="bob/copy", github_repo_id=999, is_owner=True,
@@ -386,7 +386,7 @@ class WhatWasCheckedTests(ProofTestCase):
         self.link(is_owner=True, root_commit_sha="e" * 40)
         self.assertNotIn("No other project here has the same history.", self.texts())
 
-    # Ховає панель за відсутності фактів.
+    # Hide the panel when there are no facts.
     def test_nothing_to_show_hides_the_panel(self):
         Project.objects.filter(pk=self.project.pk).update(repo_full_name="", live_url="")
         self.assertNotContains(self.client.get(self.project.get_absolute_url()), "What was checked")

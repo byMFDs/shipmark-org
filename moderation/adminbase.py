@@ -1,4 +1,4 @@
-"""Спільні частини адмінки: кожен руйнівний крок пише в AuditLog.
+"""Shared admin parts: every destructive step writes to the AuditLog.
 
 Shared admin pieces: every destructive or moderating step writes an AuditLog entry."""
 from unfold.admin import ModelAdmin
@@ -7,7 +7,7 @@ from . import audit
 
 
 class AuditedModelAdmin(ModelAdmin):
-    """Адмінка, яка пише видалення в AuditLog.
+    """An admin that writes deletions to the AuditLog.
 
     Logs deletes made in the admin. Subclasses log their own status changes."""
 
@@ -22,7 +22,7 @@ class AuditedModelAdmin(ModelAdmin):
 
 
 class ReadOnlyModelAdmin(ModelAdmin):
-    """Адмінка лише для перегляду фактів, які пише система.
+    """An admin for viewing facts that the system writes, nothing else.
 
     List and view only: for facts the system writes (checks, logs)."""
 

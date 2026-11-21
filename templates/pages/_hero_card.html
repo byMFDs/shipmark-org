@@ -1,4 +1,4 @@
-{# Картка в герої головної: справжній проєкт з найбільшою кількістю марок або явно позначений приклад «Example». #}{% load i18n ui %}{% comment %}
+{# Card in the home page hero: the real project with the most marks, or a clearly labelled "Example". #}{% load i18n ui %}{% comment %}
 Landing hero only (pages.views.landing). Needs: hero (a project from pages.views.hero_project, or None), hero_facts,
 example_uptime, example_bars. A real project and the example are never mixed: with `hero` every line is that
 project's own data; without it every line is made up and the card says "Example" twice (head and caption).
@@ -7,7 +7,7 @@ No image: the card is text and stamps, so it never delays the first paint or shi
 {% endcomment %}
 <figure class="hero__figure" aria-labelledby="hero-card-caption">
   {% if hero %}
-    {# Справжній проєкт використовує великий варіант спільної картки. #}
+    {# A real project uses the large variant of the shared card. #}
     {% include "projects/_card.html" with project=hero variant="hero" %}
     <figcaption class="visually-hidden" id="hero-card-caption">{% translate "Verified project" %}</figcaption>
   {% else %}

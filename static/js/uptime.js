@@ -1,4 +1,4 @@
-// Стовпчики аптайму: поява при прокрутці й керування стрілками.
+// Uptime bars: reveal on scroll and arrow-key control.
 // Uptime bars: [data-uptime-bars] rise once when they scroll into view (.is-in, see motion.css), and the 30 bars
 // become ONE tab stop with the arrow keys moving between them (without JS each bar is focusable by itself).
 // Never fetches anything: every number is already in the HTML.

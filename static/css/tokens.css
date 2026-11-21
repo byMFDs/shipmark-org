@@ -1,7 +1,7 @@
-/* Дизайн-токени: кольори обох тем, шрифти, відступи, радіуси, тіні. */
+/* Design tokens: colours of both themes, fonts, spacing, radii, shadows. */
 /* Design tokens. The rules behind these values are in docs/DESIGN.md; contrast: python scripts/contrast.py. */
 
-/* ---------- Незалежні від теми: шрифти, шкала, відступи, радіуси, рух ---------- */
+/* ---------- Theme-independent: fonts, scale, spacing, radii, motion ---------- */
 :root {
   --font-sans: "Inter", "Inter Fallback", "Helvetica Neue", Arial, sans-serif;
   --font-display: "Manrope", "Manrope Fallback", "Helvetica Neue", Arial, sans-serif;
@@ -89,7 +89,7 @@
   --t-base: 200ms;
 }
 
-/* Планшет і десктоп: ширші поля контейнера, більші відступи між секціями, вища шапка. */
+/* Tablet and desktop: wider container padding, larger gaps between sections, a taller header. */
 @media (min-width: 48em) {
   :root { --pad: 1.5rem; --section: var(--s-8); --header-h: 4rem; }
 }
@@ -98,7 +98,7 @@
   :root { --pad: 2rem; --section: var(--s-9); }
 }
 
-/* ---------- Світла тема: сторінка (paper) < картки (surface, білі) і поля-«колодязі» (field); тонкі лінії ---------- */
+/* ---------- Light theme: page (paper) < cards (surface, white) and "well" fields (field); hairlines ---------- */
 /* Palette roles and every derivation: docs/PALETTE.md. */
 :root,
 [data-theme="light"] {
@@ -149,7 +149,7 @@
   --shadow-hover: 0 1px 2px rgb(7 28 30 / 0.04), 0 10px 24px -14px rgb(7 28 30 / 0.28);
 }
 
-/* ---------- Темна тема: м'який графіт з холодним відтінком; кожен шар на крок світліший ---------- */
+/* ---------- Dark theme: soft graphite with a cool tint; each layer one step lighter ---------- */
 [data-theme="dark"],
 .band,
 .lightbox {
@@ -199,7 +199,7 @@
   --shadow-hover: 0 1px 2px rgb(0 0 0 / 0.25), 0 12px 28px -16px rgb(0 0 0 / 0.7);
 }
 
-/* Темна тема з налаштувань системи: ті самі значення (тест стежить, щоб блоки не розійшлися). */
+/* Dark theme from the system setting: the same values (a test makes sure the blocks never drift apart). */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
@@ -249,14 +249,14 @@
   }
 }
 
-/* Темні смуги (.band) мають той самий графітовий фон в обох темах. */
+/* Dark strips (.band) have the same graphite background in both themes. */
 :root, [data-theme="light"] { --band-bg: #0F1316; }
 [data-theme="dark"] { --band-bg: #0F1316; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) { --band-bg: #0F1316; }
 }
 
-/* ---------- Друк: завжди світлі кольори (портфоліо для PDF та будь-яка сторінка), незалежно від теми ---------- */
+/* ---------- Print: always light colours (PDF portfolio and any page), whatever the theme ---------- */
 @media print {
   html:root:root {
     color-scheme: light;

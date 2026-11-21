@@ -1,4 +1,4 @@
-"""Довгі сторінки з markdown: content/<lang>/<slug>.md з запасним англійським.
+"""Long markdown pages: content/<lang>/<slug>.md with an English fallback.
 
 Long pages written as markdown: content/<lang>/<slug>.md, falling back to content/en/.
 
@@ -28,14 +28,14 @@ H1_RE = re.compile(r"^#\s+(.+?)\s*#*\s*$", re.MULTILINE)
 COMMUNITY_RULES_LINK = re.compile(r"\[([^\]\n]+)\]\(/community/rules/\)")
 
 
-# Фрагменти, що вставляються лише з увімкненим Pro: {{ billing_terms }} у terms.md, {{ billing_privacy }} у privacy.md.
+# Fragments inserted only while Pro is on: {{ billing_terms }} in terms.md, {{ billing_privacy }} in privacy.md.
 SNIPPETS = {"{{ billing_terms }}": "_billing-terms", "{{ billing_privacy }}": "_billing-privacy"}
 PROVIDER_NAMES = {"stripe": "Stripe", "paddle": "Paddle", "fake": "Fake"}
 
 
-# Файл фрагмента мовою сторінки (з запасною англійською) або None.
+# The fragment file in the page language (with an English fallback), or None.
 def _snippet_file(name, language):
-    """Файл фрагмента мовою сторінки (з запасною англійською) або None."""
+    """The fragment file in the page language (with an English fallback), or None."""
     for lang in dict.fromkeys([language.lower(), language.split("-")[0].lower(), settings.LANGUAGE_CODE]):
         path = settings.CONTENT_DIR / lang / f"{name}.md"
         if path.is_file():
@@ -43,18 +43,18 @@ def _snippet_file(name, language):
     return None
 
 
-# Правила повернення коштів: LEGAL_REFUND_POLICY_TEXT з env або content/<lang>/_refund-policy.md.
+# Refund rules: LEGAL_REFUND_POLICY_TEXT from env or content/<lang>/_refund-policy.md.
 def refund_policy(language):
-    """Правила повернення коштів: LEGAL_REFUND_POLICY_TEXT з env або content/<lang>/_refund-policy.md."""
+    """Refund rules: LEGAL_REFUND_POLICY_TEXT from env or content/<lang>/_refund-policy.md."""
     if settings.LEGAL_REFUND_POLICY_TEXT:
         return settings.LEGAL_REFUND_POLICY_TEXT.strip()
     path = _snippet_file("_refund-policy", language)
     return " ".join(path.read_text(encoding="utf-8").split()) if path else ""
 
 
-# Підставляє розділи про Shipmark Pro, лише коли billing увімкнено.
+# Insert the Shipmark Pro sections only when billing is on.
 def insert_snippets(text, language):
-    """Підставляє розділи про Shipmark Pro, лише коли billing увімкнено; інакше прибирає плейсхолдери.
+    """Insert the Shipmark Pro sections only when billing is on; otherwise remove the placeholders.
 
     Plain text replacement before the other placeholders are filled, so a snippet may use them too."""
     from billing import flags
@@ -70,17 +70,17 @@ def insert_snippets(text, language):
     return text
 
 
-# Назва платіжного провайдера для юридичних текстів (лише через billing.flags).
+# The payment provider name for legal texts (only through billing.flags).
 def _provider_name():
-    """Назва платіжного провайдера для юридичних текстів (лише через billing.flags)."""
+    """The payment provider name for legal texts (only through billing.flags)."""
     from billing import flags
 
     return PROVIDER_NAMES.get(flags.provider_name(), "the payment provider")
 
 
-# Значення підстановок для markdown-сторінок.
+# Placeholder values for markdown pages.
 def _placeholders():
-    """Значення підстановок для markdown-сторінок.
+    """Placeholder values for markdown pages.
 
     {{ site_name }} and {{ contact_email }} come from config/branding.py; {{ legal_operator_name }} and
     {{ legal_contact_email }} (Privacy and Terms: who runs the site and where legal requests go) from the environment,
@@ -97,9 +97,9 @@ def _placeholders():
     }
 
 
-# Підставляє значення простою заміною тексту.
+# Insert values by plain text replacement.
 def fill_placeholders(text):
-    """Підставляє значення простою заміною тексту.
+    """Insert values by plain text replacement.
 
     Plain text replacement (not the template engine), so a .md file can never run template code."""
     for key, value in _placeholders().items():
@@ -107,9 +107,9 @@ def fill_placeholders(text):
     return text
 
 
-# Markdown у безпечний HTML.
+# Markdown into safe HTML.
 def render_markdown(text):
-    """Markdown у безпечний HTML.
+    """Markdown into safe HTML.
 
     Markdown to safe HTML. Raw HTML in the source is stripped by the allowlist."""
     html = markdown.markdown(text, extensions=["tables", "fenced_code", "attr_list"])
@@ -122,9 +122,9 @@ def render_markdown(text):
     )
 
 
-# Перший абзац сторінки як короткий опис для meta description (до 160 символів).
+# The first paragraph of the page as a short meta description (up to 160 characters).
 def description_from(html):
-    """Перший абзац сторінки як короткий опис для meta description (до 160 символів).
+    """The first paragraph of the page as a short meta description (up to 160 characters).
 
     The first paragraph of the page as plain text, cut at a word boundary."""
     match = re.search(r"<p>(.*?)</p>", html, re.S)
@@ -137,9 +137,9 @@ def description_from(html):
     return text[:157].rsplit(" ", 1)[0].rstrip(" ,;:.") + "…"
 
 
-# Заголовок і HTML сторінки або None.
+# The page's title and HTML, or None.
 def load_page(slug, language=None, *, link_community_rules=True):
-    """Заголовок і HTML сторінки або None.
+    """The page's title and HTML, or None.
 
     Return {"title", "html", "language"} for a page, or None if no file exists.
 
@@ -165,9 +165,9 @@ def load_page(slug, language=None, *, link_community_rules=True):
 SECTION_RE = re.compile(r'<h2 id="([a-z0-9-]+)">(.*?)</h2>', re.S)
 
 
-# Ділить HTML сторінки на вступ і розділи за заголовками h2 з якорями.
+# Split the page HTML into an intro and sections by h2 headings with anchors.
 def split_sections(html):
-    """Ділить HTML сторінки на вступ і розділи за заголовками h2 з якорями.
+    """Split the page HTML into an intro and sections by h2 headings with anchors.
 
     (intro_html, [{"id", "title", "html"}]) for a page whose sections start with "## Title {#anchor}". The intro is
     everything before the first such heading (the h1 and the lede). Titles are plain text (tags removed), for the

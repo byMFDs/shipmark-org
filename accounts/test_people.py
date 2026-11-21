@@ -24,39 +24,39 @@ from verification.models import RepoLink
 URL = reverse("pages:explore")
 
 
-# Відкриває пошук людей із заданими параметрами.
+# Open the people search with the given parameters.
 def find(client, q, **extra):
     return client.get(URL, {"tab": "people", "q": q, **extra})
 
 
-# Збирає імена з пошукової видачі.
+# Collect the names from the search results.
 def names(response):
     return [p.username for p in response.context["results"]]
 
 
 class PeopleSearchTestCase(TestCase):
-    """Спільні дані для тестів пошуку людей."""
-    # Створює людей і очищає кеш між сценаріями.
+    """Shared data for the people search tests."""
+    # Create people and clear the cache between scenarios.
     def setUp(self):
         cache.clear()
         self.boss = User.objects.create_superuser("boss", "boss@example.com", "pw")
 
 
 class RankingTests(PeopleSearchTestCase):
-    """Порядок результатів пошуку людей."""
-    # Перевіряє сортування за активністю при рівних доказах.
+    """The order of people search results."""
+    # Check sorting by activity when proof is equal.
     def test_search_matches_are_ordered_by_recent_activity_when_proof_is_equal(self):
         for name in ("joanna", "hannah", "annabel", "anna", "bob"):
             make_user(name)
         self.assertEqual(names(find(self.client, "ann")), ["anna", "annabel", "hannah", "joanna"])
 
-    # Звіряє однакову видачу з різним регістром і позначкою @.
+    # Confirm the same results with different letter case and an @ sign.
     def test_case_and_a_leading_at_sign_do_not_matter(self):
         make_user("anna")
         self.assertEqual(names(find(self.client, "ANN")), ["anna"])
         self.assertEqual(names(find(self.client, " @Ann ")), ["anna"])
 
-    # Шукає видиме ім’я й пропускає збіги лише в заголовку.
+    # Search the display name and skip matches only in the headline.
     def test_display_name_is_searchable_but_headline_is_not(self):
         make_user("zed", display_name="Anna Smith", headline="anna fan")
         make_user("other", headline="anna fan")
@@ -64,8 +64,8 @@ class RankingTests(PeopleSearchTestCase):
 
 
 class LimitTests(PeopleSearchTestCase):
-    """Мінімальна довжина запиту й розмір сторінки."""
-    # Перевіряє обмеження в два символи.
+    """Minimum query length and page size."""
+    # Check the two-character limit.
     def test_minimum_length(self):
         make_user("ab")
         response = find(self.client, "a")
@@ -74,7 +74,7 @@ class LimitTests(PeopleSearchTestCase):
         self.assertContains(response, "Enter at least two characters")
         self.assertEqual(names(find(self.client, "ab")), ["ab"])
 
-    # Прибирає з каталогу профілі без статусу та спеціалізації.
+    # Remove profiles without a status and specialization from the directory.
     def test_an_empty_query_lists_nobody(self):
         for i in range(3):
             make_user(f"user{i}")
@@ -84,7 +84,7 @@ class LimitTests(PeopleSearchTestCase):
                 self.assertEqual(response.context["results"], [])
                 self.assertContains(response, "No builders listed yet")
 
-    # Перевіряє послідовність сторінок каталогу.
+    # Check the order of directory pages.
     def test_twenty_per_page_plain_link_pagination(self):
         for i in range(25):
             make_user(f"maker{i:02d}")
@@ -97,15 +97,15 @@ class LimitTests(PeopleSearchTestCase):
         self.assertFalse(second.context["has_next"])
         self.assertEqual(find(self.client, "maker", page=3).status_code, 404)
 
-    # Звіряє першу сторінку для некоректного номера.
+    # Confirm the first page for an invalid page number.
     def test_a_bad_page_number_is_page_one(self):
         make_user("maker")
         self.assertEqual(names(find(self.client, "maker", page="x")), ["maker"])
 
 
 class HiddenAccountTests(PeopleSearchTestCase):
-    """Приховані акаунти не знаходяться."""
-    # Перевіряє відсутність прихованих акаунтів.
+    """Hidden accounts are not found."""
+    # Check that hidden accounts are missing.
     def test_hidden_accounts_never_appear(self):
         make_user("ann-visible")
         make_user("ann-suspended", is_suspended=True)
@@ -117,32 +117,32 @@ class HiddenAccountTests(PeopleSearchTestCase):
         gone.delete()
         self.assertEqual(names(find(self.client, "ann")), ["ann-visible"])
 
-    # Перевіряє доступність у пошуку акаунта з обмеженням дописів.
+    # Check that an account with a posting restriction is still found.
     def test_a_muted_account_is_still_findable(self):
         muted = make_user("ann-muted")
         sanctions.issue(muted, Sanction.Kind.MUTE, "Rude replies to several people.", self.boss, length=timedelta(days=1))
         self.assertEqual(names(find(self.client, "ann")), ["ann-muted"])
 
-    # Перевіряє відсутність системного акаунта у видачі.
+    # Check that the system account is missing from results.
     def test_the_system_account_is_not_listed(self):
         self.assertTrue(User.objects.filter(username=SYSTEM_USERNAME).exists())
         self.assertEqual(names(find(self.client, SYSTEM_USERNAME[:4])), [])
 
-    # Перевіряє звичайний акаунт з іменем на demo.
+    # Check an ordinary account whose name starts with demo.
     def test_a_real_person_whose_name_starts_with_demo_is_listed(self):
         make_user("demo-day", email="me@real.test")
         self.assertEqual(names(find(self.client, "demo")), ["demo-day"])
 
 
 class EscapingTests(PeopleSearchTestCase):
-    """Спецсимволи запиту нічого не ламають."""
-    # Перевіряє буквальну обробку підкреслення.
+    """Special characters in the query break nothing."""
+    # Check that an underscore is taken literally.
     def test_underscore_is_a_literal_not_a_wildcard(self):
         make_user("a_b")
         make_user("axb")
         self.assertEqual(names(find(self.client, "a_")), ["a_b"])
 
-    # Тлумачить спецсимволи як частину запиту.
+    # Treat special characters as part of the query.
     def test_wildcards_and_regex_signs_match_nobody(self):
         make_user("anna")
         for q in ("%%", "a%", "an%a", "a*", ".*", "^a", "a|b", "[a]", "a b", "a\\", "an'a", "a\"b"):
@@ -152,20 +152,20 @@ class EscapingTests(PeopleSearchTestCase):
                 self.assertEqual(response.context["results"], [])
                 self.assertEqual(response.context["problem"], "")
 
-    # Обмежує довжину пошукового запиту.
+    # Limit the length of the search query.
     def test_too_long_matches_nobody(self):
         make_user("anna")
         self.assertEqual(names(find(self.client, "a" * 101)), [])
 
-    # Звіряє екранування запиту у відповіді.
+    # Confirm the query is escaped in the response.
     def test_the_query_is_escaped_in_the_page(self):
         response = find(self.client, "<script>x")
         self.assertNotContains(response, "<script>x")
 
 
 class RowTests(PeopleSearchTestCase):
-    """Рядок людини в результатах."""
-    # Готує профіль із заповненими даними й опублікованим проєктом.
+    """A person's row in the results."""
+    # Prepare a filled-in profile with a published project.
     def setUp(self):
         super().setUp()
         self.ann = make_user("ann", display_name="Ann Lee", headline="Builds small tools", email="ann.secret@example.com")
@@ -178,7 +178,7 @@ class RowTests(PeopleSearchTestCase):
         make_project(self.ann, name="Draft", status=Project.Status.DRAFT)
         self.bob = make_user("bob")
 
-    # Звіряє вміст публічного рядка профілю.
+    # Confirm the contents of a public profile row.
     def test_public_fields_and_counts(self):
         response = find(self.client, "ann")
         person = response.context["results"][0]
@@ -189,33 +189,33 @@ class RowTests(PeopleSearchTestCase):
                      reverse("accounts:profile", args=["ann"])):
             self.assertIn(text, html)
 
-    # Звіряє кількість штампів у видачі й профілі.
+    # Confirm the number of stamps in results and in the profile.
     def test_hallmarks_are_counted_like_on_the_profile(self):
         from accounts.profile import profile_projects, profile_stats
 
         expected = profile_stats(self.ann, profile_projects(self.ann))["hallmarks"]
         self.assertEqual(find(self.client, "ann").context["results"][0].hallmark_count, expected)
 
-    # Перевіряє відсутність службової пошти та GitHub ID.
+    # Check that the account email and GitHub ID are absent.
     def test_never_email_or_github_id(self):
         html = find(self.client, "ann").content.decode()
         self.assertNotIn("ann.secret@example.com", html)
         self.assertNotIn("98765431", html)
 
-    # Показує відвідувачу дію підписки з переходом до входу.
+    # Show a visitor the follow action that leads to sign-in.
     def test_anonymous_sees_sign_in_to_follow(self):
         html = find(self.client, "ann").content.decode()
         self.assertIn("Follow", html)
         self.assertNotIn(reverse("social:follow", args=["ann"]), html)
 
-    # Позначає власну картку у результатах.
+    # Mark your own card in the results.
     def test_own_row_says_you(self):
         self.client.force_login(self.ann)
         response = find(self.client, "ann")
         self.assertContains(response, ">You</span>")
         self.assertNotContains(response, reverse("social:follow", args=["ann"]))
 
-    # Перевіряє форму підписки та її стан після входу.
+    # Check the follow form and its state after sign-in.
     def test_signed_in_gets_the_follow_form_and_its_state(self):
         self.client.force_login(self.bob)
         self.assertContains(find(self.client, "ann"), reverse("social:follow", args=["ann"]))
@@ -224,7 +224,7 @@ class RowTests(PeopleSearchTestCase):
         self.assertTrue(response.context["results"][0].followed)
         self.assertContains(response, 'aria-pressed="true"')
 
-    # Звіряє повернення до результатів після підписки.
+    # Confirm the return to the results after following.
     def test_following_from_the_results_goes_back_to_them(self):
         self.client.force_login(self.bob)
         back = f"{URL}?tab=people&q=ann"
@@ -232,7 +232,7 @@ class RowTests(PeopleSearchTestCase):
         self.assertRedirects(response, back, fetch_redirect_response=False)
         self.assertTrue(Follow.objects.filter(follower=self.bob, following=self.ann).exists())
 
-    # Перевіряє повідомлення про неможливість підписатися під обмеженням.
+    # Check the message that following is not possible under a restriction.
     def test_a_muted_person_cannot_follow_and_gets_the_usual_message(self):
         sanctions.issue(self.bob, Sanction.Kind.MUTE, "Rude replies to several people.", self.boss, length=timedelta(days=1))
         self.client.force_login(self.bob)
@@ -243,15 +243,15 @@ class RowTests(PeopleSearchTestCase):
 
 
 class QueryCountTests(PeopleSearchTestCase):
-    """Сталий набір запитів до бази."""
-    # Підраховує SQL-запити до каталогу.
+    """A constant set of database queries."""
+    # Count the SQL queries of the directory.
     def count(self, q):
         with CaptureQueriesContext(connection) as ctx:
             response = find(self.client, q)
         self.assertEqual(response.status_code, 200)
         return len(ctx.captured_queries)
 
-    # Готує групу людей для порівняння SQL-запитів.
+    # Prepare a group of people to compare SQL queries.
     def make(self, prefix, n):
         for i in range(n):
             person = make_user(f"{prefix}{i:02d}")
@@ -259,7 +259,7 @@ class QueryCountTests(PeopleSearchTestCase):
             if i % 2:
                 badges.grant(person, "official")
 
-    # Порівнює SQL-запити для двох і п’ятнадцяти людей.
+    # Compare SQL queries for two and fifteen people.
     def test_the_same_number_of_queries_for_2_and_15_people(self):
         self.make("few", 2)
         self.make("many", 15)
@@ -269,7 +269,7 @@ class QueryCountTests(PeopleSearchTestCase):
                     self.client.force_login(who)
                 self.assertEqual(self.count("few"), self.count("many"))
 
-    # Порівнює кількість SQL-запитів для двох і п’ятнадцяти карток каталогу.
+    # Compare the number of SQL queries for two and fifteen directory cards.
     def test_browsing_uses_the_same_queries_for_two_and_fifteen(self):
         skill = Tag.objects.create(name="Python", slug="python")
         for index in range(15):
@@ -285,7 +285,7 @@ class QueryCountTests(PeopleSearchTestCase):
         with self.assertNumQueries(len(small)):
             self.assertEqual(len(self.client.get("/builders/").context["results"]), 15)
 
-    # Фіксує допустиму кількість запитів.
+    # Pin the allowed number of queries.
     def test_fixed_count(self):
         self.make("many", 15)
         self.count("many")  # warm caches that are not per request (content types, site)
@@ -295,8 +295,8 @@ class QueryCountTests(PeopleSearchTestCase):
 
 @override_settings(CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}})
 class RateLimitTests(PeopleSearchTestCase):
-    """Ліміт пошуку."""
-    # Вичерпує гостьовий ліміт пошуку.
+    """Search limit."""
+    # Use up the guest search limit.
     def test_anonymous_visitors_are_limited(self):
         make_user("anna")
         for _ in range(people.RATE_LIMIT_ANON):
@@ -306,20 +306,20 @@ class RateLimitTests(PeopleSearchTestCase):
         self.assertContains(response, "Too many searches", status_code=429)
         self.assertEqual(response.context["results"], [])
 
-    # Перевіряє окремий ліміт для кожного акаунта.
+    # Check a separate limit for each account.
     def test_accounts_have_their_own_limit(self):
         for _ in range(people.RATE_LIMIT_ANON + 1):
             find(self.client, "ann")
         self.client.force_login(self.boss)
         self.assertEqual(find(self.client, "ann").status_code, 200)
 
-    # Перевіряє, що порожній і закороткий запит не витрачають ліміт.
+    # Check that an empty or too short query does not use up the limit.
     def test_empty_and_short_queries_do_not_count(self):
         for _ in range(people.RATE_LIMIT_ANON + 5):
             find(self.client, "a")
         self.assertEqual(find(self.client, "ann").status_code, 200)
 
-    # Звіряє приватність ключів кешу пошуку.
+    # Confirm that search cache keys stay private.
     def test_the_cache_key_holds_no_address_and_no_query(self):
         find(self.client, "secretname", REMOTE_ADDR="203.0.113.9")
         keys = [k for k in cache._cache if "people_search" in k]  # LocMemCache internals, test only
@@ -328,14 +328,14 @@ class RateLimitTests(PeopleSearchTestCase):
 
 
 class LogTests(PeopleSearchTestCase):
-    """Що пошук пише в лог."""
-    # Перевіряє відсутність пошукового рядка в логах.
+    """What the search writes to the log."""
+    # Check that the search text is not in the logs.
     def test_the_query_is_never_logged(self):
         records = []
 
-        # Перехоплює лог-записи під час запиту.
+        # Capture log records during a request.
         class Keep(logging.Handler):
-            # Запам’ятовує окремий лог-запис.
+            # Remember a single log record.
             def emit(self, record):
                 records.append(self.format(record))
 
@@ -357,8 +357,8 @@ class LogTests(PeopleSearchTestCase):
 
 
 class PageTests(PeopleSearchTestCase):
-    """Сторінка Discover → People."""
-    # Звіряє доступність обох вкладок Discover.
+    """The Discover → People page."""
+    # Confirm both Discover tabs are available.
     def test_tabs_and_the_projects_tab_still_works(self):
         owner = make_user("ann")
         make_project(owner, name="Tallyhook")
@@ -368,12 +368,12 @@ class PageTests(PeopleSearchTestCase):
         self.assertContains(projects, 'href="/builders/"')
         self.assertEqual(find(self.client, "ann").context["tab"], "people")
 
-    # Перевіряє, що пошук шапки відкриває каталог людей.
+    # Check that the header search opens the people directory.
     def test_header_search_submits_to_people(self):
         html = self.client.get(reverse("pages:landing")).content.decode()
         self.assertIn('class="site-search', html)
         self.assertIn('name="tab" value="people"', html)
 
-    # Перевіряє правила індексації видачі.
+    # Check the indexing rules of the results.
     def test_people_pages_are_not_indexed(self):
         self.assertContains(find(self.client, "ann"), 'name="robots" content="noindex, follow"')

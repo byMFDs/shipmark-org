@@ -1,4 +1,4 @@
-"""Форми модерації: скарга і рішення модератора."""
+"""Moderation forms: a report and a moderator's decision."""
 from django import forms
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
@@ -9,7 +9,7 @@ from .models import MAX_DETAILS, Report
 
 
 class ReportForm(StyledFormMixin, forms.Form):
-    """Форма скарги."""
+    """Report form."""
     reason = forms.ChoiceField(
         label=_("Reason"),
         choices=[("", _("Choose a reason")), *Report.Reason.choices],
@@ -24,7 +24,7 @@ class ReportForm(StyledFormMixin, forms.Form):
     )
 
     def clean(self):
-        """Причина «інше» вимагає пояснення."""
+        """The "other" reason needs an explanation."""
         data = super().clean()
         # "Something else" is useless without words.
         if data.get("reason") == Report.Reason.OTHER and not (data.get("details") or "").strip():
@@ -48,7 +48,7 @@ ACTION_LABELS = {
 
 
 class ActionForm(StyledFormMixin, forms.Form):
-    """Одна форма для кожного рішення модератора; причина обов'язкова.
+    """One form for every moderator decision; the reason is required.
 
     One form for every moderator decision. The reason is required: the affected person sees it.
 
@@ -94,7 +94,7 @@ class ActionForm(StyledFormMixin, forms.Form):
             del self.fields["permanent"]  # a moderator never sees it, and a posted value is ignored
 
     def clean(self):
-        """Перевіряє тривалість приглушення чи бану."""
+        """Check the length of a mute or ban."""
         from datetime import timedelta
 
         from .sanctions import check_length

@@ -1,4 +1,4 @@
-"""Сторінки спільноти й обробники запису.
+"""Community pages and write handlers.
 
 Community pages and write endpoints.
 
@@ -42,7 +42,7 @@ def _wants_json(request):
 
 
 def _page(request):
-    """Номер сторінки з GET (щонайменше 1)."""
+    """Page number from GET (at least 1)."""
     try:
         return max(int(request.GET.get("page", 1)), 1)
     except ValueError:
@@ -59,7 +59,7 @@ _IMG_SRC = re.compile(r"(img-src[^;]*)")
 
 
 def allow_blob_previews(view):
-    """Дозволяє в CSP прев'ю картинок blob: на сторінках з формою допису.
+    """Allow blob: picture previews in the CSP on pages with a post form.
 
     Pages with a composer: the browser shows chosen images before upload as blob: URLs (local to the page,
     nothing leaves the device). Only these responses get `blob:` in img-src; every other page keeps the site policy."""
@@ -74,7 +74,7 @@ def allow_blob_previews(view):
 
 
 def _boards_with_counts():
-    """Активні дошки з кількістю публічних тем.
+    """Active boards with the number of public threads.
 
     Active boards with their number of public threads (two queries), for the left column."""
     counts = dict(Thread.objects.public().values_list("board").annotate(n=Count("pk")))
@@ -85,7 +85,7 @@ def _boards_with_counts():
 
 
 def _voted(user, threads=(), replies=()):
-    """Id тем і відповідей, за які людина проголосувала.
+    """Ids of threads and replies the person voted for.
 
     (thread ids, reply ids) the user upvoted among these. One query, none for visitors."""
     if not user.is_authenticated or not (threads or replies):
@@ -96,7 +96,7 @@ def _voted(user, threads=(), replies=()):
 
 
 def _list_url(board, page, **params):
-    """Адреса списку тем з фільтрами й сторінкою."""
+    """The address of a thread list with filters and a page."""
     base = board.get_absolute_url() if board else reverse("community:home")
     query = {k: v for k, v in params.items() if v}
     if page > 1:
@@ -109,7 +109,7 @@ def _list_url(board, page, **params):
 @community_view
 @require_GET
 def home(request, slug=None):
-    """Головна спільноти й дошки: теми, пошук, дошки.
+    """Community home and boards: threads, search, boards.
 
     /community/ and /community/b/<slug>/: threads (Hot, New, Top), search by title, the boards with counts.
     "Load more" asks for JSON ({html, next_url}); without JS the same links open the next page."""
@@ -155,7 +155,7 @@ def home(request, slug=None):
 @community_view
 @require_GET
 def rules(request):
-    """Сторінка правил спільноти.
+    """The community rules page.
 
     /community/rules/: content/<lang>/community-rules.md (falls back to English)."""
     page = load_page("community-rules")
@@ -167,7 +167,7 @@ def rules(request):
 # ---------- Thread page ----------
 
 def _thread_or_404(request, pk):
-    """Тема, яку людина може бачити, або 404."""
+    """A thread the person can see, or 404."""
     thread = get_object_or_404(Thread.objects.select_related("board", "author"), pk=pk)
     if not can_see_thread(request.user, thread):
         raise Http404
@@ -175,7 +175,7 @@ def _thread_or_404(request, pk):
 
 
 def _render_thread(request, thread, form=None, parent=None, status=200):
-    """Сторінка теми з деревом відповідей і формою."""
+    """A thread page with the reply tree and the form."""
     user = request.user
     sort = _choice(request.GET.get("sort"), ranking.REPLY_SORTS, "best")
     page = _page(request)
@@ -211,7 +211,7 @@ def _render_thread(request, thread, form=None, parent=None, status=200):
 @require_GET
 @allow_blob_previews
 def thread_detail(request, pk, slug=""):
-    """Сторінка теми; неправильний slug перенаправляє на правильний."""
+    """A thread page; a wrong slug redirects to the right one."""
     thread = _thread_or_404(request, pk)
     if slug != thread.slug:
         return redirect(thread.get_absolute_url(), permanent=True)
@@ -231,7 +231,7 @@ def _blocked(request, message):
 @require_http_methods(["GET", "POST"])
 @allow_blob_previews
 def thread_new(request):
-    """Створення теми."""
+    """Creating a thread."""
     user = request.user
     block = post_block(user)
     if request.method == "POST" and block:
@@ -259,7 +259,7 @@ def _thread_editable(thread):
 
 
 def _own_thread_or_404(request, pk):
-    """Власна тема людини або 404.
+    """The person's own thread, or 404.
 
     The signed-in user's own thread. Anyone else's is a 404, like a thread that does not exist."""
     thread = get_object_or_404(Thread.objects.select_related("board", "author"), pk=pk)
@@ -272,7 +272,7 @@ def _own_thread_or_404(request, pk):
 @login_required
 @require_http_methods(["GET", "POST"])
 def thread_edit(request, pk):
-    """Редагування своєї теми."""
+    """Editing your own thread."""
     thread = _own_thread_or_404(request, pk)
     if not _thread_editable(thread):
         return HttpResponseForbidden(_("This thread is locked or removed. It cannot be changed."))
@@ -297,7 +297,7 @@ def thread_edit(request, pk):
 
 
 def _may_clean_up(request):
-    """Чи може людина видаляти своє (приглушеним можна, призупиненим ні).
+    """Whether the person can delete their own posts (muted people can, suspended ones cannot).
 
     Deleting your own post stays open to muted people (like unpublishing a project); not to suspended ones."""
     if request.user.is_suspended:
@@ -311,7 +311,7 @@ def _may_clean_up(request):
 @login_required
 @require_http_methods(["GET", "POST"])
 def thread_delete(request, pk):
-    """Видалення своєї теми з підтвердженням."""
+    """Deleting your own thread after confirmation."""
     thread = _own_thread_or_404(request, pk)
     if thread.is_deleted:
         raise Http404
@@ -329,7 +329,7 @@ def thread_delete(request, pk):
 # ---------- Write: replies ----------
 
 def _parent_for(request, thread):
-    """Відповідь, на яку відповідають, з POST.
+    """The reply being answered, from POST.
 
     The reply being answered, from POST. (reply or None, error message or "")."""
     raw = request.POST.get("parent", "")
@@ -350,7 +350,7 @@ def _parent_for(request, thread):
 @require_POST
 @allow_blob_previews
 def reply_create(request, pk):
-    """Створення відповіді."""
+    """Creating a reply."""
     thread = _thread_or_404(request, pk)
     user = request.user
     block = post_block(user)
@@ -375,7 +375,7 @@ def reply_create(request, pk):
 
 
 def _own_reply_or_404(request, pk):
-    """Власна відповідь людини або 404."""
+    """The person's own reply, or 404."""
     reply = get_object_or_404(Reply.objects.select_related("thread__board", "thread__author", "author"), pk=pk)
     if reply.author_id != request.user.pk or not can_see_thread(request.user, reply.thread):
         raise Http404
@@ -386,7 +386,7 @@ def _own_reply_or_404(request, pk):
 @login_required
 @require_http_methods(["GET", "POST"])
 def reply_edit(request, pk):
-    """Редагування своєї відповіді."""
+    """Editing your own reply."""
     reply = _own_reply_or_404(request, pk)
     if not reply.is_alive or reply.thread.status != Thread.Status.PUBLISHED:
         return HttpResponseForbidden(_("This reply cannot be changed."))
@@ -410,7 +410,7 @@ def reply_edit(request, pk):
 @login_required
 @require_http_methods(["GET", "POST"])
 def reply_delete(request, pk):
-    """Видалення своєї відповіді з підтвердженням."""
+    """Deleting your own reply after confirmation."""
     reply = _own_reply_or_404(request, pk)
     if reply.is_deleted:
         raise Http404
@@ -431,7 +431,7 @@ def reply_delete(request, pk):
 @login_required
 @require_GET
 def notifications_view(request):
-    """Сповіщення людини; відкриття сторінки позначає їх прочитаними.
+    """The person's notifications; opening the page marks them as read.
 
     The signed-in person's own notifications only (there is no per-item URL to guess). Opening the page
     marks everything read and clears the header mark; the ones that were new are highlighted this once."""
@@ -448,7 +448,7 @@ def notifications_view(request):
 # ---------- Votes ----------
 
 def _vote(request, target, thread):
-    """Ставить або знімає голос: JSON для fetch, перенаправлення для форми.
+    """Add or remove a vote: JSON for fetch, a redirect for the form.
 
     Upvote or take it back: POST value=1 / value=0. JSON for fetch, a redirect for a plain form."""
     user = request.user
@@ -478,7 +478,7 @@ def _vote(request, target, thread):
 
 
 def _signed_in_or_401(request):
-    """Неавторизованим: 401 для fetch або перехід на вхід."""
+    """For signed-out people: 401 for fetch or a redirect to sign-in."""
     if request.user.is_authenticated:
         return None
     if _wants_json(request):
@@ -489,7 +489,7 @@ def _signed_in_or_401(request):
 @community_view
 @require_POST
 def vote_thread(request, pk):
-    """Голос за тему."""
+    """Vote for a thread."""
     refusal = _signed_in_or_401(request)
     if refusal:
         return refusal
@@ -502,7 +502,7 @@ def vote_thread(request, pk):
 @community_view
 @require_POST
 def vote_reply(request, pk):
-    """Голос за відповідь."""
+    """Vote for a reply."""
     refusal = _signed_in_or_401(request)
     if refusal:
         return refusal

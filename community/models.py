@@ -1,4 +1,4 @@
-"""Моделі спільноти: дошки, теми, відповіді (три рівні), картинки, голоси, сповіщення.
+"""Community models: boards, threads, replies (three levels), pictures, votes, notifications.
 
 Community: boards, threads, replies (three levels), images, upvotes.
 
@@ -25,7 +25,7 @@ from . import limits, stickers
 
 
 class TestDataSet(models.Model):
-    """Ідентифікатор приватного тестового набору й позиція в локальному корпусі."""
+    """The id of the private test set and the position in the local corpus."""
     name = models.SlugField(max_length=60, unique=True)
     seed = models.IntegerField(default=7)
     profile_cursor = models.PositiveIntegerField(default=0)
@@ -33,7 +33,7 @@ class TestDataSet(models.Model):
 
 
 class TestDataRun(models.Model):
-    """Окремий явний запуск генератора, збережений для звіту."""
+    """A separate explicit generator run, saved for the report."""
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     dataset = models.ForeignKey(TestDataSet, on_delete=models.CASCADE, related_name="runs")
     mode = models.CharField(max_length=20)
@@ -41,7 +41,7 @@ class TestDataRun(models.Model):
 
 
 class TestDataObject(models.Model):
-    """Реєстр точних ID; префікси імен не визначають належність до набору."""
+    """A registry of exact IDs; name prefixes do not decide whether something belongs to the set."""
     run = models.ForeignKey(TestDataRun, on_delete=models.CASCADE, related_name="records")
     model_label = models.CharField(max_length=100)
     object_id = models.PositiveBigIntegerField()
@@ -51,7 +51,7 @@ class TestDataObject(models.Model):
 
 
 class TestDataFile(models.Model):
-    """Файли генератора з контрольними сумами та чергою повторного видалення."""
+    """Generator files with checksums and a retry-delete queue."""
     run = models.ForeignKey(TestDataRun, on_delete=models.CASCADE, related_name="files")
     name = models.CharField(max_length=300, unique=True)
     sha256 = models.CharField(max_length=64)
@@ -59,7 +59,7 @@ class TestDataFile(models.Model):
 
 
 def visible_author(queryset, field="author"):
-    """Рядки, автор яких не призупинений і не забанений.
+    """Rows whose author is not suspended and not banned.
 
     Rows whose author (at the `field` path) is not suspended or banned. A deleted account (NULL) stays visible."""
     return queryset.filter(
@@ -67,7 +67,7 @@ def visible_author(queryset, field="author"):
 
 
 class Board(models.Model):
-    """Дошка спільноти."""
+    """A community board."""
     slug = models.SlugField(max_length=40, unique=True)
     name = models.CharField(max_length=80)
     description = models.CharField(max_length=200, blank=True)
@@ -93,9 +93,9 @@ class Board(models.Model):
 
 
 class ThreadQuerySet(models.QuerySet):
-    """Запити до тем."""
+    """Queries for threads."""
     def public(self):
-        """Теми, які може читати кожен.
+        """Threads everyone can read.
 
         What everyone may read: published or locked, on an active board, the author not hidden.
         A thread its author deleted stays only while it has replies (shown as "[deleted]")."""
@@ -104,7 +104,7 @@ class ThreadQuerySet(models.QuerySet):
 
 
 class Thread(models.Model):
-    """Тема на дошці."""
+    """A thread on a board."""
     class Status(models.TextChoices):
         PUBLISHED = "published", _("Published")
         LOCKED = "locked", _("Locked")  # readable; only moderators reply
@@ -176,7 +176,7 @@ class Thread(models.Model):
 
 
 class Reply(models.Model):
-    """Відповідь у темі (вкладеність до трьох рівнів)."""
+    """A reply in a thread (nested up to three levels)."""
     class Status(models.TextChoices):
         PUBLISHED = "published", _("Published")
         REMOVED = "removed", _("Removed")
@@ -225,7 +225,7 @@ class Reply(models.Model):
 
     @property
     def is_alive(self):
-        """Опублікована й не видалена відповідь.
+        """A published and not deleted reply.
 
         Published and not deleted: it counts in `reply_count`, accepts votes, replies and edits."""
         return self.status == self.Status.PUBLISHED and self.deleted_at is None
@@ -247,7 +247,7 @@ def _dated(folder):
 
 
 def image_path(instance, filename):
-    """Випадкова назва файлу картинки.
+    """A random file name for a picture.
 
     Random name: the uploaded file name is never used."""
     return _dated("")
@@ -258,7 +258,7 @@ def thumb_path(instance, filename):
 
 
 class CommunityImage(models.Model):
-    """Картинка допису: копія для показу й мініатюра, обидві WebP.
+    """A post picture: a display copy and a thumbnail, both WebP.
 
     A picture on a thread or a reply: a display copy (longest side 1600) and a 640 thumbnail, both WebP,
     re-encoded by projects.images (no metadata). The files are deleted with the row (community/signals.py)."""
@@ -292,7 +292,7 @@ class CommunityImage(models.Model):
 
 
 class Vote(models.Model):
-    """Голос «за» (голосів «проти» немає).
+    """An upvote (there are no downvotes).
 
     An upvote. There are no downvotes. Not shown in the admin: nobody browses who voted for what."""
 
@@ -316,9 +316,9 @@ class Vote(models.Model):
 
 
 class ReplyNotificationQuerySet(models.QuerySet):
-    """Запити до сповіщень."""
+    """Queries for notifications."""
     def visible(self):
-        """Лише сповіщення про відповіді, які ще можна прочитати.
+        """Only notifications about replies that can still be read.
 
         Only about replies that can still be read: published, not deleted, in a public thread, by an author
         who is not hidden. A notification about a reply that was removed later simply stops showing."""
@@ -329,7 +329,7 @@ class ReplyNotificationQuerySet(models.QuerySet):
 
 
 class ReplyNotification(models.Model):
-    """Сповіщення в застосунку «вам відповіли» (без пошти).
+    """An in-app "someone replied to you" notification (no email).
 
     In-app only (no email): "someone replied to your thread / your reply". One per recipient and reply."""
 
@@ -363,7 +363,7 @@ class ReplyNotification(models.Model):
 # No tables: the same rows as User, Thread and Reply. Each admin lists only rows in the test-data registry.
 
 class TestAccount(User):
-    """Тестовий акаунт у розділі адмінки «Тестові дані»."""
+    """A test account in the admin's "Test data" section."""
     class Meta:
         proxy = True
         verbose_name = _("test user")
@@ -371,7 +371,7 @@ class TestAccount(User):
 
 
 class TestThread(Thread):
-    """Тестова тема в розділі адмінки «Тестові дані»."""
+    """A test thread in the admin's "Test data" section."""
     class Meta:
         proxy = True
         verbose_name = _("test thread")
@@ -379,7 +379,7 @@ class TestThread(Thread):
 
 
 class TestReply(Reply):
-    """Тестова відповідь у розділі адмінки «Тестові дані»."""
+    """A test reply in the admin's "Test data" section."""
     class Meta:
         proxy = True
         verbose_name = _("test reply")

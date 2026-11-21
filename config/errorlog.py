@@ -1,4 +1,4 @@
-"""Файли журналу помилок: по одному JSON на рядок, без приватних даних.
+"""Error log files: one JSON per line, without private data.
 
 Error log files: one JSON object per line, for `manage.py show_errors`.
 
@@ -55,18 +55,18 @@ _RULES = [
 ]
 # These routes name a person. Mask them in messages as well as structured path fields.
 _USER_PATH = re.compile(r"(/(?:u|badge|contact|follow|unfollow|like|unlike|report/(?:user|project|log)|mod/act/user)/)[^/\s?#.\"']+")
-# Приховує підписані посилання цілком, включно з їхнім відкритим вмістом.
+# Hide signed links completely, including their readable content.
 _TOKEN_PATH = re.compile(r"(/(?:email/(?:confirm|unsubscribe)|billing/fake/checkout)/)[^/\s?#\"']+")
 
 
-# Приховує імена користувачів у маршрутах журналу.
+# Hide usernames in logged routes.
 def mask_path(path):
     return _TOKEN_PATH.sub(r"\1[redacted]", _USER_PATH.sub(r"\1[user]", path or ""))
 
 
-# Прибирає з тексту паролі, токени, адреси й обрізає довжину.
+# Remove passwords, tokens and addresses from text and cut its length.
 def scrub(text, limit=MAX_MESSAGE):
-    """Прибирає з тексту паролі, токени, адреси й обрізає довжину."""
+    """Remove passwords, tokens and addresses from text and cut its length."""
     text = str(text or "")
     for pattern, replacement in _RULES:
         text = pattern.sub(replacement, text)
@@ -76,9 +76,9 @@ def scrub(text, limit=MAX_MESSAGE):
 
 # ---------- Records ----------
 
-# Повна назва класу винятку.
+# The full class name of an exception.
 def _exception_name(exc_type):
-    """Повна назва класу винятку."""
+    """The full class name of an exception."""
     if exc_type is None:
         return ""
     module = getattr(exc_type, "__module__", "")
@@ -86,9 +86,9 @@ def _exception_name(exc_type):
     return name if module in ("builtins", "") else f"{module}.{name}"
 
 
-# Спільні поля рядка журналу: запит, статус, view, виняток.
+# Shared fields of a log line: request, status, view, exception.
 def _fields(record, with_traceback=True):
-    """Спільні поля рядка журналу: запит, статус, view, виняток."""
+    """Shared fields of a log line: request, status, view, exception."""
     request = getattr(record, "request", None) or current_request.get()
     match = getattr(request, "resolver_match", None) if request is not None else None
     exc_info = record.exc_info if record.exc_info and record.exc_info[0] else None
@@ -109,22 +109,22 @@ def _fields(record, with_traceback=True):
     return data
 
 
-# Рядок errors.jsonl з traceback-ом.
+# An errors.jsonl line with the traceback.
 class ErrorJsonFormatter(logging.Formatter):
-    """Рядок errors.jsonl з traceback-ом."""
-    # Форматує запис після очищення персональних даних.
+    """An errors.jsonl line with the traceback."""
+    # Format the record after removing personal data.
     def format(self, record):
         # json.dumps escapes newlines and quotes: text a visitor controls cannot forge a second line.
         return json.dumps(_fields(record), ensure_ascii=False, default=str)
 
 
-# Рядок notfound.jsonl без тексту й traceback-а.
+# A notfound.jsonl line without text or traceback.
 class NotFoundJsonFormatter(logging.Formatter):
-    """Рядок notfound.jsonl без тексту й traceback-а."""
-    # Короткий JSON для 404.
-    # Форматує запис після очищення персональних даних.
+    """A notfound.jsonl line without text or traceback."""
+    # Short JSON for a 404.
+    # Format the record after removing personal data.
     def format(self, record):
-        """Короткий JSON для 404."""
+        """Short JSON for a 404."""
         data = _fields(record, with_traceback=False)
         for key in ("exception", "message", "view"):
             data.pop(key)
@@ -133,33 +133,33 @@ class NotFoundJsonFormatter(logging.Formatter):
 
 # ---------- Filters ----------
 
-# Пропускає винятки, 5xx, 403 і ERROR поза запитом.
+# Let through exceptions, 5xx, 403 and ERROR outside a request.
 class ErrorsFilter(logging.Filter):
-    """Пропускає винятки, 5xx, 403 і ERROR поза запитом.
+    """Let through exceptions, 5xx, 403 and ERROR outside a request.
 
     Unhandled exceptions, 5xx, 403 (CSRF failures are 403 too), and ERROR records outside a response."""
 
-    # Чи потрапляє запис у errors.jsonl.
+    # Whether a record goes to errors.jsonl.
     def filter(self, record):
-        """Чи потрапляє запис у errors.jsonl."""
+        """Whether a record goes to errors.jsonl."""
         status = getattr(record, "status_code", None)
         if status is not None:
             return status >= 500 or status == 403
         return record.levelno >= logging.ERROR
 
 
-# Лише 404, кожен шлях не частіше раз на хвилину.
+# Only 404s, each path at most once a minute.
 class NotFoundFilter(logging.Filter):
-    """Лише 404, кожен шлях не частіше раз на хвилину.
+    """Only 404s, each path at most once a minute.
 
     404s only, each path at most once per NOTFOUND_WINDOW seconds in this process."""
 
     _seen = {}
     _lock = threading.Lock()
 
-    # Чи потрапляє запис у notfound.jsonl.
+    # Whether a record goes to notfound.jsonl.
     def filter(self, record):
-        """Чи потрапляє запис у notfound.jsonl."""
+        """Whether a record goes to notfound.jsonl."""
         if getattr(record, "status_code", None) != 404:
             return False
         request = getattr(record, "request", None)
@@ -174,7 +174,7 @@ class NotFoundFilter(logging.Filter):
             self._seen[key] = now
         return True
 
-    # Скидає стан обробника між перевірками.
+    # Reset the handler state between checks.
     @classmethod
     def reset(cls):
         with cls._lock:
@@ -183,13 +183,13 @@ class NotFoundFilter(logging.Filter):
 
 # ---------- Handler ----------
 
-# Файловий обробник з ротацією, який сам створює папку.
+# A rotating file handler that creates its own folder.
 class JsonLinesFileHandler(RotatingFileHandler):
-    """Файловий обробник з ротацією, який сам створює папку.
+    """A rotating file handler that creates its own folder.
 
     RotatingFileHandler that creates its folder. The file is opened on the first line written."""
 
-    # Зберігає параметри обробника журналу.
+    # Keep the log handler settings.
     def __init__(self, filename, **kwargs):
         Path(filename).parent.mkdir(parents=True, exist_ok=True)
         kwargs.setdefault("maxBytes", MAX_BYTES)
@@ -199,9 +199,9 @@ class JsonLinesFileHandler(RotatingFileHandler):
         super().__init__(filename, **kwargs)
 
 
-# Частини dictConfig для двох файлів журналу.
+# dictConfig parts for the two log files.
 def file_handlers(log_dir):
-    """Частини dictConfig для двох файлів журналу.
+    """dictConfig parts for the two log files.
 
     dictConfig pieces for the two files. Returned as (formatters, filters, handlers)."""
     log_dir = Path(log_dir)

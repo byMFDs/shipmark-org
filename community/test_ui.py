@@ -25,7 +25,7 @@ def tile_attrs(html):
 
 
 class ShellTests(CommunityTestCase):
-    """Каркас сторінок спільноти."""
+    """The frame of community pages."""
     def test_every_page_uses_the_three_column_shell_with_boards_and_rules(self):
         self.client.force_login(self.bob)
         reply = services.create_reply(self.ann, self.thread, body="Try the TXT record again.")
@@ -109,7 +109,7 @@ class ShellTests(CommunityTestCase):
 
 
 class LoadMoreTests(CommunityTestCase):
-    """Кнопка «Показати ще»."""
+    """The "Show more" button."""
     def test_threads_load_more_returns_html_and_the_next_url(self):
         for n in range(5):
             make_thread(self.bob, title=f"Thread number {n}")
@@ -154,7 +154,7 @@ class LoadMoreTests(CommunityTestCase):
 
 
 class ImageGridTests(CommunityTestCase):
-    """Сітка картинок допису."""
+    """The picture grid of a post."""
     def thread_with(self, *sizes):
         images = [_clean(size=size, name=f"{n}.png") for n, size in enumerate(sizes)]
         return services.create_thread(self.bob, self.board, "A thread with pictures", "See the pictures.", images)
@@ -218,7 +218,7 @@ class ImageGridTests(CommunityTestCase):
 
 
 class LightboxMarkupTests(CommunityTestCase):
-    """Розмітка переглядача картинок."""
+    """Markup of the picture viewer."""
     def test_one_dialog_with_controls_and_scripts_on_every_page(self):
         page = self.client.get(self.thread.get_absolute_url())
         html = page.content.decode()
@@ -245,7 +245,7 @@ class LightboxMarkupTests(CommunityTestCase):
 
 
 class RetiredStickerUITests(CommunityTestCase):
-    """Форма відповіді більше не містить вибору стікерів."""
+    """The reply form no longer has a sticker choice."""
     def test_signed_in_composer_has_no_sticker_controls(self):
         self.client.force_login(self.bob)
         page = self.client.get(self.thread.get_absolute_url())
@@ -261,7 +261,7 @@ class RetiredStickerUITests(CommunityTestCase):
 
 
 class PostFormTests(CommunityTestCase):
-    """Форми дописів."""
+    """Post forms."""
     def img_src(self, response):
         policy = response.headers.get("Content-Security-Policy", "")
         return re.search(r"img-src ([^;]*)", policy).group(1)
@@ -325,7 +325,7 @@ class PostFormTests(CommunityTestCase):
 
 
 class VisibilityTests(CommunityTestCase):
-    """Хто що бачить."""
+    """Who sees what."""
     def test_vote_control_is_a_form_for_others_and_static_for_the_author(self):
         reply = services.create_reply(self.bob, self.thread, body="Mine.")
         self.client.force_login(self.bob)
@@ -411,7 +411,7 @@ class VisibilityTests(CommunityTestCase):
 
 
 class ReplyTreeMarkupTests(CommunityTestCase):
-    """Розмітка дерева відповідей."""
+    """Markup of the reply tree."""
     def test_node_counts_every_level_below_it(self):
         top = services.create_reply(self.bob, self.thread, body="Top.")
         child = services.create_reply(self.ann, self.thread, parent=top, body="Child.")
@@ -446,7 +446,7 @@ class ReplyTreeMarkupTests(CommunityTestCase):
 
 
 class CommunityTranslationTests(CommunityTestCase):
-    """Переклади сторінок спільноти."""
+    """Translations of community pages."""
     def test_pages_render_in_every_language_without_untranslated_markers(self):
         self.client.force_login(self.bob)
         services.create_reply(self.ann, self.thread, body="A reply.")

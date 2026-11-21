@@ -1,4 +1,4 @@
-"""Адаптер Paddle Billing: окремий httpx-клієнт лише до фіксованого API Paddle (не safe_fetch: це не адреса людини).
+"""Paddle Billing adapter: a separate httpx client for the fixed Paddle API only (not safe_fetch: it is not a user's address).
 
 Hosts: https://api.paddle.com (production) or https://sandbox-api.paddle.com (PADDLE_ENVIRONMENT=sandbox). Bearer API
 key from env. Checkout passes an API-created transaction to a Paddle-hosted link. Webhooks verify the
@@ -25,19 +25,19 @@ SUBSCRIPTION_EVENTS = {"subscription.created", "subscription.activated", "subscr
                        "subscription.past_due", "subscription.paused", "subscription.resumed", "subscription.trialing"}
 
 
-# Адаптер Paddle Billing.
+# The Paddle Billing adapter.
 class PaddleProvider(Provider):
     name = "paddle"
 
-    # Адреса API за середовищем (лише два фіксовані хости).
+    # API address by environment (only two fixed hosts).
     def __init__(self):
         self.base = HOSTS.get(settings.PADDLE_ENVIRONMENT)
 
-    # Чи задано ключ API і секрет вебхука.
+    # Whether the API key and the webhook secret are set.
     def configured(self):
         return bool(self.base and settings.PADDLE_API_KEY and settings.PADDLE_WEBHOOK_SECRET and _hosted_checkout_url())
 
-    # Один запит до API Paddle; помилка -> ProviderError без тіла відповіді (там можуть бути дані клієнта).
+    # One request to the Paddle API; an error becomes ProviderError without the response body (it may hold customer data).
     def _request(self, method, path, payload=None):
         if not self.base or not settings.PADDLE_API_KEY:
             raise ProviderError("Paddle API credentials or environment are missing")
@@ -55,7 +55,7 @@ class PaddleProvider(Provider):
         except ValueError as error:
             raise ProviderError("Paddle: invalid JSON") from error
 
-    # Транзакція з ціною тарифу; людина платить на сторінці оплати Paddle.
+    # A transaction with the plan price; the person pays on Paddle's payment page.
     def create_checkout(self, *, user, plan, period, customer_id, success_url, cancel_url):
         url = _hosted_checkout_url()
         if not url:
@@ -80,7 +80,7 @@ class PaddleProvider(Provider):
             raise ProviderError("Paddle: transaction total differs from the listed price")
         return CheckoutSession(data["id"], f"{url}?{urlencode({'transaction_id': data['id']})}")
 
-    # Скасовує неоплачену транзакцію або повертає створену Paddle підписку.
+    # Cancel an unpaid transaction, or return the subscription Paddle created.
     def expire_checkout(self, checkout_id):
         path = f"/transactions/{checkout_id}"
         data = self._request("GET", path)
@@ -95,14 +95,14 @@ class PaddleProvider(Provider):
             return data["subscription_id"]
         raise ProviderError("Paddle: checkout has not settled yet")
 
-    # Сесія порталу клієнта Paddle.
+    # Paddle customer portal session.
     def create_portal(self, *, customer_id, subscription_id, return_url):
         payload = {"subscription_ids": [subscription_id]} if subscription_id else {}
         data = self._request("POST", f"/customers/{customer_id}/portal-sessions", payload)
         urls = data.get("urls") or {}
         return (urls.get("general") or {}).get("overview") or ""
 
-    # Перевіряє Paddle-Signature (ts + h1) і повертає одну подію.
+    # Check Paddle-Signature (ts + h1) and return one event.
     def parse_webhook(self, body, headers):
         secret = settings.PADDLE_WEBHOOK_SECRET
         header = headers.get("Paddle-Signature") or ""
@@ -131,7 +131,7 @@ class PaddleProvider(Provider):
             raise InvalidSignature("invalid body") from error
         return [self._event(data)]
 
-    # Зводить подію Paddle до ProviderEvent.
+    # Turn a Paddle event into a ProviderEvent.
     def _event(self, data):
         kind_of = data.get("event_type", "")
         obj = data.get("data") or {}
@@ -158,14 +158,14 @@ class PaddleProvider(Provider):
                 event.refund_full = obj.get("type") == "full"
         return event
 
-    # Уточнює підписку через транзакцію, якщо її ідентифікатора немає у поверненні.
+    # Look up the subscription through the transaction when its id is missing from the return.
     def refund_subscription_id(self, event):
         if event.subscription_id or not event.invoice_id:
             return event.subscription_id
         data = self._request("GET", f"/transactions/{event.invoice_id}")
         return data.get("subscription_id") or ""
 
-    # Продукт тарифу в Paddle.
+    # The plan's product in Paddle.
     def ensure_product(self, plan):
         product = (plan.provider_product_ids or {}).get(self.name)
         if product:
@@ -174,7 +174,7 @@ class PaddleProvider(Provider):
                                                    "custom_data": {"plan": plan.code}})
         return data["id"]
 
-    # Нова ціна з циклом оплати місяць чи рік.
+    # A new price with a monthly or yearly billing cycle.
     def create_price(self, *, plan, product_id, period, amount, currency):
         data = self._request("POST", "/prices", {
             "product_id": product_id,
@@ -187,25 +187,25 @@ class PaddleProvider(Provider):
         })
         return _price(data)
 
-    # Архівує стару ціну.
+    # Archive the old price.
     def archive_price(self, price_id):
         self._request("PATCH", f"/prices/{price_id}", {"status": "archived"})
 
-    # Читає ціну.
+    # Read a price.
     def read_price(self, price_id):
         return _price(self._request("GET", f"/prices/{price_id}"))
 
-    # Скасування наприкінці періоду або одразу.
+    # Cancel at the end of the period or right away.
     def cancel(self, subscription_id, *, at_period_end):
         self._request("POST", f"/subscriptions/{subscription_id}/cancel",
                       {"effective_from": "next_billing_period" if at_period_end else "immediately"})
 
-    # Поточний стан підписки.
+    # Current subscription state.
     def fetch_subscription(self, subscription_id):
         return subscription_state(self._request("GET", f"/subscriptions/{subscription_id}"))
 
 
-# Підписка Paddle -> SubscriptionState.
+# Paddle subscription -> SubscriptionState.
 def subscription_state(obj):
     items = obj.get("items") or [{}]
     price = (items[0] or {}).get("price") or {}
@@ -233,7 +233,7 @@ def subscription_state(obj):
     )
 
 
-# Ціна Paddle -> Price.
+# Paddle price -> Price.
 def _price(obj):
     unit = obj.get("unit_price") or {}
     cycle = obj.get("billing_cycle") or {}
@@ -245,7 +245,7 @@ def _price(obj):
                  period=cycle.get("interval") or "", active=bool(active))
 
 
-# Перевіряє налаштоване посилання hosted checkout перед підстановкою ідентифікатора транзакції.
+# Check the configured hosted checkout link before inserting the transaction id.
 def _hosted_checkout_url():
     url = settings.PADDLE_CHECKOUT_URL
     try:

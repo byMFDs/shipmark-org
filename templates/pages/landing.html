@@ -1,4 +1,4 @@
-{# Головна для гостей: герой з карткою перевіреного проєкту, як це працює, що перевіряється, для кого, недавні проєкти, бейдж, FAQ, закриття. #}{% extends "base.html" %}
+{# Home page for guests: hero with a verified project card, how it works, what is checked, who it is for, recent projects, badge, FAQ, closing. #}{% extends "base.html" %}
 {% load i18n static ui %}
 
 {% block title %}{% blocktranslate with name=brand.SITE_NAME trimmed %}{{ name }}: proof-of-work portfolio for AI builders{% endblocktranslate %}{% endblock %}
@@ -13,7 +13,7 @@
   {% maybe_url "projects:new" as new_url %}
   {% translate "Create your portfolio" as create_label %}
 
-  {# ---------- Герой: що це, для кого, дві дії, картка перевіреного проєкту ---------- #}
+  {# ---------- Hero: what this is, who it is for, two actions, a verified project card ---------- #}
   <section class="hero" aria-labelledby="hero-title">
     <div class="container hero__grid">
       <div class="hero__text">
@@ -32,7 +32,7 @@
     </div>
   </section>
 
-  {# ---------- Як це працює: три кроки ---------- #}
+  {# ---------- How it works: three steps ---------- #}
   <section class="landing-section" aria-labelledby="how-title">
     <div class="container">
       <h2 class="landing-section__title" id="how-title">{% translate "How it works" %}</h2>
@@ -56,7 +56,7 @@
     </div>
   </section>
 
-  {# ---------- Що перевіряється, а що ні: по одному реченню критерію на марку; числа — з коду (pages.views.proof_numbers). ---------- #}
+  {# ---------- What is checked and what is not: one sentence of criteria per mark; numbers come from the code (pages.views.proof_numbers). ---------- #}
   <section class="landing-section" aria-labelledby="checked-title">
     <div class="container">
       <header class="landing-section__head">
@@ -91,7 +91,7 @@
     </div>
   </section>
 
-  {# ---------- Для кого: білдери й ті, хто наймає, кожен зі своєю дією ---------- #}
+  {# ---------- Who it is for: builders and people who hire, each with their own action ---------- #}
   <section class="landing-section" aria-labelledby="audience-title">
     <div class="container">
       <h2 class="landing-section__title" id="audience-title">{% translate "Who it is for" %}</h2>
@@ -119,10 +119,10 @@
     </div>
   </section>
 
-  {# ---------- Недавно опубліковані: лише з 3+ справжніми проєктами (частина 5 зробить з цього «Shipped this week») ---------- #}
+  {# ---------- Recently published: only with 3+ real projects (part 5 turns this into "Shipped this week") ---------- #}
   {% if recent %}{% include "includes/shipped_week.html" with shipped=recent landing=True %}{% endif %}
 
-  {# ---------- Бейдж для README: живий бейдж справжнього проєкту або позначений приклад ---------- #}
+  {# ---------- README badge: a live badge of a real project or a labelled example ---------- #}
   <section class="landing-section" aria-labelledby="badge-title">
     <div class="container badge-block">
       <div class="badge-block__text">
@@ -151,7 +151,7 @@
     </div>
   </section>
 
-  {# ---------- Короткий FAQ: розгортаються без JS (<details>); числа приходять з коду (pages.views.proof_numbers) ---------- #}
+  {# ---------- Short FAQ: expands without JS (<details>); numbers come from the code (pages.views.proof_numbers) ---------- #}
   <section class="landing-section" aria-labelledby="faq-title">
     <div class="container faq-block">
       <h2 class="landing-section__title" id="faq-title">{% translate "Questions" %}</h2>
@@ -185,7 +185,7 @@
     </div>
   </section>
 
-  {# ---------- Закриття: фірмовий рядок і основна дія ---------- #}
+  {# ---------- Closing: the brand line and the main action ---------- #}
   <section class="band closing" aria-labelledby="closing-title">
     <div class="container closing__grid">
       <h2 class="closing__title" id="closing-title"><span>{% translate "Less claim." %}</span> <span>{% translate "More shipped." %}</span></h2>

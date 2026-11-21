@@ -1,4 +1,4 @@
-"""Видаляє закриті звернення, старші 12 місяців, з вкладеннями (cron).
+"""Delete closed support messages older than 12 months, with attachments (cron).
 
 Delete closed support messages older than 12 months, with their attachment files (cron, daily or weekly).
 
@@ -20,7 +20,7 @@ KEEP_CLOSED = timedelta(days=365)
 
 
 def prune(now=None):
-    """Видаляє старі закриті звернення; повертає кількість."""
+    """Delete old closed messages; return the count."""
     cutoff = (now or timezone.now()) - KEEP_CLOSED
     old = SupportMessage.objects.filter(status=SupportMessage.Status.CLOSED, created_at__lt=cutoff)
     count = old.count()
@@ -30,7 +30,7 @@ def prune(now=None):
 
 
 def prune_cache():
-    """Фізично видаляє прострочені рядки всіх налаштованих кешів БД."""
+    """Physically delete expired rows of every configured database cache."""
     count = 0
     visited = set()
     for alias in caches:
@@ -53,7 +53,7 @@ def prune_cache():
 
 
 class Command(BaseCommand):
-    """Команда prune_support."""
+    """The prune_support command."""
     help = "Delete closed support messages older than 12 months, with their attachments."
 
     def handle(self, *args, **options):

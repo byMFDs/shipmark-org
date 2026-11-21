@@ -1,8 +1,8 @@
-/* Стилі публічного профілю. */
+/* Styles for the public profile. */
 /* Public profile: mobile first. One framed card: optional cover, avatar, name, headline, status, links.
    Avatar above the text on phones, beside it from 48em. The card clips the cover to its 14px corners. */
 
-/* Картка профілю з обкладинкою. */
+/* Profile card with a cover. */
 .profile-card {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -28,7 +28,7 @@
   padding: var(--s-4);
 }
 
-/* Телефон: аватар 96px (128px з 48em), щоб картка не займала весь перший екран. */
+/* Phone: a 96px avatar (128px from 48em) so the card does not fill the whole first screen. */
 .profile-card__avatar .avatar--128 { --size: 6rem; }
 
 /* With a cover the avatar overlaps its lower edge (half of its size). */
@@ -80,7 +80,7 @@
 
 .profile-head__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); margin-top: var(--s-2); }
 
-/* Чотири лічильники в одній рамці з тонкими роздільниками. */
+/* Four counters in one frame with thin dividers. */
 .profile-stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -118,7 +118,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Секції під вкладками: проєкти, чернетки, бейдж. */
+/* Sections under the tabs: projects, drafts, badge. */
 .profile-projects + .profile-projects,
 .profile-projects + .embed { margin-top: var(--s-6); }
 
@@ -154,7 +154,7 @@
   .profile-projects + .embed { margin-top: var(--s-7); }
 }
 
-/* Компактні дії та чотири показники профілю. */
+/* Compact actions and the four profile numbers. */
 .profile-head__actions { flex-wrap: nowrap; gap: var(--s-2); max-width: 100%; }
 .profile-head__actions .btn { white-space: nowrap; }
 .profile-meta { gap: var(--s-2); }
@@ -169,7 +169,7 @@
   .profile-stats dt { text-transform: none; letter-spacing: 0; }
 }
 
-/* Серія релізів і позначки ISO-тижнів. */
+/* Release streak and ISO week marks. */
 .ship-week { margin-bottom: var(--s-5); display: grid; gap: var(--s-3); }
 .ship-week__head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-2); flex-wrap: wrap; }
 .ship-week__head h2 { font-size: var(--fs-h3); }
@@ -183,7 +183,7 @@
 }
 .ship-week__cells li.is-shipped { background: var(--proof-bg); color: var(--proof); border-color: var(--proof); }
 
-/* Обкладинки закріплених проєктів і компактні штампи. */
+/* Covers of pinned projects and compact stamps. */
 .profile-pins {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3);
   list-style: none; padding: 0; margin: 0;
@@ -197,7 +197,7 @@
   .profile-pins > li { scroll-snap-align: start; }
 }
 
-/* Групи Proof wall і прогрес заповнення власного профілю. */
+/* Proof wall groups and the completion progress of your own profile. */
 .proof-wall { display: grid; gap: var(--s-3); }
 .proof-wall__project { display: grid; gap: var(--s-3); }
 .proof-wall__project h3 { overflow-wrap: anywhere; }
@@ -207,7 +207,7 @@
 .profile-completion ul { padding-inline-start: 1.25rem; }
 .profile-completion li a { display: inline-flex; align-items: center; min-height: var(--control-h); }
 
-/* Ущільнює шапку, щоб на першому екрані було видно початок проєктів. */
+/* Tighten the header so the start of the projects is visible on the first screen. */
 .profile-head__links { gap: 0 var(--s-3); }
 .profile-head__links .with-icon { display: inline-flex; align-items: center; gap: var(--s-1); }
 @media (max-width: 47.99em) {
@@ -229,14 +229,14 @@
   .profile-stats > div { padding-block: var(--s-3); }
 }
 
-/* Залишає місце для проєктів на першому екрані телефону. */
+/* Leave room for projects on the first screen of a phone. */
 @media (max-width: 36em) {
   .profile-card__cover { max-height: 4rem; }
   .profile-meta li.chip { font-family: var(--font-sans); padding-inline: var(--s-2); }
   .profile-tabs, .profile-projects__title { margin-bottom: var(--s-2); }
 }
 
-/* ---------- Акцент профілю (Pro): смуга згори картки, кільце аватарки й колір посилань у шапці ---------- */
+/* ---------- Profile accent (Pro): a strip on top of the card, the avatar ring and the link colour in the header ---------- */
 /* Only the profile card changes, never the rest of the site. Each palette's link colour is >= 4.5:1 on the card and the
    page in both themes (tokens.css --pa-*, scripts/contrast.py). Without Pro the attribute is not rendered. */
 .profile-card[data-accent="lime"] { --pa: var(--pa-lime); --pa-link: var(--pa-lime-link); }

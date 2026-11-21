@@ -1,4 +1,4 @@
-"""/mod/: черга скарг, деталі скарги й «Модерувати» під час перегляду.
+"""/mod/: the report queue, report details and "Moderate" while browsing.
 
 /mod/: the moderation queue, report details and "Moderate" while browsing.
 
@@ -38,7 +38,7 @@ PAGE_SIZE = 50
 
 
 def moderator_required(view):
-    """Декоратор: 404 для не-модераторів."""
+    """Decorator: 404 for non-moderators."""
     @wraps(view)
     @login_required
     def wrapper(request, *args, **kwargs):
@@ -66,7 +66,7 @@ KIND_FILTERS = {"project": Q(project__isnull=False), "profile": Q(target_user__i
 @moderator_required
 @require_http_methods(["GET"])
 def queue(request):
-    """Черга скарг з фільтрами."""
+    """Report queue with filters."""
     status = request.GET.get("status") if request.GET.get("status") in STATUS_FILTERS else "open"
     kind = request.GET.get("kind") if request.GET.get("kind") in KIND_FILTERS else ""
     reason = request.GET.get("reason") if request.GET.get("reason") in Report.Reason.values else ""
@@ -99,7 +99,7 @@ def queue(request):
 # ---------- Report detail ----------
 
 def _owner_history(owner, exclude_report=None):
-    """Історія людини: санкції, інші скарги, прибрані проєкти."""
+    """A person's history: sanctions, other reports, removed projects."""
     if owner is None:
         return None
     reports = Report.objects.filter(target_owner=owner).select_related("handled_by").order_by("-created_at")
@@ -115,7 +115,7 @@ def _owner_history(owner, exclude_report=None):
 
 
 def _protection(owner, actor):
-    """Чому модератор не може діяти щодо цієї людини, або "".
+    """Why the moderator cannot act on this person, or "".
 
     The message to show when `actor` may not act on `owner`, or ""."""
     if owner is None:
@@ -128,7 +128,7 @@ def _protection(owner, actor):
 
 
 def _actions_for(kind, has_report, post=None):
-    """Рішення, доречні для цього типу цілі.
+    """Decisions that fit this kind of target.
 
     Every decision that makes sense for this kind of target in its current state (`post`: thread or reply)."""
     actions = ["dismiss"] if has_report else []
@@ -143,7 +143,7 @@ def _actions_for(kind, has_report, post=None):
 
 
 def _limit(actions, owner, protected):
-    """Прибирає рішення, які тут недозволені.
+    """Remove decisions that are not allowed here.
 
     Drops what may not be done here. A protected owner (or the moderator's own thread): only dismiss and
     pin. No owner (deleted account, or the target is gone): only dismiss and decisions about the post itself."""
@@ -155,7 +155,7 @@ def _limit(actions, owner, protected):
 
 
 def _perform(request, form, *, report, owner, project=None, post=None):
-    """Виконує обране рішення.
+    """Carry out the chosen decision.
 
     Runs the chosen decision. Returns None when done, or an HttpResponse for a refusal."""
     actor = request.user
@@ -186,7 +186,7 @@ def _perform(request, form, *, report, owner, project=None, post=None):
 
 
 def _target_of(report):
-    """Ціль скарги: тип, власник, об'єкт.
+    """The target of a report: kind, owner, object.
 
     (kind, owner, project, entry, post) for a report; None parts when the target is gone.
     `post` is the community thread or reply."""
@@ -200,7 +200,7 @@ def _target_of(report):
 @moderator_required
 @require_http_methods(["GET", "POST"])
 def report_detail(request, pk):
-    """Сторінка скарги з рішенням."""
+    """Report page with a decision."""
     report = get_object_or_404(
         Report.objects.select_related("reporter", "project__owner", "target_user", "log_entry__project__owner",
                                       "target_owner", "handled_by", "thread__author", "thread__board",
@@ -235,7 +235,7 @@ def report_detail(request, pk):
 # ---------- Moderate while browsing ----------
 
 def _linked_report(actor, owner, target_repr, category, **target):
-    """Відкрита скарга на ціль або нова від імені модератора.
+    """An open report on the target, or a new one in the moderator's name.
 
     The newest open report about this target, or a new one in the moderator's name (one history)."""
     report = Report.objects.filter(status__in=OPEN_STATES, **target).order_by("-created_at").first()
@@ -249,7 +249,7 @@ def _linked_report(actor, owner, target_repr, category, **target):
 
 
 def _act(request, *, kind, owner, target_repr, back, project=None, post=None, target):
-    """Спільна сторінка «Модерувати» для будь-якої цілі."""
+    """The shared "Moderate" page for any target."""
     protected = _protection(owner, request.user)
     actions = _limit(_actions_for(kind, False, post), owner, protected)
     if not actions:
@@ -295,7 +295,7 @@ def act_user(request, username):
 @moderator_required
 @require_http_methods(["GET", "POST"])
 def act_log_entry(request, pk):
-    """«Модерувати» запис журналу збірки."""
+    """The "Moderate" page for a build log entry."""
     entry = get_object_or_404(BuildLogEntry.objects.select_related("project__owner"), pk=pk,
                               project__in=_public_project_qs())
     project = entry.project
@@ -326,7 +326,7 @@ def act_reply(request, pk):
 @login_required
 @require_POST
 def dismiss_notice(request, pk):
-    """Ховає своє повідомлення про рішення."""
+    """Hide your own notice about a decision."""
     notice = get_object_or_404(Notice, pk=pk, user=request.user)  # someone else's: 404
     if notice.dismissed_at is None:
         notice.dismissed_at = timezone.now()

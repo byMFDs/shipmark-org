@@ -1,4 +1,4 @@
-"""Перевіряє фізичне видалення прострочених IP-хешів із кешу бази даних."""
+"""Check that expired IP hashes are physically deleted from the database cache."""
 from io import StringIO
 
 from django.core.cache import caches
@@ -12,7 +12,7 @@ from django.test import TransactionTestCase, override_settings
     "LOCATION": "launch_retention_cache",
 }})
 class CacheRetentionTests(TransactionTestCase):
-    """Щоденна команда прибирає прострочене, зберігаючи чинні ліміти."""
+    """The daily command removes expired entries and keeps current limits."""
 
     def test_daily_command_removes_expired_rows_without_reading_the_keys(self):
         call_command("createcachetable", stdout=StringIO())

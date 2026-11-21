@@ -1,4 +1,4 @@
-"""Адмінка користувачів і бейджів: ролі, призупинення, журнал змін."""
+"""Admin for users and badges: roles, suspension and the change log."""
 from django import forms
 from django.contrib import admin, messages
 from django.core.exceptions import ValidationError
@@ -30,32 +30,32 @@ PICTURE_FIELDS = ("avatar_upload", "remove_avatar", "cover_upload", "remove_cove
 RAW_PICTURE_FIELDS = ("avatar", "avatar_source", "cover", "avatar_url")  # never edited as raw values: see UserAdmin
 
 
-# Права на бейджі в адмінці: змінює лише суперкористувач, інші лише дивляться.
+# Badge permissions in the admin: only a superuser changes them, everyone else can only look.
 class BadgePermissions:
-    """Права на бейджі в адмінці: змінює лише суперкористувач, інші лише дивляться.
+    """Badge permissions in the admin: only a superuser changes them, everyone else can only look.
 
     Badges: superusers grant, change and revoke; other staff only look (one source, accounts.roles)."""
 
-    # Дозволяє персоналу перегляд бейджів.
+    # Let staff view badges.
     def has_view_permission(self, request, obj=None):
         return request.user.is_active and request.user.is_staff
 
-    # Перевіряє право видавати бейджі.
+    # Check the permission to grant badges.
     def has_add_permission(self, request, obj=None):
         return can_manage_badges(request.user)
 
-    # Перевіряє право змінювати запис.
+    # Check the permission to change a record.
     def has_change_permission(self, request, obj=None):
         return can_manage_badges(request.user)
 
-    # Перевіряє право видаляти запис.
+    # Check the permission to delete a record.
     def has_delete_permission(self, request, obj=None):
         return can_manage_badges(request.user)
 
 
-# Бейджі користувача прямо на його сторінці в адмінці.
+# A user's badges right on their admin page.
 class UserBadgeInline(BadgePermissions, TabularInline):
-    """Бейджі користувача прямо на його сторінці в адмінці."""
+    """A user's badges right on their admin page."""
     model = UserBadge
     fk_name = "user"
     extra = 0
@@ -65,19 +65,19 @@ class UserBadgeInline(BadgePermissions, TabularInline):
     verbose_name_plural = _("Badges (only superusers can change these)")
 
 
-# Посилання профілю на сторінці користувача в адмінці.
+# Profile links on the user's admin page.
 class ProfileLinkInline(TabularInline):
-    """Посилання профілю на сторінці користувача в адмінці."""
+    """Profile links on the user's admin page."""
     model = ProfileLink
     fk_name = "user"
     extra = 0
     fields = ("kind", "url", "order")
 
 
-# Окремий список бейджів в адмінці.
+# A separate badge list in the admin.
 @admin.register(UserBadge)
 class UserBadgeAdmin(BadgePermissions, ModelAdmin):
-    """Окремий список бейджів в адмінці."""
+    """A separate badge list in the admin."""
     list_display = ("user", "kind", "granted_by", "granted_at", "note")
     list_filter = ("kind",)
     search_fields = ("user__username", "user__display_name", "note")
@@ -86,42 +86,42 @@ class UserBadgeAdmin(BadgePermissions, ModelAdmin):
     fields = ("user", "kind", "note", "granted_by", "granted_at")
     readonly_fields = ("granted_by", "granted_at")
 
-    # Визначає поля, доступні лише для читання.
+    # Decide which fields are read-only.
     def get_readonly_fields(self, request, obj=None):
         # An existing badge keeps its person and kind; revoke it and grant a new one instead.
         return self.readonly_fields + (("user", "kind") if obj else ())
 
-    # Запам'ятовує, хто видав бейдж, і пише це в AuditLog.
+    # Remember who granted the badge and write it to the AuditLog.
     def save_model(self, request, obj, form, change):
-        """Запам'ятовує, хто видав бейдж, і пише це в AuditLog."""
+        """Remember who granted the badge and write it to the AuditLog."""
         if not change:
             obj.granted_by = request.user
         super().save_model(request, obj, form, change)
         badges.log_saved(obj, request.user, created=not change)
 
-    # Видаляє бейдж і фіксує дію.
+    # Delete a badge and record the action.
     def delete_model(self, request, obj):
         super().delete_model(request, obj)
         badges.log_deleted(obj, request.user)
 
-    # Видаляє вибрані записи з перевіркою винятків.
+    # Delete the selected records, checking the exceptions first.
     def delete_queryset(self, request, queryset):
         for badge in queryset.select_related("user"):
             self.delete_model(request, badge)
 
 
-# Форма створення користувача в адмінці.
+# User creation form in the admin.
 class UserAddForm(UserCreationForm):
-    """Форма створення користувача в адмінці."""
-    # Пов’язує форму з моделлю користувача.
+    """User creation form in the admin."""
+    # Tie the form to the user model.
     class Meta(UserCreationForm.Meta):
         model = User
         fields = ("username",)
 
 
-# Форма редагування користувача в адмінці.
+# User edit form in the admin.
 class UserEditForm(UserChangeForm):
-    """Форма редагування користувача в адмінці.
+    """User edit form in the admin.
 
     Besides the usual fields: picture uploads for official and system accounts. UserAdmin.get_form removes them
     for everyone who may not use them; the pictures pass through the same pipeline as Settings uploads."""
@@ -138,11 +138,11 @@ class UserEditForm(UserChangeForm):
     )
     remove_cover = forms.BooleanField(required=False, label=_("Remove the cover image"))
 
-    # Пов’язує форму з моделлю користувача.
+    # Tie the form to the user model.
     class Meta(UserChangeForm.Meta):
         model = User
 
-    # Перевіряє завантажений файл і додає помилки до форми.
+    # Check an uploaded file and add any errors to the form.
     def _picture(self, field, cleaner):
         upload = self.cleaned_data.get(field)
         if not upload:
@@ -153,19 +153,19 @@ class UserEditForm(UserChangeForm):
             self.add_error(field, error)
         return None
 
-    # Прогоняє завантажені картинки через спільний конвеєр зображень.
+    # Run uploaded pictures through the shared image pipeline.
     def clean(self):
-        """Прогоняє завантажені картинки через спільний конвеєр зображень."""
+        """Run uploaded pictures through the shared image pipeline."""
         data = super().clean()
         self.avatar_content = self._picture("avatar_upload", clean_avatar) if "avatar_upload" in self.fields else None
         self.cover_content = self._picture("cover_upload", clean_cover) if "cover_upload" in self.fields else None
         return data
 
 
-# Користувачі в адмінці: пошук, бейджі, призупинення з записом у AuditLog.
+# Users in the admin: search, badges, suspension with an AuditLog entry.
 @admin.register(User)
 class UserAdmin(AuditedModelAdmin, BaseUserAdmin):
-    """Користувачі в адмінці: пошук, бейджі, призупинення з записом у AuditLog."""
+    """Users in the admin: search, badges, suspension with an AuditLog entry."""
     form = UserEditForm
     add_form = UserAddForm
     change_password_form = AdminPasswordChangeForm
@@ -192,9 +192,9 @@ class UserAdmin(AuditedModelAdmin, BaseUserAdmin):
     )
     add_fieldsets = ((None, {"classes": ("wide",), "fields": ("username", "password1", "password2")}),)
 
-    # Не-суперкористувач не може змінювати ролі й права персоналу.
+    # A non-superuser cannot change staff roles and permissions.
     def get_readonly_fields(self, request, obj=None):
-        """Не-суперкористувач не може змінювати ролі й права персоналу."""
+        """A non-superuser cannot change staff roles and permissions."""
         # Only superusers change roles. Otherwise staff with "change user" could make themselves superuser
         # and so reach everything that is superuser-only (badges, permanent sanctions).
         # The stored picture values are read-only for everyone: they change only through the upload fields below
@@ -208,18 +208,18 @@ class UserAdmin(AuditedModelAdmin, BaseUserAdmin):
             fields = tuple(fields) + ("is_staff", "is_superuser", "groups", "user_permissions")
         return fields
 
-    # Поля завантаження картинок показуються лише суперкористувачу на офіційному чи системному акаунті.
+    # Picture upload fields are shown only to a superuser on the official or system account.
     def get_fieldsets(self, request, obj=None):
-        """Поля завантаження картинок показуються лише суперкористувачу на офіційному чи системному акаунті."""
+        """Picture upload fields are shown only to a superuser on the official or system account."""
         fieldsets = super().get_fieldsets(request, obj)
         if obj is not None and can_set_official_pictures(request.user, obj):
             return fieldsets
         return [(name, {**options, "fields": tuple(f for f in options["fields"] if f not in PICTURE_FIELDS)})
                 for name, options in fieldsets]
 
-    # Прибирає поля завантаження картинок, якщо їх не можна використовувати.
+    # Remove the picture upload fields when they cannot be used.
     def get_form(self, request, obj=None, **kwargs):
-        """Прибирає поля завантаження картинок, якщо їх не можна використовувати.
+        """Remove the picture upload fields when they cannot be used.
 
         Removing them from the class means a hand-made POST cannot use them either."""
         form = super().get_form(request, obj, **kwargs)
@@ -228,9 +228,9 @@ class UserAdmin(AuditedModelAdmin, BaseUserAdmin):
                 form.base_fields.pop(name, None)
         return form
 
-    # Системний акаунт змінює лише суперкористувач.
+    # Only a superuser changes the system account.
     def has_change_permission(self, request, obj=None):
-        """Системний акаунт змінює лише суперкористувач.
+        """Only a superuser changes the system account.
 
         The system account (official author of news and notices) is changed by superusers only; other staff see it
         read-only, whatever their model permissions say."""
@@ -238,31 +238,31 @@ class UserAdmin(AuditedModelAdmin, BaseUserAdmin):
             return False
         return super().has_change_permission(request, obj)
 
-    # Системний акаунт не видаляє ніхто.
+    # Nobody deletes the system account.
     def has_delete_permission(self, request, obj=None):
-        """Системний акаунт не видаляє ніхто."""
+        """Nobody deletes the system account."""
         # Nobody deletes the system account: news and community notices keep their author.
         if obj is not None and obj.is_system_account:
             return False
         return super().has_delete_permission(request, obj)
 
-    # Видаляє вибрані записи з перевіркою винятків.
+    # Delete the selected records, checking the exceptions first.
     def delete_queryset(self, request, queryset):
         # "Delete selected" checks the permission without an object; keep the system account out of it too.
         super().delete_queryset(request, queryset.exclude(is_system_account=True))
 
-    # Додає кількість опублікованих проєктів до списку.
+    # Add the number of published projects to the list.
     def get_queryset(self, request):
         return super().get_queryset(request).annotate(
             _projects=Count("projects", filter=Q(projects__status="published"), distinct=True),
         )
 
-    # Показує кількість опублікованих проєктів.
+    # Show the number of published projects.
     @admin.display(description=_("Published projects"), ordering="_projects")
     def project_count(self, obj):
         return obj._projects
 
-    # Рахує докази й тижні одним пакетом лише для поточної сторінки.
+    # Count proof and weeks in one batch, only for the current page.
     def changelist_view(self, request, extra_context=None):
         response = super().changelist_view(request, extra_context)
         context = getattr(response, "context_data", None) or {}
@@ -274,17 +274,17 @@ class UserAdmin(AuditedModelAdmin, BaseUserAdmin):
                 attach_activity(people, projects, timezone.now())
         return response
 
-    # Показує кількість проєктів з хоча б одним чинним штампом.
+    # Show how many projects have at least one valid stamp.
     @admin.display(description=_("Verified projects"))
     def verified_projects(self, obj):
         return obj.verified_count
 
-    # Показує поточну серію релізів.
+    # Show the current release streak.
     @admin.display(description=_("Weeks shipping"))
     def weeks_shipping(self, obj):
         return obj.shipping_streak
 
-    # Показує дати отримання, підтвердження та втрати штампів.
+    # Show when stamps were earned, confirmed and lost.
     @admin.display(description=_("Hallmark history"), empty_value="—")
     def hallmark_history(self, obj):
         rows = HallmarkRecord.objects.filter(project__owner=obj).select_related("project").order_by("project__name", "kind")
@@ -296,11 +296,11 @@ class UserAdmin(AuditedModelAdmin, BaseUserAdmin):
               formats.date_format(timezone.localtime(row.lost_at)) if row.lost_at else "—") for row in rows),
         ) or None
 
-    # Дозволяє очищати контакти лише модераторам із доступом до користувачів.
+    # Only moderators with access to users may clear contact details.
     def has_clear_contact_permission(self, request):
         return can_moderate(request.user) and self.has_change_permission(request)
 
-    # Очищає контакти й фіксує автора дії без копії адреси.
+    # Clear contact details and record who did it, without keeping a copy of the address.
     @action(description=_("Clear contact addresses"), permissions=["clear_contact"])
     def clear_contact(self, request, queryset):
         with transaction.atomic():
@@ -312,9 +312,9 @@ class UserAdmin(AuditedModelAdmin, BaseUserAdmin):
                     audit.log("moderation.user.contact_cleared", person, actor=request.user, via="admin")
         messages.success(request, _("Saved"))
 
-    # Рядки бейджів з inline: хто видав і запис у AuditLog.
+    # Inline badge rows: who granted them, plus an AuditLog entry.
     def save_formset(self, request, form, formset, change):
-        """Рядки бейджів з inline: хто видав і запис у AuditLog.
+        """Inline badge rows: who granted them, plus an AuditLog entry.
 
         Badge rows from the inline: set who granted them and write AuditLog, like the badge admin does."""
         if formset.model is not UserBadge:
@@ -335,9 +335,9 @@ class UserAdmin(AuditedModelAdmin, BaseUserAdmin):
             badges.log_saved(badge, request.user, created=created)
         return None
 
-    # Зберігає користувача; зміна «призупинено» йде в AuditLog.
+    # Save the user; a change to "suspended" goes to the AuditLog.
     def save_model(self, request, obj, form, change):
-        """Зберігає користувача; зміна «призупинено» йде в AuditLog."""
+        """Save the user; a change to "suspended" goes to the AuditLog."""
         # Editing the checkbox in the form is a moderation step too: log it like the actions do.
         changed = []
         if change and can_set_official_pictures(request.user, obj):
@@ -349,9 +349,9 @@ class UserAdmin(AuditedModelAdmin, BaseUserAdmin):
             audit.log("moderation.user.suspended" if obj.is_suspended else "moderation.user.unsuspended",
                       obj, actor=request.user, via="form")
 
-    # Застосовує завантажену чи видалену картинку; повертає, що змінено.
+    # Apply an uploaded or removed picture; return what changed.
     def _save_pictures(self, obj, form):
-        """Застосовує завантажену чи видалену картинку; повертає, що змінено.
+        """Apply an uploaded or removed picture; return what changed.
 
         Same storage code as Settings (accounts.avatars): random file name, old file removed after commit."""
         changed = []
@@ -369,10 +369,10 @@ class UserAdmin(AuditedModelAdmin, BaseUserAdmin):
             changed.append("cover_removed")
         return changed
 
-    # Дія адмінки: призупинити вибраних (крім себе й суперкористувачів).
+    # Admin action: suspend the selected users (except yourself and superusers).
     @action(description=_("Suspend selected users"), permissions=["change"])
     def suspend(self, request, queryset):
-        """Дія адмінки: призупинити вибраних (крім себе й суперкористувачів)."""
+        """Admin action: suspend the selected users (except yourself and superusers)."""
         done = 0
         for user in queryset:
             if user.pk == request.user.pk or user.is_superuser or user.is_system_account:
@@ -383,10 +383,10 @@ class UserAdmin(AuditedModelAdmin, BaseUserAdmin):
                            "Suspended %(count)s users. Their projects are hidden everywhere.", done)
         messages.success(request, message % {"count": done})
 
-    # Дія адмінки: зняти призупинення з вибраних.
+    # Admin action: lift the suspension from the selected users.
     @action(description=_("Unsuspend selected users"), permissions=["change"])
     def unsuspend(self, request, queryset):
-        """Дія адмінки: зняти призупинення з вибраних."""
+        """Admin action: lift the suspension from the selected users."""
         done = sum(actions.unsuspend_user(user, request.user) for user in queryset)
         message = ngettext("Unsuspended %(count)s user.",
                            "Unsuspended %(count)s users.", done)

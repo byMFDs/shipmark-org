@@ -1,4 +1,4 @@
-"""Єдина точка перевірки можливостей акаунта: що безкоштовне завжди і що дає Shipmark Pro.
+"""The single place that checks what an account can use: what is always free and what Shipmark Pro adds.
 
 One answer to "may this person use this feature?". Templates, views and the admin ask `can_use(user, feature)` and
 never look at a subscription themselves. Free features are free for everyone, always (with billing on or off): a
@@ -8,21 +8,21 @@ Checks, hallmarks and their history are never paid (internal project notes secti
 """
 
 # ---------- Pro (upgrade part 7) ----------
-# Розширена статистика: історія за 12 тижнів.
+# Extended insights: 12 weeks of history.
 INSIGHTS_HISTORY = "insights_history"
-# Розширена статистика: розбивка по кожному проєкту.
+# Extended insights: a breakdown for every project.
 INSIGHTS_PROJECTS = "insights_projects"
-# До 10 закріплених проєктів (безкоштовно 3).
+# Up to 10 pinned projects (3 for free).
 PINNED_PROJECTS_10 = "pinned_projects_10"
-# Акцент сторінки профілю з готових палітр.
+# A profile page accent from ready-made palettes.
 PROFILE_ACCENTS = "profile_accents"
-# Друкована сторінка портфоліо для збереження в PDF.
+# A printable portfolio page to save as PDF.
 PORTFOLIO_PDF = "portfolio_pdf"
-# Додаткові стилі SVG-бейджа профілю.
+# Extra styles for the profile's SVG badge.
 BADGE_STYLES = "badge_styles"
-# Позначка Pro в черзі кандидатів Featured в адмінці (вибір усе одно робить команда).
+# A Pro mark in the admin's Featured candidate queue (the team still makes the choice).
 FEATURED_QUEUE = "featured_queue"
-# Значок «Pro» біля імені (людина може його вимкнути).
+# A "Pro" mark next to the name (the person can turn it off).
 PRO_BADGE = "pro_badge"
 
 PRO_FEATURES = frozenset({INSIGHTS_HISTORY, INSIGHTS_PROJECTS, PINNED_PROJECTS_10, PROFILE_ACCENTS, PORTFOLIO_PDF,
@@ -50,7 +50,7 @@ FREE_PINS = 3
 PRO_PINS = 10
 
 
-# Чи може людина користуватися можливістю: безкоштовне — завжди, Pro — лише з підпискою.
+# Whether the person may use a feature: free ones always, Pro ones only with a subscription.
 def can_use(user, feature):
     """True when `user` may use `feature`. An unknown feature name is a programming error."""
     if feature in FREE_FEATURES:
@@ -62,12 +62,12 @@ def can_use(user, feature):
     return is_pro(user)
 
 
-# Скільки проєктів людина може закріпити.
+# How many projects the person can pin.
 def pinned_limit(user):
     return PRO_PINS if can_use(user, PINNED_PROJECTS_10) else FREE_PINS
 
 
-# Вираз для списку людей (адмінка): чи має людина за шляхом `user_ref` можливість Pro; None, коли Pro вимкнено.
+# Expression for the people list (admin): whether the person at `user_ref` has a Pro feature; None when Pro is off.
 def holders_expression(feature, user_ref="pk"):
     if feature not in PRO_FEATURES:
         raise ValueError(f"Not a Pro feature: {feature}")

@@ -1,6 +1,6 @@
-/* Портфоліо для друку (Pro): аркуш на екрані й чистий A4 у друці (без шапки, футера й панелі). */
+/* Printable portfolio (Pro): a sheet on screen and a clean A4 in print (no header, footer or panel). */
 
-/* ---------- Панель над аркушем: кнопки в рядок, підказка під ними ---------- */
+/* ---------- Panel above the sheet: buttons in a row, a hint under them ---------- */
 .portfolio-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -10,7 +10,7 @@
 }
 .portfolio-toolbar .field__hint { flex-basis: 100%; margin: 0; }
 
-/* ---------- Аркуш: картка з рамкою на екрані ---------- */
+/* ---------- Sheet: a framed card on screen ---------- */
 .portfolio-sheet {
   display: grid;
   gap: var(--s-5);
@@ -47,7 +47,7 @@
 .portfolio-sheet__projects { display: grid; gap: var(--s-5); }
 .portfolio-sheet__projects > h2 { margin: 0; }
 
-/* ---------- Один проєкт: назва, опис, адреси, штампи ---------- */
+/* ---------- One project: name, description, addresses, stamps ---------- */
 .portfolio-project { display: grid; gap: var(--s-2); break-inside: avoid; }
 .portfolio-project h3 { margin: 0; }
 .portfolio-project p { margin: 0; }
@@ -56,7 +56,7 @@
 .portfolio-sheet__links,
 .portfolio-sheet__foot { margin: 0; font-size: var(--fs--2); color: var(--muted); overflow-wrap: anywhere; }
 
-/* ---------- Друк: лише аркуш, світлі кольори (tokens.css, @media print), A4 ---------- */
+/* ---------- Print: only the sheet, light colours (tokens.css, @media print), A4 ---------- */
 @media print {
   @page { size: A4; margin: 14mm; }
   .skip-link,

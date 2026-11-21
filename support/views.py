@@ -1,4 +1,4 @@
-"""Форма підтримки, підтвердження й завантаження вкладень для персоналу.
+"""The support form, the confirmation and attachment downloads for staff.
 
 /support/ (the form), /support/sent/ (the confirmation) and the staff-only attachment download."""
 from django.db import transaction
@@ -21,7 +21,7 @@ def _sent(state=""):
 
 @require_http_methods(["GET", "POST"])
 def support_form(request):
-    """Форма звернення з антиспамом і сповіщенням після коміту."""
+    """Message form with anti-spam and a notification after the commit."""
     user = request.user
     if request.method == "POST":
         form = SupportForm(request.POST, request.FILES, user=user)
@@ -54,7 +54,7 @@ def support_form(request):
 
 
 def _save(form, user):
-    """Зберігає звернення й вкладення в одній транзакції."""
+    """Save the message and its attachments in one transaction."""
     data = form.cleaned_data
     with transaction.atomic():
         message = SupportMessage.objects.create(
@@ -75,7 +75,7 @@ def sent(request):
 
 @require_GET
 def attachment(request, pk):
-    """Завантаження вкладення (лише персонал з правом).
+    """Download an attachment (only staff with the permission).
 
     Staff with the permission only; everyone else gets a 404 (not even "it exists"). Always a download."""
     user = request.user

@@ -1,4 +1,4 @@
-"""Моделі модерації: AuditLog, скарги, санкції, хеші банів, повідомлення."""
+"""Moderation models: AuditLog, reports, sanctions, ban hashes, notices."""
 from itertools import combinations
 
 from django.conf import settings
@@ -11,7 +11,7 @@ MAX_DETAILS = 1000
 
 
 class AuditLog(models.Model):
-    """Журнал важливих змін, лише дописування.
+    """A log of important changes; only appended to.
 
     Append-only record of important changes: hallmarks, moderation, account deletion.
 
@@ -44,7 +44,7 @@ REPORT_TARGETS = ("project", "target_user", "log_entry", "thread", "reply")
 
 
 def _at_most_one_target():
-    """Умова: у скарги не більше однієї цілі.
+    """Condition: a report has at most one target.
 
     No two target fields are set at once: of every pair, at least one is empty."""
     condition = Q()
@@ -54,7 +54,7 @@ def _at_most_one_target():
 
 
 class Report(models.Model):
-    """Скарга на проєкт, профіль, запис журналу, тему чи відповідь.
+    """A report about a project, profile, build log entry, thread or reply.
 
     A report about a project, a profile, a build-log entry, a community thread or a reply. Handled in /mod/
     and the admin.
@@ -148,7 +148,7 @@ class Report(models.Model):
 
     @property
     def kind(self):
-        """Тип цілі скарги.
+        """The kind of report target.
 
         "project", "profile", "entry", "thread" or "reply" ("" when the target is gone)."""
         if self.project_id:
@@ -169,9 +169,9 @@ class Report(models.Model):
 
 
 class SanctionQuerySet(models.QuerySet):
-    """Запити до санкцій."""
+    """Queries for sanctions."""
     def active(self, now=None):
-        """Санкції, чинні зараз.
+        """Sanctions in force now.
 
         In force right now: started, not expired, not revoked. Evaluated per request; no cron needed."""
         now = now or timezone.now()
@@ -181,7 +181,7 @@ class SanctionQuerySet(models.QuerySet):
 
 
 class Sanction(models.Model):
-    """Приглушення або бан з причиною й датою кінця.
+    """A mute or ban with a reason and an end date.
 
     A mute or a ban. The reason is shown to the user, with the end date and the appeals contact.
 
@@ -237,7 +237,7 @@ class Sanction(models.Model):
                 and (self.expires_at is None or self.expires_at > now))
 
     def state(self, now=None):
-        """Стан санкції для списків.
+        """Sanction state for lists.
 
         "active", "scheduled", "expired" or "revoked" (for lists)."""
         now = now or timezone.now()
@@ -251,7 +251,7 @@ class Sanction(models.Model):
 
 
 class BannedIdentity(models.Model):
-    """Хеш GitHub id забаненої людини.
+    """Hash of a banned person's GitHub id.
 
     Stops a banned person from deleting the account and signing up again with the same GitHub account.
 
@@ -284,7 +284,7 @@ class BannedIdentity(models.Model):
 
 
 class Notice(models.Model):
-    """Повідомлення людині про рішення модератора.
+    """A notice telling a person about a moderator's decision.
 
     An in-app message about a moderation decision, shown at the top of every page until dismissed.
 

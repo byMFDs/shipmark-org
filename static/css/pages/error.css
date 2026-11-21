@@ -1,4 +1,4 @@
-/* Стилі сторінок помилок і анімація марки, що не відбилась. */
+/* Styles for error pages and the animation of a mark that did not strike. */
 /* Error pages: 400, 403, 404, 500 and the CSRF failure. A big mono status code, one headline, one sentence,
    one mark that fails to stamp, two ways out, and a reference where the error was logged. */
 
@@ -29,9 +29,9 @@
 .error-page__ref { margin: 0; color: var(--muted); }
 .error-page__help { margin: 0; max-width: 52ch; font-size: var(--fs--1); }
 
-/* Телефон: кнопки в рядок з переносом, а не кожна на всю ширину. */
+/* Phone: buttons in a wrapping row, not each one full width. */
 
-/* ---------- Марка, що не відбилась ----------
+/* ---------- A mark that did not strike ----------
    Final state (also with reduced motion, where base.css turns animations off): only the dashed "Not yet" mark.
    The earned copy on top comes down, presses, does not take, and lifts away. Transform and opacity only, once. */
 
@@ -58,7 +58,7 @@
   48%, 100% { transform: none; }
 }
 
-/* Сторінки без шапки (500, 400, CSRF): проста смуга з логотипом. */
+/* Pages without a header (500, 400, CSRF): a simple strip with the logo. */
 /* Pages without the site header and menu (500, 400, CSRF failure: no request or session to rely on). */
 .error-bar { padding-top: env(safe-area-inset-top); }
 .error-bar .container { display: flex; align-items: center; min-height: 4rem; }

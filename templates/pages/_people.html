@@ -1,6 +1,6 @@
-{# Каталог Builders з GET-фільтрами, картками й пагінацією. #}{% load i18n ui %}
+{# The Builders directory with GET filters, cards and pages. #}{% load i18n ui %}
 <form class="record builders-filters" method="get" action="{% url 'pages:builders' %}" role="search" aria-label="{% translate 'Search builders' %}">
-  {# Основний пошук доступний і зі згорнутими фільтрами. #}
+  {# The main search is available even with the filters folded. #}
   <div class="builders-filters__search">
     <div class="field">
       <label class="field__label" for="people-q">{% translate "Name or username" %}</label>
@@ -8,7 +8,7 @@
     </div>
     <button class="btn btn--primary" type="submit">{% icon "search" %}{% translate "Search" %}</button>
   </div>
-  {# Додаткові фільтри відкриваються без JavaScript. #}
+  {# Extra filters open without JavaScript. #}
   <input class="builders-filters__toggle visually-hidden" type="checkbox" id="builders-filters-toggle" aria-controls="builders-options">
   <label class="builders-filters__label btn btn--secondary" for="builders-filters-toggle">{% translate "Filters" %}{% if active_filters %} <span class="mono">({{ active_filters }})</span>{% endif %}{% icon "chevron-down" %}</label>
   <div class="builders-filters__options" id="builders-options">
@@ -49,7 +49,7 @@
   </div>
 </form>
 
-{# Результати й повідомлення про пошук. #}
+{# Results and search messages. #}
 {% if limited %}
   <section class="empty empty--plain people__state" role="status">
     <h2 class="empty__title">{% translate "Too many searches" %}</h2>

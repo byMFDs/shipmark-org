@@ -1,4 +1,4 @@
-"""Адмінка Billing (лише суперкористувачі): тарифи й ціни, підписки з ручним Pro, журнал подій, стан вебхуків.
+"""Billing admin (superusers only): plans and prices, subscriptions with manual Pro, event log, webhook health.
 
 Every change goes to AuditLog. With BILLING_ENABLED off the section is hidden.
 A price change creates new provider prices (billing/pricing.py); the Pricing page shows
@@ -28,7 +28,7 @@ from .models import BillingEvent, Plan, Subscription
 from .providers.base import ProviderError
 
 
-# Чи бачити розділ Billing: активний суперкористувач і ввімкнений Pro.
+# Whether to show the Billing section: an active superuser and Pro switched on.
 def sidebar_permission(request):
     user = getattr(request, "user", None)
     if not (user and user.is_active and user.is_superuser):
@@ -36,37 +36,37 @@ def sidebar_permission(request):
     return flags.enabled()
 
 
-# Спільні права: лише суперкористувачі й лише коли розділ доречний.
+# Shared permissions: superusers only, and only when the section makes sense.
 class SuperuserOnly:
-    # Видимість розділу в адмінці.
+    # Visibility of the section in the admin.
     def has_module_permission(self, request):
         return sidebar_permission(request)
 
-    # Перегляд.
+    # Viewing.
     def has_view_permission(self, request, obj=None):
         return sidebar_permission(request)
 
-    # Видалення вручну заборонене (історія й журнал лишаються).
+    # Manual deletion is not allowed (history and the log stay).
     def has_delete_permission(self, request, obj=None):
         return False
 
 
-# Поля тарифу, які редагує адмінка (джерело для журналу змін; не залежить від згенерованого класу форми).
+# Plan fields edited in the admin (source for the change log; does not depend on the generated form class).
 PLAN_FIELDS = ("code", "name", "description", "currency", "monthly_amount", "yearly_amount", "is_active", "order")
 PRICE_FIELDS = ("monthly_amount", "yearly_amount")
 PRICE_PATTERN = re.compile(r"^(-?)(\d{1,9})(?:[.,](\d{1,9}))?$")
 
 
-# Поле ціни: людина вводить 9.99 або 9,99; повертає Decimal (у центи переводить форма, бо знає валюту).
+# Price field: a person types 9.99 or 9,99; returns a Decimal (the form converts to cents because it knows the currency).
 class PriceField(forms.CharField):
     """Accepts a dot or a comma as the decimal separator; no thousands separators, no exponent, never a float."""
 
-    # Текстове поле Unfold з десятковою клавіатурою на телефоні.
+    # Unfold text field with a decimal keyboard on phones.
     def __init__(self, **kwargs):
         kwargs.setdefault("widget", UnfoldAdminTextInputWidget(attrs={"inputmode": "decimal", "autocomplete": "off"}))
         super().__init__(max_length=24, **kwargs)
 
-    # Розбирає текст у Decimal або пояснює, що не так.
+    # Parse the text into a Decimal or explain what is wrong.
     @staticmethod
     def parse(text):
         match = PRICE_PATTERN.match(str(text).strip().replace("\u00a0", ""))
@@ -79,12 +79,12 @@ class PriceField(forms.CharField):
             raise forms.ValidationError(_("The price must be greater than zero."), code="min_value")
         return value
 
-    # Перевіряє й повертає Decimal (порожнє поле зупиняє стандартна перевірка required).
+    # Check and return a Decimal (an empty field is stopped by the standard required check).
     def clean(self, value):
         value = super().clean(value)
         return self.parse(value) if value else None
 
-    # Змінилося, лише якщо змінилось саме число (9.90 і 9,9 — те саме).
+    # Changed only if the number itself changed (9.90 and 9,9 are the same).
     def has_changed(self, initial, data):
         try:
             return self.parse(initial) != self.parse(data)
@@ -92,7 +92,7 @@ class PriceField(forms.CharField):
             return str(initial or "").strip() != str(data or "").strip()
 
 
-# Форма тарифу: ціни у звичайному вигляді (9.99), у базі — мінімальні одиниці; підтвердження різкої зміни ціни.
+# Plan form: prices in the normal form (9.99), smallest units in the database; confirmation of a sharp price change.
 class PlanForm(forms.ModelForm):
     monthly_amount = PriceField(label=_("Monthly price"),
                                 help_text=_("For example 9.99 or 9,99. Stored in the currency's smallest unit."))
@@ -103,12 +103,12 @@ class PlanForm(forms.ModelForm):
         help_text=_("Needed when a price changes more than 3 times up or down (a misplaced decimal point is the usual cause)."),
     )
 
-    # Поля тарифу.
+    # Plan fields.
     class Meta:
         model = Plan
         fields = PLAN_FIELDS
 
-    # Показує збережені центи як звичайну ціну (999 -> 9.99), щоб повторне збереження нічого не змінило.
+    # Show saved cents as a normal price (999 -> 9.99), so saving again changes nothing.
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         for field in PRICE_FIELDS:
@@ -116,7 +116,7 @@ class PlanForm(forms.ModelForm):
             if isinstance(stored, int) and self.instance.pk:
                 self.initial[field] = pricing.plain_amount(stored, self.instance.currency)
 
-    # Перевіряє валюту, переводить ціни в мінімальні одиниці й ловить підозрілу зміну ціни.
+    # Check the currency, convert prices into smallest units and catch a suspicious price change.
     def clean(self):
         data = super().clean()
         currency = (data.get("currency") or "").strip().lower()
@@ -158,7 +158,7 @@ class PlanForm(forms.ModelForm):
         return data
 
 
-# Тарифи: ціни, синхронізація з провайдером, підказка про чинних підписників.
+# Plans: prices, provider sync and a hint about current subscribers.
 @admin.register(Plan)
 class PlanAdmin(SuperuserOnly, ModelAdmin):
     form = PlanForm
@@ -176,19 +176,19 @@ class PlanAdmin(SuperuserOnly, ModelAdmin):
         (_("At the provider"), {"fields": ("confirmed_prices", "price_ids", "sync_error")}),
     )
 
-    # Зміна та додавання — лише суперкористувач.
+    # Changing and adding: superuser only.
     def has_change_permission(self, request, obj=None):
         return sidebar_permission(request)
 
-    # Додавання тарифу.
+    # Adding a plan.
     def has_add_permission(self, request):
         return sidebar_permission(request)
 
-    # Заповнює валюту нового тарифу з конфігурації.
+    # Fill the currency of a new plan from the configuration.
     def get_changeform_initial_data(self, request):
         return {"currency": settings.BILLING_CURRENCY, **super().get_changeform_initial_data(request)}
 
-    # Розділи форми: підтвердження різкої зміни лише для наявного тарифу; підказка, звідки беруться ID цін.
+    # Form sections: the sharp-change confirmation only for an existing plan; a hint on where price IDs come from.
     def get_fieldsets(self, request, obj=None):
         fieldsets = []
         for name, options in super().get_fieldsets(request, obj):
@@ -200,7 +200,7 @@ class PlanAdmin(SuperuserOnly, ModelAdmin):
             fieldsets.append((name, options))
         return fieldsets
 
-    # Пояснює, що ID цін створює сам сайт під час збереження (для fake — без ключів і мережі).
+    # Explain that the site creates the price IDs itself when saving (for fake: without keys or network).
     def provider_hint(self):
         name = flags.provider_name()  # the section is only reachable with Billing on, so a provider is set
         if name == "fake":
@@ -210,17 +210,17 @@ class PlanAdmin(SuperuserOnly, ModelAdmin):
                  "hand. If the provider refused, the error is shown here: fix the cause and use “Push prices to "
                  "the provider”.") % {"provider": name}
 
-    # Ціна за місяць у форматі для людини («$9.99 / mo»).
+    # Monthly price in a human format ("$9.99 / mo").
     @admin.display(description=_("Monthly"), ordering="monthly_amount")
     def monthly(self, plan):
         return _("%(price)s / mo") % {"price": pricing.format_money(plan.monthly_amount, plan.currency, exact=True)}
 
-    # Ціна за рік у форматі для людини («$99.90 / yr»).
+    # Yearly price in a human format ("$99.90 / yr").
     @admin.display(description=_("Yearly"), ordering="yearly_amount")
     def yearly(self, plan):
         return _("%(price)s / yr") % {"price": pricing.format_money(plan.yearly_amount, plan.currency, exact=True)}
 
-    # Ціни, підтверджені поточним провайдером (їх бачить сторінка Pricing).
+    # Prices confirmed by the current provider (the Pricing page shows them).
     @admin.display(description=_("Confirmed by the provider"))
     def confirmed_prices(self, plan):
         name = flags.provider_name()
@@ -230,14 +230,14 @@ class PlanAdmin(SuperuserOnly, ModelAdmin):
         month, year = (pricing.format_money(data[p], data["currency"], exact=True) for p in ("month", "year"))
         return f"{month} / {year} ({name})"
 
-    # Id цін провайдера (для звірки в кабінеті провайдера).
+    # Provider price IDs (for checking in the provider's dashboard).
     @admin.display(description=_("Provider price ids"))
     def price_ids(self, plan):
         name = flags.provider_name()
         ids = (plan.provider_price_ids or {}).get(name) or {}
         return ", ".join(f"{k}: {v}" for k, v in ids.items()) or "—"
 
-    # Зберігає тариф (новий чи наявний), пише зміни в AuditLog і створює нові ціни в провайдера.
+    # Save the plan (new or existing), write the changes to the AuditLog and create new prices at the provider.
     def save_model(self, request, obj, form, change):
         """Works for add and change: only model fields are compared (PLAN_FIELDS), never form-only fields.
 
@@ -263,7 +263,7 @@ class PlanAdmin(SuperuserOnly, ModelAdmin):
         if prices_changed and flags.enabled():
             self._push(request, obj)
 
-    # Значення для журналу: ціни у звичайному вигляді з валютою («9.99 USD»), решта — як рядок.
+    # Value for the log: prices in the normal form with the currency ("9.99 USD"), the rest as a string.
     @staticmethod
     def _audit_value(field, value, currency):
         if value is None:
@@ -272,7 +272,7 @@ class PlanAdmin(SuperuserOnly, ModelAdmin):
             return f"{pricing.plain_amount(value, currency)} {(currency or '').upper()}".strip()
         return str(value)
 
-    # Створює нові ціни в провайдера; помилка лишає старі ціни чинними й показує причину.
+    # Create new prices at the provider; an error keeps the old prices valid and shows the reason.
     def _push(self, request, plan):
         try:
             changes = pricing.sync_plan(plan, actor=request.user)
@@ -285,7 +285,7 @@ class PlanAdmin(SuperuserOnly, ModelAdmin):
             messages.success(request, _("New prices created at the provider. New subscriptions use them; current "
                                         "subscribers keep their price."))
 
-    # Дія: ще раз створити ціни в провайдера (після помилки).
+    # Action: create the prices at the provider again (after an error).
     @action(description=_("Push prices to the provider"), permissions=["change"])
     def push_prices(self, request, queryset):
         if not flags.enabled():
@@ -294,7 +294,7 @@ class PlanAdmin(SuperuserOnly, ModelAdmin):
         for plan in queryset:
             self._push(request, plan)
 
-    # Дія: прочитати ціни з провайдера й показати розбіжність.
+    # Action: read the prices from the provider and show any difference.
     @action(description=_("Sync prices from provider"), permissions=["change"])
     def sync_from_provider(self, request, queryset):
         if not flags.enabled():
@@ -318,15 +318,15 @@ class PlanAdmin(SuperuserOnly, ModelAdmin):
                                             "yours.") % {"plan": plan.name})
 
 
-# Форма ручного Pro: людина, тариф, дата завершення, примітка.
+# Manual Pro form: person, plan, end date, note.
 class ManualGrantForm(forms.ModelForm):
-    # Поля ручної видачі.
+    # Manual grant fields.
     class Meta:
         model = Subscription
         fields = ("user", "plan", "current_period_end", "note")
         labels = {"current_period_end": _("Pro until")}
 
-    # Дата завершення обов'язкова й у майбутньому.
+    # The end date is required and must be in the future.
     def clean_current_period_end(self):
         value = self.cleaned_data.get("current_period_end")
         if not value or value <= timezone.now():
@@ -334,16 +334,16 @@ class ManualGrantForm(forms.ModelForm):
         return value
 
 
-# Фільтр «живі / завершені».
+# "Live / ended" filter.
 class LiveFilter(admin.SimpleListFilter):
     title = _("live")
     parameter_name = "live"
 
-    # Варіанти фільтра.
+    # Filter choices.
     def lookups(self, request, model_admin):
         return (("yes", _("Live")), ("no", _("Ended")))
 
-    # Застосовує фільтр.
+    # Apply the filter.
     def queryset(self, request, queryset):
         if self.value() == "yes":
             return queryset.filter(status__in=Subscription.LIVE_STATUSES)
@@ -352,7 +352,7 @@ class LiveFilter(admin.SimpleListFilter):
         return queryset
 
 
-# Підписки: фільтри, пошук, ручне Pro (форма додавання) і його скасування.
+# Subscriptions: filters, search, manual Pro (the add form) and cancelling it.
 @admin.register(Subscription)
 class SubscriptionAdmin(SuperuserOnly, ModelAdmin):
     list_display = ("user", "plan", "status", "source", "period", "current_period_end", "cancel_at_period_end",
@@ -363,21 +363,21 @@ class SubscriptionAdmin(SuperuserOnly, ModelAdmin):
     raw_id_fields = ("user",)
     actions = ["revoke_manual"]
 
-    # Додавання = ручна видача Pro; Pro має бути увімкнено.
+    # Adding means a manual Pro grant; Pro must be switched on.
     def has_add_permission(self, request):
         return sidebar_permission(request) and flags.enabled()
 
-    # Підписки не редагуються вручну (провайдер — через вебхуки, ручні — дією).
+    # Subscriptions are not edited by hand (provider ones through webhooks, manual ones through an action).
     def has_change_permission(self, request, obj=None):
         return False
 
-    # Форма додавання — ручна видача.
+    # The add form is the manual grant.
     def get_form(self, request, obj=None, **kwargs):
         if obj is None:
             kwargs["form"] = ManualGrantForm
         return super().get_form(request, obj, **kwargs)
 
-    # Поля додавання й перегляду.
+    # Fields for adding and viewing.
     def get_fields(self, request, obj=None):
         if obj is None:
             return ("user", "plan", "current_period_end", "note")
@@ -385,7 +385,7 @@ class SubscriptionAdmin(SuperuserOnly, ModelAdmin):
                 "cancel_at_period_end", "grace_until", "note", "granted_by", "started_at", "ended_at", "last_event_at",
                 "external_id", "customer_id", "price_id")
 
-    # Ручна видача через сервіс (AuditLog, джерело manual).
+    # Manual grant through the service (AuditLog, source manual).
     def save_model(self, request, obj, form, change):
         if change:
             return
@@ -394,14 +394,14 @@ class SubscriptionAdmin(SuperuserOnly, ModelAdmin):
                                     request.user)
         obj.pk = sub.pk
 
-    # Дія: скасувати вручну видане Pro.
+    # Action: cancel a manually granted Pro.
     @action(description=_("Revoke manually granted Pro"), permissions=["view"])
     def revoke_manual(self, request, queryset):
         done = sum(services.revoke_manual(sub, request.user) for sub in queryset)
         self.message_user(request, _("Revoked: %(n)s.") % {"n": done})
 
 
-# Журнал подій вебхуків (лише читання) і сторінка стану вебхуків.
+# Webhook event log (read-only) and the webhook health page.
 @admin.register(BillingEvent)
 class BillingEventAdmin(SuperuserOnly, ModelAdmin):
     list_display = ("received_at", "provider", "event_type", "status", "attempts", "error_text", "subscription")
@@ -412,20 +412,20 @@ class BillingEventAdmin(SuperuserOnly, ModelAdmin):
                        "attempts", "error", "subscription")
     actions_list = ["webhook_health"]
 
-    # Події не додаються вручну.
+    # Events are not added by hand.
     def has_add_permission(self, request):
         return False
 
-    # Події не змінюються вручну.
+    # Events are not changed by hand.
     def has_change_permission(self, request, obj=None):
         return False
 
-    # Помилка, якщо є (лише назва класу, без даних).
+    # The error, if any (class name only, no data).
     @admin.display(description=_("Error"))
     def error_text(self, event):
         return event.error or "—"
 
-    # Сторінка «Webhook health»: остання успішна подія, помилки за 7 днів.
+    # "Webhook health" page: the last successful event and errors over 7 days.
     @action(description=_("Webhook health"), url_path="health", permissions=["view"])
     def webhook_health(self, request):
         return TemplateResponse(request, "admin/billing/webhook_health.html", {
@@ -434,7 +434,7 @@ class BillingEventAdmin(SuperuserOnly, ModelAdmin):
         })
 
 
-# Числа стану вебхуків для сторінки й головної адмінки.
+# Webhook health numbers for the page and the admin home.
 def webhook_health():
     week_ago = timezone.now() - timedelta(days=7)
     done = BillingEvent.objects.filter(status__in=BillingEvent.DONE)
@@ -449,7 +449,7 @@ def webhook_health():
     }
 
 
-# Картки для головної адмінки (лише коли Pro увімкнено): кількості без чутливих даних.
+# Cards for the admin home (only while Pro is on): counts without sensitive data.
 def dashboard_stats():
     if not flags.enabled():
         return []

@@ -1,4 +1,4 @@
-"""Посилання профілю: що приймаємо і як показуємо.
+"""Profile links: what we accept and how we show them.
 
 Profile links: what is accepted, and how a link is shown.
 
@@ -34,7 +34,7 @@ def _host_matches(host, allowed):
 
 
 def clean_link(kind, url):
-    """Перевіряє й нормалізує посилання певного типу.
+    """Check and normalise a link of a given type.
 
     Returns the cleaned URL or raises ValidationError."""
     url = (url or "").strip()
@@ -57,7 +57,7 @@ def clean_link(kind, url):
 
 
 def safe_links(user):
-    """Лише ті збережені посилання, які досі коректні (http/https).
+    """Only the saved links that are still valid (http/https).
 
     The user's links, only those that are still valid http(s) (whatever is stored). For display."""
     out = []
@@ -68,7 +68,7 @@ def safe_links(user):
 
 
 def display_url(url):
-    """Короткий текст посилання без протоколу.
+    """Short link text without the protocol.
 
     "example.com/path" for the link text."""
     parts = urlsplit(url)

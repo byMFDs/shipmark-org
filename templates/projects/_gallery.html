@@ -1,13 +1,13 @@
-{# Галерея з повною обкладинкою, мініатюрами та звичайними посиланнями на файли. #}{% load i18n %}
+{# Gallery with the full cover, thumbnails and plain links to the files. #}{% load i18n %}
 <figure class="project__cover" data-gallery>
-  {# Перше зображення задає пропорції головного кадру. #}
+  {# The first image sets the proportions of the main frame. #}
   {% with shot=screenshots.0 %}
     <a href="{{ shot.image.url }}" data-full="{{ shot.image.url }}" data-width="{{ shot.width }}" data-height="{{ shot.height }}">
       <img src="{{ shot.image.url }}" width="{{ shot.width }}" height="{{ shot.height }}" alt="{% blocktranslate with name=project.name %}Screenshot 1 of {{ name }}{% endblocktranslate %}" decoding="async" loading="lazy">
     </a>
   {% endwith %}
   {% if screenshots|length > 1 %}
-    {# Мініатюри відкривають відповідний кадр у тому самому переглядачі. #}
+    {# Thumbnails open the matching frame in the same viewer. #}
     <ul class="project__shots">
       {% for shot in screenshots|slice:"1:" %}
         <li><a href="{{ shot.image.url }}" data-full="{{ shot.image.url }}" data-width="{{ shot.width }}" data-height="{{ shot.height }}">

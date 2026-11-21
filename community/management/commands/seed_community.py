@@ -1,4 +1,4 @@
-"""Архів старого demo-корпусу для перевірки походження; створення вимкнено."""
+"""Archive of the old demo corpus, kept to check where data came from; creation is switched off."""
 import os
 
 from django.conf import settings
@@ -75,7 +75,7 @@ THREADS = [
 
 
 def refuse_in_production():
-    """Зупиняє команду поза розробкою.
+    """Stop the command outside development.
 
     Two independent checks: DEBUG must be on, and the settings must not be the production ones (production needs
     an https SITE_URL and the prod settings module). Either one failing is enough to refuse."""
@@ -86,7 +86,7 @@ def refuse_in_production():
 
 
 class Command(BaseCommand):
-    """Відмовляє у створенні та небезпечному старому очищенні demo-даних."""
+    """Refuse creating demo data and the unsafe old cleanup."""
     help = "Retired: use community_testdata; legacy-clean validates and backs up old demo data."
 
     def add_arguments(self, parser):

@@ -1,4 +1,4 @@
-"""Значення кольорових токенів, прочитані прямо з static/css/tokens.css (для styleguide і тестів).
+"""Colour token values read straight from static/css/tokens.css (for the styleguide and tests).
 
 Colour tokens read from static/css/tokens.css, the one source: the styleguide table and the tests use these values
 instead of a copy that could drift. scripts/contrast.py reads the same file without Django.
@@ -13,24 +13,24 @@ HEX_TOKEN = re.compile(r"--([\w-]+):\s*(#[0-9A-Fa-f]{6})\s*;")
 
 
 def tokens_css():
-    """Текст файла tokens.css."""
+    """The text of tokens.css."""
     return (Path(settings.BASE_DIR) / "static" / "css" / "tokens.css").read_text(encoding="utf-8")
 
 
 def rule(css, selector_start):
-    """Оголошення першого правила, чий селектор починається з `selector_start`."""
+    """The declarations of the first rule whose selector starts with `selector_start`."""
     start = css.index(selector_start)
     return css[css.index("{", start) + 1:css.index("}", start)]
 
 
 def hex_tokens(declarations):
-    """Словник «назва токена → #RRGGBB» (великими літерами)."""
+    """A "token name → #RRGGBB" dictionary (upper case)."""
     return {name: value.upper() for name, value in HEX_TOKEN.findall(declarations)}
 
 
 @lru_cache(maxsize=1)
 def _parsed(css):
-    """Світлі й темні значення з тексту tokens.css (кеш за вмістом файла)."""
+    """Light and dark values from the tokens.css text (cached by file content)."""
     light = hex_tokens(rule(css, ':root,\n[data-theme="light"]'))
     dark = hex_tokens(rule(css, '[data-theme="dark"],\n.band'))
     band = re.search(r'\[data-theme="dark"\] \{ --band-bg: (#[0-9A-Fa-f]{6}); \}', css)
@@ -40,5 +40,5 @@ def _parsed(css):
 
 
 def theme_tokens():
-    """{"light": {...}, "dark": {...}}: кольори обох тем з tokens.css."""
+    """{"light": {...}, "dark": {...}}: colours of both themes from tokens.css."""
     return _parsed(tokens_css())

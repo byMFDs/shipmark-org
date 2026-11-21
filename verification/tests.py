@@ -84,7 +84,7 @@ def person(user_id=ME, commits=3, login="me"):
 
 
 class RepoCheckTestCase(TestCase):
-    """Спільні дані для тестів репозиторіїв."""
+    """Shared data for the repository tests."""
     def setUp(self):
         cache.clear()
         self.user = make_user("me")
@@ -98,7 +98,7 @@ class RepoCheckTestCase(TestCase):
 
 
 class AuthorshipRuleTests(RepoCheckTestCase):
-    """Правило «Repo owner»."""
+    """The "Repo owner" rule."""
     def test_owner_is_authored(self):
         result = self.check(contributors=[[person()]])
         self.assertEqual(result.outcome, AUTHORED)
@@ -152,7 +152,7 @@ class AuthorshipRuleTests(RepoCheckTestCase):
 
 
 class ErrorTests(RepoCheckTestCase):
-    """Помилки GitHub."""
+    """GitHub errors."""
     def assertCode(self, code, **mock_args):
         with self.assertRaises(RepoCheckError) as ctx:
             self.check(**mock_args)
@@ -218,7 +218,7 @@ class ErrorTests(RepoCheckTestCase):
 
 
 class RepoCheckViewTests(RepoCheckTestCase):
-    """Кнопка перевірки репозиторію."""
+    """The repository check button."""
     def setUp(self):
         super().setUp()
         self.url = reverse("projects:repo_check", args=["me", self.project.slug])
@@ -324,7 +324,7 @@ class RepoCheckViewTests(RepoCheckTestCase):
 
 
 class StaleLinkTests(RepoCheckTestCase):
-    """Застарілі посилання."""
+    """Outdated links."""
     def test_changing_the_repo_name_removes_the_hallmark(self):
         self.check(contributors=[[person()]])
         project = Project.objects.get(pk=self.project.pk)
@@ -348,7 +348,7 @@ class StaleLinkTests(RepoCheckTestCase):
 
 
 class RepoIdentityTests(RepoCheckTestCase):
-    """Порівняння за id, не за назвою.
+    """Comparison by id, not by name.
 
     Repositories are compared by GitHub ids (repo id, owner id), never by names."""
 
@@ -405,7 +405,7 @@ class RepoIdentityTests(RepoCheckTestCase):
 
 
 class BackfillRepoFactsTests(RepoCheckTestCase):
-    """Команда backfill_repo_facts."""
+    """The backfill_repo_facts command."""
     def run_command(self, *args, **mock_args):
         out = StringIO()
         patcher, seen = mock_github(**mock_args)
@@ -485,7 +485,7 @@ class BackfillRepoFactsTests(RepoCheckTestCase):
 
 
 class ReviewRuleTests(RepoCheckTestCase):
-    """Причини ручного розгляду.
+    """Reasons for a manual review.
 
     Facts that send a link to a manual review instead of earning Repo owner at once."""
 
@@ -541,7 +541,7 @@ class ReviewRuleTests(RepoCheckTestCase):
 
 
 class ActivityFactTests(RepoCheckTestCase):
-    """Факти активності."""
+    """Activity facts."""
     def weeks(self, stats):
         return self.check(contributors=[[person()]], stats=stats).facts.active_weeks
 
@@ -570,7 +570,7 @@ class ActivityFactTests(RepoCheckTestCase):
 
 
 class TokenFileTests(RepoCheckTestCase):
-    """Файл перевірки для репозиторіїв організацій.
+    """The verification file for organisation repositories.
 
     Organisation and team repositories: the project's .shipmark-verify file proves write access."""
 
@@ -640,7 +640,7 @@ class TokenFileTests(RepoCheckTestCase):
 
 
 class TokenFileRecheckTests(RepoCheckTestCase):
-    """Повторна перевірка файлу перевірки."""
+    """Re-checking the verification file."""
     def setUp(self):
         super().setUp()
         self.project.repo_full_name = "acme/app"

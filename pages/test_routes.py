@@ -26,7 +26,7 @@ ROLES = ("anon", "user", "owner", "muted", "banned", "staff", "mod", "admin")
 REASON = "Spam in every post, against the rules."
 
 
-# Описує очікувані HTTP-статуси для ролей.
+# Describe the expected HTTP statuses for roles.
 def expect(anon, user, owner=None, muted=None, banned=403, mod=None, admin=None, staff=None):
     """Expected status per role; owner/muted/mod/admin default to the ordinary member's."""
     owner = user if owner is None else owner
@@ -36,8 +36,8 @@ def expect(anon, user, owner=None, muted=None, banned=403, mod=None, admin=None,
 
 @override_settings(COMMUNITY_ENABLED=True)
 class RouteMatrixTests(TestCase):
-    """Кожен маршрут під сімома ролями дає очікуваний статус."""
-    # Готує спільні записи матриці маршрутів.
+    """Every route under seven roles gives the expected status."""
+    # Prepare the shared records of the route matrix.
     @classmethod
     def setUpTestData(cls):
         old = timezone.now() - timedelta(days=60)
@@ -65,13 +65,13 @@ class RouteMatrixTests(TestCase):
                                            target_repr="Tallyhook", reason="spam")
         cls.support = SupportMessage.objects.create(email="ann@example.com", category="bug", body="Broken badge.")
 
-    # Очищає кеш і готує файл для тесту маршруту.
+    # Clear the cache and prepare a file for the route test.
     def setUp(self):
         isolate_media(self)
         cache.clear()
         self.shot = make_shot(self.project)
 
-    # Вибирає роль для наступних HTTP-запитів.
+    # Choose the role for the next HTTP requests.
     def as_role(self, role):
         self.client.logout()
         user = {"anon": None, "user": self.bob, "owner": self.ann, "muted": self.mute, "banned": self.banned,
@@ -80,7 +80,7 @@ class RouteMatrixTests(TestCase):
             self.client.force_login(user)
         return self.client
 
-    # Збирає публічні й приватні адреси з фікстур.
+    # Collect public and private addresses from the fixtures.
     def routes(self):
         """(url, expected statuses). 405: the route takes POST only."""
         a, p, d, h = "ann", self.project.slug, self.draft.slug, self.hidden.slug
@@ -201,7 +201,7 @@ class RouteMatrixTests(TestCase):
                         client = self.as_role(role)
                     self.assertEqual(client.get(reverse(name)).status_code, expected[role])
 
-    # Звіряє статус кожної адреси для кожної ролі.
+    # Confirm the status of every address for every role.
     def test_matrix(self):
         problems = []
         for url, wanted in self.routes():

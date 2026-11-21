@@ -1,4 +1,4 @@
-/* Стилі styleguide (сторінка лише для розробки). */
+/* Styleguide styles (a development-only page). */
 /* Styleguide page only (development). */
 
 .sg-intro { margin-bottom: var(--s-7); }
@@ -21,7 +21,7 @@
   }
 }
 
-/* Панель зразків: кожна має свій data-theme, тож токени беруться окремо для кожної. */
+/* Sample panel: each has its own data-theme, so tokens are taken separately for each. */
 .sg-panel {
   min-width: 0;
   padding: var(--s-4);
@@ -95,7 +95,7 @@
 
 .sg-card { max-width: 24rem; }
 
-/* ---------- Логотип ---------- */
+/* ---------- Logo ---------- */
 
 .sg-logo-option__sizes {
   display: flex;
@@ -113,7 +113,7 @@
 .sg-mark--32 { width: 32px; height: 32px; }
 .sg-mark--64 { width: 64px; height: 64px; }
 
-/* ---------- Демонстрація руху ---------- */
+/* ---------- Motion demo ---------- */
 
 .sg-strike { margin-top: 0; }
 .sg-inline { display: inline-flex; }
@@ -135,7 +135,7 @@
   max-width: 16ch;
 }
 
-/* ---------- Зразки кольорів ---------- */
+/* ---------- Colour samples ---------- */
 
 .sg-swatches {
   display: grid;
@@ -176,7 +176,7 @@
 .sg-chip[data-token="band-bg"] { background: var(--band-bg); }
 .sg-chip[data-token="danger"] { background: var(--danger); }
 
-/* ---------- Рамки для шапки й футера ---------- */
+/* ---------- Frames for the header and footer ---------- */
 
 .sg-frame {
   overflow: hidden;
@@ -209,7 +209,7 @@
   outline-offset: 2px;
 }
 
-/* ---------- Темна тема: до / після (upgrade, частина 2) ----------
+/* ---------- Dark theme: before / after (upgrade, part 2) ----------
    .sg-dark-before keeps the teal-black dark theme that part 2 replaced, only here, for the comparison. */
 .sg-dark-before {
   --paper: #071C1E;
@@ -253,12 +253,12 @@
 .sg-dark__menu li { padding: var(--s-2) var(--s-4); }
 .sg-dark__danger { color: var(--danger); }
 
-/* ---------- Зразки компонентів: розміри аватарів, меню, поповер ---------- */
+/* ---------- Component samples: avatar sizes, menu, popover ---------- */
 .sg-sizes { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s-4); }
 .sg-sizes figure { display: grid; justify-items: center; gap: var(--s-1); margin: 0; }
 .sg-sizes figcaption { color: var(--muted); font-family: var(--font-mono); font-size: var(--fs--2); }
 
-/* Відкриті меню й поповер показано на місці, а не над сторінкою. */
+/* Open menus and the popover are shown in place, not above the page. */
 .sg-static-menu { position: static; display: inline-block; min-width: 14rem; }
 .sg-static-pop { position: static; width: min(20rem, 100%); }
 .sg-stamps { display: grid; gap: var(--s-3); justify-items: start; }

@@ -1,4 +1,4 @@
-"""Усі числа правил спільноти в одному місці.
+"""All the numbers of the community rules in one place.
 
 Every number of the community rules, in one place (docs/COMMUNITY_PLAN.md section 5)."""
 from datetime import timedelta

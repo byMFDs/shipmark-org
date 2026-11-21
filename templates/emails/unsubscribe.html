@@ -1,4 +1,4 @@
-{# Відписка від однієї категорії листів за посиланням з листа, з можливістю повернути підписку. #}{% extends "base.html" %}
+{# Unsubscribing from one email category through a link in an email, with a way to resubscribe. #}{% extends "base.html" %}
 {% load i18n %}
 
 {% block title %}{% translate "Email settings" %} · {{ brand.SITE_NAME }}{% endblock %}
@@ -14,7 +14,7 @@
     </header>
     <div class="stack">
     {% if changed %}<p class="notice" role="status">{% if subscribed %}{% translate "Subscribed again." %}{% else %}{% translate "Unsubscribed." %}{% endif %}</p>{% endif %}
-    {# Одна кнопка; GET нічого не змінює, бо поштові сканери відкривають посилання раніше за людей. #}
+    {# One button; GET changes nothing, because mail scanners open links before people do. #}
     <form method="post" class="stack">
       {% csrf_token %}
       {% if subscribed %}

@@ -1,4 +1,4 @@
-"""Тести пошти: прапорець, черга й відправка, opt-in і відписка, заголовки, мова, дайджест, сповіщення, вебхук."""
+"""Mail tests: flag, queue and sending, opt-in and unsubscribe, headers, language, digest, alerts, webhook."""
 import base64
 import hmac
 import importlib
@@ -35,7 +35,7 @@ ON = override_settings(EMAIL_NOTIFICATIONS_ENABLED=True, EMAIL_BACKEND="django.c
 MONDAY = datetime(2026, 11, 23, 7, 0, tzinfo=UTC)  # ISO week 48; last week is 47
 
 
-# Проєкт із підтвердженим доменом (для сповіщень).
+# A project with a confirmed domain (for alerts).
 def live_project(owner, name="Tally"):
     project = make_project(owner, name=name, live_url="https://tally.example/")
     now = timezone.now()
@@ -47,13 +47,13 @@ def live_project(owner, name="Tally"):
 
 @override_settings(EMAIL_NOTIFICATIONS_ENABLED=False)
 class FlagOffTests(TestCase):
-    """Прапорець вимкнено: нічого не ставиться в чергу, сторінок налаштувань немає."""
+    """Flag off: nothing is queued and there are no settings pages."""
 
-    # Готує людей і об'єкти для тестів класу.
+    # Prepare people and objects for this class's tests.
     def setUp(self):
         self.user = make_user("ann", email="ann@example.com")
 
-    # З вимкненим прапорцем нічого не ставиться в чергу, сторінки — 404.
+    # With the flag off nothing is queued and the pages are 404.
     def test_nothing_is_queued_or_sent_and_pages_are_404(self):
         self.assertIsNone(enqueue(self.user, Kind.STEADY_EARNED, {"project_name": "X", "project_url": "/"}))
         project = live_project(self.user)
@@ -75,9 +75,9 @@ class FlagOffTests(TestCase):
 
 
 class SupportNoticeTests(TestCase):
-    """Лист підтримки команді працює через той самий механізм і не залежить від прапорця."""
+    """The support email to the team uses the same mechanism and does not depend on the flag."""
 
-    # Лист підтримки йде через anymail-бекенд.
+    # The support email goes through the anymail backend.
     @override_settings(EMAIL_BACKEND="anymail.backends.test.EmailBackend", SUPPORT_INBOX_EMAIL="team@example.com",
                        EMAIL_NOTIFICATIONS_ENABLED=False)
     def test_support_notice_goes_through_anymail(self):
@@ -89,19 +89,19 @@ class SupportNoticeTests(TestCase):
 
 @ON
 class QueueAndHeadersTests(TestCase):
-    """Черга: заголовки відписки, HTML і текст, мова людини, повторні спроби, хто не отримує листів."""
+    """Queue: unsubscribe headers, HTML and text, the person's language, retries, who gets no emails."""
 
-    # Готує людей і об'єкти для тестів класу.
+    # Prepare people and objects for this class's tests.
     def setUp(self):
         cache.clear()
         self.user = make_user("ann", email="ann@example.com")
         self.project = live_project(self.user)
 
-    # Ставить у чергу лист «Steady отримано».
+    # Queue a "Steady earned" email.
     def queue(self, user=None):
         return enqueue(user or self.user, Kind.STEADY_EARNED, alerts._project_context(self.project), project=self.project)
 
-    # Заголовки відписки, HTML без картинок, прямі посилання.
+    # Unsubscribe headers, HTML without pictures, direct links.
     def test_list_unsubscribe_headers_html_and_text(self):
         row = self.queue()
         token = unsubscribe_token(self.user.pk, "project_alerts")
@@ -119,7 +119,7 @@ class QueueAndHeadersTests(TestCase):
         row.refresh_from_db()
         self.assertEqual(row.status, EmailOutbox.Status.SENT)
 
-    # Лист — мовою людини.
+    # The email is in the person's language.
     def test_email_language_follows_the_person(self):
         self.user.preferred_language = "uk"
         self.user.save()
@@ -128,7 +128,7 @@ class QueueAndHeadersTests(TestCase):
         self.assertIn("отримав", row.subject)
         self.assertNotIn("earned Steady", row.subject)
 
-    # Заблоковані, без адреси, недоставні й відписані — без листів.
+    # Blocked, address-less, undeliverable and unsubscribed people get no emails.
     def test_blocked_unknown_and_undeliverable_people_get_nothing(self):
         suspended = make_user("sus", email="sus@example.com", is_suspended=True)
         no_mail = make_user("nomail", email="")
@@ -139,14 +139,14 @@ class QueueAndHeadersTests(TestCase):
         for person in (suspended, no_mail, bounced, off):
             self.assertIsNone(self.queue(person), person.username)
 
-    # Відписка після постановки в чергу скасовує лист.
+    # Unsubscribing after queueing cancels the email.
     def test_unsubscribed_after_queueing_is_cancelled_at_send_time(self):
         self.queue()
         EmailPreferences.objects.create(user=self.user, project_alerts=False)
         self.assertEqual(send_due()["cancelled"], 1)
         self.assertEqual(len(mail.outbox), 0)
 
-    # Помилки повторюються із затримкою, потім Failed.
+    # Errors are retried with a delay, then Failed.
     def test_failures_retry_with_a_delay_then_stop(self):
         row = self.queue()
         with patch("django.core.mail.backends.locmem.EmailBackend.send_messages", side_effect=OSError("down")):
@@ -164,15 +164,15 @@ class QueueAndHeadersTests(TestCase):
 
 @ON
 class UnsubscribeTests(TestCase):
-    """Відписка за підписаним токеном: сторінка, повернення підписки, one-click, підробка."""
+    """Unsubscribe with a signed token: the page, resubscribing, one-click, forgery."""
 
-    # Готує людей і об'єкти для тестів класу.
+    # Prepare people and objects for this class's tests.
     def setUp(self):
         self.user = make_user("ann", email="ann@example.com")
         EmailPreferences.objects.create(user=self.user, digest=True, project_alerts=True)
         self.token = unsubscribe_token(self.user.pk, "digest")
 
-    # GET нічого не змінює; POST відписує й повертає підписку.
+    # GET changes nothing; POST unsubscribes and can resubscribe.
     def test_get_changes_nothing_post_unsubscribes_and_resubscribes(self):
         url = reverse("emails:unsubscribe", args=[self.token])
         response = self.client.get(url)
@@ -194,7 +194,7 @@ class UnsubscribeTests(TestCase):
                 self.assertEqual(self.client.post(url, fields).status_code, 400)
                 self.assertTrue(EmailPreferences.objects.get().digest)
 
-    # One-click відписка працює без CSRF і входу.
+    # One-click unsubscribe works without CSRF or sign-in.
     def test_one_click_post_needs_no_csrf_and_no_sign_in(self):
         client = Client(enforce_csrf_checks=True)
         url = reverse("emails:unsubscribe_one_click", args=[self.token])
@@ -204,7 +204,7 @@ class UnsubscribeTests(TestCase):
         self.assertRedirects(client.get(url), reverse("emails:unsubscribe", args=[self.token]),
                              fetch_redirect_response=False)
 
-    # Підроблені й чужі токени відхиляються.
+    # Forged and foreign tokens are refused.
     def test_forged_tokens_are_refused(self):
         forged = self.token[:-2] + ("AA" if not self.token.endswith("AA") else "BB")
         other_category = signing.Signer(salt="something-else").sign_object({"u": self.user.pk, "c": "digest"})
@@ -217,7 +217,7 @@ class UnsubscribeTests(TestCase):
                     reverse("emails:unsubscribe_one_click", args=[token])).status_code, 404)
         self.assertTrue(EmailPreferences.objects.get().digest)
 
-    # Відхиляє справжнє підписане посилання після завершення 90 днів.
+    # Refuse a real signed link after its 90 days are over.
     def test_unsubscribe_tokens_expire(self):
         old = timezone.now() - timedelta(days=91)
         with patch("django.core.signing.time.time", return_value=old.timestamp()):
@@ -229,14 +229,14 @@ class UnsubscribeTests(TestCase):
 
 @ON
 class SettingsAndConfirmTests(TestCase):
-    """Розділ Notifications: значення за замовчуванням, власна адреса з підтвердженням."""
+    """The Notifications section: default values, a custom address with confirmation."""
 
-    # Готує людей і об'єкти для тестів класу.
+    # Prepare people and objects for this class's tests.
     def setUp(self):
         self.user = make_user("ann", email="ann@example.com")
         self.client.force_login(self.user)
 
-    # Значення за замовчуванням і посилання в навігації.
+    # Default values and the link in the navigation.
     def test_defaults_and_nav_link(self):
         response = self.client.get(reverse("emails:settings"))
         self.assertContains(response, "ann@example.com")
@@ -245,7 +245,7 @@ class SettingsAndConfirmTests(TestCase):
                          {"digest": False, "project_alerts": True, "new_followers": False, "news": False})
         self.assertContains(self.client.get(reverse("accounts:settings")), reverse("emails:settings"))
 
-    # Нова адреса діє лише після підтвердження.
+    # A new address works only after confirmation.
     def test_a_new_address_needs_its_link(self):
         response = self.client.post(reverse("emails:settings"), {"project_alerts": "on", "custom_email": "me@work.example"})
         self.assertEqual(response.status_code, 302)
@@ -269,7 +269,7 @@ class SettingsAndConfirmTests(TestCase):
         alert = enqueue(fresh, Kind.STEADY_EARNED, alerts._project_context(project))
         self.assertEqual(alert.to_email, "me@work.example")
 
-    # Прострочене чи підроблене підтвердження відхиляється.
+    # An expired or forged confirmation is refused.
     def test_expired_or_forged_confirmation_is_refused(self):
         EmailPreferences.objects.create(user=self.user, custom_email="me@work.example")
         old = timezone.now() - timedelta(days=4)
@@ -283,9 +283,9 @@ class SettingsAndConfirmTests(TestCase):
 
 @ON
 class DigestTests(TestCase):
-    """Дайджест: лише для тих, хто ввімкнув; один на тиждень; «нічого сказати» — без листа."""
+    """Digest: only for people who turned it on; one a week; "nothing to say" means no email."""
 
-    # Готує людей і об'єкти для тестів класу.
+    # Prepare people and objects for this class's tests.
     def setUp(self):
         cache.clear()
         self.user = make_user("ann", email="ann@example.com")
@@ -293,14 +293,14 @@ class DigestTests(TestCase):
         self.friend = make_user("bob", email="bob@example.com")
         Follow.objects.create(follower=self.user, following=self.friend)
 
-    # Нічого сказати — без листа, але з записом у журналі.
+    # Nothing to say: no email, but a log entry.
     def test_nothing_to_say_sends_nothing_but_is_logged(self):
         counts = queue_digests(now=MONDAY)
         self.assertEqual(counts["skipped"], 1)
         self.assertFalse(EmailOutbox.objects.exists())
         self.assertEqual(DigestLog.objects.get().status, DigestLog.Status.SKIPPED)
 
-    # Один дайджест на тиждень і лише пн–ср.
+    # One digest a week, and only Monday to Wednesday.
     def test_one_digest_per_week_and_only_monday_to_wednesday(self):
         last_week = MONDAY - timedelta(days=3)
         project = make_project(self.friend, name="Friend app")
@@ -317,37 +317,37 @@ class DigestTests(TestCase):
         DigestLog.objects.all().delete()
         self.assertEqual(queue_digests(now=MONDAY + timedelta(days=4))["queued"], 0)  # Friday: not due
 
-    # Дайджест лише для тих, хто ввімкнув.
+    # A digest only for people who turned it on.
     def test_digest_is_opt_in(self):
         EmailPreferences.objects.filter(user=self.user).update(digest=False)
         BuildLogEntry.objects.create(project=make_project(self.friend, name="Friend app"), text="Shipped")
         self.assertEqual(queue_digests(now=MONDAY, force=True)["queued"], 0)
 
-    # Команда дайджесту запускається без помилок.
+    # The digest command runs without errors.
     def test_command_runs(self):
         call_command("send_weekly_digest", stdout=open("/dev/null", "w"))
 
 
 @ON
 class ProjectAlertTests(TestCase):
-    """Сповіщення: домен втрачено, сайт лежить (з обмеженням частоти) і знову працює, Steady."""
+    """Alerts: domain lost, site down (rate-limited) and back up, Steady."""
 
-    # Готує людей і об'єкти для тестів класу.
+    # Prepare people and objects for this class's tests.
     def setUp(self):
         cache.clear()
         self.owner = make_user("ann", email="ann@example.com")
         self.project = live_project(self.owner)
 
-    # Записує перевірку аптайму й передає її сповіщенням.
+    # Record an uptime check and pass it to the alerts.
     def check(self, ok, when):
         check = UptimeCheck.objects.create(project=self.project, checked_at=when, ok=ok, status_code=200 if ok else 503)
         alerts.uptime_checked(self.project, check)
 
-    # Види листів у черзі по порядку.
+    # Queued email kinds in order.
     def kinds(self):
         return list(EmailOutbox.objects.order_by("pk").values_list("kind", flat=True))
 
-    # «Не відповідає» після двох невдач, не частіше раз на добу, і «знову працює».
+    # "Not responding" after two failures, at most once a day, and "back up".
     def test_down_after_two_failures_at_most_once_a_day_and_back_up(self):
         start = timezone.now() - timedelta(hours=20)
         self.check(False, start)
@@ -362,7 +362,7 @@ class ProjectAlertTests(TestCase):
         self.check(True, start + timedelta(hours=18))  # not announced, so no "back up" either
         self.assertEqual(self.kinds(), [Kind.SITE_DOWN, Kind.SITE_UP])
 
-    # Втрата домену після перевірки дає один лист.
+    # Losing the domain after a check gives one email.
     def test_domain_lost_by_a_check_queues_one_email(self):
         domain = self.project.domain_verifications.get()
         with self.captureOnCommitCallbacks(execute=True):
@@ -372,13 +372,13 @@ class ProjectAlertTests(TestCase):
         self.assertEqual(self.kinds(), [Kind.DOMAIN_LOST])
         self.assertTrue(HallmarkRecord.objects.filter(project=self.project, kind="live", lost_at__isnull=False).exists())
 
-    # Правки власника листів не дають.
+    # The owner's own edits send no emails.
     def test_owner_edits_do_not_email(self):
         with self.captureOnCommitCallbacks(execute=True):
             self.project.domain_verifications.all().delete()
         self.assertEqual(self.kinds(), [])
 
-    # Steady отримано/втрачено; домен + Steady — один лист.
+    # Steady earned/lost; domain + Steady is one email.
     def test_steady_changes(self):
         alerts.hallmarks_changed(self.project.pk, {"steady": "earned"})
         alerts.hallmarks_changed(self.project.pk, {"steady": "lost"})
@@ -389,9 +389,9 @@ class ProjectAlertTests(TestCase):
 
 @ON
 class FollowerSummaryTests(TestCase):
-    """Нові підписники — не більше одного зведеного листа на добу."""
+    """New followers: at most one summary email a day."""
 
-    # Зведення підписників не частіше раз на добу.
+    # A follower summary at most once a day.
     def test_once_a_day(self):
         owner = make_user("ann", email="ann@example.com")
         EmailPreferences.objects.create(user=owner, new_followers=True)
@@ -408,9 +408,9 @@ class FollowerSummaryTests(TestCase):
 
 @ON
 class WebhookTests(TestCase):
-    """Вебхук відмов: без секрету маршруту немає; без правильного Basic auth — відмова; відмова позначає адресу."""
+    """Bounce webhook: no route without a secret; refusal without the right Basic auth; a bounce marks the address."""
 
-    # Перечитує маршрути з поточними налаштуваннями.
+    # Reload the routes with the current settings.
     def reload_urls(self):
         import config.urls
         import emails.urls
@@ -418,16 +418,16 @@ class WebhookTests(TestCase):
         importlib.reload(config.urls)
         clear_url_caches()
 
-    # Повертає маршрути до звичайних налаштувань.
+    # Restore the routes to the normal settings.
     def tearDown(self):
         self.reload_urls()
 
-    # Без секрету маршруту вебхука немає.
+    # Without a secret there is no webhook route.
     def test_without_secret_there_is_no_route(self):
         self.reload_urls()
         self.assertEqual(self.client.post("/email/webhooks/postmark/tracking/", {}).status_code, 404)
 
-    # Вебхук вимагає Basic auth; відмова зупиняє листи.
+    # The webhook requires Basic auth; a bounce stops emails.
     def test_with_secret_auth_is_required_and_bounces_stop_email(self):
         user = make_user("ann", email="ann@example.com")
         with override_settings(EMAIL_PROVIDER="postmark", ANYMAIL_WEBHOOK_SECRET="hook:s3cret",
@@ -456,7 +456,7 @@ class WebhookTests(TestCase):
         self.assertEqual((prefs.undeliverable_email, prefs.undeliverable_reason), ("ann@example.com", "bounced"))
         self.assertIsNone(enqueue(user, Kind.FOLLOWERS, {"followers": [], "total": 1, "more": 0, "profile_url": "/"}))
 
-    # Resend відхиляє змінене тіло й застарілий підпис до розбору події.
+    # Resend rejects a changed body and an old signature before parsing the event.
     def test_resend_checks_raw_body_signature_and_timestamp(self):
         make_user("resend-member", email="ann@example.com")
         key = b"a dedicated local webhook key"
@@ -482,16 +482,16 @@ class WebhookTests(TestCase):
 
 @ON
 class AdminTests(TestCase):
-    """Адмінка: тестовий лист адміністратору (POST), повторна відправка з AuditLog, рядок на головній."""
+    """Admin: a test email to the administrator (POST), resending with AuditLog, a row on the home page."""
 
-    # Готує людей і об'єкти для тестів класу.
+    # Prepare people and objects for this class's tests.
     def setUp(self):
         from django.conf import settings
         self.admin = make_user("boss", email="boss@example.com", is_staff=True, is_superuser=True)
         self.client.force_login(self.admin)
         self.base = "/" + settings.ADMIN_URL
 
-    # Тестовий лист адміністратору й рядок пошти на головній адмінки.
+    # A test email to the administrator and the mail row on the admin home.
     def test_send_test_email_and_dashboard(self):
         url = reverse("admin:emails_emailoutbox_send_test_email")
         self.assertContains(self.client.get(url), "boss@example.com")
@@ -501,7 +501,7 @@ class AdminTests(TestCase):
         self.assertTrue(AuditLog.objects.filter(action="admin.email.test").exists())
         self.assertContains(self.client.get(self.base), "Emails sent, last 7 days")
 
-    # Повторна відправка повертає лист у чергу з AuditLog.
+    # Resending puts the email back in the queue with an AuditLog entry.
     def test_retry_failed(self):
         user = make_user("ann", email="ann@example.com")
         row = EmailOutbox.objects.create(user=user, to_email="ann@example.com", kind=Kind.FOLLOWERS, language="en",
@@ -515,9 +515,9 @@ class AdminTests(TestCase):
 
 
 class PruneTests(TestCase):
-    """Завершені листи живуть 90 днів, журнал дайджестів — рік; черга не чіпається."""
+    """Finished emails live 90 days, the digest log a year; the queue is not touched."""
 
-    # Очищення видаляє лише старі записи.
+    # Cleanup deletes only old records.
     def test_prune(self):
         from .sending import prune
         user = make_user("ann", email="ann@example.com")
@@ -534,9 +534,9 @@ class PruneTests(TestCase):
 
 
 class ExportTests(TestCase):
-    """Експорт містить агреговану статистику й налаштування листів."""
+    """The export includes aggregated insights and email settings."""
 
-    # Експорт містить статистику й налаштування листів.
+    # The export includes insights and email settings.
     def test_export(self):
         from accounts.export import build_export
         from insights.models import InsightCounter

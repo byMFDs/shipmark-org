@@ -1,4 +1,4 @@
-"""Маршрути входу й виходу (глобальні імена, бо allauth шукає їх за назвою).
+"""Sign-in and sign-out routes (global names, because allauth looks them up by name).
 
 Sign-in routes. Names are global (no namespace) because allauth looks them up by name."""
 from allauth.socialaccount import views as social_views

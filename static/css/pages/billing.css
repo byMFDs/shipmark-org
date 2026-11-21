@@ -1,8 +1,8 @@
-/* Сторінки Shipmark Pro: Pricing, «Дякуємо», Settings → Billing, підказка «Available with Pro», уявний провайдер. */
+/* Shipmark Pro pages: Pricing, "Thank you", Settings → Billing, the "Available with Pro" hint, the pretend provider. */
 /* Colours only through tokens (pages/test_tokens.py). Cards in a row follow DESIGN.md: a column whose last row (the
    action) is pushed to the bottom, so the two plan buttons sit on one line. */
 
-/* ---------- Перемикач періоду: два посилання-сегменти, поточне — чорнильна заливка ---------- */
+/* ---------- Period switch: two link segments; the current one has an ink fill ---------- */
 .period-switch {
   display: inline-flex;
   gap: var(--s-1);
@@ -37,7 +37,7 @@
   .period-switch a:not([aria-current]):hover { background: var(--tint); }
 }
 
-/* ---------- Картки тарифів: одна під одною на телефоні, дві в ряд з 48em ---------- */
+/* ---------- Plan cards: stacked on a phone, two in a row from 48em ---------- */
 .plans {
   display: grid;
   gap: var(--s-4);
@@ -59,7 +59,7 @@
 @media (min-width: 30em) {
   .plan-card { padding: var(--s-5); }
 }
-/* Pro: тверда рамка контролу й тонка лаймова смуга згори (не велика заливка, і в темній темі теж). */
+/* Pro: a solid control border and a thin lime strip on top (not a large fill, in the dark theme too). */
 .plan-card--pro {
   border-color: var(--line-strong);
   box-shadow: inset 0 3px 0 var(--accent);
@@ -85,11 +85,11 @@
 .plan-card__list { display: grid; gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
 .plan-card__list li { display: flex; gap: var(--s-2); align-items: flex-start; }
 .plan-card__list .icon { flex: none; width: var(--icon-s); height: var(--icon-s); margin-top: 0.3em; color: var(--accent-text); }
-/* Показує ціну Pro вище на телефоні, перелік Free дублює таблиця порівняння. */
+/* Show the Pro price higher on a phone; the comparison table repeats the Free list. */
 @media (max-width: 47.99em) {
   .plan-card--free .plan-card__list { display: none; }
 }
-/* Дія внизу картки на одній лінії з сусідньою. */
+/* The action at the bottom of the card lines up with its neighbour. */
 .plan-card__actions {
   margin-top: auto;
   padding-top: var(--s-3);
@@ -106,7 +106,7 @@
   color: var(--muted);
 }
 
-/* ---------- «Verification is always free»: окремий рядок, картка з лаймовим краєм зліва ---------- */
+/* ---------- "Verification is always free": a separate row, a card with a lime left edge ---------- */
 .free-note {
   display: flex;
   gap: var(--s-3);
@@ -120,7 +120,7 @@
 }
 .free-note .icon { flex: none; width: var(--icon-s); height: var(--icon-s); margin-top: 0.3em; color: var(--accent-text); }
 
-/* ---------- Таблиця порівняння: на 360px вміщується, перший стовпчик переноситься ---------- */
+/* ---------- Comparison table: fits at 360px, the first column wraps ---------- */
 .pricing__compare { margin-bottom: var(--s-6); }
 .compare { width: 100%; border-collapse: collapse; font-size: var(--fs--1); }
 .compare th,
@@ -140,7 +140,7 @@
   .compare td { padding: var(--s-3); }
 }
 
-/* ---------- Питання: рядки з лініями, відповідь розгортається (рідний <details>) ---------- */
+/* ---------- Questions: rows with lines, the answer expands (native <details>) ---------- */
 .qa { max-width: var(--measure); border-top: 1px solid var(--line); }
 .qa h2 { margin: var(--s-5) 0 var(--s-3); }
 .qa__item { border-bottom: 1px solid var(--line); }
@@ -161,7 +161,7 @@
 .qa__item[open] .qa__icon { transform: rotate(180deg); }
 .qa__a { margin: 0; padding-bottom: var(--s-4); color: var(--muted); }
 
-/* ---------- «Дякуємо» і Settings → Billing ---------- */
+/* ---------- "Thank you" and Settings → Billing ---------- */
 .thanks h1 { font-size: var(--fs-h1-narrow); margin: 0; }
 .thanks__actions,
 .billing-actions { display: flex; flex-wrap: wrap; gap: var(--s-3); }
@@ -178,7 +178,7 @@
 }
 .billing-history li:first-child { border-top: 0; }
 
-/* ---------- Уявний провайдер (лише локально): пунктирна рамка, щоб не сплутати зі справжнім ---------- */
+/* ---------- Pretend provider (local only): a dashed frame so it is never mistaken for the real one ---------- */
 .fake-provider { border-style: dashed; }
 .fake-provider h1 { font-size: var(--fs-h1-narrow); margin: 0; }
 .fake-provider__actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }

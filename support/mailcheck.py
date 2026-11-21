@@ -1,4 +1,4 @@
-"""Чи може лист підтримки дійти до скриньки: перевірки налаштувань пошти.
+"""Whether a support email can reach the inbox: checks of the mail settings.
 
 Is the support notice able to reach a mailbox? Plain checks of the email settings, shared by the system check
 (support/checks.py), the admin inbox banner and `manage.py send_test_email`. Never reads out the password.
@@ -15,9 +15,9 @@ LOCAL_BACKENDS = {
 }
 
 
-# Повертає людські причини, чому лист не дійде.
+# Return plain reasons why the email will not arrive.
 def email_problems(backend=None):
-    """Причини, чому лист не дійде; порожній список — усе гаразд.
+    """Reasons why the email will not arrive; an empty list means all is well.
 
     Plain-English reasons why the support notice would not arrive. Empty list: the settings look complete."""
     backend = backend or settings.EMAIL_BACKEND
@@ -43,9 +43,9 @@ def email_problems(backend=None):
     return problems
 
 
-# Друкує налаштування пошти без секретів.
+# Print the mail settings without secrets.
 def describe(backend=None):
-    """Налаштування пошти для друку, пароль лише як «задано».
+    """Mail settings for printing; the password only as "set".
 
     The settings in use, safe to print: the password only as set / not set."""
     backend = backend or settings.EMAIL_BACKEND

@@ -1,4 +1,4 @@
-"""Спільний інтерфейс платіжного провайдера й нормалізовані дані (події, стан підписки, ціна).
+"""Shared payment provider interface and normalised data (events, subscription state, price).
 
 Every provider (Stripe, Paddle, the local fake) turns its own objects into these few dataclasses, so the rest of the
 app (webhook processing, the lifecycle, the admin price sync) never sees a provider's field names.
@@ -8,17 +8,17 @@ from dataclasses import dataclass
 from datetime import datetime, timezone as dt_timezone
 
 
-# Підпис вебхука не пройшов перевірку (або його немає, або мітка часу стара).
+# The webhook signature failed the check (missing, or the timestamp is old).
 class InvalidSignature(Exception):
     pass
 
 
-# Провайдер відповів помилкою чи недоступний; повідомлення без секретів і платіжних даних.
+# The provider returned an error or is unavailable; the message has no secrets or payment data.
 class ProviderError(Exception):
     pass
 
 
-# Стан підписки так, як його бачить провайдер, у внутрішніх назвах.
+# Subscription state as the provider sees it, in internal names.
 @dataclass
 class SubscriptionState:
     external_id: str
@@ -33,7 +33,7 @@ class SubscriptionState:
     user_id: int | None = None
 
 
-# Одна подія вебхука у внутрішньому вигляді.
+# One webhook event in internal form.
 @dataclass
 class ProviderEvent:
     id: str
@@ -49,7 +49,7 @@ class ProviderEvent:
     payment_intent_id: str = ""
 
 
-# Ціна в провайдера: id, сума в мінімальних одиницях, валюта, період, чи активна.
+# A price at the provider: id, amount in smallest units, currency, period, whether active.
 @dataclass
 class Price:
     price_id: str
@@ -59,74 +59,74 @@ class Price:
     active: bool = True
 
 
-# Незавершена оплата в провайдера, яку можна відкрити повторно або закрити.
+# An unfinished payment at the provider that can be reopened or closed.
 @dataclass(frozen=True)
 class CheckoutSession:
     id: str
     url: str
 
 
-# Базовий клас провайдера: що має вміти кожен адаптер.
+# Base provider class: what every adapter must be able to do.
 class Provider:
     name = ""
 
-    # Чи задано ключі, без яких провайдер не працює.
+    # Whether the keys the provider needs are set.
     def configured(self):
         raise NotImplementedError
 
-    # Створює сесію оплати на сторінці провайдера.
+    # Create a payment session on the provider's page.
     def create_checkout(self, *, user, plan, period, customer_id, success_url, cancel_url):
         raise NotImplementedError
 
-    # Закриває стару спробу оплати або повертає id підписки, якщо оплата вже відбулася.
+    # Close an old payment attempt, or return the subscription id if the payment already went through.
     def expire_checkout(self, checkout_id):
         raise NotImplementedError
 
-    # Створює посилання на портал керування підпискою (картка, рахунки, скасування).
+    # Create a link to the subscription management portal (card, invoices, cancellation).
     def create_portal(self, *, customer_id, subscription_id, return_url):
         raise NotImplementedError
 
-    # Перевіряє підпис і розбирає тіло вебхука на події; без підпису — InvalidSignature.
+    # Check the signature and parse the webhook body into events; without a signature, InvalidSignature.
     def parse_webhook(self, body, headers):
         raise NotImplementedError
 
-    # Створює продукт тарифу в провайдера, якщо його ще немає; повертає його id.
+    # Create the plan's product at the provider if it does not exist yet; return its id.
     def ensure_product(self, plan):
         raise NotImplementedError
 
-    # Створює нову ціну для періоду.
+    # Create a new price for a period.
     def create_price(self, *, plan, product_id, period, amount, currency):
         raise NotImplementedError
 
-    # Архівує стару ціну (нові оплати її не бачать, чинні підписки лишаються на ній).
+    # Archive an old price (new payments do not see it, current subscriptions stay on it).
     def archive_price(self, price_id):
         raise NotImplementedError
 
-    # Читає ціну з провайдера.
+    # Read a price from the provider.
     def read_price(self, price_id):
         raise NotImplementedError
 
-    # Скасовує підписку: наприкінці періоду або одразу.
+    # Cancel a subscription: at the end of the period or right away.
     def cancel(self, subscription_id, *, at_period_end):
         raise NotImplementedError
 
-    # Читає поточний стан підписки (для щоденної звірки).
+    # Read the current subscription state (for the daily reconciliation).
     def fetch_subscription(self, subscription_id):
         raise NotImplementedError
 
-    # Знаходить підписку за точним рахунком або платежем для повернення коштів.
+    # Find the subscription by the exact invoice or payment, for a refund.
     def refund_subscription_id(self, event):
         return event.subscription_id
 
 
-# Перетворює секунди Unix на datetime у UTC.
+# Turn Unix seconds into a UTC datetime.
 def from_timestamp(value):
     if value in (None, ""):
         return None
     return datetime.fromtimestamp(int(value), tz=dt_timezone.utc)
 
 
-# Розбирає дату ISO 8601 (Paddle) у datetime з часовим поясом.
+# Parse an ISO 8601 date (Paddle) into a timezone-aware datetime.
 def from_iso(value):
     if not value:
         return None
@@ -138,7 +138,7 @@ def from_iso(value):
     return parsed if parsed.tzinfo else parsed.replace(tzinfo=dt_timezone.utc)
 
 
-# Число користувача з метаданих провайдера (None, якщо його немає або воно не число).
+# The user's number from the provider metadata (None if missing or not a number).
 def user_id_from(value):
     try:
         number = int(str(value))

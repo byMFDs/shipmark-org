@@ -1,4 +1,4 @@
-{# Налаштування листів: адреса з її станом і перемикачі категорій (лише коли пошту ввімкнено). #}{% extends "base.html" %}
+{# Email settings: the address with its state and the category switches (only while mail is on). #}{% extends "base.html" %}
 {% load i18n static ui %}
 
 {% block title %}{% translate "Notifications" %} · {{ brand.SITE_NAME }}{% endblock %}
@@ -16,7 +16,7 @@
           {% csrf_token %}
           {% include "includes/form_errors.html" %}
 
-          {# Куди йдуть листи і чи вони доходять. Адреса ніколи не показується публічно. #}
+          {# Where emails go and whether they arrive. The address is never shown publicly. #}
           <section class="panel stack" aria-labelledby="address-title">
             <h2 id="address-title">{% translate "Email address" %}</h2>
             <p class="field__hint">{% translate "Only you see it. It is never shown on your profile." %}</p>
@@ -35,7 +35,7 @@
             {% include "includes/form_field.html" with field=form.custom_email %}
           </section>
 
-          {# Категорії листів; у кожному листі є посилання, щоб вимкнути його категорію. #}
+          {# Email categories; every email has a link to turn off its category. #}
           <section class="panel stack" aria-labelledby="kinds-title">
             <h2 id="kinds-title">{% translate "What we send" %}</h2>
             {% for field in form %}{% if field.name != "custom_email" %}

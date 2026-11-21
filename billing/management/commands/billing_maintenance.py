@@ -1,15 +1,15 @@
-"""Завершує прострочене Pro та звіряє пропущені оновлення з платіжним провайдером."""
+"""End expired Pro and reconcile missed updates with the payment provider."""
 from django.core.management.base import BaseCommand, CommandError
 
 from billing.flags import enabled
 from billing.services import maintenance
 
 
-# Команда для щоденного запуску в Scheduler.
+# Command for the daily Scheduler run.
 class Command(BaseCommand):
     help = "Expire billing access and reconcile overdue subscriptions."
 
-    # Запускає звірку і повідомляє про недоступні для перевірки підписки.
+    # Run the reconciliation and report subscriptions that could not be checked.
     def handle(self, *args, **options):
         if not enabled():
             self.stdout.write("Billing is disabled.")

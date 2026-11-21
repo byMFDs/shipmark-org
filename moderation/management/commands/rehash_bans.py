@@ -1,4 +1,4 @@
-"""Команда rehash_bans: переводить хеші банів на BAN_HASH_KEY.
+"""The rehash_bans command: moves ban hashes over to BAN_HASH_KEY.
 
 python manage.py rehash_bans: move ban hashes made with the old SECRET_KEY scheme to BAN_HASH_KEY.
 
@@ -12,11 +12,11 @@ from moderation import bans
 
 
 class Command(BaseCommand):
-    """Команда rehash_bans."""
+    """The rehash_bans command."""
     help = "Rehash active ban hashes with BAN_HASH_KEY."
 
     def handle(self, *args, **options):
-        """Переводить хеші й повідомляє, скільки лишилось."""
+        """Move the hashes and report how many are left."""
         converted, left_over = bans.rehash()
         self.stdout.write(f"Rehashed {converted} ban hash(es) with BAN_HASH_KEY.")
         if left_over:

@@ -1,4 +1,4 @@
-"""Системні перевірки production: пошта підтримки й справжня адреса відвідувача за проксі.
+"""Production system checks: support mail and the real visitor address behind a proxy.
 
 System checks for production (DEBUG off).
 
@@ -18,7 +18,7 @@ from .mailcheck import email_problems
 
 @register(Tags.compatibility)
 def support_email_check(app_configs, **kwargs):
-    """Попередження support.W00N для кожної проблеми з поштою."""
+    """A support.W00N warning for each mail problem."""
     if settings.DEBUG or settings.EMAIL_BACKEND == "django.core.mail.backends.locmem.EmailBackend":
         return []  # dev prints on purpose; locmem is the test runner's backend
     return [
@@ -30,7 +30,7 @@ def support_email_check(app_configs, **kwargs):
 
 @register(Tags.security, deploy=True)
 def client_ip_check(app_configs, **kwargs):
-    """Попередження config.W001, якщо в production не задано заголовок з адресою відвідувача."""
+    """A config.W001 warning if production does not set the header with the visitor's address."""
     if settings.DEBUG or settings.CLIENT_IP_HEADER:
         return []
     return [Warning(

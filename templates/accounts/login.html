@@ -1,4 +1,4 @@
-{# Сторінка входу (лише GitHub): що ми просимо, чого не просимо, кнопка, посилання на Terms і Privacy. #}{% extends "base.html" %}
+{# Sign-in page (GitHub only): what we ask for, what we do not ask for, the button, links to Terms and Privacy. #}{% extends "base.html" %}
 {% load i18n static ui %}
 
 {% block title %}{% translate "Sign in" %} · {{ brand.SITE_NAME }}{% endblock %}
@@ -14,7 +14,7 @@
       <h1 id="sign-in-title">{% translate "Sign in" %}</h1>
       <p>{% blocktranslate with name=brand.SITE_NAME %}{{ name }} uses your GitHub account to sign in. There are no passwords to remember.{% endblocktranslate %}</p>
 
-      {# Що ми просимо в GitHub і чого не просимо: те саме, що робить код (лише read:user і user:email). #}
+      {# What we ask GitHub for and what we do not: exactly what the code does (only read:user and user:email). #}
       <ul class="auth__scopes">
         <li class="auth__scope">{% icon "check" "auth__yes" %}<span>{% translate "Your public GitHub profile: name, username, avatar." %}</span></li>
         <li class="auth__scope">{% icon "check" "auth__yes" %}<span>{% translate "Your email address. It is never shown on the site." %}</span></li>

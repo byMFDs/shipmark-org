@@ -1,8 +1,8 @@
-/* Стилі сторінки й редактора проєкту: марки, аптайм, журнал, скриншоти. */
+/* Styles for the project page and editor: marks, uptime, log, screenshots. */
 /* Project page, editor, screenshot manager, delete confirmation. Mobile first.
    Frames are .record (components.css); values to paste are .code-value; marks are .hallmark. */
 
-/* Голова сторінки: автор, назва, слоган, дії. */
+/* Page head: author, name, tagline, actions. */
 
 .project__by {
   display: flex;
@@ -42,7 +42,7 @@
 
 .project__link-note { margin-top: var(--s-1); }
 
-/* Обкладинка (кути 14px, як у картки) і решта скриншотів (мініатюри з кутами 6px). */
+/* The cover (14px corners, like the card) and the other screenshots (thumbnails with 6px corners). */
 
 .project__cover { margin: 0; }
 
@@ -67,7 +67,7 @@
   padding: 0;
 }
 
-/* Опис проєкту: мітка й текст автора (markdown, очищений). */
+/* Project description: a label and the author's text (markdown, cleaned). */
 
 .project__about {
   padding-top: var(--s-5);
@@ -83,7 +83,7 @@
 .project__about .prose :is(ul, ol) { padding-left: 1.4em; }
 .project__about .prose blockquote { margin-left: 0; color: var(--muted); }
 
-/* ---------- Марки й аптайм (колонка доказів) ---------- */
+/* ---------- Marks and uptime (the proof column) ---------- */
 
 .proofs .record__head { padding-bottom: 0; }
 .proofs .record__body { padding-top: 0; }
@@ -166,13 +166,13 @@
 
 .uptime__last { margin: var(--s-1) 0 0; }
 
-/* Built with і теги. */
+/* Built with and tags. */
 
 .facts__group { padding: var(--s-4) var(--s-5) var(--s-5); }
 .facts__group + .facts__group { border-top: 1px solid var(--line); }
 .facts__group .chip-list { margin-top: var(--s-3); }
 
-/* ---------- Смуга власника над сторінкою проєкту ---------- */
+/* ---------- Owner strip above the project page ---------- */
 
 .owner-bar {
   display: grid;
@@ -192,7 +192,7 @@
   font-weight: 500;
 }
 
-/* Крапка стану: залита бірюзова = опубліковано, порожня = бачите лише ви (різниться й формою, не лише кольором). */
+/* State dot: filled teal = published, empty = only you can see it (it differs in shape too, not only colour). */
 .owner-bar__state::before {
   content: "";
   flex: none;
@@ -206,10 +206,10 @@
 
 .owner-bar__actions { display: flex; flex-wrap: wrap; gap: var(--s-3); }
 
-/* Форми дій займають ту саму висоту, що й посилання. */
+/* Action forms take the same height as links. */
 .owner-bar__actions form { margin: 0; }
 
-/* Вирівнює дії власника в два стовпці на телефоні. */
+/* Align the owner actions in two columns on a phone. */
 @media (max-width: 47.99em) {
   .owner-bar__actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
   .owner-bar__actions form { display: grid; }
@@ -221,7 +221,7 @@
   .owner-bar { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: var(--s-4) var(--s-5); }
 }
 
-/* ---------- Журнал збірки: лінія ліворуч і точка на кожен запис ----------
+/* ---------- Build log: a line on the left and a dot for each entry ----------
    A record under the about text: a hairline on the left, a small round node per entry.
    The launch entry gets a bigger filled node, so it differs by size and weight, not only color. */
 
@@ -293,7 +293,7 @@
   .log-entry--launch::before { background: CanvasText; }
 }
 
-/* ---------- Редактор проєкту ---------- */
+/* ---------- Project editor ---------- */
 /* Layout is .sheet and .panel (components.css). */
 
 .fieldset { border: 0; padding: 0; min-width: 0; } /* no margin reset: .stack spaces it */
@@ -319,7 +319,7 @@
 
 .shot-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-4); }
 
-/* Рядок скриншота в редакторі: кути 10px, мініатюра всередині з кутами 6px. */
+/* A screenshot row in the editor: 10px corners, a thumbnail inside with 6px corners. */
 .shot {
   display: grid;
   gap: var(--s-3);
@@ -365,7 +365,7 @@
   .shot { grid-template-columns: 14rem minmax(0, 1fr); gap: var(--s-4); }
 }
 
-/* ---------- Підтвердження видалення ---------- */
+/* ---------- Deletion confirmation ---------- */
 /* A plate with a danger rule on top: danger color is only for destructive actions. */
 
 .confirm {
@@ -390,7 +390,7 @@
 
 .confirm-actions { display: flex; flex-wrap: wrap; gap: var(--s-3); }
 
-/* ---------- Перевірка домену ---------- */
+/* ---------- Domain check ---------- */
 
 .domain-status {
   display: flex;
@@ -438,7 +438,7 @@
 .checked__list dd { margin: 0; overflow-wrap: anywhere; }
 .checked__note { margin-top: var(--s-4); font-size: var(--fs--1); }
 
-/* Ставить Proof після галереї в порядку читання та праворуч на десктопі. */
+/* Place Proof after the gallery in reading order, and on the right on desktop. */
 .project {
   display: flex;
   flex-direction: column;
@@ -493,7 +493,7 @@
   .project:not(:has(.project__cover, .project__story > *)) .project__proof { max-width: 46rem; }
 }
 
-/* Дати штампів, прогрес перевірок і приватні наступні кроки. */
+/* Stamp dates, check progress and private next steps. */
 .project__hallmarks .stamp--full { width: min(100%, 16rem); }
 .project__hallmarks .stamp__name { white-space: normal; overflow-wrap: anywhere; }
 .hallmark-info__summary { gap: var(--s-2); }
@@ -510,7 +510,7 @@
 .project-case .label { margin-bottom: var(--s-1); }
 .project-case .prose { overflow-wrap: anywhere; }
 
-/* Навігація редактора й компактні поля введення часу. */
+/* Editor navigation and compact time input fields. */
 .project-form-nav { display: none; }
 .project-form-nav a { display: inline-flex; align-items: center; min-height: var(--control-h); }
 .project-form .panel { margin: 0; }

@@ -1,4 +1,4 @@
-"""Моделі Shipmark Pro: тариф, підписка, клієнт у провайдера, журнал подій вебхуків.
+"""Shipmark Pro models: plan, subscription, customer at the provider, webhook event log.
 
 Card data never reaches this site: payment happens on the provider's own hosted page. Here we keep only what is
 needed to know who has Pro until when, and to talk to the provider about it (its ids for the customer, the
@@ -16,7 +16,7 @@ from django.utils.translation import gettext_lazy as _
 RENEWAL_LEEWAY = timedelta(days=2)
 
 
-# Тариф Pro: назва, опис переваг, бажані ціни з адмінки й ціни, підтверджені провайдером.
+# A Pro plan: name, description of benefits, desired prices from the admin and prices confirmed by the provider.
 class Plan(models.Model):
     """A plan as the admin edits it, plus what the provider confirmed.
 
@@ -26,7 +26,7 @@ class Plan(models.Model):
     price they signed up with.
     """
 
-    # Періоди оплати.
+    # Billing periods.
     class Period(models.TextChoices):
         MONTH = "month", _("Monthly")
         YEAR = "year", _("Yearly")
@@ -54,17 +54,17 @@ class Plan(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
-    # Порядок і назви в адмінці.
+    # Ordering and names in the admin.
     class Meta:
         ordering = ("order", "pk")
         verbose_name = _("plan")
         verbose_name_plural = _("plans")
 
-    # Назва тарифу.
+    # Plan name.
     def __str__(self):
         return self.name
 
-    # Ціни, які провайдер підтвердив: {"currency", "month", "year"} або None.
+    # Prices the provider confirmed: {"currency", "month", "year"} or None.
     def confirmed_for(self, provider):
         data = (self.confirmed or {}).get(provider) or {}
         ids = (self.provider_price_ids or {}).get(provider) or {}
@@ -73,12 +73,12 @@ class Plan(models.Model):
             return None
         return {"currency": data.get("currency", self.currency), "month": data["month"], "year": data["year"]}
 
-    # Ідентифікатор ціни провайдера для періоду ("" якщо ще не синхронізовано).
+    # The provider's price ID for a period ("" if not synced yet).
     def price_id(self, provider, period):
         return ((self.provider_price_ids or {}).get(provider) or {}).get(period, "")
 
 
-# Підписка людини: від провайдера (вебхуки) або видана вручну в адмінці.
+# A person's subscription: from the provider (webhooks) or granted by hand in the admin.
 class Subscription(models.Model):
     """One provider subscription or a manual grant, with a history of the member's access.
 
@@ -87,7 +87,7 @@ class Subscription(models.Model):
     event that arrives late never overwrites a newer state.
     """
 
-    # Стан підписки (внутрішні назви, до яких зводяться статуси обох провайдерів).
+    # Subscription state (internal names that both providers' statuses map to).
     class Status(models.TextChoices):
         TRIALING = "trialing", _("Trial")
         ACTIVE = "active", _("Active")
@@ -95,7 +95,7 @@ class Subscription(models.Model):
         CANCELED = "canceled", _("Canceled")
         EXPIRED = "expired", _("Ended")
 
-    # Звідки підписка.
+    # Where the subscription comes from.
     class Source(models.TextChoices):
         PROVIDER = "provider", _("Payment provider")
         MANUAL = "manual", _("Granted by the team")
@@ -125,7 +125,7 @@ class Subscription(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
-    # Обмеження: один зовнішній id на провайдера; індекс для пошуку живих підписок людини.
+    # Constraints: one external id per provider; an index for finding a person's live subscriptions.
     class Meta:
         ordering = ("-started_at", "-pk")
         constraints = [
@@ -136,16 +136,16 @@ class Subscription(models.Model):
         verbose_name = _("subscription")
         verbose_name_plural = _("subscriptions")
 
-    # Підпис у журналах і адмінці.
+    # Label in logs and the admin.
     def __str__(self):
         return f"{self.user} · {self.get_status_display()}"
 
-    # Чи підписка ще не завершена (може знову стати активною).
+    # Whether the subscription has not ended yet (it may become active again).
     @property
     def is_live(self):
         return self.status in self.LIVE_STATUSES
 
-    # Чи дає підписка Pro саме зараз.
+    # Whether the subscription gives Pro right now.
     def grants_pro(self, now=None):
         """Pro now? Trial and active until the paid date (+2 days for the provider's renewal webhook; manual: exactly
         until its date); a failed payment keeps Pro until the grace date."""
@@ -161,7 +161,7 @@ class Subscription(models.Model):
         return False
 
 
-# Умова для запиту: підписки, що дають Pro у момент `now` (те саме правило, що й grants_pro).
+# Query condition: subscriptions that give Pro at `now` (the same rule as grants_pro).
 def granting_q(now, prefix=""):
     """The rule of Subscription.grants_pro as a query filter (lists and the admin use it, one query for many people)."""
     S = Subscription
@@ -175,26 +175,26 @@ def granting_q(now, prefix=""):
     return (running & (provider_ok | manual_ok)) | grace
 
 
-# Клієнт у провайдера для людини (щоб відкрити портал і не створювати дублікатів).
+# The person's customer at the provider (to open the portal and avoid duplicates).
 class BillingCustomer(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="billing_customers")
     provider = models.CharField(max_length=10)
     external_id = models.CharField(max_length=80)
     created_at = models.DateTimeField(auto_now_add=True)
 
-    # Один клієнт провайдера — одна людина.
+    # One provider customer is one person.
     class Meta:
         ordering = ("-created_at", "-pk")
         constraints = [models.UniqueConstraint(fields=["provider", "external_id"], name="one_user_per_provider_customer")]
         verbose_name = _("billing customer")
         verbose_name_plural = _("billing customers")
 
-    # Підпис для адмінки.
+    # Label for the admin.
     def __str__(self):
         return f"{self.user} · {self.provider}"
 
 
-# Одна незавершена спроба оплати на користувача, щоб дві вкладки не створили дві підписки.
+# One unfinished payment attempt per user, so two tabs cannot create two subscriptions.
 class OpenCheckout(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="open_checkout")
     provider = models.CharField(max_length=10)
@@ -204,13 +204,13 @@ class OpenCheckout(models.Model):
     expires_at = models.DateTimeField()
 
 
-# Журнал подій вебхуків: ідемпотентність (унікальний id події) і налагодження. Без платіжних даних.
+# Webhook event log: idempotency (unique event id) and debugging. No payment data.
 class BillingEvent(models.Model):
     """One provider event. The unique (provider, event_id) pair makes a repeated delivery a no-op.
 
     Only the id, type, times, outcome and a short error class are stored: never the payload, card details or emails."""
 
-    # Результат обробки.
+    # Processing result.
     class Status(models.TextChoices):
         RECEIVED = "received", _("Received")
         PROCESSED = "processed", _("Processed")
@@ -232,13 +232,13 @@ class BillingEvent(models.Model):
     subscription = models.ForeignKey(Subscription, on_delete=models.SET_NULL, null=True, blank=True,
                                      related_name="events")
 
-    # Унікальна пара (провайдер, id події).
+    # Unique pair (provider, event id).
     class Meta:
         ordering = ("-received_at", "-pk")
         constraints = [models.UniqueConstraint(fields=["provider", "event_id"], name="one_row_per_provider_event")]
         verbose_name = _("billing event")
         verbose_name_plural = _("billing events")
 
-    # Підпис для адмінки.
+    # Label for the admin.
     def __str__(self):
         return f"{self.provider} {self.event_type} {self.event_id}"

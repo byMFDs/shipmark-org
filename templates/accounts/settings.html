@@ -1,4 +1,4 @@
-{# Сторінка налаштувань: профіль, картинки, посилання, мова, дані. #}{% extends "base.html" %}
+{# Settings page: profile, pictures, links, language, data. #}{% extends "base.html" %}
 {% load i18n static ui %}
 
 {% block title %}{% translate "Settings" %} · {{ brand.SITE_NAME }}{% endblock %}
@@ -11,10 +11,10 @@
   <div class="container shell">
     <header class="page-head"><h1>{% translate "Settings" %}</h1></header>
     <div class="settings-layout">
-      {# Навігація між незалежними формами налаштувань, статистикою й листами. #}
+      {# Navigation between the separate settings forms, insights and emails. #}
       {% include "accounts/_settings_nav.html" %}
       <div class="settings-content">
-        {# Живий перегляд змін основного профілю. #}
+        {# Live preview of changes to the main profile. #}
         {% if section == "profile" or section == "all" %}
         <section class="record preview-card" data-profile-preview aria-labelledby="preview-title">
           <div class="record__head"><h2 class="label" id="preview-title">{% translate "Profile preview" %}</h2></div>
@@ -31,7 +31,7 @@
           </div>
         </section>
         {% endif %}
-        {# Бейджі й посилання для поширення власного профілю. #}
+        {# Badges and links for sharing your own profile. #}
         {% if section == "share" %}
           <section class="panel stack">
             <h2>{% translate "Share & badge" %}</h2>
@@ -43,7 +43,7 @@
             <summary>{% translate "Classic profile badge" %}</summary>
             {% include "projects/_embed_badge.html" with embed=classic_embed embed_id="classic" %}
           </details>
-          {# Стилі бейджа Pro (лише коли Pro увімкнено): compact, dark, streak; без Pro — тиха підказка. #}
+          {# Pro badge styles (only while Pro is on): compact, dark, streak; without Pro a quiet hint. #}
           {% for style, label, pro_embed in pro_embeds %}
             <details class="panel stack">
               <summary>{{ label }}</summary>
@@ -58,14 +58,14 @@
             </section>
           {% endif %}
         {% else %}
-        {# Форма активного розділу з помилками під полями. #}
+        {# The active section's form with errors under the fields. #}
         <form method="post" enctype="multipart/form-data" class="settings-form" novalidate>
           {% csrf_token %}
           {% if section != "all" %}<input type="hidden" name="section" value="{{ section }}">{% endif %}
           {% include "includes/form_errors.html" %}
           {% if not can_edit_profile %}<p class="notice notice--sanction" role="status">{% translate "Your account is muted, so your public profile cannot be changed right now. You can still change the language." %}</p>{% endif %}
 
-          {# Зображення та текст профілю. #}
+          {# Profile pictures and text. #}
           {% if section == "profile" or section == "all" %}
           <section class="panel stack" aria-labelledby="pic-title">
             <h2 id="pic-title">{% translate "Picture and cover" %}</h2>
@@ -87,7 +87,7 @@
             {% include "includes/form_field.html" with field=form.about %}
           </section>
 
-          {# Акцент профілю (Pro, лише коли Pro увімкнено): готові палітри; без Pro вибір недоступний, але збережений. #}
+          {# Profile accent (Pro, only while Pro is on): ready-made palettes; without Pro the choice is unavailable but kept. #}
           {% if form.profile_accent %}
           <section class="panel stack" aria-labelledby="accent-title">
             <h2 id="accent-title">{{ form.profile_accent.label }}</h2>
@@ -100,7 +100,7 @@
           {% endif %}
           {% endif %}
 
-          {# Публічний статус, спеціалізація та контакт. #}
+          {# Public status, specialization and contact. #}
           {% if section == "hiring" or section == "all" %}
           <section class="panel stack">
             <h2>{% translate "Hiring" %}</h2>
@@ -111,7 +111,7 @@
           </section>
           {% endif %}
 
-          {# Теги навичок і рядки публічних посилань. #}
+          {# Skill tags and rows of public links. #}
           {% if section == "skills" or section == "all" %}
           <section class="panel stack">
             <h2>{% translate "Skills and tools" %}</h2>
@@ -139,7 +139,7 @@
 
           {% endif %}
 
-          {# Вибір проєктів для закріплення. #}
+          {# Choosing projects to pin. #}
           {% if section == "pinned" or section == "all" %}
           <section class="panel stack" aria-labelledby="pins-title">
             <h2 id="pins-title">{{ form.pinned.label }}</h2>
@@ -155,7 +155,7 @@
 
           {% endif %}
 
-          {# Мова акаунта. #}
+          {# Account language. #}
           {% if section == "account" or section == "all" %}
           <section class="panel stack" aria-labelledby="lang-title">
             <h2 id="lang-title">{% translate "Language" %}</h2>
@@ -168,7 +168,7 @@
 
         {% endif %}
 
-        {# Вигляд сайту, вихід, експорт і видалення акаунта. #}
+        {# Site appearance, sign-out, export and account deletion. #}
         {% if section == "account" or section == "all" %}
         <section class="panel stack needs-js">
           <h2>{% translate "Theme" %}</h2>

@@ -1,7 +1,7 @@
-/* Стилі Discover: вкладки, фільтри, результати, пошук людей. */
-/* Discover: фільтри, картки проєктів і картки білдерів. */
+/* Discover styles: tabs, filters, results, people search. */
+/* Discover: filters, project cards and builder cards. */
 
-/* Фільтри проєктів складаються в сітку відповідно до ширини екрана. */
+/* Project filters form a grid that fits the screen width. */
 .explore-filters__grid {
   display: grid;
   gap: var(--s-4);
@@ -32,12 +32,12 @@
 .explore__list { margin-top: var(--s-3); }
 .explore .empty { margin-top: var(--s-5); }
 
-/* Вкладки Discover та повідомлення каталогу. */
+/* Discover tabs and directory messages. */
 .explore-tabs { margin-bottom: var(--s-5); }
 
 .people__state { margin-top: var(--s-5); }
 
-/* Пошук і фільтри каталогу на телефоні та великому екрані. */
+/* Directory search and filters on a phone and a large screen. */
 .builders-filters { padding: var(--s-4); display: grid; gap: var(--s-3); min-width: 0; }
 .builders-filters__search { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--s-2); }
 .builders-filters__label { justify-self: start; cursor: pointer; }
@@ -50,7 +50,7 @@
   .builders-filters__options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
-/* Однакова висота карток з окремими інтерактивними діями. */
+/* Equal card height with separate interactive actions. */
 .builders-grid {
   display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4);
   padding: 0; margin: var(--s-5) 0; list-style: none;
@@ -77,16 +77,16 @@
 @media (min-width: 40em) { .builders-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 64em) { .builders-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
-/* Дає більше місця назві вибраного варіанта фільтра. */
+/* Give more room to the name of the chosen filter option. */
 .builders-filters__options .select { padding-inline: var(--s-2) 1.375rem; }
 .builders-filters__options .select-wrap > .icon { inset-inline-end: .4rem; width: .75rem; }
 
-/* Лишає місце довшим назвам спеціалізації та сортування на малому екрані. */
+/* Leave room for longer specialization and sort names on a small screen. */
 @media (max-width: 25em) {
   .builders-filters__options { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
 }
 
-/* Перемикає панель пошуку й добірку на вузькому екрані. */
+/* Switch the search panel and the picks on a narrow screen. */
 .explore-filters-desktop { display: none; }
 .explore-filters-mobile summary { list-style: none; display: inline-flex; margin-bottom: var(--s-3); }
 .explore-filters-mobile summary::-webkit-details-marker { display: none; }

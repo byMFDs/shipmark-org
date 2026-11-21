@@ -1,4 +1,4 @@
-{# Лист: зведення нових підписників за добу. #}{% extends "emails/mail/base.html" %}{% load i18n %}
+{# Email: a daily summary of new followers. #}{% extends "emails/mail/base.html" %}{% load i18n %}
 {% block content %}
 {% blocktranslate count n=total asvar lede %}{{ n }} person started following you.{% plural %}{{ n }} people started following you.{% endblocktranslate %}
 {% include "emails/mail/_title.html" with title=subject lede=lede %}

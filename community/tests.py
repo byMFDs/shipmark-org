@@ -47,7 +47,7 @@ def stored(image):
 
 @override_settings(MEDIA_ROOT=TEMP_MEDIA)
 class CommunityTestCase(TestCase):
-    """Спільні дані для тестів спільноти."""
+    """Shared data for the community tests."""
     def setUp(self):
         cache.clear()
         self.board = Board.objects.get(slug="help")
@@ -88,7 +88,7 @@ class CommunityTestCase(TestCase):
 # ---------- The flag ----------
 
 class FlagTests(CommunityTestCase):
-    """Перемикач COMMUNITY_ENABLED."""
+    """The COMMUNITY_ENABLED switch."""
     def urls(self):
         reply = services.create_reply(self.bob, self.thread, body="Check the TTL.")
         return [
@@ -137,7 +137,7 @@ class FlagTests(CommunityTestCase):
 # ---------- Reading ----------
 
 class ReadTests(CommunityTestCase):
-    """Читання тем і дошок."""
+    """Reading threads and boards."""
     def test_anonymous_reads_everything_public(self):
         services.create_reply(self.bob, self.thread, body="Wait an hour, DNS is slow.")
         for url in (reverse("community:home"), reverse("community:board", args=["help"]), self.thread.get_absolute_url()):
@@ -270,7 +270,7 @@ def _clean(**kwargs):
 # ---------- Posting ----------
 
 class PostingTests(CommunityTestCase):
-    """Створення тем і правила для нових акаунтів."""
+    """Creating threads and the rules for new accounts."""
     def test_anonymous_cannot_write(self):
         for url, data in [
             (reverse("community:new"), {"board": self.board.pk, "title": "Hello there", "body": "x"}),
@@ -434,7 +434,7 @@ class PostingTests(CommunityTestCase):
 
 
 class ReplyTests(CommunityTestCase):
-    """Відповіді та їхня вкладеність."""
+    """Replies and their nesting."""
     def test_reply_updates_the_counters(self):
         before = self.thread.last_activity_at
         self.assertEqual(self.reply(self.bob, body="Check the TTL.").status_code, 302)
@@ -496,7 +496,7 @@ class ReplyTests(CommunityTestCase):
 
 
 class OwnershipTests(CommunityTestCase):
-    """Редагувати й видаляти можна лише своє."""
+    """Only your own posts can be edited and deleted."""
     def setUp(self):
         super().setUp()
         self.answer = services.create_reply(self.ann, self.thread, body="My own answer.")
@@ -592,7 +592,7 @@ class OwnershipTests(CommunityTestCase):
 
 
 class VoteTests(CommunityTestCase):
-    """Голоси."""
+    """Votes."""
     def test_vote_and_take_it_back(self):
         response = self.vote(self.bob, self.thread, json=True)
         self.assertEqual(response.json(), {"ok": True, "voted": True, "score": 1})
@@ -634,7 +634,7 @@ class VoteTests(CommunityTestCase):
 # ---------- Moderation ----------
 
 class ModerationTests(CommunityTestCase):
-    """Модерація тем і відповідей."""
+    """Moderation of threads and replies."""
     def test_only_moderators_reach_the_moderate_pages(self):
         reply = services.create_reply(self.ann, self.thread, body="An answer.")
         clerk = old_user("clerk", is_staff=True)  # staff without the badge is not a moderator
@@ -835,7 +835,7 @@ class ModerationTests(CommunityTestCase):
 # ---------- Hidden authors, deletion, export, counters ----------
 
 class HiddenAuthorTests(CommunityTestCase):
-    """Дописи прихованих авторів."""
+    """Posts of hidden authors."""
     def test_banned_and_suspended_authors_are_hidden(self):
         cat = old_user("cat")
         own = make_thread(cat, title="A thread by a person who gets banned")
@@ -877,7 +877,7 @@ class HiddenAuthorTests(CommunityTestCase):
 
 
 class AccountTests(CommunityTestCase):
-    """Видалення й експорт акаунта зі спільнотою."""
+    """Deleting and exporting an account with community data."""
     def test_account_deletion(self):
         lonely = services.create_thread(self.ann, self.board, "A thread only Ann wrote in", "Text.", [_clean()])
         services.create_reply(self.ann, lonely, body="Talking to myself.")
@@ -946,7 +946,7 @@ class AccountTests(CommunityTestCase):
 # ---------- Stage 2a: reply notifications ----------
 
 class NotificationTests(CommunityTestCase):
-    """Сповіщення про відповіді."""
+    """Reply notifications."""
     def inbox(self, user):
         return self.login(user).get(reverse("community:notifications"))
 
@@ -1094,7 +1094,7 @@ class NotificationTests(CommunityTestCase):
 # ---------- Launch: retired stickers ----------
 
 class RetiredStickerTests(CommunityTestCase):
-    """Старі ключі читаються без стікерів, нові не приймаються."""
+    """Old keys are read without stickers; new ones are not accepted."""
     def test_legacy_reply_renders_its_text_without_a_sticker(self):
         for key in ("thumbs-up", "retired", "../../evil", '<svg onload="alert(1)">'):
             with self.subTest(key=key):

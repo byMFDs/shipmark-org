@@ -1,4 +1,4 @@
-"""Команда check_uptime: перевіряє, чи відповідають Live-проєкти (cron кожні 15 хвилин).
+"""The check_uptime command: checks whether Live projects respond (cron every 15 minutes).
 
 Check that Live projects answer. Run by cron every 15 minutes (docs/DEPLOY_NOTES.md).
 
@@ -23,15 +23,15 @@ BATCH_SIZE = 50
 
 
 class Command(BaseCommand):
-    """Команда check_uptime."""
+    """The check_uptime command."""
     help = "Check live URLs of projects with a verified domain (max once per 3 hours each); prune old checks."
 
-    # Розмір партії проєктів.
+    # Batch size of projects.
     def add_arguments(self, parser):
         parser.add_argument("--batch-size", type=int, default=BATCH_SIZE)
 
     def handle(self, *args, **options):
-        """Перевіряє проєкти, яким час, партіями й прибирає старі перевірки."""
+        """Check the projects that are due, in batches, and remove old checks."""
         size = max(1, options["batch_size"])
         # Ids first: the list does not shift while checks are being written.
         ids = list(due_projects(timezone.now()).values_list("pk", flat=True))
@@ -47,9 +47,9 @@ class Command(BaseCommand):
             f"errors {counts['errors']}. Deleted {deleted} old checks."
         )
 
-    # Перевіряє один проєкт і повідомляє про недоступність.
+    # Check one project and report downtime.
     def _check(self, project, verbosity):
-        """Перевіряє один проєкт."""
+        """Check one project."""
         now = timezone.now()
         if not is_live(project, now=now):  # verified domain is not the one in live_url any more
             return "skipped"

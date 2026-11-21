@@ -1,4 +1,4 @@
-"""Дошки, з якими стартує кожна інсталяція (створює міграція 0001).
+"""Boards every installation starts with (created by migration 0001).
 
 The boards every install starts with (created by migration 0001). Admins can add, rename and hide boards.
 

@@ -1,10 +1,10 @@
-"""Конфігурація застосунку community; підключає сигнали."""
+"""Configuration of the community app; connects its signals."""
 from django.apps import AppConfig
 from django.utils.translation import gettext_lazy as _
 
 
 class CommunityConfig(AppConfig):
-    """Застосунок community: форум з дошками, темами, відповідями й голосами."""
+    """The community app: a forum with boards, threads, replies and votes."""
     default_auto_field = "django.db.models.BigAutoField"
     name = "community"
     verbose_name = _("Community")

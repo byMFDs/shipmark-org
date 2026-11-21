@@ -1,4 +1,4 @@
-"""Видача й зняття бейджів (official, moderator) з записом у AuditLog.
+"""Grant and remove badges (official, moderator) with an AuditLog entry.
 
 Granting and revoking badges. The admin and `manage.py grant_badge` both go through here, so every
 change writes the same AuditLog entry ("badge.granted" / "badge.revoked")."""
@@ -11,7 +11,7 @@ from .roles import forget_badges
 
 
 def grant(user, kind, actor=None, note="", via="admin"):
-    """Видає бейдж; None, якщо він уже є.
+    """Grant a badge; None if the person already has it.
 
     Returns the new badge, or None when the user already has it."""
     try:
@@ -25,7 +25,7 @@ def grant(user, kind, actor=None, note="", via="admin"):
 
 
 def revoke(user, kind, actor=None, via="admin"):
-    """Знімає бейдж; True, якщо було що знімати.
+    """Remove a badge; True if there was one to remove.
 
     Returns True when a badge was removed."""
     deleted, _rows = UserBadge.objects.filter(user=user, kind=kind).delete()
@@ -36,7 +36,7 @@ def revoke(user, kind, actor=None, via="admin"):
 
 
 def log_saved(badge, actor, created, via="admin"):
-    """Пише в AuditLog бейдж, який форма адмінки зберегла сама.
+    """Write to the AuditLog a badge that the admin form saved by itself.
 
     For admin forms that save the row themselves."""
     forget_badges(badge.user)

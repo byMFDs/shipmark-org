@@ -1,4 +1,4 @@
-"""Сповіщення про стан проєкту: домен не підтверджено, Steady отримано/втрачено, сайт лежить/знову працює.
+"""Project status alerts: domain not confirmed, Steady earned/lost, site down/back up.
 
 Hooked where the events are already recorded, without repeating any proof rule:
 - hallmark changes come from projects/hallmark_history.record_hallmarks (the one place that sees a mark appear or
@@ -31,19 +31,19 @@ DOWN_AFTER_FAILURES = 2
 DOWN_EMAIL_EVERY = timedelta(hours=24)
 
 
-# Контекст листа про проєкт: назва, адреса сторінки, домен.
+# Context of a project email: name, page address, domain.
 def _project_context(project):
     return {"project": project, "project_name": project.name,
             "project_url": absolute_url(project.get_absolute_url()),
             "domain": urlsplit(project.live_url or "").hostname or project.live_url, "steady_percent": STEADY_MIN_PERCENT, "window_days": WINDOW_DAYS}
 
 
-# Чи варто писати про цей проєкт: він не знятий модераторами.
+# Whether to write about this project: it was not removed by moderators.
 def _alertable(project):
     return project is not None and project.status != Project.Status.REMOVED
 
 
-# Реагує на зміни штампів після перевірки: Domain verified втрачено, Steady отримано чи втрачено.
+# React to stamp changes after a check: Domain verified lost, Steady earned or lost.
 def hallmarks_changed(project_id, changes):
     """`changes`: {kind: "earned" | "lost"} from record_hallmarks. Queues at most one email per change set."""
     if not mail_prefs.enabled() or not changes:
@@ -65,7 +65,7 @@ def hallmarks_changed(project_id, changes):
         logger.error("hallmark alert for project %s failed: %s", project_id, type(error).__name__)
 
 
-# Після кожної перевірки аптайму: лист «не відповідає» після кількох невдач поспіль і «знову працює».
+# After every uptime check: a "not responding" email after several failures in a row, and "back up".
 def uptime_checked(project, check):
     """Queue "site down" after DOWN_AFTER_FAILURES failures in a row (at most once in 24 hours per project) and
     "back up" on the first success after an outage that was announced."""
@@ -77,7 +77,7 @@ def uptime_checked(project, check):
         logger.error("uptime alert for project %s failed: %s", project.pk, type(error).__name__)
 
 
-# Логіка стану недоступності (окремо, щоб помилка не зламала перевірку).
+# The downtime state logic (separate, so an error cannot break the check).
 def _uptime_checked(project, check):
     state = UptimeAlertState.objects.filter(project=project).first()
     if check.ok:

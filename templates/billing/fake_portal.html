@@ -1,4 +1,4 @@
-{# Уявний портал провайдера (лише локально): події підписки одним кліком, через справжній обробник вебхуків. #}{% extends "base.html" %}
+{# Pretend provider portal (local only): subscription events in one click, through the real webhook handler. #}{% extends "base.html" %}
 {% load i18n static %}
 
 {% block title %}{% translate "Test billing portal" %} · {{ brand.SITE_NAME }}{% endblock %}
@@ -11,7 +11,7 @@
     <section class="panel stack fake-provider">
       <p class="eyebrow">{% translate "Fake provider · local only" %}</p>
       <h1>{% translate "Test billing portal" %}</h1>
-      {# Доставляє відкладене підтвердження або змінює стан наявної підписки. #}
+      {# Deliver a delayed confirmation or change the state of an existing subscription. #}
       {% if pending %}
         <form method="post">{% csrf_token %}<button class="btn btn--primary" type="submit" name="action" value="deliver_pending">{% translate "Deliver the delayed webhook" %}</button></form>
       {% endif %}

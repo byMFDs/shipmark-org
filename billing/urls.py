@@ -1,4 +1,4 @@
-"""Маршрути Pro; кожен view сам дає 404, поки BILLING_ENABLED вимкнено."""
+"""Pro routes; each view gives 404 by itself while BILLING_ENABLED is off."""
 from django.urls import path
 
 from . import views

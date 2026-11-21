@@ -1,4 +1,4 @@
-{# Головна адмінки: лічильники й посилання (заміна сторінки unfold). #}{% extends 'admin/base.html' %}
+{# Admin home: counters and links (replaces the unfold page). #}{% extends 'admin/base.html' %}
 {% load i18n unfold %}
 
 {% block title %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
@@ -43,7 +43,7 @@
       {% endcomponent %}
     </div>
 
-    {# Пошта за 7 днів: відправлено, помилки, недоставні адреси. #}
+    {# Mail over 7 days: sent, errors, undeliverable addresses. #}
     {% if email_stats %}
       <div class="flex flex-col lg:flex-row gap-6">
         {% for item in email_stats %}
@@ -55,7 +55,7 @@
       </div>
     {% endif %}
 
-    {# Shipmark Pro (лише коли ввімкнено, лише суперкористувачам): активні, нові, скасування, помилки подій. #}
+    {# Shipmark Pro (only while on, superusers only): active, new, cancellations, event errors. #}
     {% if billing_stats %}
       <div class="flex flex-col lg:flex-row gap-6">
         {% for item in billing_stats %}

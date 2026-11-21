@@ -1,4 +1,4 @@
-{# Створення й редагування проєкту з перевірками репозиторію й домену. #}{% extends "base.html" %}
+{# Creating and editing a project with repository and domain checks. #}{% extends "base.html" %}
 {% load i18n static ui %}
 
 {% block title %}{% if project %}{% translate "Edit project" %}{% else %}{% translate "New project" %}{% endif %} · {{ brand.SITE_NAME }}{% endblock %}
@@ -18,7 +18,7 @@
       {% else %}
         <p class="muted">{% translate "It starts as a draft. Nobody sees it until you publish." %}</p>
       {% endif %}
-      {# Навігація веде до секцій однієї форми, дані зберігаються разом. #}
+      {# Navigation leads to sections of one form; the data is saved together. #}
       <nav class="project-form-nav" aria-label="{% translate 'Sections' %}">
         <a href="#project-basics">{% translate "Basics" %}</a>
         <a href="#screenshots">{% translate "Media" %}</a>
@@ -34,7 +34,7 @@
             data-unsaved="{% translate "You chose images but did not upload them yet. Press Save first, or press this button again to continue without them." %}">
         {% csrf_token %}
         {% include "includes/form_errors.html" %}
-        {# Назва, теги й адреси проєкту. #}
+        {# Project name, tags and addresses. #}
         <section class="panel stack" id="project-basics" aria-labelledby="project-basics-title">
           <h2 id="project-basics-title">{% translate "Basics" %}</h2>
           {% include "includes/form_field.html" with field=form.name %}
@@ -44,13 +44,13 @@
           {% include "includes/form_field.html" with field=form.tags_text %}
         </section>
 
-        {# Скриншоти додаються разом із рештою полів. #}
+        {# Screenshots are added together with the other fields. #}
         <section class="panel stack" aria-labelledby="project-media-title">
           <h2 id="project-media-title">{% translate "Media" %}</h2>
           {% include "projects/_screenshots_field.html" %}
         </section>
 
-        {# Повний опис і короткий кейс із підказкою щодо Markdown. #}
+        {# Full description and a short case with a Markdown hint. #}
         <section class="panel stack" id="project-story" aria-labelledby="project-story-title">
           <h2 id="project-story-title">{% translate "Story" %}</h2>
           <div class="field">
@@ -77,7 +77,7 @@
           </div>
         </section>
 
-        {# Самостійно вказані інструменти й час. #}
+        {# Self-declared tools and time. #}
         <section class="panel stack" id="project-tools" aria-labelledby="project-tools-title">
           <h2 id="project-tools-title">{% translate "Built with & time" %}</h2>
           <fieldset class="field fieldset">
@@ -97,7 +97,7 @@
           </div>
         </section>
 
-        {# Зберігає форму або публікує проєкт разом зі змінами. #}
+        {# Save the form, or publish the project together with the changes. #}
         <section class="panel stack" id="project-publish" aria-labelledby="project-publish-title">
           <h2 id="project-publish-title">{% translate "Publish" %}</h2>
           {% if not project or project.status == "draft" %}
@@ -110,14 +110,14 @@
         </section>
       </form>
 
-      {# Окремі POST-форми для пересування й видалення скриншотів. #}
+      {# Separate POST forms for moving and deleting screenshots. #}
       {% for shot in screenshots %}
         <form method="post" id="shot-move-{{ shot.pk }}" action="{% url 'projects:screenshot_move' project.owner.username project.slug shot.pk %}" hidden>{% csrf_token %}</form>
         <form method="post" id="shot-delete-{{ shot.pk }}" action="{% url 'projects:screenshot_delete' project.owner.username project.slug shot.pk %}" hidden>{% csrf_token %}</form>
       {% endfor %}
 
       {% if project %}
-        {# Перевірки збережених посилань і стан публікації. #}
+        {# Checks of saved links and the publication state. #}
         <section class="panel stack" aria-labelledby="repo-title">
           <h2 id="repo-title">{% translate "Repository check" %}</h2>
           {% if project.repo_full_name %}
@@ -155,7 +155,7 @@
             {% csrf_token %}<button class="btn btn--secondary" type="submit">{% translate "Unpublish project" %}</button>
           </form>
         {% endif %}
-        {# Видалення через окрему сторінку підтвердження. #}
+        {# Deletion through a separate confirmation page. #}
         <section class="panel stack" aria-labelledby="delete-title">
           <h2 id="delete-title">{% translate "Delete project" %}</h2>
           <p class="muted">{% translate "This removes the project and its screenshots for good." %}</p>

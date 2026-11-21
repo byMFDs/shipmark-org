@@ -1,4 +1,4 @@
-"""Налаштування gunicorn для production; усе можна змінити змінними оточення.
+"""Gunicorn settings for production; everything can be changed with environment variables.
 
 gunicorn settings. Start with:  gunicorn config.wsgi -c gunicorn.conf.py
 Run it from the project root, with DJANGO_SETTINGS_MODULE=config.settings.prod and the .env variables set

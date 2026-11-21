@@ -1,4 +1,4 @@
-"""Маршрути стрічки, підписок і вподобань."""
+"""Feed, follow and like routes."""
 from django.urls import path
 
 from . import views

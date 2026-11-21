@@ -1,4 +1,4 @@
-"""Відправка черги листів з повторними спробами (команда send_email_queue, Heroku Scheduler).
+"""Sending the email queue with retries (the send_email_queue command, Heroku Scheduler).
 
 Each due row is claimed (PENDING -> SENDING in one UPDATE), so two runs never send the same email. Before sending,
 the person is checked again (blocked, deleted, unsubscribed meanwhile, address now undeliverable): then the row is
@@ -28,12 +28,12 @@ KEEP_DIGEST_LOG = timedelta(days=365)
 STUCK_AFTER = timedelta(minutes=30)
 
 
-# Затримка перед наступною спробою: 5, 10, 20, 40 хвилин.
+# Delay before the next attempt: 5, 10, 20, 40 minutes.
 def retry_delay(attempts):
     return FIRST_RETRY * (2 ** max(0, attempts - 1))
 
 
-# Чи можна ще надсилати цей лист (людина могла відписатися чи бути заблокованою після постановки в чергу).
+# Whether this email may still be sent (the person may have unsubscribed or been blocked after queueing).
 def still_wanted(row):
     if not mail_prefs.enabled():
         return False
@@ -44,7 +44,7 @@ def still_wanted(row):
     return bool(current) and current.lower() == row.to_email.lower()
 
 
-# Збирає EmailMultiAlternatives з рядка черги.
+# Build EmailMultiAlternatives from a queue row.
 def build_message(row, connection):
     message = EmailMultiAlternatives(subject=row.subject, body=row.body_text, from_email=settings.DEFAULT_FROM_EMAIL,
                                      to=[row.to_email], headers=row.headers or {}, connection=connection)
@@ -52,7 +52,7 @@ def build_message(row, connection):
     return message
 
 
-# Надсилає до `limit` листів, яким час; повертає лічильники.
+# Send up to `limit` emails that are due; return the counters.
 def send_due(limit=200, now=None):
     """Send due emails. Returns {"sent", "failed", "retry", "cancelled"}."""
     now = now or timezone.now()
@@ -79,7 +79,7 @@ def send_due(limit=200, now=None):
     return counts
 
 
-# Надсилає один лист і записує результат.
+# Send one email and record the result.
 def _send_one(row, connection, now):
     if not still_wanted(row):
         EmailOutbox.objects.filter(pk=row.pk).update(status=Status.CANCELLED)
@@ -101,13 +101,13 @@ def _send_one(row, connection, now):
     return "sent"
 
 
-# Повертає в чергу листи з помилкою (дія адмінки «Retry sending»).
+# Put failed emails back in the queue (the admin's "Retry sending" action).
 def retry(queryset):
     return queryset.filter(Q(status=Status.FAILED) | Q(status=Status.CANCELLED)).update(
         status=Status.PENDING, attempts=0, last_error="", next_attempt_at=timezone.now())
 
 
-# Видаляє завершені листи, старші за 90 днів, і журнал дайджестів, старший за рік; повертає кількість.
+# Delete finished emails older than 90 days and digest log rows older than a year; return the count.
 def prune(now=None):
     now = now or timezone.now()
     done = (Status.SENT, Status.FAILED, Status.CANCELLED)
