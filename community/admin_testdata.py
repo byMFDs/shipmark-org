@@ -83,7 +83,7 @@ class TestAdmin(ModelAdmin):
         return super().changelist_view(request, {**(extra_context or {}), "testdata_cleanup_url":
             reverse(f"admin:community_{self.model._meta.model_name}_cleanup")})
 
-    @admin.action(description="Видалити вибрані тестові об’єкти…", permissions=["delete"])
+    @admin.action(description=_("Delete selected test objects…"), permissions=["delete"])
     def remove_selected_test_data(self, request, queryset):
         token = signing.dumps(list(queryset.values_list("pk", flat=True)), salt=self.model._meta.label_lower)
         return HttpResponseRedirect(reverse(f"admin:community_{self.model._meta.model_name}_cleanup")
@@ -117,13 +117,13 @@ class TestAdmin(ModelAdmin):
         else:
             if request.method == "POST" and request.POST.get("confirm") == "yes":
                 if result["file_failures"]:
-                    self.message_user(request, "Записи видалено. Частина файлів залишилася в черзі; повторіть очищення всього набору.", messages.WARNING)
+                    self.message_user(request, _("Records deleted. Some files are still waiting in the queue; clean up the whole test set again."), messages.WARNING)
                 else:
-                    self.message_user(request, "Тестові об’єкти видалено. Лічильники оновлено.", messages.SUCCESS)
+                    self.message_user(request, _("Test objects deleted. Counters updated."), messages.SUCCESS)
                 return HttpResponseRedirect(reverse(f"admin:community_{self.model._meta.model_name}_changelist"))
         return TemplateResponse(request, "admin/community/testdata_confirm_delete.html", {
             **self.admin_site.each_context(request), "opts": self.model._meta,
-            "title": "Видалення тестових даних", "result": result, "error": error,
+            "title": _("Delete test data"), "result": result, "error": error,
             "selection": token, "all_test_data": selection is None,
         })
 

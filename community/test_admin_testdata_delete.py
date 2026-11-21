@@ -47,7 +47,7 @@ class ProductionAdminTests(MediaMixin, TestCase):
         thread.refresh_from_db()
         self.assertEqual(thread.body, "Оновлений текст")
         preview = self.client.get(self.admin_url("testreply_delete", reply.pk))
-        self.assertContains(preview, "Підтвердити видалення")
+        self.assertContains(preview, "Confirm deletion")
         self.assertTrue(Reply.objects.filter(pk=reply.pk).exists())
         self.assertEqual(self.remove("testreply", reply.pk).status_code, 302)
         thread.refresh_from_db()
@@ -63,11 +63,11 @@ class ProductionAdminTests(MediaMixin, TestCase):
         ann, bob, thread, reply = self.sample()
         real = services.create_thread(self.real, self.board, "Control thread", "Keep")
         listing = self.admin_url("testaccount_changelist")
-        self.assertContains(self.client.get(listing), "Очистити весь тестовий набір")
+        self.assertContains(self.client.get(listing), "Clean up the whole test set")
         response = self.client.post(listing, {"action": "remove_selected_test_data", "_selected_action": [ann.pk, bob.pk]})
         self.assertEqual(response.status_code, 302)
         preview = self.client.get(response.url)
-        self.assertContains(preview, "Підтвердити видалення")
+        self.assertContains(preview, "Confirm deletion")
         self.assertContains(preview, f"community.reply #{reply.pk}")
         token = preview.context["selection"]
         self.assertEqual(self.remove("testaccount", selection=token).status_code, 302)
@@ -79,11 +79,11 @@ class ProductionAdminTests(MediaMixin, TestCase):
 
     def test_real_dependency_added_after_preview_blocks_everything(self):
         ann, bob, thread, reply = self.sample()
-        self.assertContains(self.client.get(self.admin_url("testaccount_cleanup")), "Підтвердити видалення")
+        self.assertContains(self.client.get(self.admin_url("testaccount_cleanup")), "Confirm deletion")
         real_reply = services.create_reply(self.real, thread, parent=reply, body="Keep this real answer")
         for model, pk in (("testreply", reply.pk), ("testthread", thread.pk), ("testaccount", ann.pk), ("testaccount", None)):
             response = self.remove(model, pk)
-            self.assertContains(response, "Очищення заблоковано")
+            self.assertContains(response, "Cleanup blocked")
             self.assertContains(response, str(real_reply.pk))
         self.assertTrue(User.objects.filter(pk=ann.pk).exists())
         self.assertTrue(ann.avatar.storage.exists(ann.avatar.name))
@@ -93,10 +93,10 @@ class ProductionAdminTests(MediaMixin, TestCase):
         ann, bob, thread, reply = self.sample()
         for person in (self.real, system_user()):
             response = self.remove("testaccount", person.pk)
-            self.assertContains(response, "Очищення заблоковано")
+            self.assertContains(response, "Cleanup blocked")
             self.assertTrue(User.objects.filter(pk=person.pk).exists())
         Thread.objects.filter(pk=thread.pk).update(pinned=True)
-        self.assertContains(self.remove("testthread", thread.pk), "Очищення заблоковано")
+        self.assertContains(self.remove("testthread", thread.pk), "Cleanup blocked")
         with override_settings(TEST_DATA_ADMIN_ENABLED=False):
             self.assertEqual(self.client.get(self.admin_url("testaccount_changelist")).status_code, 403)
             self.assertEqual(self.remove("testaccount").status_code, 403)

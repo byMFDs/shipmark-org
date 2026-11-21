@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shipmark\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-21 19:56+0000\n"
+"POT-Creation-Date: 2026-11-21 20:11+0000\n"
 "PO-Revision-Date: 2026-11-10 18:00+0000\n"
 "Last-Translator: Shipmark\n"
 "Language-Team: Russian\n"
@@ -1069,6 +1069,24 @@ msgstr "Восстановлено: %(count)s."
 #: community/admin.py:70
 msgid "Restore selected replies (superusers)"
 msgstr "Восстановление выбранных ответов (суперпользователей)"
+
+#: community/admin_testdata.py:86
+msgid "Delete selected test objects…"
+msgstr "Удалить выбранные тестовые объекты…"
+
+#: community/admin_testdata.py:120
+msgid ""
+"Records deleted. Some files are still waiting in the queue; clean up the "
+"whole test set again."
+msgstr "Записи удалены. Часть файлов ещё ждёт в очереди — очистите весь тестовый набор ещё раз."
+
+#: community/admin_testdata.py:122
+msgid "Test objects deleted. Counters updated."
+msgstr "Тестовые объекты удалены. Счётчики обновлены."
+
+#: community/admin_testdata.py:126
+msgid "Delete test data"
+msgstr "Удаление тестовых данных"
 
 #: community/admin_testdata.py:172 templates/accounts/settings.html:186
 msgid "Username"
@@ -2591,7 +2609,7 @@ msgstr "Условия"
 msgid "Cookies"
 msgstr "Файлы cookie"
 
-#: pages/test_languages.py:51 pages/tests.py:153
+#: pages/test_languages.py:51 pages/tests.py:154
 #: templates/pages/_project_filters.html:50
 msgid "Show projects"
 msgstr "Показать проекты"
@@ -4251,6 +4269,47 @@ msgstr ""
 "того, как повторная попытка увенчалась успехом. Многие сбои подряд обычно "
 "означают неправильный секрет webhook или отсутствующую миграцию."
 
+#: templates/admin/community/testdata_change_list.html:6
+msgid "Clean up the whole test set…"
+msgstr "Очистить весь тестовый набор…"
+
+#: templates/admin/community/testdata_confirm_delete.html:5
+msgid "Cleaning up every registered test set."
+msgstr "Очистка всех зарегистрированных тестовых наборов."
+
+#: templates/admin/community/testdata_confirm_delete.html:5
+msgid "Deleting the selected objects and the records registered with them."
+msgstr "Удаление выбранных объектов и записей, зарегистрированных вместе с ними."
+
+#: templates/admin/community/testdata_confirm_delete.html:6
+#, python-format
+msgid "Cleanup blocked: %(error)s"
+msgstr "Очистка заблокирована: %(error)s"
+
+#: templates/admin/community/testdata_confirm_delete.html:7
+msgid ""
+"After you confirm, these records and their files will be deleted. The links "
+"between records are checked again first."
+msgstr "После подтверждения эти записи и их файлы будут удалены. Перед этим связи между записями проверятся ещё раз."
+
+#: templates/admin/community/testdata_confirm_delete.html:8
+msgid "Nothing to delete."
+msgstr "Удалять нечего."
+
+#: templates/admin/community/testdata_confirm_delete.html:10
+#, python-format
+msgid "File: %(file)s"
+msgstr "Файл: %(file)s"
+
+#: templates/admin/community/testdata_confirm_delete.html:11
+msgid "Confirm deletion"
+msgstr "Подтвердить удаление"
+
+#: templates/admin/community/testdata_confirm_delete.html:13
+#: templates/errors/_body.html:18 templates/errors/_body.html:19
+msgid "Go back"
+msgstr "Вернуться назад"
+
 #: templates/admin/emails/send_test.html:6
 msgid "One plain test email is sent right away with the site's email settings."
 msgstr ""
@@ -5751,10 +5810,6 @@ msgstr "Посмотреть проекты для вас"
 #: templates/support/sent.html:23
 msgid "Go to the front page"
 msgstr "Перейдите на главную страницу"
-
-#: templates/errors/_body.html:18 templates/errors/_body.html:19
-msgid "Go back"
-msgstr "Вернуться назад"
 
 #: templates/errors/_body.html:20
 msgid "Report a problem"
