@@ -103,6 +103,7 @@ def pairs(theme, t, brand, band_bg):
     for bg in ("paper", "surface", "raised"):
         rows.append(("ui", ring, t[ring], bg, t[bg], 3.0))
         rows.append(("ui", "halo-tint", t["halo-tint"], bg, t[bg], 3.0))
+        rows.append(("ui", "proof-edge", t["proof-edge"], bg, t[bg], 3.0))
     rows += [
         ("ui", "focus", t["focus"], "focus-edge", t["focus-edge"], 3.0),
         ("ui", "accent", t["accent"], "focus-edge", t["focus-edge"], 3.0),

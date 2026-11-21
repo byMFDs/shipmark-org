@@ -32,6 +32,7 @@ the README badge picture, the always-dark lightbox.
 | `line-strong` | `#6A7A7C` | `#6B7785` | Edges of controls (fields, secondary buttons, checkboxes), 3:1 |
 | `accent` / `proof-bg` / `focus` | `#C7F36B` | `#C7F36B` | Primary action, earned marks and stamps, focus ring |
 | `on-accent` / `proof` / `focus-edge` | `#071C1E` | `#071C1E` | Ink on lime; the ink edge behind the focus ring |
+| `proof-edge` | `#5B7A1A` | `#9DC447` | The one thin edge of an earned stamp, >= 3:1 against every layer |
 | `accent-hover` | `#79D9D2` | `#79D9D2` | Primary button on hover |
 | `accent-text` | `#20383A` | `#79D9D2` | Eyebrows and small accents |
 | `danger` | `#20383A` | `#79D9D2` | Errors and destructive actions (no red in this palette: words and icons carry the meaning) |

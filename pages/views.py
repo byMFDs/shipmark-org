@@ -224,6 +224,7 @@ STYLEGUIDE_TOKENS = [
     ("accent-text", "Eyebrows, small accents"),
     ("proof-bg", "Earned marks, stamps, proof notes"),
     ("proof", "Text on proof"),
+    ("proof-edge", "The one thin edge of an earned stamp (3:1)"),
     ("signal", "Uptime, \"up\" states"),
     ("band-bg", "Dark statement strips"),
     ("danger", "Errors, destructive actions"),

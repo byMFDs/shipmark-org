@@ -56,7 +56,7 @@ class TokenTests(SimpleTestCase):
     def test_control_edges_and_focus_are_at_least_3_to_1(self):
         for theme, t in THEMES.items():
             for bg in LAYERS:
-                for fg in ("line-strong", "focus-edge" if theme == "light" else "focus"):
+                for fg in ("line-strong", "proof-edge", "focus-edge" if theme == "light" else "focus"):
                     with self.subTest(theme=theme, pair=f"{fg} on {bg}"):
                         self.assertGreaterEqual(contrast(t[fg], t[bg]), 3.0)
 
@@ -141,3 +141,13 @@ class TokenTests(SimpleTestCase):
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("0 below the minimum", result.stderr)
+
+    # Штамп має один край: без внутрішнього обідка (::after), кільця чи тіні (частина 6).
+    def test_earned_stamp_has_one_edge_and_no_ring(self):
+        css = (Path(settings.BASE_DIR) / "static" / "css" / "components.css").read_text()
+        self.assertNotIn(".stamp.is-earned::after", css)
+        start = css.index(".stamp.is-earned {")
+        rule = css[start:css.index("}", start)]
+        self.assertIn("border: 1px solid var(--proof-edge)", rule)
+        self.assertNotIn("box-shadow", rule)
+        self.assertNotIn("outline", rule)

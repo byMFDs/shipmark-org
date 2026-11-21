@@ -158,11 +158,12 @@
 .btn--block { width: 100%; }
 
 /* ---------- Halo: світло, що біжить по краю головних кнопок (вхід через GitHub, «New project») ----------
-   The resting ring is a 2px control edge; the sweep is ink (light theme) or near-white (dark) on it.
+   The resting ring is a 1px control edge, like any secondary button beside it; while lit (hover, focus, loading) it
+   is 2px. The sweep is ink (light theme) or near-white (dark) on it.
    Only transform and opacity animate; hover and focus make one 900ms turn. */
 
 .btn--halo {
-  --halo-w: 2px;
+  --halo-w: 1px;
   --halo-base: var(--halo-track);
   --halo-light: var(--halo-tint);
   --halo-spark: var(--halo-tint);
@@ -208,6 +209,10 @@
   transition: none;
 }
 
+/* Під час світіння кільце стає 2px, щоб світло було видно; у спокої це звичайний 1px край, як у інших кнопок. */
+.btn--halo:focus-visible,
+.btn--halo[aria-busy="true"] { --halo-w: 2px; }
+
 .btn--halo:focus-visible::before,
 .btn--halo[aria-busy="true"]::before {
   opacity: 1;
@@ -215,6 +220,7 @@
 }
 
 @media (hover: hover) {
+  .btn--halo:hover { --halo-w: 2px; }
   .btn--halo:hover::before {
     opacity: 1;
     animation: halo-spin 900ms linear 1;
@@ -2411,8 +2417,8 @@ html:not(.js) .toasts:not(:empty) {
    - compact: a pill for cards and rows (glyph + name);
    - full: a framed stamp with the name, the date it was earned and the date it was last confirmed (mono);
    - not yet (earned=False, either size): a dashed outline in muted ink, "Not yet", no dates.
-   Earned stamps are lime with ink (both themes: stamps and buttons are the only large lime fills in the dark theme).
-   An engraved inner rim (1px, 3px inside, concentric corners) makes it read as a struck mark, not a sticker.
+   Earned stamps are a flat lime fill with ink and ONE thin edge (--proof-edge: olive in the light theme, a deeper
+   lime in the dark one, >= 3:1 against every layer). No inner rim, outer ring, halo or shadow (upgrade part 6).
    The first time a stamp comes into view it is struck once (motion.css "Stamp strike"); the base styles are the
    final state, so without JS or with reduced motion it is simply there. */
 
@@ -2435,18 +2441,13 @@ html:not(.js) .toasts:not(:empty) {
   text-transform: uppercase;
 }
 
-.stamp.is-earned { background: var(--proof-bg); }
-
-/* Гравірований внутрішній обідок: лінія на 3px усередині, кути концентричні. */
-.stamp.is-earned::after {
-  content: "";
-  position: absolute;
-  inset: 3px;
-  border: 1px solid color-mix(in srgb, var(--stamp-ink) 40%, transparent);
-  border-radius: calc(var(--stamp-r) - 3px);
-  pointer-events: none;
+/* Зароблений штамп: пласка лаймова заливка й один тонкий край (≥ 3:1 до фону в обох темах). */
+.stamp.is-earned {
+  background: var(--proof-bg);
+  border: 1px solid var(--proof-edge);
 }
 
+/* Ще не зароблений: пунктирний край приглушеного кольору, без заливки. */
 .stamp.is-unearned {
   --stamp-ink: var(--muted);
   border: 1px dashed var(--line-strong);
@@ -2506,10 +2507,10 @@ html:not(.js) .toasts:not(:empty) {
   gap: var(--s-2);
 }
 
+/* Режим примусових кольорів: той самий один край системним кольором. */
 @media (forced-colors: active) {
   .stamp { border: 1px solid CanvasText; }
   .stamp.is-unearned { border-style: dashed; }
-  .stamp.is-earned::after { border-color: CanvasText; }
 }
 
 /* Сітка спільних карток і смуги, що гортаються всередині секції. */
@@ -2602,6 +2603,7 @@ html:not(.js) .toasts:not(:empty) {
   align-items: center;
   flex-wrap: wrap;
   gap: var(--s-2);
+  min-height: calc(var(--control-h) + var(--s-2));
   margin-top: auto;
   padding-top: var(--s-2);
   font-size: var(--fs--1);

@@ -117,6 +117,7 @@
   --accent-text: #20383A;
   --proof-bg: #C7F36B;
   --proof: #071C1E;
+  --proof-edge: #5B7A1A;
   --danger: #20383A;
   --danger-hover: #071C1E;
   --on-danger: #F3F6F7;
@@ -154,6 +155,7 @@
   --accent-text: #79D9D2;
   --proof-bg: #C7F36B;
   --proof: #071C1E;
+  --proof-edge: #9DC447;
   --danger: #79D9D2;
   --danger-hover: #C7F36B;
   --on-danger: #071C1E;
@@ -190,6 +192,7 @@
     --accent-text: #79D9D2;
     --proof-bg: #C7F36B;
     --proof: #071C1E;
+    --proof-edge: #9DC447;
     --danger: #79D9D2;
     --danger-hover: #C7F36B;
     --on-danger: #071C1E;

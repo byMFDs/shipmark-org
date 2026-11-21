@@ -77,7 +77,7 @@ Layers:
   hallmarks, status pills, compact stamps, counts) · avatars 50%.
 - Nested corners stay concentric: inner = outer - gap. A picture at the top of a card gets the card's corner minus its
   1px border and the card clips it (`.card__media`, `.feed-card__cover`); the profile card clips its cover; menu items
-  inside a 14px menu with 4px padding are 10px; the engraved rim of a stamp is the stamp's corner minus 3px.
+  inside a 14px menu with 4px padding are 10px.
 - Frames are 1px `--line` hairlines; only controls get the 3:1 `--line-strong` edge. Danger sections keep a 3px
   `--danger` rule on top.
 - Hover on interactive cards (`.card`, `.feed-card`, `.news-card`, `.thread-card`, Discover and profile rows): a layer
@@ -121,13 +121,19 @@ The brand's own mark for earned proof, like an assay mark struck on metal: flat,
   name, and mono lines "Earned <date>" and "Last confirmed <date>" (a missing date leaves its line out: Steady is a
   rolling window and has no single start date).
 - Not earned (`False`, either size): dashed outline, muted ink, "Not yet", never a date.
-- Earned stamps are lime with ink and an engraved inner rim (1px, 3px inside, concentric corners) in both themes.
+- Earned stamps: a flat lime fill with ink and ONE thin edge, `--proof-edge` (olive `#5B7A1A` in the light theme, a
+  deeper lime `#9DC447` in the dark one; >= 3:1 against every layer). No inner rim, outer ring, halo or shadow
+  (upgrade part 6). Focus belongs to the control around a stamp (`:focus-visible` only).
 - Struck once when it first comes into view: drops in slightly rotated and scaled, presses (0.96) and settles, 460ms,
   60ms apart in a row (`motion.css` "Удар штампа", `motion.js`). Without JS, with reduced motion or if the script
   fails, the stamp is simply there.
 - Data (dates) is passed in by the page; parts 4 (Proof wall) and 5 (project page) connect it. Shown on /styleguide/.
 
 ## Components (`components.css`; every one is on /styleguide/ in both themes)
+- Cards in a row (audience cards, project cards, builder cards, plan cards later): the card is a column, its last
+  row (actions, footer line) is pushed to the bottom with `margin-top: auto` and has a fixed minimum height, so buttons
+  and bottom lines sit on one line across the row whatever the content above. Buttons side by side share one variant
+  and size.
 - Buttons: `.btn--primary` (lime, ink label, ink edge) · `.btn--secondary` (surface, 3:1 edge) · `.btn--ghost`
   (= `.btn--quiet`, text only) · `.btn--danger` (outline; `.btn--danger-solid` only for the final confirmation). Sizes
   `.btn--sm` 36px (44px on touch), default 44px, `.btn--lg` 52px; `.btn--icon` square. States change only `--btn-bg`,
@@ -135,7 +141,8 @@ The brand's own mark for earned proof, like an assay mark struck on metal: flat,
   disabled (tint fill, muted label; a button waiting for a reply, `aria-busy`, keeps its look), loading (`aria-busy`;
   `busy.js` adds `data-busy-ring`: transparent label, a turning ring, same size).
 - Halo (`.btn--halo`): GitHub sign-in buttons, "New project", "Publish project". A conic gradient turns behind the
-  button (transform only) on hover, focus and loading; the fill sits 2px inside. Secondary: the resting ring is the 3:1
+  button (transform only) on hover, focus and loading. At rest the ring is 1px, exactly like the edge of a plain
+  secondary button beside it; while lit it is 2px so the light can be seen. Secondary: the resting ring is the 3:1
   control-edge colour (`--halo-track`) and the light is ink / near-white. Primary: the ring is the ink edge and the light
   is teal. Reduced motion: the same ring, standing still. Forced colours: a plain border.
 - Fields: `--field` well, 3:1 edge, 8px corners, >= 16px text; hover and focus firm the edge to `--text`, focus adds the
