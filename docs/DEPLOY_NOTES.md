@@ -24,10 +24,14 @@ python manage.py migrate --noinput
 python manage.py check
 python manage.py makemigrations --check --dry-run
 python manage.py test --parallel
+python scripts/check_comments.py      # 0 коментарів кирилицею і 0 функцій без коментаря
+python scripts/crawl.py               # усі внутрішні посилання для гостя (8 мов), учасника й адміна: 0 проблем
 python manage.py runserver
 ```
 
 Відкрий `http://localhost:8000/`, перевір головну, Discover, Builders та профіль. Заверши сервер через `Ctrl+C`.
+Повна ручна перевірка всіх функцій на окремому демосайті (без GitHub, з fake-оплатою й console-поштою) — у
+[LOCAL_TESTING.md](LOCAL_TESTING.md): `python manage.py setup_local_demo --settings=config.settings.demo`.
 Для звірки з Heroku подивись основну версію в `heroku pg:info -a <app>`. Прогін має охопити такий самий PostgreSQL
 локально або на staging. Для бази з рецепта нижче достатньо `DATABASE_URL=postgres://… python manage.py test`.
 
@@ -146,6 +150,8 @@ heroku run "python manage.py check --deploy" -a <app>
 1. Після `check --deploy` і одноразових команд вимкни maintenance (`heroku maintenance:off -a <app>`) та віднови jobs.
    Відкрий `/`, `/explore/`, `/builders/`, `/how-proof-works/`, `/news/`, `/legal/terms/`, `/legal/privacy/` та `/legal/cookies/`.
    У мобільному браузері перевір меню, теми і перший екран головної. Відсутня сторінка має показати оформлену 404.
+   Перемкни мову у футері на «Русский» і назад: сторінки й юридичні тексти перекладені. Браузер, що просить лише
+   російську, без явного вибору бачить англійську (так задумано: `ru` вмикає лише сама людина).
 2. Увійди через GitHub. Прийми нову версію Умов і перевір For You, профіль, Settings і Insights. Відкрий
    `/pricing/`, `/settings/billing/`, `/settings/portfolio/` і `/settings/notifications/` та звір 404. Перевір, що у футері
    та sitemap немає Pricing.

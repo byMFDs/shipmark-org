@@ -408,6 +408,12 @@ class ProviderTests(TestCase):
 # The local demo command takes prices the way people type them (9.99), never in cents.
 @override_settings(DEBUG=True, BILLING_ENABLED=True, BILLING_PROVIDER="fake", BILLING_CURRENCY="usd")
 class SeedFakeBillingTests(TestCase):
+    # The command works only on a local SQLite database (it refuses PostgreSQL on purpose).
+    def setUp(self):
+        from django.db import connection
+        if connection.vendor != "sqlite":
+            self.skipTest("seed_fake_billing runs only on SQLite.")
+
     # Default demo prices are 9.99 a month and 99.90 a year, stored as 999 and 9990 cents.
     def test_default_prices_are_plain_amounts(self):
         call_command("seed_fake_billing", stdout=StringIO())
