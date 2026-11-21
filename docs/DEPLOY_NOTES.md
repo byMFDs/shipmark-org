@@ -673,7 +673,7 @@ https://<user>:<пароль>@shipmark.org/email/webhooks/resend/tracking/     #
    python manage.py runserver localhost:8000
    ```
 
-2. Увійди тестовим акаунтом і відкрий **Pricing** у футері. Перемкни місяць і рік, звір суму й натисни Get Pro. `seed_fake_billing` створює демонстраційні ціни USD 9 і USD 90. Існуючі суми можна редагувати в адмінці.
+2. Увійди тестовим акаунтом і відкрий **Pricing** у футері. Перемкни місяць і рік, звір суму й натисни Get Pro. `seed_fake_billing` створює демонстраційні ціни USD 9.99 і USD 99.90 (свої можна задати як `--month 4.99 --year 49.90`). Існуючі суми можна редагувати в адмінці.
 3. Вибери **Pay (webhook later)**. Сторінка подяки чекає. Відкрий **Settings → Billing → Manage subscription**, достав відкладений вебхук і перевір активний Pro. Тестовий портал також імітує збій, успішний повтор, поновлення, скасування й повне повернення.
 4. У **Billing → Billing events → Webhook health** перевір доставку. Для перевірки листів додай `EMAIL_NOTIFICATIONS_ENABLED=true` і `EMAIL_PROVIDER=console`, після зміни стану запусти `python manage.py send_email_queue`. Зупини локальний сервер після перевірки.
 

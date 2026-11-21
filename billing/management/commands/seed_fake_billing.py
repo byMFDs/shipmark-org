@@ -1,29 +1,41 @@
-"""Додає підтверджені тестові ціни для локального fake без мережі й секретів."""
+"""Add confirmed demo prices for the local fake payment provider, without network calls or secrets."""
 from django.conf import settings
+from django.core import exceptions
 from django.core.management.base import BaseCommand, CommandError
 
 from billing import flags, pricing
+from billing.admin import PriceField
 from billing.models import Plan
 
 
-# Створює тариф локальної симуляції, якщо його ще немає.
+# Turn a typed price such as "9.99" into the smallest currency unit (999 cents), exactly like the admin form.
+def minor_amount(text, currency):
+    try:
+        return pricing.to_minor(PriceField.parse(text), currency)
+    except exceptions.ValidationError as error:
+        raise CommandError(f"{text}: {' '.join(error.messages)}") from error
+    except ValueError as error:
+        raise CommandError(f"{text}: this price does not fit the currency {currency.upper()}.") from error
+
+
+# Create the local simulation plan when it does not exist yet.
 class Command(BaseCommand):
-    help = "Create the local fake Pro offer; existing plan amounts are kept."
+    help = "Create the local fake Pro offer (prices like 9.99); existing plan amounts are kept."
 
-    # Зчитує необов'язкові суми тестового тарифу в мінімальних одиницях валюти.
+    # Read optional demo prices in the normal form people type: 9.99 or 9,99.
     def add_arguments(self, parser):
-        parser.add_argument("--month", type=int, default=900)
-        parser.add_argument("--year", type=int, default=9000)
+        parser.add_argument("--month", default="9.99", help="Monthly price, for example 9.99")
+        parser.add_argument("--year", default="99.90", help="Yearly price, for example 99.90")
 
-    # Заповнює лише тестову базу SQLite у режимі DEBUG із fake.
+    # Fill only a local SQLite database while DEBUG billing uses the fake provider.
     def handle(self, *args, **options):
         if not (flags.enabled() and flags.provider_name() == "fake"
                 and settings.DATABASES["default"]["ENGINE"] == "django.db.backends.sqlite3"):
             raise CommandError("Use DEBUG, the fake provider and a local SQLite database.")
-        if min(options["month"], options["year"]) <= 0:
-            raise CommandError("Prices must be positive.")
+        currency = settings.BILLING_CURRENCY
+        month, year = minor_amount(options["month"], currency), minor_amount(options["year"], currency)
         plan, _ = Plan.objects.get_or_create(code="pro", defaults={
-            "currency": settings.BILLING_CURRENCY, "monthly_amount": options["month"], "yearly_amount": options["year"],
+            "currency": currency, "monthly_amount": month, "yearly_amount": year,
         })
         pricing.sync_plan(plan)
         self.stdout.write("Fake prices ready. Open /pricing/.")

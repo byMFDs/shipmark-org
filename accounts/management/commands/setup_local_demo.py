@@ -128,7 +128,7 @@ class Command(BaseCommand):
                 "published_at": now, "created_by": admin,
             })
             with override_settings(BILLING_ENABLED=True, BILLING_PROVIDER="fake"):
-                call_command("seed_fake_billing", month=999, year=9990, stdout=self.stdout)
+                call_command("seed_fake_billing", month="9.99", year="99.90", stdout=self.stdout)
             if not services.live_subscription(owner):
                 services.grant_manual(owner, Plan.objects.get(code="pro"), now + timedelta(days=30), "Local demo", admin)
         self.stdout.write(f"Member sign-in: /_dev/login/  Administration: /{settings.ADMIN_URL}")

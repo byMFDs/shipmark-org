@@ -4,11 +4,13 @@ import hmac
 import json
 import time
 from datetime import timedelta
+from io import StringIO
 from unittest.mock import Mock, patch
 
 from django.contrib.auth.models import AnonymousUser
 from django.core.cache import cache
 from django.core.management import call_command
+from django.core.management.base import CommandError
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone, translation
@@ -401,3 +403,27 @@ class ProviderTests(TestCase):
                   "yearly_amount": 9000, "order": 0}
         self.assertIn("confirm_big_change", PlanForm(fields, instance=plan).errors)
         self.assertTrue(PlanForm({**fields, "confirm_big_change": True}, instance=plan).is_valid())
+
+
+# The local demo command takes prices the way people type them (9.99), never in cents.
+@override_settings(DEBUG=True, BILLING_ENABLED=True, BILLING_PROVIDER="fake", BILLING_CURRENCY="usd")
+class SeedFakeBillingTests(TestCase):
+    # Default demo prices are 9.99 a month and 99.90 a year, stored as 999 and 9990 cents.
+    def test_default_prices_are_plain_amounts(self):
+        call_command("seed_fake_billing", stdout=StringIO())
+        plan = Plan.objects.get(code="pro")
+        self.assertEqual((plan.monthly_amount, plan.yearly_amount), (999, 9990))
+        self.assertTrue(plan.price_id("fake", "month") and plan.price_id("fake", "year"))
+
+    # A comma works like a dot, the same as in the admin form.
+    def test_custom_prices_accept_dot_or_comma(self):
+        call_command("seed_fake_billing", month="4,99", year="49.90", stdout=StringIO())
+        plan = Plan.objects.get(code="pro")
+        self.assertEqual((plan.monthly_amount, plan.yearly_amount), (499, 4990))
+
+    # Text, zero and too many decimals are refused with a clear message and create nothing.
+    def test_invalid_prices_are_refused(self):
+        for month in ("abc", "0", "9.999"):
+            with self.subTest(month=month), self.assertRaises(CommandError):
+                call_command("seed_fake_billing", month=month, stdout=StringIO())
+        self.assertFalse(Plan.objects.exists())
