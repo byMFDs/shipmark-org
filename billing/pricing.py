@@ -24,20 +24,70 @@ from .providers.base import ProviderError
 
 ZERO_DECIMAL = {"bif", "clp", "djf", "gnf", "jpy", "kmf", "krw", "mga", "pyg", "rwf", "vnd", "vuv", "xaf", "xof", "xpf"}
 THREE_DECIMAL = {"bhd", "jod", "kwd", "omr", "tnd"}
+# Currencies with cents that both providers take as "amount x 100". HUF, TWD, ISK and UGX are left out on purpose:
+# the providers treat them specially, so the admin form refuses them instead of guessing.
+TWO_DECIMAL = {
+    "aed", "ars", "aud", "bgn", "brl", "cad", "chf", "cny", "cop", "czk", "dkk", "egp", "eur", "gbp", "gel", "hkd",
+    "idr", "ils", "inr", "kes", "kzt", "mad", "mxn", "myr", "ngn", "nok", "nzd", "pen", "php", "pkr", "pln", "ron",
+    "rsd", "sar", "sek", "sgd", "thb", "try", "uah", "usd", "zar",
+}
 SYMBOLS = {"usd": "$", "gbp": "£", "eur": "€", "uah": "₴", "pln": "zł", "brl": "R$", "cad": "CA$", "aud": "A$"}
 SUFFIX = {"eur", "pln", "uah"}
 SUSPICIOUS_FACTOR = 3
+# Upper bound of one charge in minor units (Stripe's 8-digit limit; Paddle accepts it too).
+MAX_MINOR_AMOUNT = 99_999_999
 OFFER_SALT = "billing.checkout-offer.v1"
 
 
+# Скільки знаків після коми має валюта (2 для usd, 0 для jpy); None — невідома валюта.
+def currency_exponent(currency):
+    currency = (currency or "").lower()
+    if currency in ZERO_DECIMAL:
+        return 0
+    if currency in THREE_DECIMAL:
+        return 3
+    if currency in TWO_DECIMAL:
+        return 2
+    return None
+
+
+# Скільки знаків після коми можна ввести в адмінці (для 3-знакових валют лише 2: остання цифра має бути 0).
+def input_decimals(currency):
+    exponent = currency_exponent(currency)
+    return None if exponent is None else min(exponent, 2)
+
+
+# Звичайна ціна (Decimal) -> мінімальні одиниці (int), точно, без float; ValueError, якщо так не можна.
+def to_minor(value, currency):
+    """Decimal("9.99"), "usd" -> 999. Raises ValueError for an unknown currency or a value with too many decimals."""
+    exponent = currency_exponent(currency)
+    if exponent is None:
+        raise ValueError("unknown currency")
+    minor = Decimal(value).scaleb(exponent)
+    if minor != minor.to_integral_value():
+        raise ValueError("too many decimals")
+    return int(minor)
+
+
+# Мінімальні одиниці -> звичайна ціна для поля форми й журналу ("9.99", "1500"), без символу й локалі.
+def plain_amount(amount, currency):
+    if amount is None:
+        return ""
+    exponent = currency_exponent(currency)
+    exponent = 2 if exponent is None else exponent
+    return f"{Decimal(amount).scaleb(-exponent):.{exponent}f}"
+
+
 # Сума в мінімальних одиницях -> рядок для людини ("$9", "9,50 €"), у форматі поточної мови.
-def format_money(amount, currency):
+def format_money(amount, currency, exact=False):
+    """`exact` always shows the minor digits ("$9.00"), as the admin list does; Pricing drops ",00"."""
     currency = (currency or "").lower()
     if amount is None:
         return ""
     decimals = 0 if currency in ZERO_DECIMAL else 3 if currency in THREE_DECIMAL else 2
     value = Decimal(amount).scaleb(-decimals)
-    number = formats.number_format(value, 0 if value == value.to_integral_value() else decimals, use_l10n=True)
+    whole = value == value.to_integral_value() and not exact
+    number = formats.number_format(value, 0 if whole else decimals, use_l10n=True)
     symbol = SYMBOLS.get(currency)
     if symbol is None:
         return f"{number} {currency.upper()}"
@@ -133,7 +183,9 @@ def sync_plan(plan, actor=None, provider_name=None):
         transaction.on_commit(lambda: _archive_prices(provider, plan, old_ids, actor), robust=True)
     audit.log("billing.plan.price_changed", plan, actor=actor, provider=name, currency=currency,
               old_currency=confirmed.get("currency"),
-              changes=[{"period": p, "old": o, "new": n} for p, o, n in changes])
+              changes=[{"period": p, "old": o, "new": n,
+                        "old_price": plain_amount(o, confirmed.get("currency") or currency) or None,
+                        "new_price": plain_amount(n, currency)} for p, o, n in changes])
     return changes
 
 

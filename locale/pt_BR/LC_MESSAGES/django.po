@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shipmark\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-21 11:54+0000\n"
+"POT-Creation-Date: 2026-11-21 18:52+0000\n"
 "PO-Revision-Date: 2026-11-10 21:30+0000\n"
 "Last-Translator: \n"
 "Language-Team: Brazilian Portuguese\n"
@@ -14,12 +14,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: accounts/adapters.py:61 pages/test_languages.py:240
+#: accounts/adapters.py:61 pages/test_languages.py:244
 #, python-format
 msgid "Signed in as %(name)s."
 msgstr "Você entrou como %(name)s."
 
-#: accounts/adapters.py:63 accounts/views.py:76 pages/test_languages.py:261
+#: accounts/adapters.py:63 accounts/views.py:76 pages/test_languages.py:265
 msgid "You are signed out."
 msgstr "Você saiu da conta."
 
@@ -185,7 +185,7 @@ msgstr "Contratando"
 msgid "Skills & links"
 msgstr "Habilidades e links"
 
-#: accounts/forms.py:31 accounts/forms.py:148 templates/billing/pricing.html:85
+#: accounts/forms.py:31 accounts/forms.py:148 templates/billing/pricing.html:87
 msgid "Pinned projects"
 msgstr "Projetos fixados"
 
@@ -241,7 +241,7 @@ msgstr ""
 "Público no seu perfil. Use mailto: para e-mail ou http:// ou https:// para "
 "um link."
 
-#: accounts/forms.py:152 templates/billing/pricing.html:86
+#: accounts/forms.py:152 templates/billing/pricing.html:88
 msgid "Profile accent"
 msgstr "Cor do perfil"
 
@@ -326,7 +326,7 @@ msgstr "Sem status"
 msgid "Not specified"
 msgstr "Não informado"
 
-#: accounts/forms.py:203 templates/billing/pricing.html:86
+#: accounts/forms.py:203 templates/billing/pricing.html:88
 msgid "Standard"
 msgstr "Padrão"
 
@@ -597,27 +597,77 @@ msgid_plural "%(count)s verified projects"
 msgstr[0] "%(count)s projeto verificado"
 msgstr[1] "%(count)s projetos verificados"
 
-#: billing/admin.py:54
+#: billing/admin.py:74
+msgid "Enter a price like 9.99 or 9,99 (digits and one dot or comma)."
+msgstr "Digite um preço como 9.99 ou 9,99 (números e um ponto ou uma vírgula)."
+
+#: billing/admin.py:79
+msgid "The price must be greater than zero."
+msgstr "O preço deve ser maior que zero."
+
+#: billing/admin.py:97
+msgid "Monthly price"
+msgstr "Preço mensal"
+
+#: billing/admin.py:98
+msgid "For example 9.99 or 9,99. Stored in the currency's smallest unit."
+msgstr "Por exemplo, 9.99 ou 9,99. Salvo na menor unidade da moeda."
+
+#: billing/admin.py:99
+msgid "Yearly price"
+msgstr "Preço anual"
+
+#: billing/admin.py:100
+msgid "For example 99.90 or 99,90. Stored in the currency's smallest unit."
+msgstr "Por exemplo, 99.90 ou 99,90. Salvo na menor unidade da moeda."
+
+#: billing/admin.py:102
 msgid "Yes, I mean this price"
 msgstr "Sim, confirmo este preço"
 
-#: billing/admin.py:55
+#: billing/admin.py:103
 msgid ""
-"Needed when a price changes more than 3 times up or down (a typo in cents is "
-"the usual cause)."
+"Needed when a price changes more than 3 times up or down (a misplaced "
+"decimal point is the usual cause)."
 msgstr ""
-"Obrigatório se o preço subir ou cair mais de três vezes. Confira se os "
-"centavos estão corretos."
+"Necessário quando um preço sobe ou desce mais de 3 vezes (a causa comum é "
+"uma vírgula decimal no lugar errado)."
 
-#: billing/admin.py:68
+#: billing/admin.py:126
 msgid "Use a three-letter ISO code, e.g. usd."
 msgstr "Use um código ISO de três letras, como usd."
 
-#: billing/admin.py:72
-msgid "Enter a price greater than zero."
-msgstr "Informe um preço maior que zero."
+#: billing/admin.py:129
+#, python-format
+msgid ""
+"%(code)s is not in the list of known currencies, so the price cannot be "
+"converted safely. Use a common currency such as usd, eur, gbp or uah, or add "
+"the code to billing/pricing.py."
+msgstr ""
+"%(code)s não está na lista de moedas conhecidas, então o preço não pode ser "
+"convertido com segurança. Use uma moeda comum como usd, eur, gbp ou uah, ou "
+"adicione o código em billing/pricing.py."
 
-#: billing/admin.py:78
+#: billing/admin.py:138
+msgid "Fix the currency first: without it the price cannot be converted."
+msgstr "Corrija a moeda primeiro: sem ela o preço não pode ser convertido."
+
+#: billing/admin.py:141
+#, python-format
+msgid "%(code)s has no smaller units: enter a whole number."
+msgstr "%(code)s não tem unidades menores: digite um número inteiro."
+
+#: billing/admin.py:143
+#, python-format
+msgid "Use at most %(n)s digits after the decimal point."
+msgstr "Use no máximo %(n)s casas decimais."
+
+#: billing/admin.py:147
+#, python-format
+msgid "Too large: the highest price is %(max)s."
+msgstr "Alto demais: o preço máximo é %(max)s."
+
+#: billing/admin.py:156
 msgid ""
 "The new price differs from the old one more than 3 times. Check it and tick "
 "the box to confirm."
@@ -625,11 +675,11 @@ msgstr ""
 "O preço novo difere mais de três vezes do anterior. Confira e marque a opção "
 "para confirmar."
 
-#: billing/admin.py:92
+#: billing/admin.py:170
 msgid "Prices"
 msgstr "Preços"
 
-#: billing/admin.py:94
+#: billing/admin.py:172
 msgid ""
 "Saving new prices creates new prices at the payment provider. They apply to "
 "NEW subscriptions only: current subscribers keep the price they signed up "
@@ -639,34 +689,65 @@ msgstr ""
 "atuais mantêm o preço. A página exibe o valor depois que o provedor "
 "confirmar."
 
-#: billing/admin.py:98
+#: billing/admin.py:176
 msgid "At the provider"
 msgstr "No provedor"
 
-#: billing/admin.py:114 billing/models.py:31
+#: billing/admin.py:207
+msgid ""
+"Local fake provider (DEBUG): saving creates test prices and their ids "
+"automatically, there is nothing to copy. An active plan then appears on /"
+"pricing/ with checkout buttons."
+msgstr ""
+"Provedor fake local (DEBUG): ao salvar, os preços de teste e seus IDs são "
+"criados automaticamente, não há nada para copiar. Depois, um plano ativo "
+"aparece em /pricing/ com os botões de assinatura."
+
+#: billing/admin.py:209
+#, python-format
+msgid ""
+"Saving creates the prices at %(provider)s and fills in their ids "
+"automatically; never copy ids by hand. If the provider refused, the error is "
+"shown here: fix the cause and use “Push prices to the provider”."
+msgstr ""
+"Ao salvar, os preços são criados em %(provider)s e seus IDs são preenchidos "
+"automaticamente; nunca copie IDs à mão. Se o provedor recusou, o erro "
+"aparece aqui: corrija a causa e use “Enviar preços ao provedor”."
+
+#: billing/admin.py:214 billing/models.py:31
 #: templates/billing/fake_checkout.html:15 templates/billing/pricing.html:18
 msgid "Monthly"
 msgstr "Mensal"
 
-#: billing/admin.py:119 billing/models.py:32
+#: billing/admin.py:216
+#, python-format
+msgid "%(price)s / mo"
+msgstr "%(price)s / mês"
+
+#: billing/admin.py:219 billing/models.py:32
 #: templates/billing/fake_checkout.html:15 templates/billing/pricing.html:19
 msgid "Yearly"
 msgstr "Anual"
 
-#: billing/admin.py:124
+#: billing/admin.py:221
+#, python-format
+msgid "%(price)s / yr"
+msgstr "%(price)s / ano"
+
+#: billing/admin.py:224
 msgid "Confirmed by the provider"
 msgstr "Confirmado pelo provedor"
 
-#: billing/admin.py:129
+#: billing/admin.py:229
 msgid "Not synced yet: Pricing does not offer this plan."
 msgstr ""
 "Preços ainda não sincronizados. O plano está oculto na página de preços."
 
-#: billing/admin.py:133
+#: billing/admin.py:233
 msgid "Provider price ids"
 msgstr "IDs de preço do provedor"
 
-#: billing/admin.py:163
+#: billing/admin.py:280
 #, python-format
 msgid ""
 "The provider did not accept the new prices (%(error)s). Pricing keeps "
@@ -675,7 +756,7 @@ msgstr ""
 "O provedor rejeitou os novos preços (%(error)s). A página continua exibindo "
 "os preços anteriores, que continuam valendo."
 
-#: billing/admin.py:167
+#: billing/admin.py:284
 msgid ""
 "New prices created at the provider. New subscriptions use them; current "
 "subscribers keep their price."
@@ -683,29 +764,29 @@ msgstr ""
 "Os novos preços foram criados no provedor. Valem para novas assinaturas. As "
 "atuais mantêm o preço."
 
-#: billing/admin.py:171
+#: billing/admin.py:288
 msgid "Push prices to the provider"
 msgstr "Enviar preços ao provedor"
 
-#: billing/admin.py:174 billing/admin.py:183
+#: billing/admin.py:291 billing/admin.py:300
 msgid "Billing is off (BILLING_ENABLED)."
 msgstr "A cobrança está desativada (BILLING_ENABLED)."
 
-#: billing/admin.py:180
+#: billing/admin.py:297
 msgid "Sync prices from provider"
 msgstr "Sincronizar preços do provedor"
 
-#: billing/admin.py:189
+#: billing/admin.py:306
 #, python-format
 msgid "%(plan)s: the provider could not be read (%(error)s)."
 msgstr "%(plan)s: não foi possível consultar o provedor (%(error)s)."
 
-#: billing/admin.py:194
+#: billing/admin.py:311
 #, python-format
 msgid "%(plan)s: the provider charges exactly the prices set here."
 msgstr "%(plan)s: o provedor cobra exatamente os preços definidos aqui."
 
-#: billing/admin.py:196
+#: billing/admin.py:313
 #, python-format
 msgid ""
 "%(plan)s: the provider prices are unavailable. The plan is hidden from "
@@ -714,7 +795,7 @@ msgstr ""
 "%(plan)s: os preços do provedor estão indisponíveis. O plano está oculto na "
 "página de preços."
 
-#: billing/admin.py:198
+#: billing/admin.py:315
 #, python-format
 msgid ""
 "%(plan)s: the provider's prices differ from the ones set here. Pricing now "
@@ -724,56 +805,56 @@ msgstr ""
 "%(plan)s: os preços do provedor diferem dos configurados. A página exibe os "
 "preços do provedor. Para aplicar os seus, use “Enviar preços ao provedor”."
 
-#: billing/admin.py:209 templates/billing/settings.html:25
+#: billing/admin.py:326 templates/billing/settings.html:25
 msgid "Pro until"
 msgstr "Pro até"
 
-#: billing/admin.py:215
+#: billing/admin.py:332
 msgid "Choose a date in the future."
 msgstr "Escolha uma data futura."
 
-#: billing/admin.py:221
+#: billing/admin.py:338
 msgid "live"
 msgstr "vigência"
 
-#: billing/admin.py:226
+#: billing/admin.py:343
 msgid "Live"
 msgstr "Em andamento"
 
-#: billing/admin.py:226 billing/models.py:96
+#: billing/admin.py:343 billing/models.py:96
 msgid "Ended"
 msgstr "Encerrada"
 
-#: billing/admin.py:280
+#: billing/admin.py:397
 msgid "Revoke manually granted Pro"
 msgstr "Revogar Pro concedido manualmente"
 
-#: billing/admin.py:283
+#: billing/admin.py:400
 #, python-format
 msgid "Revoked: %(n)s."
 msgstr "Revogados: %(n)s."
 
-#: billing/admin.py:306 templates/errors/_body.html:6
+#: billing/admin.py:423 templates/errors/_body.html:6
 msgid "Error"
 msgstr "Erro"
 
-#: billing/admin.py:311 billing/admin.py:314 config/settings/base.py:533
+#: billing/admin.py:428 billing/admin.py:431 config/settings/base.py:533
 msgid "Webhook health"
 msgstr "Status dos webhooks"
 
-#: billing/admin.py:345
+#: billing/admin.py:462
 msgid "Active Pro"
 msgstr "Usuários Pro ativos"
 
-#: billing/admin.py:346
+#: billing/admin.py:463
 msgid "New Pro, last 7 days"
 msgstr "Novos Pro, últimos 7 dias"
 
-#: billing/admin.py:348
+#: billing/admin.py:465
 msgid "Cancellations, last 7 days"
 msgstr "Cancelamentos, últimos 7 dias"
 
-#: billing/admin.py:353
+#: billing/admin.py:470
 msgid "Billing events with errors"
 msgstr "Eventos de cobrança com erros"
 
@@ -1706,7 +1787,7 @@ msgstr ""
 
 #
 #: insights/apps.py:11 templates/accounts/_settings_nav.html:4
-#: templates/billing/pricing.html:84 templates/insights/_widget.html:5
+#: templates/billing/pricing.html:86 templates/insights/_widget.html:5
 #: templates/insights/insights.html:4 templates/insights/insights.html:13
 #: templates/projects/detail.html:35
 msgid "Insights"
@@ -2499,7 +2580,7 @@ msgid "Privacy"
 msgstr "Privacidade"
 
 #: pages/templatetags/ui.py:519 templates/accounts/login.html:28
-#: templates/billing/pricing.html:103
+#: templates/billing/pricing.html:106
 msgid "Terms"
 msgstr "Termos"
 
@@ -2520,13 +2601,13 @@ msgid_plural "%(n)s projects"
 msgstr[0] "%(n)s projeto"
 msgstr[1] "%(n)s projetos"
 
-#: projects/admin.py:26 projects/admin.py:103 templates/billing/pricing.html:89
+#: projects/admin.py:26 projects/admin.py:103 templates/billing/pricing.html:91
 #: templates/projects/_card.html:16
 msgid "Featured"
 msgstr "Em destaque"
 
-#: projects/admin.py:31 projects/admin.py:47 templates/billing/pricing.html:82
-#: templates/billing/pricing.html:83 templates/billing/pricing.html:87
+#: projects/admin.py:31 projects/admin.py:47 templates/billing/pricing.html:84
+#: templates/billing/pricing.html:85 templates/billing/pricing.html:89
 msgid "Yes"
 msgstr "Sim"
 
@@ -2550,7 +2631,7 @@ msgstr "Conteúdo"
 msgid "Dates"
 msgstr "Datas"
 
-#: projects/admin.py:130 templates/billing/pricing.html:80
+#: projects/admin.py:130 templates/billing/pricing.html:82
 msgid "Feature"
 msgstr "Destacar"
 
@@ -2559,7 +2640,7 @@ msgid "Stop featuring"
 msgstr "Remover destaque"
 
 #: projects/admin.py:164 templates/accounts/profile.html:27
-#: templates/billing/pricing.html:80
+#: templates/billing/pricing.html:82
 msgid "Pro"
 msgstr "Pro"
 
@@ -2933,7 +3014,7 @@ msgstr "%(percent)s%% dos commits vêm desta conta"
 msgid "Checked %(date)s."
 msgstr "Verificado em %(date)s."
 
-#: projects/proof.py:207 templates/pages/_hero_card.html:27
+#: projects/proof.py:207 templates/pages/_hero_card.html:26
 #: templates/projects/_card.html:46 templates/projects/detail.html:61
 msgid "Repository"
 msgstr "Repositório"
@@ -3023,7 +3104,7 @@ msgstr ""
 "confirmado pela última vez em %(last)s."
 
 #: projects/proof.py:246 projects/proof.py:249 projects/proof.py:252
-#: templates/pages/_hero_card.html:28 templates/projects/_card.html:47
+#: templates/pages/_hero_card.html:27 templates/projects/_card.html:47
 msgid "Domain"
 msgstr "Domínio"
 
@@ -3869,7 +3950,7 @@ msgstr ""
 "%(date)s."
 
 #: templates/accounts/portfolio.html:66 templates/accounts/profile.html:50
-#: templates/billing/pricing.html:87
+#: templates/billing/pricing.html:89
 msgid "Portfolio PDF"
 msgstr "Portfólio em PDF"
 
@@ -4013,7 +4094,7 @@ msgstr ""
 msgid "Classic profile badge"
 msgstr "Selo clássico do perfil"
 
-#: templates/accounts/settings.html:55 templates/billing/pricing.html:55
+#: templates/accounts/settings.html:55 templates/billing/pricing.html:57
 msgid "More badge styles"
 msgstr "Mais estilos de selo"
 
@@ -4315,98 +4396,98 @@ msgstr "Ciclo de cobrança"
 msgid "save %(n)s%%"
 msgstr "economize %(n)s%%"
 
-#: templates/billing/pricing.html:25
+#: templates/billing/pricing.html:26
 msgctxt "price"
 msgid "Free"
 msgstr "Grátis"
 
-#: templates/billing/pricing.html:26
+#: templates/billing/pricing.html:27
 msgid "Everything you need to prove your work."
 msgstr "Tudo o que você precisa para comprovar seu trabalho."
 
-#: templates/billing/pricing.html:28
+#: templates/billing/pricing.html:29
 msgid "Repository and domain checks, uptime"
 msgstr "Verificações de repositório, domínio e disponibilidade"
 
-#: templates/billing/pricing.html:29
+#: templates/billing/pricing.html:30
 msgid "Hallmarks, stamps and their history"
 msgstr "Selos, marcas e seu histórico"
 
-#: templates/billing/pricing.html:30
+#: templates/billing/pricing.html:31
 msgid "Public portfolio, Discover and Builders"
 msgstr "Portfólio público, Descobrir e Criadores"
 
-#: templates/billing/pricing.html:31
+#: templates/billing/pricing.html:32
 msgid "Insights for this week and the last"
 msgstr "Estatísticas desta semana e da anterior"
 
-#: templates/billing/pricing.html:32
+#: templates/billing/pricing.html:33
 msgid "3 pinned projects, SVG badges"
 msgstr "3 projetos fixados e selos SVG"
 
-#: templates/billing/pricing.html:35 templates/billing/settings.html:17
+#: templates/billing/pricing.html:36 templates/billing/settings.html:17
 msgid "Your plan"
 msgstr "Seu plano"
 
-#: templates/billing/pricing.html:44
+#: templates/billing/pricing.html:46
 msgid "per year"
 msgstr "por ano"
 
-#: templates/billing/pricing.html:44
+#: templates/billing/pricing.html:46
 msgid "per month"
 msgstr "por mês"
 
-#: templates/billing/pricing.html:46
+#: templates/billing/pricing.html:48
 #, python-format
 msgid "About %(price)s a month, billed once a year."
 msgstr "Cerca de %(price)s por mês, com cobrança anual."
 
-#: templates/billing/pricing.html:46
+#: templates/billing/pricing.html:48
 #, python-format
 msgid "Or %(price)s a year."
 msgstr "Ou %(price)s por ano."
 
-#: templates/billing/pricing.html:50
+#: templates/billing/pricing.html:52
 msgid "Everything in Free"
 msgstr "Tudo do plano gratuito"
 
-#: templates/billing/pricing.html:51
+#: templates/billing/pricing.html:53
 msgid "12 weeks of insights, by project"
 msgstr "Estatísticas de 12 semanas por projeto"
 
-#: templates/billing/pricing.html:52
+#: templates/billing/pricing.html:54
 msgid "Up to 10 pinned projects"
 msgstr "Até 10 projetos fixados"
 
-#: templates/billing/pricing.html:53
+#: templates/billing/pricing.html:55
 msgid "Profile accent colours"
 msgstr "Cores de destaque do perfil"
 
-#: templates/billing/pricing.html:54
+#: templates/billing/pricing.html:56
 msgid "Portfolio PDF for clients"
 msgstr "Portfólio em PDF para clientes"
 
-#: templates/billing/pricing.html:60
+#: templates/billing/pricing.html:62
 msgid "Manage in Settings"
 msgstr "Gerenciar nas configurações"
 
-#: templates/billing/pricing.html:64
+#: templates/billing/pricing.html:66
 msgid "Get Pro yearly"
 msgstr "Assinar Pro anual"
 
-#: templates/billing/pricing.html:64
+#: templates/billing/pricing.html:66
 msgid "Get Pro monthly"
 msgstr "Assinar Pro mensal"
 
-#: templates/billing/pricing.html:67
+#: templates/billing/pricing.html:69
 msgid "Sign in to get Pro"
 msgstr "Entrar para assinar o Pro"
 
-#: templates/billing/pricing.html:74
+#: templates/billing/pricing.html:76
 msgid "Verification is always free."
 msgstr "A verificação é sempre gratuita."
 
-#: templates/billing/pricing.html:74
+#: templates/billing/pricing.html:76
 msgid ""
 "Checks, hallmarks, their dates, your place in Discover and Builders, ranking "
 "and the Contact button are the same for everyone. Pro never buys proof or "
@@ -4416,75 +4497,75 @@ msgstr ""
 "classificação e contato valem para todos. Provas e posições não estão à "
 "venda."
 
-#: templates/billing/pricing.html:78
+#: templates/billing/pricing.html:80
 msgid "Free and Pro, side by side"
 msgstr "Comparação dos planos gratuito e Pro"
 
-#: templates/billing/pricing.html:80 templates/pages/landing.html:28
+#: templates/billing/pricing.html:82 templates/pages/landing.html:28
 msgid "Free"
 msgstr "Grátis"
 
-#: templates/billing/pricing.html:82
+#: templates/billing/pricing.html:84
 msgid "Checks and hallmarks"
 msgstr "Verificações e selos"
 
-#: templates/billing/pricing.html:83
+#: templates/billing/pricing.html:85
 msgid "Discover, Builders, ranking"
 msgstr "Descobrir, Criadores e classificação"
 
-#: templates/billing/pricing.html:83
+#: templates/billing/pricing.html:85
 msgid "Same as Free"
 msgstr "Igual ao gratuito"
 
-#: templates/billing/pricing.html:84
+#: templates/billing/pricing.html:86
 msgid "This week and last"
 msgstr "Esta semana e a anterior"
 
-#: templates/billing/pricing.html:84
+#: templates/billing/pricing.html:86
 msgid "12 weeks, by project"
 msgstr "12 semanas por projeto"
 
-#: templates/billing/pricing.html:86
+#: templates/billing/pricing.html:88
 msgid "5 palettes"
 msgstr "5 paletas"
 
-#: templates/billing/pricing.html:88
+#: templates/billing/pricing.html:90
 msgid "Badge styles"
 msgstr "Estilos de selo"
 
-#: templates/billing/pricing.html:88
+#: templates/billing/pricing.html:90
 msgid "Classic, builder"
 msgstr "Clássico, criador"
 
-#: templates/billing/pricing.html:88
+#: templates/billing/pricing.html:90
 msgid "+ compact, dark, streak"
 msgstr "+ compacto, escuro e sequência"
 
-#: templates/billing/pricing.html:89
+#: templates/billing/pricing.html:91
 msgid "Chosen by the team"
 msgstr "Escolhido pela equipe"
 
-#: templates/billing/pricing.html:89
+#: templates/billing/pricing.html:91
 msgid "Marked as Pro in the team's queue"
 msgstr "Marca Pro na fila da equipe"
 
-#: templates/billing/pricing.html:94
+#: templates/billing/pricing.html:97
 msgid ""
 "Pro is not on sale right now. Everything that proves your work stays free."
 msgstr ""
 "O Pro não está à venda no momento. Tudo o que comprova seu trabalho continua "
 "gratuito."
 
-#: templates/billing/pricing.html:99 templates/community/rules.html:16
+#: templates/billing/pricing.html:102 templates/community/rules.html:16
 #: templates/pages/landing.html:157
 msgid "Questions"
 msgstr "Perguntas"
 
-#: templates/billing/pricing.html:100
+#: templates/billing/pricing.html:103
 msgid "How do I cancel?"
 msgstr "Como cancelo a assinatura?"
 
-#: templates/billing/pricing.html:101
+#: templates/billing/pricing.html:104
 msgid ""
 "In Settings → Billing, any time. Pro stays until the end of the period you "
 "paid for, and nothing renews after it."
@@ -4492,11 +4573,11 @@ msgstr ""
 "A qualquer momento em Configurações → Cobrança. O Pro fica ativo até o fim "
 "do período pago e a assinatura não é renovada."
 
-#: templates/billing/pricing.html:102
+#: templates/billing/pricing.html:105
 msgid "Can I get a refund?"
 msgstr "Posso solicitar um reembolso?"
 
-#: templates/billing/pricing.html:103
+#: templates/billing/pricing.html:106
 msgid ""
 "Write to us through the support form. Refund rules are in the Terms; a full "
 "refund ends Pro at once."
@@ -4504,11 +4585,11 @@ msgstr ""
 "Escreva pelo formulário de suporte. As regras de reembolso estão nos Termos. "
 "Um reembolso integral encerra o Pro na hora."
 
-#: templates/billing/pricing.html:104
+#: templates/billing/pricing.html:107
 msgid "What happens to my data when Pro ends?"
 msgstr "O que acontece com meus dados quando o Pro acaba?"
 
-#: templates/billing/pricing.html:105
+#: templates/billing/pricing.html:108
 #, python-format
 msgid ""
 "Nothing is deleted. Projects pinned beyond three are hidden from your "
@@ -4521,11 +4602,11 @@ msgstr ""
 "o pagamento falhar, o Pro continua ativo por %(days)s dias durante as "
 "tentativas."
 
-#: templates/billing/pricing.html:106
+#: templates/billing/pricing.html:109
 msgid "Is paying safe?"
 msgstr "É seguro pagar?"
 
-#: templates/billing/pricing.html:107
+#: templates/billing/pricing.html:110
 msgid ""
 "You pay on the payment provider's own page. Your card details never reach "
 "Shipmark; we only learn that the subscription is active."
@@ -4533,11 +4614,11 @@ msgstr ""
 "Você paga na página do provedor. O Shipmark não recebe dados do cartão, "
 "apenas informações da assinatura."
 
-#: templates/billing/pricing.html:108
+#: templates/billing/pricing.html:111
 msgid "Do I get an invoice or receipt?"
 msgstr "Recebo uma fatura ou um recibo?"
 
-#: templates/billing/pricing.html:109
+#: templates/billing/pricing.html:112
 msgid ""
 "Find invoices and receipts in the billing portal (Settings → Billing → "
 "Manage subscription)."
@@ -6301,25 +6382,25 @@ msgstr "Projeto verificado"
 msgid "Example"
 msgstr "Exemplo"
 
-#: templates/pages/_hero_card.html:22
+#: templates/pages/_hero_card.html:21
 msgid "Calm project management for tiny teams."
 msgstr "Gestão de projetos tranquila para times pequenos."
 
-#: templates/pages/_hero_card.html:25
+#: templates/pages/_hero_card.html:24
 msgid "Checked, not self-reported"
 msgstr "Verificado, não autodeclarado"
 
-#: templates/pages/_hero_card.html:31 templates/pages/_project_filters.html:22
+#: templates/pages/_hero_card.html:30 templates/pages/_project_filters.html:22
 #: templates/projects/_case.html:8 templates/social/_filters.html:11
 msgid "Built with"
 msgstr "Feito com"
 
-#: templates/pages/_hero_card.html:31 templates/projects/_card.html:39
+#: templates/pages/_hero_card.html:30 templates/projects/_card.html:39
 #: templates/projects/_case.html:4
 msgid "self-declared"
 msgstr "declarado pelo autor"
 
-#: templates/pages/_hero_card.html:34
+#: templates/pages/_hero_card.html:33
 msgid "Example project · real verification rules"
 msgstr "Projeto de exemplo · regras de verificação reais"
 

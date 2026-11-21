@@ -134,6 +134,8 @@ PAGES = {
     "moderation": ("admin", lambda s: "/mod/"),
     "support-sent": ("anon", lambda s: "/support/sent/"),
     "admin-billing-plans": ("admin", lambda s: "/" + s["admin_url"] + "billing/plan/"),
+    "admin-billing-plan-add": ("admin", lambda s: "/" + s["admin_url"] + "billing/plan/add/"),
+    "admin-billing-plan-edit": ("admin", lambda s: "/" + s["admin_url"] + f"billing/plan/{s['plan_id']}/change/"),
     "admin-billing-subscriptions": ("admin", lambda s: "/" + s["admin_url"] + "billing/subscription/"),
     "admin-billing-events": ("admin", lambda s: "/" + s["admin_url"] + "billing/billingevent/"),
 }
@@ -517,6 +519,7 @@ def prepare_billing(state):
     users = get_user_model().objects
     builder, newcomer = users.get(username=state["builder"]), users.get(username=state["newcomer"])
     plan = Plan.objects.get(code="pro")
+    state["plan_id"] = plan.pk
     if not services.live_subscription(builder):
         data = fake.new_subscription_data(builder, plan, "year", f"fake_cus_{builder.pk}")
         fake.deliver("subscription", "subscription.created", data)

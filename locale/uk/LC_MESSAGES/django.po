@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shipmark\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-21 11:54+0000\n"
+"POT-Creation-Date: 2026-11-21 18:52+0000\n"
 "PO-Revision-Date: 2026-11-10 18:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: Ukrainian\n"
@@ -17,12 +17,12 @@ msgstr ""
 "100 > 14) ? 1 : n % 1 == 0 && (n % 10 ==0 || (n % 10 >=5 && n % 10 <=9) || "
 "(n % 100 >=11 && n % 100 <=14 )) ? 2: 3);\n"
 
-#: accounts/adapters.py:61 pages/test_languages.py:240
+#: accounts/adapters.py:61 pages/test_languages.py:244
 #, python-format
 msgid "Signed in as %(name)s."
 msgstr "Ви увійшли як %(name)s."
 
-#: accounts/adapters.py:63 accounts/views.py:76 pages/test_languages.py:261
+#: accounts/adapters.py:63 accounts/views.py:76 pages/test_languages.py:265
 msgid "You are signed out."
 msgstr "Ви вийшли з акаунта."
 
@@ -192,7 +192,7 @@ msgstr "Наймаю"
 msgid "Skills & links"
 msgstr "Навички й посилання"
 
-#: accounts/forms.py:31 accounts/forms.py:148 templates/billing/pricing.html:85
+#: accounts/forms.py:31 accounts/forms.py:148 templates/billing/pricing.html:87
 msgid "Pinned projects"
 msgstr "Закріплені проєкти"
 
@@ -249,7 +249,7 @@ msgstr ""
 "Публічна адреса у вашому профілі. Використайте mailto: для пошти або http:// "
 "чи https:// для посилання."
 
-#: accounts/forms.py:152 templates/billing/pricing.html:86
+#: accounts/forms.py:152 templates/billing/pricing.html:88
 msgid "Profile accent"
 msgstr "Акцент профілю"
 
@@ -333,7 +333,7 @@ msgstr "Без статусу"
 msgid "Not specified"
 msgstr "Не вказано"
 
-#: accounts/forms.py:203 templates/billing/pricing.html:86
+#: accounts/forms.py:203 templates/billing/pricing.html:88
 msgid "Standard"
 msgstr "Стандартний"
 
@@ -605,27 +605,77 @@ msgstr[1] "%(count)s перевірені проєкти"
 msgstr[2] "%(count)s перевірених проєктів"
 msgstr[3] "%(count)s перевіреного проєкту"
 
-#: billing/admin.py:54
+#: billing/admin.py:74
+msgid "Enter a price like 9.99 or 9,99 (digits and one dot or comma)."
+msgstr "Введіть ціну, наприклад 9.99 або 9,99 (цифри й одна крапка або кома)."
+
+#: billing/admin.py:79
+msgid "The price must be greater than zero."
+msgstr "Ціна має бути більшою за нуль."
+
+#: billing/admin.py:97
+msgid "Monthly price"
+msgstr "Ціна за місяць"
+
+#: billing/admin.py:98
+msgid "For example 9.99 or 9,99. Stored in the currency's smallest unit."
+msgstr "Наприклад, 9.99 або 9,99. Зберігається в найменших одиницях валюти."
+
+#: billing/admin.py:99
+msgid "Yearly price"
+msgstr "Ціна за рік"
+
+#: billing/admin.py:100
+msgid "For example 99.90 or 99,90. Stored in the currency's smallest unit."
+msgstr "Наприклад, 99.90 або 99,90. Зберігається в найменших одиницях валюти."
+
+#: billing/admin.py:102
 msgid "Yes, I mean this price"
 msgstr "Так, ця ціна правильна"
 
-#: billing/admin.py:55
+#: billing/admin.py:103
 msgid ""
-"Needed when a price changes more than 3 times up or down (a typo in cents is "
-"the usual cause)."
+"Needed when a price changes more than 3 times up or down (a misplaced "
+"decimal point is the usual cause)."
 msgstr ""
-"Потрібно, якщо ціна зростає або зменшується понад утричі. Перевірте, чи не "
-"помилилися в центах."
+"Потрібно, коли ціна зростає або падає більш ніж утричі (найчастіша причина — "
+"кома не на своєму місці)."
 
-#: billing/admin.py:68
+#: billing/admin.py:126
 msgid "Use a three-letter ISO code, e.g. usd."
 msgstr "Використайте трилітерний код ISO, наприклад usd."
 
-#: billing/admin.py:72
-msgid "Enter a price greater than zero."
-msgstr "Вкажіть ціну більше нуля."
+#: billing/admin.py:129
+#, python-format
+msgid ""
+"%(code)s is not in the list of known currencies, so the price cannot be "
+"converted safely. Use a common currency such as usd, eur, gbp or uah, or add "
+"the code to billing/pricing.py."
+msgstr ""
+"Валюти %(code)s немає в списку відомих, тож ціну не можна безпечно "
+"перевести. Використайте поширену валюту, наприклад usd, eur, gbp чи uah, або "
+"додайте код у billing/pricing.py."
 
-#: billing/admin.py:78
+#: billing/admin.py:138
+msgid "Fix the currency first: without it the price cannot be converted."
+msgstr "Спершу виправте валюту: без неї ціну не перевести."
+
+#: billing/admin.py:141
+#, python-format
+msgid "%(code)s has no smaller units: enter a whole number."
+msgstr "%(code)s не має дрібних одиниць: введіть ціле число."
+
+#: billing/admin.py:143
+#, python-format
+msgid "Use at most %(n)s digits after the decimal point."
+msgstr "Не більше %(n)s знаків після коми."
+
+#: billing/admin.py:147
+#, python-format
+msgid "Too large: the highest price is %(max)s."
+msgstr "Забагато: найвища ціна — %(max)s."
+
+#: billing/admin.py:156
 msgid ""
 "The new price differs from the old one more than 3 times. Check it and tick "
 "the box to confirm."
@@ -633,11 +683,11 @@ msgstr ""
 "Ціна відрізняється від попередньої понад утричі. Перевірте й поставте "
 "позначку для підтвердження."
 
-#: billing/admin.py:92
+#: billing/admin.py:170
 msgid "Prices"
 msgstr "Ціни"
 
-#: billing/admin.py:94
+#: billing/admin.py:172
 msgid ""
 "Saving new prices creates new prices at the payment provider. They apply to "
 "NEW subscriptions only: current subscribers keep the price they signed up "
@@ -647,33 +697,64 @@ msgstr ""
 "підписок. Чинні зберігають свою ціну. Сторінка тарифів показує ціну після "
 "підтвердження провайдером."
 
-#: billing/admin.py:98
+#: billing/admin.py:176
 msgid "At the provider"
 msgstr "У провайдера"
 
-#: billing/admin.py:114 billing/models.py:31
+#: billing/admin.py:207
+msgid ""
+"Local fake provider (DEBUG): saving creates test prices and their ids "
+"automatically, there is nothing to copy. An active plan then appears on /"
+"pricing/ with checkout buttons."
+msgstr ""
+"Локальний fake-провайдер (DEBUG): збереження саме створює тестові ціни та "
+"їхні ID, нічого копіювати не треба. Після цього активний тариф з'являється "
+"на /pricing/ з кнопками оформлення."
+
+#: billing/admin.py:209
+#, python-format
+msgid ""
+"Saving creates the prices at %(provider)s and fills in their ids "
+"automatically; never copy ids by hand. If the provider refused, the error is "
+"shown here: fix the cause and use “Push prices to the provider”."
+msgstr ""
+"Збереження створює ціни в %(provider)s і саме заповнює їхні ID; ніколи не "
+"копіюйте ID вручну. Якщо провайдер відмовив, помилку видно тут: усуньте "
+"причину й скористайтеся дією «Передати ціни провайдеру»."
+
+#: billing/admin.py:214 billing/models.py:31
 #: templates/billing/fake_checkout.html:15 templates/billing/pricing.html:18
 msgid "Monthly"
 msgstr "Щомісяця"
 
-#: billing/admin.py:119 billing/models.py:32
+#: billing/admin.py:216
+#, python-format
+msgid "%(price)s / mo"
+msgstr "%(price)s / міс"
+
+#: billing/admin.py:219 billing/models.py:32
 #: templates/billing/fake_checkout.html:15 templates/billing/pricing.html:19
 msgid "Yearly"
 msgstr "Щороку"
 
-#: billing/admin.py:124
+#: billing/admin.py:221
+#, python-format
+msgid "%(price)s / yr"
+msgstr "%(price)s / рік"
+
+#: billing/admin.py:224
 msgid "Confirmed by the provider"
 msgstr "Підтверджено провайдером"
 
-#: billing/admin.py:129
+#: billing/admin.py:229
 msgid "Not synced yet: Pricing does not offer this plan."
 msgstr "Ціни ще не звірено. Тариф приховано на сторінці цін."
 
-#: billing/admin.py:133
+#: billing/admin.py:233
 msgid "Provider price ids"
 msgstr "Ідентифікатори цін провайдера"
 
-#: billing/admin.py:163
+#: billing/admin.py:280
 #, python-format
 msgid ""
 "The provider did not accept the new prices (%(error)s). Pricing keeps "
@@ -682,7 +763,7 @@ msgstr ""
 "Провайдер не прийняв нові ціни (%(error)s). На сторінці тарифів залишаються "
 "попередні ціни, за якими йде списання."
 
-#: billing/admin.py:167
+#: billing/admin.py:284
 msgid ""
 "New prices created at the provider. New subscriptions use them; current "
 "subscribers keep their price."
@@ -690,36 +771,36 @@ msgstr ""
 "Нові ціни створено в провайдера. Вони діють для нових підписок. Чинні "
 "зберігають свою ціну."
 
-#: billing/admin.py:171
+#: billing/admin.py:288
 msgid "Push prices to the provider"
 msgstr "Передати ціни провайдеру"
 
-#: billing/admin.py:174 billing/admin.py:183
+#: billing/admin.py:291 billing/admin.py:300
 msgid "Billing is off (BILLING_ENABLED)."
 msgstr "Оплату вимкнено (BILLING_ENABLED)."
 
-#: billing/admin.py:180
+#: billing/admin.py:297
 msgid "Sync prices from provider"
 msgstr "Звірити ціни з провайдером"
 
-#: billing/admin.py:189
+#: billing/admin.py:306
 #, python-format
 msgid "%(plan)s: the provider could not be read (%(error)s)."
 msgstr "%(plan)s: не вдалося отримати дані від провайдера (%(error)s)."
 
-#: billing/admin.py:194
+#: billing/admin.py:311
 #, python-format
 msgid "%(plan)s: the provider charges exactly the prices set here."
 msgstr "%(plan)s: провайдер списує саме ці суми."
 
-#: billing/admin.py:196
+#: billing/admin.py:313
 #, python-format
 msgid ""
 "%(plan)s: the provider prices are unavailable. The plan is hidden from "
 "Pricing."
 msgstr "%(plan)s: ціни провайдера недоступні. Тариф приховано на сторінці цін."
 
-#: billing/admin.py:198
+#: billing/admin.py:315
 #, python-format
 msgid ""
 "%(plan)s: the provider's prices differ from the ones set here. Pricing now "
@@ -730,56 +811,56 @@ msgstr ""
 "показує суми провайдера. Щоб застосувати свої, виберіть «Передати ціни "
 "провайдеру»."
 
-#: billing/admin.py:209 templates/billing/settings.html:25
+#: billing/admin.py:326 templates/billing/settings.html:25
 msgid "Pro until"
 msgstr "Pro до"
 
-#: billing/admin.py:215
+#: billing/admin.py:332
 msgid "Choose a date in the future."
 msgstr "Виберіть майбутню дату."
 
-#: billing/admin.py:221
+#: billing/admin.py:338
 msgid "live"
 msgstr "стан дії"
 
-#: billing/admin.py:226
+#: billing/admin.py:343
 msgid "Live"
 msgstr "Чинна"
 
-#: billing/admin.py:226 billing/models.py:96
+#: billing/admin.py:343 billing/models.py:96
 msgid "Ended"
 msgstr "Завершено"
 
-#: billing/admin.py:280
+#: billing/admin.py:397
 msgid "Revoke manually granted Pro"
 msgstr "Відкликати вручну виданий Pro"
 
-#: billing/admin.py:283
+#: billing/admin.py:400
 #, python-format
 msgid "Revoked: %(n)s."
 msgstr "Відкликано: %(n)s."
 
-#: billing/admin.py:306 templates/errors/_body.html:6
+#: billing/admin.py:423 templates/errors/_body.html:6
 msgid "Error"
 msgstr "Помилка"
 
-#: billing/admin.py:311 billing/admin.py:314 config/settings/base.py:533
+#: billing/admin.py:428 billing/admin.py:431 config/settings/base.py:533
 msgid "Webhook health"
 msgstr "Стан вебхуків"
 
-#: billing/admin.py:345
+#: billing/admin.py:462
 msgid "Active Pro"
 msgstr "Активні Pro"
 
-#: billing/admin.py:346
+#: billing/admin.py:463
 msgid "New Pro, last 7 days"
 msgstr "Нові Pro за останні 7 днів"
 
-#: billing/admin.py:348
+#: billing/admin.py:465
 msgid "Cancellations, last 7 days"
 msgstr "Скасування за останні 7 днів"
 
-#: billing/admin.py:353
+#: billing/admin.py:470
 msgid "Billing events with errors"
 msgstr "Платіжні події з помилками"
 
@@ -1720,7 +1801,7 @@ msgstr ""
 
 #
 #: insights/apps.py:11 templates/accounts/_settings_nav.html:4
-#: templates/billing/pricing.html:84 templates/insights/_widget.html:5
+#: templates/billing/pricing.html:86 templates/insights/_widget.html:5
 #: templates/insights/insights.html:4 templates/insights/insights.html:13
 #: templates/projects/detail.html:35
 msgid "Insights"
@@ -2517,7 +2598,7 @@ msgid "Privacy"
 msgstr "Приватність"
 
 #: pages/templatetags/ui.py:519 templates/accounts/login.html:28
-#: templates/billing/pricing.html:103
+#: templates/billing/pricing.html:106
 msgid "Terms"
 msgstr "Умови"
 
@@ -2540,13 +2621,13 @@ msgstr[1] "%(n)s проєкти"
 msgstr[2] "%(n)s проєктів"
 msgstr[3] "%(n)s проєкту"
 
-#: projects/admin.py:26 projects/admin.py:103 templates/billing/pricing.html:89
+#: projects/admin.py:26 projects/admin.py:103 templates/billing/pricing.html:91
 #: templates/projects/_card.html:16
 msgid "Featured"
 msgstr "Рекомендовано"
 
-#: projects/admin.py:31 projects/admin.py:47 templates/billing/pricing.html:82
-#: templates/billing/pricing.html:83 templates/billing/pricing.html:87
+#: projects/admin.py:31 projects/admin.py:47 templates/billing/pricing.html:84
+#: templates/billing/pricing.html:85 templates/billing/pricing.html:89
 msgid "Yes"
 msgstr "Так"
 
@@ -2570,7 +2651,7 @@ msgstr "Вміст"
 msgid "Dates"
 msgstr "Дати"
 
-#: projects/admin.py:130 templates/billing/pricing.html:80
+#: projects/admin.py:130 templates/billing/pricing.html:82
 msgid "Feature"
 msgstr "Рекомендувати"
 
@@ -2579,7 +2660,7 @@ msgid "Stop featuring"
 msgstr "Прибрати з добірки"
 
 #: projects/admin.py:164 templates/accounts/profile.html:27
-#: templates/billing/pricing.html:80
+#: templates/billing/pricing.html:82
 msgid "Pro"
 msgstr "Pro"
 
@@ -2958,7 +3039,7 @@ msgstr "%(percent)s%% комітів із цього акаунта"
 msgid "Checked %(date)s."
 msgstr "Перевірено: %(date)s."
 
-#: projects/proof.py:207 templates/pages/_hero_card.html:27
+#: projects/proof.py:207 templates/pages/_hero_card.html:26
 #: templates/projects/_card.html:46 templates/projects/detail.html:61
 msgid "Repository"
 msgstr "Репозиторій"
@@ -3046,7 +3127,7 @@ msgstr ""
 "підтверджено %(last)s."
 
 #: projects/proof.py:246 projects/proof.py:249 projects/proof.py:252
-#: templates/pages/_hero_card.html:28 templates/projects/_card.html:47
+#: templates/pages/_hero_card.html:27 templates/projects/_card.html:47
 msgid "Domain"
 msgstr "Домен"
 
@@ -3911,7 +3992,7 @@ msgstr ""
 "%(date)s"
 
 #: templates/accounts/portfolio.html:66 templates/accounts/profile.html:50
-#: templates/billing/pricing.html:87
+#: templates/billing/pricing.html:89
 msgid "Portfolio PDF"
 msgstr "Портфоліо у PDF"
 
@@ -4053,7 +4134,7 @@ msgstr ""
 msgid "Classic profile badge"
 msgstr "Класичний бейдж профілю"
 
-#: templates/accounts/settings.html:55 templates/billing/pricing.html:55
+#: templates/accounts/settings.html:55 templates/billing/pricing.html:57
 msgid "More badge styles"
 msgstr "Більше стилів значків"
 
@@ -4352,98 +4433,98 @@ msgstr "Період оплати"
 msgid "save %(n)s%%"
 msgstr "економія %(n)s%%"
 
-#: templates/billing/pricing.html:25
+#: templates/billing/pricing.html:26
 msgctxt "price"
 msgid "Free"
 msgstr "Безкоштовно"
 
-#: templates/billing/pricing.html:26
+#: templates/billing/pricing.html:27
 msgid "Everything you need to prove your work."
 msgstr "Усе потрібне, щоб показати докази роботи."
 
-#: templates/billing/pricing.html:28
+#: templates/billing/pricing.html:29
 msgid "Repository and domain checks, uptime"
 msgstr "Перевірки репозиторію, домену й доступності"
 
-#: templates/billing/pricing.html:29
+#: templates/billing/pricing.html:30
 msgid "Hallmarks, stamps and their history"
 msgstr "Відмітки, штампи та їхня історія"
 
-#: templates/billing/pricing.html:30
+#: templates/billing/pricing.html:31
 msgid "Public portfolio, Discover and Builders"
 msgstr "Публічне портфоліо, Discover і Builders"
 
-#: templates/billing/pricing.html:31
+#: templates/billing/pricing.html:32
 msgid "Insights for this week and the last"
 msgstr "Статистика за цей і минулий тиждень"
 
-#: templates/billing/pricing.html:32
+#: templates/billing/pricing.html:33
 msgid "3 pinned projects, SVG badges"
 msgstr "3 закріплені проєкти, значки SVG"
 
-#: templates/billing/pricing.html:35 templates/billing/settings.html:17
+#: templates/billing/pricing.html:36 templates/billing/settings.html:17
 msgid "Your plan"
 msgstr "Ваш тариф"
 
-#: templates/billing/pricing.html:44
+#: templates/billing/pricing.html:46
 msgid "per year"
 msgstr "на рік"
 
-#: templates/billing/pricing.html:44
+#: templates/billing/pricing.html:46
 msgid "per month"
 msgstr "на місяць"
 
-#: templates/billing/pricing.html:46
+#: templates/billing/pricing.html:48
 #, python-format
 msgid "About %(price)s a month, billed once a year."
 msgstr "Приблизно %(price)s на місяць з оплатою раз на рік."
 
-#: templates/billing/pricing.html:46
+#: templates/billing/pricing.html:48
 #, python-format
 msgid "Or %(price)s a year."
 msgstr "Або %(price)s на рік."
 
-#: templates/billing/pricing.html:50
+#: templates/billing/pricing.html:52
 msgid "Everything in Free"
 msgstr "Усе з безкоштовного тарифу"
 
-#: templates/billing/pricing.html:51
+#: templates/billing/pricing.html:53
 msgid "12 weeks of insights, by project"
 msgstr "Статистика за 12 тижнів за проєктами"
 
-#: templates/billing/pricing.html:52
+#: templates/billing/pricing.html:54
 msgid "Up to 10 pinned projects"
 msgstr "До 10 закріплених проєктів"
 
-#: templates/billing/pricing.html:53
+#: templates/billing/pricing.html:55
 msgid "Profile accent colours"
 msgstr "Кольорові акценти профілю"
 
-#: templates/billing/pricing.html:54
+#: templates/billing/pricing.html:56
 msgid "Portfolio PDF for clients"
 msgstr "Портфоліо у PDF для клієнтів"
 
-#: templates/billing/pricing.html:60
+#: templates/billing/pricing.html:62
 msgid "Manage in Settings"
 msgstr "Керувати в налаштуваннях"
 
-#: templates/billing/pricing.html:64
+#: templates/billing/pricing.html:66
 msgid "Get Pro yearly"
 msgstr "Pro на рік"
 
-#: templates/billing/pricing.html:64
+#: templates/billing/pricing.html:66
 msgid "Get Pro monthly"
 msgstr "Pro на місяць"
 
-#: templates/billing/pricing.html:67
+#: templates/billing/pricing.html:69
 msgid "Sign in to get Pro"
 msgstr "Увійти для оформлення Pro"
 
-#: templates/billing/pricing.html:74
+#: templates/billing/pricing.html:76
 msgid "Verification is always free."
 msgstr "Перевірки завжди безкоштовні."
 
-#: templates/billing/pricing.html:74
+#: templates/billing/pricing.html:76
 msgid ""
 "Checks, hallmarks, their dates, your place in Discover and Builders, ranking "
 "and the Contact button are the same for everyone. Pro never buys proof or "
@@ -4452,75 +4533,75 @@ msgstr ""
 "Перевірки, штампи з датами, показ у Discover і Builders, ранжування та "
 "кнопка контакту однакові для всіх. Докази й позиції не продаються."
 
-#: templates/billing/pricing.html:78
+#: templates/billing/pricing.html:80
 msgid "Free and Pro, side by side"
 msgstr "Порівняння безкоштовного тарифу і Pro"
 
-#: templates/billing/pricing.html:80 templates/pages/landing.html:28
+#: templates/billing/pricing.html:82 templates/pages/landing.html:28
 msgid "Free"
 msgstr "Безкоштовно"
 
-#: templates/billing/pricing.html:82
+#: templates/billing/pricing.html:84
 msgid "Checks and hallmarks"
 msgstr "Перевірки й штампи"
 
-#: templates/billing/pricing.html:83
+#: templates/billing/pricing.html:85
 msgid "Discover, Builders, ranking"
 msgstr "Discover, Builders і ранжування"
 
-#: templates/billing/pricing.html:83
+#: templates/billing/pricing.html:85
 msgid "Same as Free"
 msgstr "Як у безкоштовному"
 
-#: templates/billing/pricing.html:84
+#: templates/billing/pricing.html:86
 msgid "This week and last"
 msgstr "Цей і минулий тиждень"
 
-#: templates/billing/pricing.html:84
+#: templates/billing/pricing.html:86
 msgid "12 weeks, by project"
 msgstr "12 тижнів за проєктами"
 
-#: templates/billing/pricing.html:86
+#: templates/billing/pricing.html:88
 msgid "5 palettes"
 msgstr "5 палітр"
 
-#: templates/billing/pricing.html:88
+#: templates/billing/pricing.html:90
 msgid "Badge styles"
 msgstr "Стилі значків"
 
-#: templates/billing/pricing.html:88
+#: templates/billing/pricing.html:90
 msgid "Classic, builder"
 msgstr "Класичний, білдер"
 
-#: templates/billing/pricing.html:88
+#: templates/billing/pricing.html:90
 msgid "+ compact, dark, streak"
 msgstr "+ компактний, темний, серія"
 
-#: templates/billing/pricing.html:89
+#: templates/billing/pricing.html:91
 msgid "Chosen by the team"
 msgstr "Обирає команда"
 
-#: templates/billing/pricing.html:89
+#: templates/billing/pricing.html:91
 msgid "Marked as Pro in the team's queue"
 msgstr "Позначка Pro в черзі команди"
 
-#: templates/billing/pricing.html:94
+#: templates/billing/pricing.html:97
 msgid ""
 "Pro is not on sale right now. Everything that proves your work stays free."
 msgstr ""
 "Pro зараз недоступний для покупок. Усе, що підтверджує вашу роботу, "
 "залишається безкоштовним."
 
-#: templates/billing/pricing.html:99 templates/community/rules.html:16
+#: templates/billing/pricing.html:102 templates/community/rules.html:16
 #: templates/pages/landing.html:157
 msgid "Questions"
 msgstr "Питання"
 
-#: templates/billing/pricing.html:100
+#: templates/billing/pricing.html:103
 msgid "How do I cancel?"
 msgstr "Як скасувати підписку?"
 
-#: templates/billing/pricing.html:101
+#: templates/billing/pricing.html:104
 msgid ""
 "In Settings → Billing, any time. Pro stays until the end of the period you "
 "paid for, and nothing renews after it."
@@ -4528,11 +4609,11 @@ msgstr ""
 "У будь-який момент у Налаштуваннях → Оплата. Pro діє до кінця оплаченого "
 "періоду, після якого підписка не поновиться."
 
-#: templates/billing/pricing.html:102
+#: templates/billing/pricing.html:105
 msgid "Can I get a refund?"
 msgstr "Чи можна повернути кошти?"
 
-#: templates/billing/pricing.html:103
+#: templates/billing/pricing.html:106
 msgid ""
 "Write to us through the support form. Refund rules are in the Terms; a full "
 "refund ends Pro at once."
@@ -4540,11 +4621,11 @@ msgstr ""
 "Напишіть через форму підтримки. Правила повернення є в Умовах. Повне "
 "повернення одразу завершує Pro."
 
-#: templates/billing/pricing.html:104
+#: templates/billing/pricing.html:107
 msgid "What happens to my data when Pro ends?"
 msgstr "Що буде з моїми даними після завершення Pro?"
 
-#: templates/billing/pricing.html:105
+#: templates/billing/pricing.html:108
 #, python-format
 msgid ""
 "Nothing is deleted. Projects pinned beyond three are hidden from your "
@@ -4556,11 +4637,11 @@ msgstr ""
 "акцент профілю стане стандартним. Якщо платіж не пройшов, Pro діє ще "
 "%(days)s дн. під час повторних спроб."
 
-#: templates/billing/pricing.html:106
+#: templates/billing/pricing.html:109
 msgid "Is paying safe?"
 msgstr "Чи безпечно платити?"
 
-#: templates/billing/pricing.html:107
+#: templates/billing/pricing.html:110
 msgid ""
 "You pay on the payment provider's own page. Your card details never reach "
 "Shipmark; we only learn that the subscription is active."
@@ -4568,11 +4649,11 @@ msgstr ""
 "Ви сплачуєте на сторінці платіжного провайдера. Shipmark не отримує "
 "реквізитів картки, лише інформацію про підписку."
 
-#: templates/billing/pricing.html:108
+#: templates/billing/pricing.html:111
 msgid "Do I get an invoice or receipt?"
 msgstr "Чи отримаю рахунок або квитанцію?"
 
-#: templates/billing/pricing.html:109
+#: templates/billing/pricing.html:112
 msgid ""
 "Find invoices and receipts in the billing portal (Settings → Billing → "
 "Manage subscription)."
@@ -6357,25 +6438,25 @@ msgstr "Перевірений проєкт"
 msgid "Example"
 msgstr "Приклад"
 
-#: templates/pages/_hero_card.html:22
+#: templates/pages/_hero_card.html:21
 msgid "Calm project management for tiny teams."
 msgstr "Спокійне керування проєктами для маленьких команд."
 
-#: templates/pages/_hero_card.html:25
+#: templates/pages/_hero_card.html:24
 msgid "Checked, not self-reported"
 msgstr "Перевірено, а не заявлено"
 
-#: templates/pages/_hero_card.html:31 templates/pages/_project_filters.html:22
+#: templates/pages/_hero_card.html:30 templates/pages/_project_filters.html:22
 #: templates/projects/_case.html:8 templates/social/_filters.html:11
 msgid "Built with"
 msgstr "Створено з"
 
-#: templates/pages/_hero_card.html:31 templates/projects/_card.html:39
+#: templates/pages/_hero_card.html:30 templates/projects/_card.html:39
 #: templates/projects/_case.html:4
 msgid "self-declared"
 msgstr "зазначено автором"
 
-#: templates/pages/_hero_card.html:34
+#: templates/pages/_hero_card.html:33
 msgid "Example project · real verification rules"
 msgstr "Приклад проєкту · справжні правила перевірки"
 
