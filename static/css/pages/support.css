@@ -47,6 +47,7 @@
 .support-form__note { margin: 0; font-size: var(--fs--1); }
 
 /* Пастка для ботів: поле поза екраном. */
+/* Ховає поле-пастку від людини та клавіатурної навігації. */
 /* Honeypot: out of sight and out of the tab order, but not display:none (simple bots skip hidden fields). */
 .support-hp {
   position: absolute;

@@ -206,8 +206,16 @@
 
 .owner-bar__actions { display: flex; flex-wrap: wrap; gap: var(--s-3); }
 
-/* Телефон: кнопки в рядок з переносом (а не кожна на всю ширину). */
+/* Форми дій займають ту саму висоту, що й посилання. */
 .owner-bar__actions form { margin: 0; }
+
+/* Вирівнює дії власника в два стовпці на телефоні. */
+@media (max-width: 47.99em) {
+  .owner-bar__actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
+  .owner-bar__actions form { display: grid; }
+  .owner-bar__actions .btn { padding-inline: var(--s-2); text-align: center; white-space: normal; }
+  .owner-bar__reason { grid-column: 1 / -1; }
+}
 
 @media (min-width: 48em) {
   .owner-bar { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: var(--s-4) var(--s-5); }

@@ -17,8 +17,8 @@ What it does:
    account (the project has no generator for those). Everything is made up and stays on this machine.
 2. Starts `runserver` in the background on localhost (default port 8765) and always stops it at the end.
 3. Opens every page (PAGES below: the 12 of part 1 plus the phone menu, the owner's project view, support, community,
-   sign-in, the 404 template, the styleguide and an admin list, added in part 2) with Playwright (Chromium) at 360,
-   390, 768, 1280 and 1440 px, light and dark,
+   sign-in, the error templates, the styleguide and admin lists) with Playwright (Chromium) at 360,
+   390, 768, 1024, 1280 and 1440 px, light and dark,
    with reduced motion (final states, no half-played animations), and saves full-page PNGs.
 4. Writes report.txt next to the images: HTTP status, console errors, horizontal page scroll and the page height per
    shot (a known message from the admin's vendor jQuery is listed as "vendor", not as a problem).
@@ -26,6 +26,7 @@ Sizes: a width uses the usual height for it (HEIGHTS); "390x844" sets both. --fo
 (<page>-<size>-<theme>-fold.png), to check what a phone shows before any scrolling.
 --empty: a separate, freshly migrated database with no people and no projects (.upgrade-screens/empty.sqlite3), for
 pages that must look right on a brand-new site (pages that need the fixtures are skipped).
+--billing-off / --email-off: skip the screens that are disabled by those independent flags.
 Tip: PUBLIC_VERIFIED_COUNT_MIN=1 python scripts/screens.py ... shows the header's verified count (the fixtures have 4).
 
 Needs the dev requirements (playwright) and `python -m playwright install chromium`.
@@ -48,8 +49,8 @@ DB_PATH = OUT_ROOT / "screens.sqlite3"
 EMPTY_DB_PATH = OUT_ROOT / "empty.sqlite3"
 STATE_PATH = OUT_ROOT / "screens-state.json"
 DATASET = "screens"
-WIDTHS = (360, 390, 768, 1280, 1440)
-HEIGHTS = {360: 780, 390: 844, 768: 1024, 1280: 800, 1440: 900}
+WIDTHS = (360, 390, 768, 1024, 1280, 1440)
+HEIGHTS = {360: 780, 390: 844, 768: 1024, 1024: 768, 1280: 800, 1440: 900}
 THEMES = ("light", "dark")
 # Page id -> (who looks at it, how the address is built from the state file).
 PAGES = {
@@ -82,6 +83,7 @@ PAGES = {
     "admin-users": ("admin", lambda s: "/" + s["admin_url"] + "accounts/user/"),
     "new-project": ("builder", lambda s: "/new/"),
     "news": ("anon", lambda s: "/news/"),
+    "news-post": ("anon", lambda s: "/news/shipmark-is-open/"),
     "how-proof-works": ("anon", lambda s: "/how-proof-works/"),
     "legal-privacy": ("anon", lambda s: "/legal/privacy/"),
     "admin": ("admin", lambda s: "/" + s["admin_url"]),
@@ -90,8 +92,18 @@ PAGES = {
     "project-owner": ("builder", lambda s: s["project_url"]),
     "support": ("anon", lambda s: "/support/"),
     "community": ("anon", lambda s: "/community/"),
+    "community-board": ("anon", lambda s: s["community_board"]),
+    "community-thread": ("builder", lambda s: s["community_thread"]),
+    "community-new": ("builder", lambda s: "/community/new/"),
+    "community-rules": ("anon", lambda s: "/community/rules/"),
+    "community-notifications": ("builder", lambda s: "/community/notifications/"),
     "sign-in": ("anon", lambda s: "/login/"),
     "not-found": ("anon", lambda s: "/_dev/errors/404/"),  # the real 404 template (DEBUG shows Django's own page)
+    "error-forbidden": ("anon", lambda s: "/_dev/errors/403/"),
+    "error-server": ("anon", lambda s: "/_dev/errors/500/"),
+    "error-bad-request": ("anon", lambda s: "/_dev/errors/400/"),
+    "error-csrf": ("anon", lambda s: "/_dev/errors/csrf/"),
+    "admin-login": ("anon", lambda s: "/" + s["admin_url"] + "login/"),
     "styleguide": ("anon", lambda s: "/styleguide/"),
     "admin-list": ("admin", lambda s: "/" + s["admin_url"] + "projects/project/"),
     # Added in upgrade part 3: the About page and the first page a new member sees (For You with "next steps").
@@ -103,6 +115,7 @@ PAGES = {
     "insights-empty": ("newcomer", lambda s: "/settings/insights/"),
     "settings-notifications": ("builder", lambda s: "/settings/notifications/"),
     "unsubscribe": ("anon", lambda s: s["unsubscribe_url"]),
+    "email-confirm": ("anon", lambda s: s["confirm_url"]),
     # Підписка: обидва періоди, стан оплати, сторінки власника й адмінка.
     "pricing": ("anon", lambda s: "/pricing/"),
     "pricing-month": ("newcomer", lambda s: "/pricing/?period=month"),
@@ -115,16 +128,23 @@ PAGES = {
     "portfolio-pdf": ("builder", lambda s: "/settings/portfolio/"),
     "portfolio-locked": ("newcomer", lambda s: "/settings/portfolio/"),
     "legal-terms": ("anon", lambda s: "/legal/terms/"),
+    "legal-cookies": ("anon", lambda s: "/legal/cookies/"),
+    "account-delete": ("builder", lambda s: "/settings/delete/"),
+    "project-delete": ("builder", lambda s: s["project_url"] + "delete/"),
+    "moderation": ("admin", lambda s: "/mod/"),
+    "support-sent": ("anon", lambda s: "/support/sent/"),
     "admin-billing-plans": ("admin", lambda s: "/" + s["admin_url"] + "billing/plan/"),
     "admin-billing-subscriptions": ("admin", lambda s: "/" + s["admin_url"] + "billing/subscription/"),
     "admin-billing-events": ("admin", lambda s: "/" + s["admin_url"] + "billing/billingevent/"),
 }
 PAGES_WITH_BILLING = {page for page in PAGES if page.startswith(("billing-", "settings-billing", "portfolio-",
                                                                 "pricing", "admin-billing-"))}
+PAGES_WITH_EMAIL = {"settings-notifications", "unsubscribe", "email-confirm"}
 ROLES = ("anon", "builder", "newcomer", "admin")
 # Pages that need no fixtures (a brand-new site, --empty).
 EMPTY_OK = {"landing", "discover", "news", "how-proof-works", "about", "legal-privacy", "support", "community",
-            "sign-in", "not-found", "styleguide", "foryou-empty", "pricing", "legal-terms"}
+            "sign-in", "not-found", "styleguide", "foryou-empty", "pricing", "legal-terms", "legal-cookies",
+            "builders", "community-rules", "error-forbidden", "error-server", "error-bad-request", "error-csrf"}
 # Pages that answer with another status on purpose, and pages that need a step before the shot.
 EXPECTED_STATUS = {}
 # Console messages from vendor code that the project does not ship itself: Django admin's bundled jQuery adds an
@@ -145,9 +165,11 @@ def django_env(empty=False):
         "DJANGO_SETTINGS_MODULE": "config.settings.dev",
         "DATABASE_URL": f"sqlite:///{EMPTY_DB_PATH if empty else DB_PATH}",
         "DEBUG": "true",
+        "SITE_URL": "http://localhost:8000",
+        "COMMUNITY_ENABLED": "true",
         "PYTHONUNBUFFERED": "1",
         # Part 6: the email settings and unsubscribe pages exist only with the flag (nothing is sent: console backend).
-        "EMAIL_NOTIFICATIONS_ENABLED": "true",
+        "EMAIL_NOTIFICATIONS_ENABLED": os.getenv("SHIPMARK_SCREEN_EMAIL", "true"),
         "EMAIL_PROVIDER": "console",
         "BILLING_ENABLED": os.getenv("SHIPMARK_SCREEN_BILLING", "true"),
         "BILLING_PROVIDER": "fake",
@@ -356,7 +378,11 @@ def seed_fixtures():
 def make_sessions():
     setup_django()
     from django.contrib.auth import BACKEND_SESSION_KEY, HASH_SESSION_KEY, SESSION_KEY, get_user_model
+    from django.conf import settings
     from django.contrib.sessions.backends.db import SessionStore
+    from django.urls import reverse
+
+    from community.models import Thread
 
     state = json.loads(STATE_PATH.read_text(encoding="utf-8"))
     prepare_project_showcases(state)
@@ -372,8 +398,13 @@ def make_sessions():
         newcomer.save(update_fields=["headline", "about", "avatar", "location"])
         state["newcomer"] = newcomer.username
     prepare_billing(state)
+    thread = Thread.objects.order_by("pk").first()
+    state["community_thread"] = thread.get_absolute_url()
+    state["community_board"] = reverse("community:board", args=[thread.board.slug])
     for role in ("builder", "newcomer", "admin"):
         user = User.objects.get(username=state[role])
+        if user.terms_version_accepted:
+            User.objects.filter(pk=user.pk).update(terms_version_accepted=settings.TERMS_VERSION)
         session = SessionStore()
         session[SESSION_KEY] = str(user.pk)
         session[BACKEND_SESSION_KEY] = "django.contrib.auth.backends.ModelBackend"
@@ -441,7 +472,7 @@ def prepare_insights(state):
     from django.utils import timezone
 
     from emails.models import EmailPreferences
-    from emails.tokens import unsubscribe_token
+    from emails.tokens import confirm_token, unsubscribe_token
     from insights.models import InsightCounter
     from insights.track import week_start
     from projects.models import Project
@@ -463,8 +494,12 @@ def prepare_insights(state):
             rows.append(InsightCounter(kind="live_click", owner=builder, project=project, week_start=week,
                                        count=max(0, 6 - index * 2 - back // 3)))
     InsightCounter.objects.bulk_create(rows)
-    EmailPreferences.objects.update_or_create(user=builder, defaults={"digest": True, "new_followers": True})
+    address = "notifications@example.invalid"
+    EmailPreferences.objects.update_or_create(
+        user=builder, defaults={"digest": True, "new_followers": True, "custom_email": address},
+    )
     state["unsubscribe_url"] = reverse("emails:unsubscribe", args=[unsubscribe_token(builder.pk, "digest")])
+    state["confirm_url"] = reverse("emails:confirm", args=[confirm_token(builder.pk, address)])
 
 
 # Готує підтверджений fake-тариф, оплаченого власника й посилання на тестову оплату для вільного акаунта.
@@ -591,10 +626,10 @@ def shoot(folder, state, port, pages, sizes, themes, fold=False):
 def shoot_one(context, base, state, page_id, size, theme, out, lines, fold=False):
     page = context.new_page()
     errors = []
-    page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
+    page.on("console", lambda msg: errors.append(msg.text) if msg.type in {"error", "warning"} else None)
     page.on("pageerror", lambda exc: errors.append(str(exc)))
     url = base + PAGES[page_id][1](state)
-    response = page.goto(url, wait_until="networkidle")
+    response = page.goto(url, wait_until="load")
     # Lazy images would stay empty in a full-page shot: load them all, then wait for them and the fonts.
     page.evaluate("""async () => {
         document.querySelectorAll('img[loading="lazy"]').forEach((img) => { img.loading = "eager"; });
@@ -612,13 +647,14 @@ def shoot_one(context, base, state, page_id, size, theme, out, lines, fold=False
     if fold:
         page.screenshot(path=str(out / name.replace(".png", "-fold.png")), full_page=False)
     status = response.status if response else 0
-    if PAGES[page_id][0] != "admin" and response:
+    is_admin = url.removeprefix(base).startswith("/" + state.get("admin_url", "admin/"))
+    if not is_admin and response:
         csp = response.headers.get("content-security-policy", "")
         if "script-src 'self'" not in csp or "'unsafe-inline'" in csp:
             errors.append("Missing or permissive CSP on a site page")
     expected = EXPECTED_STATUS.get(page_id, 200)
     errors = [e for e in errors if not (expected != 200 and "status of 404" in e)]  # the expected 404 itself
-    vendor = [e for e in errors if PAGES[page_id][0] == "admin" and any(note in e for note in VENDOR_NOTES)]
+    vendor = [e for e in errors if is_admin and any(note in e for note in VENDOR_NOTES)]
     errors = [e for e in errors if e not in vendor]
     bad = status != expected or errors or overflow > 0
     lines.append(f"{'PROBLEM' if bad else 'ok':7} {name:40} status={status} overflow={overflow}px height={height}px"
@@ -638,11 +674,12 @@ def main():
     parser = argparse.ArgumentParser(description="Screenshots of the main pages (local only).")
     parser.add_argument("folder", nargs="?", help="Folder under .upgrade-screens/, e.g. before or after-part-3")
     parser.add_argument("--only", help="Comma-separated page ids: " + ", ".join(PAGES))
-    parser.add_argument("--widths", help="Comma-separated widths or WIDTHxHEIGHT sizes (default 360,390,768,1280,1440)")
+    parser.add_argument("--widths", help="Comma-separated widths or WIDTHxHEIGHT sizes (default 360,390,768,1024,1280,1440)")
     parser.add_argument("--fold", action="store_true", help="Also save the first screen only (-fold.png)")
     parser.add_argument("--empty", action="store_true", help="Use a fresh empty database (no people, no projects)")
     parser.add_argument("--themes", help="light, dark or light,dark (default both)")
     parser.add_argument("--billing-off", action="store_true", help="Capture the site with billing disabled")
+    parser.add_argument("--email-off", action="store_true", help="Capture the site with email notifications disabled")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--reseed", action="store_true", help="Rebuild the screenshot database first")
     parser.add_argument("--clean", action="store_true", help="Delete the screenshot database and its media files")
@@ -669,6 +706,9 @@ def main():
     if args.billing_off:
         os.environ["SHIPMARK_SCREEN_BILLING"] = "false"
         pages = [page for page in pages if page not in PAGES_WITH_BILLING]
+    if args.email_off:
+        os.environ["SHIPMARK_SCREEN_EMAIL"] = "false"
+        pages = [page for page in pages if page not in PAGES_WITH_EMAIL]
     sizes = [parse_size(w) for w in args.widths.split(",")] if args.widths else [(w, HEIGHTS[w]) for w in WIDTHS]
     themes = args.themes.split(",") if args.themes else list(THEMES)
     if args.empty:
@@ -680,11 +720,11 @@ def main():
     state = prepare_empty_database() if args.empty else prepare_database(reseed=args.reseed)
     server = start_server(args.port, empty=args.empty)
     try:
-        shoot(args.folder, state, args.port, pages, sizes, themes, fold=args.fold)
+        return int(bool(shoot(args.folder, state, args.port, pages, sizes, themes, fold=args.fold)))
     finally:
         stop_server(server)
         print("runserver stopped.")
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

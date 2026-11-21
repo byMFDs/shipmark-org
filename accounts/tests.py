@@ -33,12 +33,14 @@ FAKE_GITHUB_APP = {"github": {
 }}
 
 
+# Створює акаунт для тесту.
 def make_user(username, **extra):
     return User.objects.create_user(username=username, password="x", **extra)
 
 
 class UsernameRuleTests(TestCase):
     """Правила імені користувача."""
+    # Відхиляє кожне зарезервоване ім’я.
     def test_every_reserved_name_is_rejected(self):
         for name in RESERVED_USERNAMES:
             if len(name) < 3:  # "u" and "p" fail on length first; both are still rejected
@@ -49,26 +51,31 @@ class UsernameRuleTests(TestCase):
                 validate_username(name)
             self.assertEqual(ctx.exception.code, "reserved", name)
 
+    # Відхиляє недопустимі символи й регістр.
     def test_bad_characters_and_case_rejected(self):
         for bad in ["Taras", "a b c", "tar.as", "-taras", "ab", "x" * 40, "дан-ило"]:
             with self.assertRaises(ValidationError, msg=bad):
                 validate_username(bad)
 
+    # Приймає коректні імена.
     def test_good_names_pass(self):
         for good in ["taras", "tar-as", "tar_as", "9lives", "abc"]:
             validate_username(good)
 
+    # Звіряє безпечне згенероване ім’я.
     def test_generated_name_is_never_reserved(self):
         self.assertNotIn(generate_username("admin"), RESERVED_USERNAMES)
         self.assertEqual(generate_username("admin"), "admin-2")
         self.assertEqual(generate_username("u"), "u-2")  # too short, gets a suffix to reach 3 chars
 
+    # Додає суфікс до зайнятого імені.
     def test_duplicate_login_gets_a_suffix(self):
         make_user("octocat")
         self.assertEqual(generate_username("octocat"), "octocat-2")
         make_user("octocat-2")
         self.assertEqual(generate_username("OctoCat"), "octocat-3")  # case-insensitive
 
+    # Звіряє довжину імені після суфікса.
     def test_suffix_keeps_name_within_max_length(self):
         long_name = "a" * 39
         make_user(long_name)
@@ -79,19 +86,23 @@ class UsernameRuleTests(TestCase):
 
 class GitHubSignupTests(TestCase):
     """Реєстрація через GitHub."""
+    # Готує адаптер входу й запит.
     def setUp(self):
         self.factory = RequestFactory()
 
+    # Готує запит із тестовим сеансом.
     def request(self):
         request = self.factory.post("/signup/")
         SessionMiddleware(lambda r: None).process_request(request)
         MessageMiddleware(lambda r: None).process_request(request)
         return request
 
+    # Будує відповідь імітованого GitHub входу.
     def sociallogin(self, request, data=None):
         provider = GitHubProvider(request, app=SocialApp(provider="github", client_id="id", secret="secret"))
         return provider.sociallogin_from_response(request, data or GITHUB_DATA)
 
+    # Перевіряє рівно два дозволи у перенаправленні OAuth.
     @override_settings(SOCIALACCOUNT_PROVIDERS=FAKE_GITHUB_APP)
     def test_oauth_redirect_asks_for_exactly_two_scopes(self):
         response = self.client.post(reverse("github_login"), {"process": "login"})
@@ -101,12 +112,14 @@ class GitHubSignupTests(TestCase):
         self.assertEqual(sorted(query["scope"][0].split()), ["read:user", "user:email"])
         self.assertEqual(query["client_id"], ["id"])
 
+    # Відхиляє запуск OAuth методом GET.
     def test_oauth_cannot_start_with_get(self):
         # A GET only shows a confirmation page; it must not redirect to GitHub.
         with override_settings(SOCIALACCOUNT_PROVIDERS=FAKE_GITHUB_APP):
             response = self.client.get(reverse("github_login"))
         self.assertEqual(response.status_code, 200)
 
+    # Перевіряє заповнення акаунта даними GitHub.
     def test_user_is_filled_from_github_data(self):
         request = self.request()
         sociallogin = self.sociallogin(request)
@@ -118,17 +131,20 @@ class GitHubSignupTests(TestCase):
         self.assertEqual(user.avatar_url, GITHUB_DATA["avatar_url"])
         self.assertEqual(user.email, "octo@example.com")
 
+    # Обрізає довгий опис до тисячі знаків.
     def test_long_bio_is_cut_to_1000(self):
         request = self.request()
         sociallogin = self.sociallogin(request, {**GITHUB_DATA, "bio": "x" * 1500})
         self.assertEqual(len(sociallogin.user.about), 1000)
 
+    # Вимагає згоду з Умовами.
     def test_terms_checkbox_is_required(self):
         request = self.request()
         form = SignupConfirmForm({"username": "octo-cat"}, sociallogin=self.sociallogin(request))
         self.assertFalse(form.is_valid())
         self.assertIn("terms", form.errors)
 
+    # Відхиляє зарезервовані й зайняті імена у формі.
     def test_reserved_and_taken_usernames_rejected_in_form(self):
         make_user("taken")
         for name in ["admin", "settings", "Taken"]:
@@ -136,10 +152,12 @@ class GitHubSignupTests(TestCase):
             self.assertFalse(form.is_valid(), name)
             self.assertIn("username", form.errors)
 
+    # Перевіряє відсутність поля пошти при реєстрації.
     def test_form_has_no_email_field(self):
         form = SignupConfirmForm(sociallogin=self.sociallogin(self.request()))
         self.assertNotIn("email", form.fields)
 
+    # Перевіряє версію й час згоди після збереження.
     def test_saving_stores_terms_version_and_time(self):
         request = self.request()
         form = SignupConfirmForm({"username": "Octo-Cat", "terms": "on"}, sociallogin=self.sociallogin(request))
@@ -152,6 +170,7 @@ class GitHubSignupTests(TestCase):
         self.assertEqual(user.email, "octo@example.com")  # not wiped by the form
         self.assertFalse(user.has_usable_password())
 
+    # Звіряє два дозволи GitHub у налаштуваннях.
     def test_only_two_github_scopes(self):
         self.assertEqual(settings.SOCIALACCOUNT_PROVIDERS["github"]["SCOPE"], ["read:user", "user:email"])
 
@@ -162,6 +181,7 @@ class SignupViewTests(TestCase):
 
     The real /signup/ page, with a pending GitHub login placed in the session."""
 
+    # Готує проміжний стан входу.
     def start(self, data=None):
         request = RequestFactory().get("/")
         SessionMiddleware(lambda r: None).process_request(request)
@@ -171,9 +191,11 @@ class SignupViewTests(TestCase):
         session["socialaccount_sociallogin"] = sociallogin.serialize()
         session.save()
 
+    # Відкриває вхід без активної реєстрації.
     def test_without_pending_login_goes_to_sign_in(self):
         self.assertRedirects(self.client.get("/signup/"), reverse("account_login"), fetch_redirect_response=False)
 
+    # Звіряє підставлене ім’я й згоду з Умовами.
     def test_page_prefills_username_and_asks_for_terms(self):
         self.start()
         response = self.client.get("/signup/")
@@ -181,12 +203,14 @@ class SignupViewTests(TestCase):
         self.assertContains(response, 'name="terms"')
         self.assertNotContains(response, 'name="email"')
 
+    # Перевіряє відсутність записів без згоди.
     def test_post_without_terms_creates_nothing(self):
         self.start()
         response = self.client.post("/signup/", {"username": "octo-cat"})
         self.assertContains(response, "accept the Terms")
         self.assertFalse(User.objects.filter(username="octo-cat").exists())
 
+    # Завершує реєстрацію і перевіряє вхід.
     def test_full_signup_creates_user_and_signs_in(self):
         self.start()
         response = self.client.post("/signup/", {"username": "octo-cat", "terms": "on"})
@@ -196,6 +220,7 @@ class SignupViewTests(TestCase):
         self.assertEqual(user.terms_version_accepted, settings.TERMS_VERSION)
         self.assertEqual(self.client.session["_auth_user_id"], str(user.pk))
 
+    # Створює унікальне ім’я для другого GitHub акаунта.
     def test_second_github_account_with_same_login_gets_suffix(self):
         make_user("octo-cat")
         self.start()
@@ -204,21 +229,25 @@ class SignupViewTests(TestCase):
 
 class AuthPageTests(TestCase):
     """Сторінки входу й виходу."""
+    # Перевіряє POST-форму для початку GitHub входу.
     def test_login_page_starts_oauth_with_post(self):
         with self.settings(GITHUB_OAUTH_CONFIGURED=True):
             response = self.client.get(reverse("account_login"))
         self.assertContains(response, f'method="post" action="{reverse("github_login")}"')
 
+    # Відкриває сторінку входу без ключів GitHub.
     def test_login_page_without_credentials_does_not_crash(self):
         with self.settings(GITHUB_OAUTH_CONFIGURED=False):
             response = self.client.get(reverse("account_login"))
         self.assertContains(response, "not set up")
         self.assertNotContains(response, reverse("github_login"))
 
+    # Перевіряє відсутність реєстрації й входу паролем.
     def test_no_password_login_or_signup_routes(self):
         for path in ["/accounts/login/", "/accounts/signup/", "/accounts/password/reset/"]:
             self.assertEqual(self.client.get(path).status_code, 404, path)
 
+    # Перевіряє вимогу POST для виходу.
     def test_logout_needs_post(self):
         user = make_user("sam")
         self.client.force_login(user)
@@ -227,6 +256,7 @@ class AuthPageTests(TestCase):
         self.client.post(reverse("account_logout"))
         self.assertNotIn("_auth_user_id", self.client.session)
 
+    # Звіряє меню акаунта після входу.
     def test_header_shows_account_menu_when_signed_in(self):
         self.client.force_login(make_user("sam", display_name="Sam Lee"))
         html = self.client.get("/explore/").content.decode()  # / redirects signed-in users to the feed
@@ -234,18 +264,21 @@ class AuthPageTests(TestCase):
         self.assertIn(reverse("account_logout"), html)
         self.assertIn("user-menu", html)
 
+    # Звіряє кнопку входу для гостя.
     def test_header_shows_sign_in_when_signed_out(self):
         self.assertContains(self.client.get("/"), reverse("account_login"))
 
 
 class SettingsTests(TestCase):
     """Збереження налаштувань."""
+    # Готує власника налаштувань і сторонній акаунт.
     def setUp(self):
         cache.clear()
         self.alice = make_user("alice", display_name="Alice", about="old")
         self.bob = make_user("bob", display_name="Bob", about="bob bio")
         self.url = reverse("accounts:settings")
 
+    # Вимагає вхід для доступу до налаштувань.
     def test_requires_login(self):
         response = self.client.get(self.url)
         self.assertRedirects(response, f"{reverse('account_login')}?next={self.url}")
@@ -268,6 +301,7 @@ class SettingsTests(TestCase):
         self.assertEqual((self.alice.location, self.alice.status), ("Kyiv", "building_own_products"))
         self.assertEqual(self.alice.preferred_language, "uk")
 
+    # Звіряє доступне з клавіатури зведення помилок форми.
     def test_invalid_form_shows_error_summary_for_screen_readers(self):
         # The summary is role="alert", links to the bad field, and the field points at its error.
         self.client.force_login(self.alice)
@@ -280,6 +314,7 @@ class SettingsTests(TestCase):
         self.assertIn('aria-invalid="true"', html)
         self.assertIn("id_about_error", html)
 
+    # Перевіряє неможливість редагувати чужі налаштування.
     def test_cannot_edit_another_users_settings(self):
         self.client.force_login(self.alice)
         # Forged fields that try to point at Bob or to change protected fields.
@@ -295,12 +330,14 @@ class SettingsTests(TestCase):
         self.assertFalse(self.alice.is_staff or self.alice.is_superuser or self.alice.is_suspended)
         self.assertEqual(self.alice.github_login, "")
 
+    # Звіряє видимість лише власних даних.
     def test_settings_page_shows_only_own_data(self):
         self.client.force_login(self.alice)
         response = self.client.get(self.url)
         self.assertContains(response, "Alice")
         self.assertNotContains(response, "bob bio")
 
+    # Приймає лише вебпосилання HTTP або HTTPS.
     def test_links_must_be_http_or_https(self):
         self.client.force_login(self.alice)
         for bad in ["javascript:alert(1)", "ftp://example.com/x", "https://user:pw@example.com/"]:
@@ -308,12 +345,14 @@ class SettingsTests(TestCase):
             self.assertEqual(response.status_code, 200, bad)
             self.assertFalse(self.alice.links.exists(), bad)
 
+    # Відхиляє невідому мову.
     def test_unknown_language_rejected(self):
         self.client.force_login(self.alice)
         self.client.post(self.url, {"display_name": "A", "preferred_language": "ru"})
         self.alice.refresh_from_db()
         self.assertEqual(self.alice.preferred_language, "")
 
+    # Перевіряє обмеження запису для призупиненого акаунта.
     def test_suspended_user_cannot_write(self):
         self.alice.is_suspended = True
         self.alice.save()
@@ -322,6 +361,7 @@ class SettingsTests(TestCase):
         self.alice.refresh_from_db()
         self.assertEqual(self.alice.display_name, "Alice")
 
+    # Перевіряє ліміт змін у налаштуваннях.
     def test_rate_limited(self):
         self.client.force_login(self.alice)
         for _ in range(30):
@@ -334,6 +374,7 @@ class SettingsTests(TestCase):
 
 class PublicProfileTests(TestCase):
     """Публічний профіль і 404 для прихованих."""
+    # Створює профіль для перевірки публічних маршрутів.
     def setUp(self):
         self.alice = make_user(
             "alice", email="alice-private@example.com", display_name="Alice A", headline="I build things",
@@ -341,6 +382,7 @@ class PublicProfileTests(TestCase):
         )
         ProfileLink.objects.create(user=self.alice, kind="website", url="https://alice.example.org")
 
+    # Повертає адресу тестового профілю.
     def url(self, name="alice"):
         return reverse("accounts:profile", args=[name])
 
@@ -354,9 +396,11 @@ class PublicProfileTests(TestCase):
         self.assertContains(response, 'property="og:title"')
         self.assertContains(response, "/u/alice/og/")
 
+    # Звіряє 404 для невідомого профілю.
     def test_unknown_user_is_404(self):
         self.assertEqual(self.client.get(self.url("nobody")).status_code, 404)
 
+    # Звіряє 404 для призупиненого профілю.
     def test_suspended_user_is_404_for_everyone(self):
         self.alice.is_suspended = True
         self.alice.save()
@@ -366,6 +410,7 @@ class PublicProfileTests(TestCase):
         # Same answer as for a name that never existed.
         self.assertEqual(self.client.get(self.url("nobody")).status_code, 404)
 
+    # Перевіряє відсутність приватної пошти в профілі.
     def test_email_never_appears(self):
         for viewer in (None, self.alice, make_user("bob", email="bob-private@example.com")):
             if viewer:
@@ -374,19 +419,23 @@ class PublicProfileTests(TestCase):
             self.assertNotIn("alice-private@example.com", html)
             self.assertNotIn("bob-private@example.com", html)
 
+    # Приховує посилання з небезпечною схемою.
     def test_non_http_link_is_not_shown(self):
         ProfileLink.objects.filter(user=self.alice).update(url="javascript:alert(1)")
         self.assertNotContains(self.client.get(self.url()), "javascript:")
 
+    # Перенаправляє адресу профілю до канонічного регістру.
     def test_uppercase_url_redirects_to_canonical(self):
         response = self.client.get(self.url("Alice"))
         self.assertRedirects(response, self.url(), status_code=301)
 
+    # Звіряє різні порожні стани для гостя й власника.
     def test_empty_state_differs_for_owner(self):
         self.assertNotContains(self.client.get(self.url()), "Add something you shipped")
         self.client.force_login(self.alice)
         self.assertContains(self.client.get(self.url()), "Add something you shipped")
 
+    # Звіряє екранування публічного тексту.
     def test_user_text_is_escaped(self):
         User.objects.filter(pk=self.alice.pk).update(display_name="<script>x</script>")
         response = self.client.get(self.url())

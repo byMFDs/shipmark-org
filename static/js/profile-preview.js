@@ -47,6 +47,7 @@ if (card) {
     return value;
   };
   if (nameInput && nameSlot) {
+    // Оновлює ім’я та ініціали при введенні.
     nameInput.addEventListener("input", () => {
       showName();
       if (avatarSlot?.querySelector(".avatar--initials")) showInitials();
@@ -70,10 +71,12 @@ if (card) {
   // Picture: a chosen file replaces the avatar; "remove" shows initials.
   const picture = document.querySelector("[data-preview-file=avatar]");
   const remove = field("remove_avatar");
+  // Читає вибране зображення прямо у браузері.
   picture?.addEventListener("change", () => {
     const file = picture.files[0];
     if (!file || !file.type.startsWith("image/")) return;
     const reader = new FileReader();
+    // Підставляє нову аватарку в картку перегляду.
     reader.addEventListener("load", () => {
       const img = document.createElement("img");
       img.className = "avatar avatar--96";
@@ -85,6 +88,7 @@ if (card) {
     });
     reader.readAsDataURL(file);
   });
+  // Показує ініціали після вибору видалення аватарки.
   remove?.addEventListener("change", () => {
     if (remove.checked) showInitials();
   });
@@ -103,10 +107,3 @@ function addSkill(event) {
 }
 
 document.querySelectorAll("[data-add-skill]").forEach((button) => button.addEventListener("click", addSkill));
-
-// Прокручує активний розділ у межах мобільної панелі.
-const settingsNav = document.querySelector(".settings-nav");
-const settingsSection = settingsNav?.querySelector('[aria-current="page"]');
-if (settingsSection && settingsNav.scrollWidth > settingsNav.clientWidth) {
-  settingsSection.scrollIntoView({block: "nearest", inline: "nearest"});
-}

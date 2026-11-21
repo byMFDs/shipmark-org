@@ -1,8 +1,8 @@
 """Маршрути пошти: налаштування, відписка, підтвердження адреси, вебхуки провайдера (лише із секретом)."""
 from django.conf import settings
-from django.urls import include, path
+from django.urls import path
 
-from . import views
+from . import views, webhooks
 
 app_name = "emails"
 
@@ -13,7 +13,6 @@ urlpatterns = [
     path("email/confirm/<str:token>/", views.confirm, name="confirm"),
 ]
 
-# Bounce and complaint webhooks (anymail): /email/webhooks/<provider>/tracking/, basic auth with
-# ANYMAIL_WEBHOOK_SECRET. Without the secret the routes do not exist.
+# Підключає лише маршрути відмов і скарг, якщо задано секрет доступу.
 if settings.ANYMAIL_WEBHOOK_SECRET:
-    urlpatterns.append(path("email/webhooks/", include("anymail.urls")))
+    urlpatterns.append(path("email/webhooks/<slug:provider>/tracking/", webhooks.tracking, name="tracking"))

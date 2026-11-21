@@ -8,12 +8,14 @@ const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 if (!calm.matches && numbers.length) {
   const format = new Intl.NumberFormat(document.documentElement.lang || undefined);
+  // Запускає лічбу для кожного видимого числа шапки.
   numbers.forEach((el) => {
     const target = Number.parseInt(el.dataset.countTo, 10);
     const final = el.textContent;
     if (!Number.isInteger(target) || target <= 0) return;
     const start = performance.now();
     const duration = 700;
+    // Показує проміжне число або точне кінцеве значення.
     const step = (now) => {
       const t = calm.matches ? 1 : Math.min(1, (now - start) / duration);
       const eased = 1 - (1 - t) ** 3;

@@ -92,6 +92,11 @@ class Project(models.Model):
 
     # Визначає порядок і обмеження записів.
     class Meta:
+        indexes = [
+            models.Index(fields=["owner", "status"], name="project_owner_status"),
+            models.Index(fields=["-featured_at", "-id"], condition=models.Q(status="published", featured_at__isnull=False),
+                         name="project_public_featured"),
+        ]
         constraints = [
             models.UniqueConstraint(fields=["owner", "slug"], name="unique_project_slug_per_owner"),
             models.CheckConstraint(

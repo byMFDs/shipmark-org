@@ -132,6 +132,7 @@ def sync_plan(plan, actor=None, provider_name=None):
     if old_ids:
         transaction.on_commit(lambda: _archive_prices(provider, plan, old_ids, actor), robust=True)
     audit.log("billing.plan.price_changed", plan, actor=actor, provider=name, currency=currency,
+              old_currency=confirmed.get("currency"),
               changes=[{"period": p, "old": o, "new": n} for p, o, n in changes])
     return changes
 
@@ -147,7 +148,7 @@ def _archive_prices(provider, plan, price_ids, actor):
 
 # Читає поточні ціни з провайдера й порівнює з сумами адмінки; оновлює підтверджені суми.
 @transaction.atomic
-def read_back(plan, provider_name=None):
+def read_back(plan, provider_name=None, *, actor=None):
     """Returns (matches: bool, details: dict). The Pricing page then shows what the provider really charges."""
     provider = get_provider(provider_name)
     plan = Plan.objects.select_for_update().get(pk=plan.pk)
@@ -161,10 +162,18 @@ def read_back(plan, provider_name=None):
         price = provider.read_price(price_id)
         details[period] = price
     data = dict(plan.confirmed or {})
+    before = plan.confirmed_for(name)
     valid = all(price and price.active and price.period == period and price.amount > 0
                 and price.price_id == plan.price_id(name, period) for period, price in details.items())
     currency = details["month"].currency.lower() if valid else ""
     valid = bool(currency and currency == details["year"].currency.lower())
+    # Великі зовнішні зміни ховають тариф, доки їх не підтвердять через форму тарифу.
+    if valid:
+        valid = not any(
+            details[period].amount != desired
+            and suspicious((before or {}).get(period, desired), details[period].amount)
+            for period, desired in (("month", plan.monthly_amount), ("year", plan.yearly_amount))
+        )
     if valid:
         data[name] = {"currency": currency, "month": details["month"].amount, "year": details["year"].amount,
                       "at": timezone.now().isoformat()}
@@ -172,6 +181,10 @@ def read_back(plan, provider_name=None):
         data.pop(name, None)
     plan.confirmed = data
     plan.save(update_fields=["confirmed", "updated_at"])
+    after = plan.confirmed_for(name)
+    if before != after:
+        audit.log("billing.plan.price_changed", plan, actor=actor, provider=name, old=before, new=after,
+                  via="provider_sync")
     matches = (valid and details["month"].amount == plan.monthly_amount and details["year"].amount == plan.yearly_amount
                and currency == plan.currency.lower())
     return matches, details

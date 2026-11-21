@@ -25,6 +25,7 @@ ALLOWED_TAGS = {
 ALLOWED_ATTRIBUTES = {"a": {"href", "title"}, "h2": {"id"}, "h3": {"id"}}
 ALLOWED_SCHEMES = {"http", "https", "mailto"}
 H1_RE = re.compile(r"^#\s+(.+?)\s*#*\s*$", re.MULTILINE)
+COMMUNITY_RULES_LINK = re.compile(r"\[([^\]\n]+)\]\(/community/rules/\)")
 
 
 # Фрагменти, що вставляються лише з увімкненим Pro: {{ billing_terms }} у terms.md, {{ billing_privacy }} у privacy.md.
@@ -137,7 +138,7 @@ def description_from(html):
 
 
 # Заголовок і HTML сторінки або None.
-def load_page(slug, language=None):
+def load_page(slug, language=None, *, link_community_rules=True):
     """Заголовок і HTML сторінки або None.
 
     Return {"title", "html", "language"} for a page, or None if no file exists.
@@ -152,6 +153,8 @@ def load_page(slug, language=None):
         path = settings.CONTENT_DIR / lang / f"{slug}.md"
         if path.is_file():
             text = fill_placeholders(insert_snippets(path.read_text(encoding="utf-8"), lang))
+            if not link_community_rules:
+                text = COMMUNITY_RULES_LINK.sub(r"\1", text)
             match = H1_RE.search(text)
             html = render_markdown(text)
             return {"title": match.group(1) if match else "", "html": html, "language": lang,

@@ -33,6 +33,8 @@ from .models import BillingCustomer, OpenCheckout, Plan, Subscription
 
 MAX_WEBHOOK_BYTES = 256 * 1024
 THANKS_REFRESHES = 20  # about a minute of "Activating…" before the page stops refreshing
+STRIPE_PAYMENT_HOSTS = {"checkout.stripe.com", "billing.stripe.com"}
+PADDLE_PORTAL_HOSTS = {"customer-portal.paddle.com", "sandbox-customer-portal.paddle.com"}
 
 
 # Декоратор: маршрут існує лише з увімкненим Pro.
@@ -132,11 +134,23 @@ def checkout(request):
 
 # Перенаправляє лише на HTTPS провайдера або на локальний маршрут fake.
 def _provider_redirect(url):
-    parts = urlsplit(url)
-    local = flags.provider_name() == "fake" and not parts.netloc and url.startswith("/billing/fake/")
-    if not local and not (parts.scheme == "https" and parts.hostname and not parts.username and not parts.password):
-        return HttpResponseBadRequest(_("The payment provider returned an invalid link."))
-    return HttpResponse(status=303, headers={"Location": url})
+    provider = flags.provider_name()
+    if provider == "fake" and url.startswith("/billing/fake/") and "\\" not in url:
+        return HttpResponse(status=303, headers={"Location": url})
+    try:
+        parts = urlsplit(url)
+        host = parts.hostname
+        allowed = STRIPE_PAYMENT_HOSTS if provider == "stripe" else set()
+        if provider == "paddle":
+            checkout_host = urlsplit(settings.PADDLE_CHECKOUT_URL).hostname or ""
+            allowed = PADDLE_PORTAL_HOSTS
+            if checkout_host.endswith(".paddle.io"):
+                allowed = allowed | {checkout_host}
+        if host and host in allowed and parts.scheme == "https" and parts.netloc == host:
+            return HttpResponse(status=303, headers={"Location": url})
+    except ValueError:
+        pass
+    return HttpResponseBadRequest(_("The payment provider returned an invalid link."))
 
 
 # «Дякуємо»: стан із бази; поки вебхук не прийшов — «Activating…» з оновленням сторінки (meta refresh).
@@ -167,6 +181,9 @@ def settings_page(request):
     if request.method == "POST":
         if not can_write(user) or not can_use(user, PRO_BADGE):
             raise Http404
+        if is_limited("billing_badge", user.pk, limit=20, window=3600):
+            messages.error(request, _("Too many attempts. Try again later."))
+            return redirect("billing:settings")
         user.show_pro_badge = request.POST.get("show_pro_badge") == "on"
         user.save(update_fields=["show_pro_badge"])
         messages.success(request, _("Saved"))

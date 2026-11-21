@@ -14,6 +14,7 @@ from moderation.models import AuditLog
 from .models import NewsPost
 
 
+# Готує дані для форми новини.
 def post_data(**extra):
     data = {"title": "Domain checks are faster", "slug": "faster-domain-checks", "body": "We **changed** it.",
             "published_at_0": "", "published_at_1": ""}
@@ -23,6 +24,7 @@ def post_data(**extra):
 
 class NewsModelTests(TestCase):
     """Модель новин і запланована публікація."""
+    # Звіряє опубліковані, заплановані й чернетки.
     def test_published_drafts_and_scheduled(self):
         now = timezone.now()
         live = NewsPost.objects.create(title="A", slug="a", body="x", published_at=now - timedelta(minutes=1))
@@ -31,12 +33,14 @@ class NewsModelTests(TestCase):
         self.assertEqual(list(NewsPost.objects.published(now)), [live])
         self.assertTrue(live.is_published(now))
 
+    # Перевіряє пріоритет закріпленої новини.
     def test_pinned_first(self):
         now = timezone.now()
         old = NewsPost.objects.create(title="Old", slug="old", body="x", published_at=now - timedelta(days=9), pinned=True)
         new = NewsPost.objects.create(title="New", slug="new", body="x", published_at=now)
         self.assertEqual(list(NewsPost.objects.published()), [old, new])
 
+    # Перевіряє очищення тексту новини.
     def test_body_is_sanitized(self):
         post = NewsPost(title="x", slug="x", body='Hi <script>alert(1)</script> [link](javascript:alert(1))')
         self.assertNotIn("<script", post.body_html)
@@ -45,10 +49,12 @@ class NewsModelTests(TestCase):
 
 class NewsAdminTests(TestCase):
     """Новини в адмінці."""
+    # Готує ролі для адмінської форми.
     def setUp(self):
         self.boss = User.objects.create_superuser("boss", "b@example.com", "pw")
         self.add_url = reverse("admin:news_newspost_add")
 
+    # Звіряє запис новини суперкористувачем і аудит.
     def test_superuser_writes_and_it_is_logged(self):
         self.client.force_login(self.boss)
         response = self.client.post(self.add_url, post_data())
@@ -64,6 +70,7 @@ class NewsAdminTests(TestCase):
         self.assertEqual(AuditLog.objects.filter(action="news.published").count(), 1)
         self.assertTrue(AuditLog.objects.filter(action="news.updated").exists())
 
+    # Перевіряє відмову персоналу без дозволу.
     def test_plain_staff_cannot_write(self):
         staff = User.objects.create_user("clerk", password="x", is_staff=True)
         self.client.force_login(staff)
@@ -71,6 +78,7 @@ class NewsAdminTests(TestCase):
         self.assertEqual(self.client.post(self.add_url, post_data()).status_code, 403)
         self.assertFalse(NewsPost.objects.exists())
 
+    # Дозволяє запис персоналу з відповідним правом.
     def test_staff_with_the_permission_can_write(self):
         editor = User.objects.create_user("editor", password="x", is_staff=True)
         editor.user_permissions.set(Permission.objects.filter(
@@ -80,6 +88,7 @@ class NewsAdminTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertEqual(NewsPost.objects.get().created_by, editor)
 
+    # Перевіряє відсутність публічного запису новин.
     def test_no_public_write_endpoint(self):
         self.client.force_login(User.objects.create_user("ana", password="x"))
         for url in ("/news/", "/news/new/", "/news/faster-domain-checks/edit/"):
@@ -91,6 +100,7 @@ class NewsAdminTests(TestCase):
 
 class PublicNewsTests(TestCase):
     """Публічні сторінки новин."""
+    # Готує новини в різних станах.
     def setUp(self):
         now = timezone.now()
         self.pinned = NewsPost.objects.create(title="Read me first", slug="first", body="Pinned **news**", pinned=True,
@@ -100,18 +110,21 @@ class PublicNewsTests(TestCase):
         self.draft = NewsPost.objects.create(title="Secret draft", slug="draft", body="x")
         self.later = NewsPost.objects.create(title="Scheduled", slug="later", body="x", published_at=now + timedelta(days=3))
 
+    # Перевіряє список і статтю для гостя.
     def test_everyone_can_read_the_list_and_a_post(self):
         for url in (reverse("news:list"), self.newer.get_absolute_url()):
             self.assertEqual(self.client.get(url).status_code, 200, url)  # anonymous
         self.client.force_login(User.objects.create_user("ann", password="x"))
         self.assertEqual(self.client.get(reverse("news:list")).status_code, 200)
 
+    # Звіряє лише публічні новини із закріпленою першою.
     def test_list_has_published_posts_only_pinned_first(self):
         response = self.client.get(reverse("news:list"))
         self.assertEqual([p.slug for p in response.context["posts"]], ["first", "newer"])
         self.assertNotContains(response, "Secret draft")
         self.assertNotContains(response, "Scheduled")
 
+    # Звіряє 404 для чернеток і непридатних адрес.
     def test_drafts_scheduled_and_unknown_posts_are_404_for_everyone(self):
         staff = User.objects.create_superuser("boss", "b@example.com", "pw")
         for who in (None, staff):
@@ -120,10 +133,12 @@ class PublicNewsTests(TestCase):
             for slug in ("draft", "later", "nope"):
                 self.assertEqual(self.client.get(reverse("news:detail", args=[slug])).status_code, 404, (who, slug))
 
+    # Перевіряє появу статті після запланованого часу.
     def test_a_scheduled_post_appears_when_its_time_comes(self):
         NewsPost.objects.filter(pk=self.later.pk).update(published_at=timezone.now() - timedelta(seconds=1))
         self.assertEqual(self.client.get(reverse("news:detail", args=["later"])).status_code, 200)
 
+    # Звіряє системного автора й офіційний бейдж.
     def test_byline_is_shipmark_with_the_official_badge(self):
         for url in (reverse("news:list"), self.newer.get_absolute_url()):
             html = self.client.get(url).content.decode()
@@ -131,6 +146,7 @@ class PublicNewsTests(TestCase):
             self.assertIn("user-mark--official", html, url)
             self.assertNotIn("boss", html)  # the staff member who wrote it stays internal
 
+    # Перевіряє Open Graph і метатеги новини.
     def test_open_graph_and_meta_for_a_post(self):
         html = self.client.get(self.newer.get_absolute_url()).content.decode()
         self.assertIn('<meta property="og:type" content="article">', html)
@@ -140,6 +156,7 @@ class PublicNewsTests(TestCase):
         self.assertIn('<link rel="canonical" href="http', html)
         self.assertIn('property="og:image"', html)
 
+    # Перевіряє Markdown та очищення тексту.
     def test_body_is_markdown_and_sanitized(self):
         post = NewsPost.objects.create(title="Mixed", slug="mixed", published_at=timezone.now(),
                                        body="Hi **there**\n\n<script>alert(1)</script>\n\n[bad](javascript:alert(1)) <img src=x onerror=alert(2)>")
@@ -150,6 +167,7 @@ class PublicNewsTests(TestCase):
         self.assertNotIn("<img src=x", html)  # raw HTML is shown as inert text, never as an element
         self.assertIn("&lt;img src=x onerror=alert(2)&gt;", html)
 
+    # Звіряє екранування заголовків.
     def test_titles_are_escaped(self):
         post = NewsPost.objects.create(title="<b>Bold</b> & co", slug="esc", body="x", published_at=timezone.now())
         html = self.client.get(reverse("news:list")).content.decode()
@@ -157,6 +175,7 @@ class PublicNewsTests(TestCase):
         self.assertNotIn("<b>Bold</b>", html)
         self.assertEqual(post.excerpt, "x")
 
+    # Звіряє межу уривка без HTML.
     def test_excerpt_is_plain_text_up_to_200_characters(self):
         excerpt = self.newer.excerpt
         self.assertLessEqual(len(excerpt), 200)
@@ -164,6 +183,7 @@ class PublicNewsTests(TestCase):
         self.assertNotIn("*", excerpt)
         self.assertNotIn("<", excerpt)
 
+    # Перевіряє переходи між сторінками без JS.
     def test_pagination_with_plain_links(self):
         for n in range(11):
             NewsPost.objects.create(title=f"Extra {n}", slug=f"extra-{n}", body="x", published_at=timezone.now() - timedelta(hours=n + 1))
@@ -179,6 +199,7 @@ class PublicNewsTests(TestCase):
         self.assertEqual(self.client.get(reverse("news:list"), {"page": 101}).status_code, 404)
         self.assertEqual(self.client.get(reverse("news:list"), {"page": "x"}).status_code, 200)
 
+    # Перевіряє відсутність функцій запису на сайті.
     def test_nothing_can_be_written_through_the_site(self):
         self.client.force_login(User.objects.create_superuser("boss", "b@example.com", "pw"))
         for url in (reverse("news:list"), self.newer.get_absolute_url()):
@@ -186,13 +207,16 @@ class PublicNewsTests(TestCase):
                 self.assertEqual(getattr(self.client, method)(url, {"title": "x"}).status_code, 405, (method, url))
         self.assertEqual(NewsPost.objects.count(), 4)
 
+    # Звіряє порожній стан новин без зайвої рамки.
     def test_no_empty_state_frame_and_a_message_when_there_is_no_news(self):
         NewsPost.objects.all().delete()
         response = self.client.get(reverse("news:list"))
         self.assertContains(response, "No news yet")
         self.assertContains(response, "empty empty--plain")
 
+    # Перевіряє сталу кількість SQL-запитів до списку.
     def test_queries_do_not_grow_with_the_number_of_posts(self):
+        # Вимірює SQL-запити під час завантаження новин.
         def count(url):
             with CaptureQueriesContext(connection) as ctx:
                 self.assertEqual(self.client.get(url).status_code, 200)

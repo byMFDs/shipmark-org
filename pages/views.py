@@ -10,6 +10,7 @@ from django.utils import timezone
 
 from accounts import people
 from accounts.shipweek import shipped_this_week
+from community.flags import enabled as community_enabled
 from config import branding
 from config.site import absolute_url
 from projects.badges import embed_snippets
@@ -256,7 +257,7 @@ def styleguide(request):
 # Markdown-сторінка за slug або 404.
 def content_page(request, slug):
     """Markdown-сторінка за slug або 404."""
-    page = load_page(slug)
+    page = load_page(slug, link_community_rules=slug != "terms" or community_enabled())
     if page is None:
         raise Http404
     return render(request, "pages/content_page.html", {"page": page})

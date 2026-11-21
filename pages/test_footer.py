@@ -10,6 +10,7 @@ from django.utils import timezone
 from config import context_processors
 
 
+# Повертає групи посилань футера.
 def columns(html):
     """{heading: [link labels]} from the footer."""
     footer = html[html.index('<footer class="site-footer'):]
@@ -22,9 +23,11 @@ def columns(html):
 
 class FooterTests(TestCase):
     """Футер."""
+    # Відкриває сторінку з футером.
     def page(self, url="/explore/"):
         return self.client.get(url).content.decode()
 
+    # Перевіряє порядок трьох груп футера.
     def test_three_columns_in_order(self):
         found = columns(self.page())
         self.assertEqual(list(found), ["Product", "Company", "Legal"])
@@ -32,12 +35,14 @@ class FooterTests(TestCase):
         self.assertEqual(found["Company"][:2], ["About", "How proof works"])
         self.assertEqual(found["Legal"], ["Privacy", "Terms", "Cookies"])
 
+    # Перевіряє доступність посилання Community за прапорцем.
     def test_community_link_follows_the_flag(self):
         with override_settings(COMMUNITY_ENABLED=True):
             self.assertIn("Community", columns(self.page())["Product"])
         with override_settings(COMMUNITY_ENABLED=False):
             self.assertNotIn("Community", columns(self.page())["Product"])
 
+    # Звіряє логотип, домен і короткий опис у футері.
     def test_brand_block_has_logo_domain_and_tagline(self):
         html = self.page()
         brand = context_processors._BRAND
@@ -45,6 +50,7 @@ class FooterTests(TestCase):
         self.assertIn(f'<p class="site-footer__domain mono">{brand.SITE_DOMAIN}</p>', html)
         self.assertIn(f'<p class="site-footer__tagline">{brand.TAGLINE}</p>', html)
 
+    # Звіряє назву сайту й рік у підписі.
     def test_copyright_shows_the_site_name_and_the_year_only(self):
         with mock.patch.object(context_processors._BRAND, "SITE_NAME", "Example"), \
                 override_settings(LEGAL_OPERATOR_NAME="Example Person"):
@@ -55,9 +61,11 @@ class FooterTests(TestCase):
         self.assertNotIn("production", copy.lower())
         self.assertNotIn("label", re.search(r'<p class="site-footer__copy"', html).group(0))  # not mono caps
 
+    # Перевіряє відсутність імені оператора в бренді.
     def test_branding_has_no_personal_name(self):
         self.assertFalse(hasattr(context_processors._BRAND, "LEGAL_OWNER_NAME"))
 
+    # Перевіряє мовну форму з JavaScript і без нього.
     def test_language_form_works_without_js_and_submits_on_change_with_js(self):
         html = self.page()
         form = re.search(r'<form class="lang-form".*?</form>', html, re.S).group(0)
@@ -70,6 +78,7 @@ class FooterTests(TestCase):
         self.assertEqual(form.count("<option"), len(settings.LANGUAGES))
         self.assertIn("js/language.js", html)
 
+    # Перевіряє три стани перемикача теми.
     def test_theme_switch_has_three_pressed_state_buttons(self):
         html = self.page()
         switch = re.search(r'<div class="theme-switch needs-js" role="group".*?</div>', html, re.S).group(0)
@@ -78,6 +87,7 @@ class FooterTests(TestCase):
         for name in ("System", "Light", "Dark"):  # the name stays in the button even where only the icon shows
             self.assertIn(f'<span class="theme-switch__label">{name}</span>', switch)
 
+    # Звіряє мовні й тематичні налаштування в мобільному меню.
     def test_the_phone_menu_has_its_own_language_and_theme_controls(self):
         html = self.page()
         panel = html[html.index('<div class="site-menu__panel">'):html.index("</header>")]
@@ -88,6 +98,7 @@ class FooterTests(TestCase):
         self.assertEqual(html.count('id="menu-language"'), 1)
         self.assertEqual(html.count('id="footer-language"'), 1)
 
+    # Відкриває футер кожною мовою.
     def test_every_language_renders_the_footer(self):
         for code, _name in settings.LANGUAGES:
             self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = code
@@ -96,5 +107,6 @@ class FooterTests(TestCase):
                 self.assertEqual(len(found), 3)
                 self.assertTrue(all(found.values()))
 
+    # Звіряє прилягання футера до головної.
     def test_landing_footer_is_flush(self):
         self.assertIn('class="site-footer site-footer--flush"', self.page("/"))

@@ -10,6 +10,7 @@ from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils import translation
 from django.utils.http import urlencode
+from support.antispam import client_ip, ip_key
 
 from .errorlog import current_request
 from .ratelimit import is_limited
@@ -199,9 +200,11 @@ class SecurityHeadersMiddleware:
 
     Adds Content-Security-Policy and Permissions-Policy to every page.
 
-    The policy comes from settings.CONTENT_SECURITY_POLICY. The admin is skipped: django-unfold
-    needs inline scripts and styles. A header a view already set (the SVG badges) is left alone.
+    The site uses the full policy. The Unfold admin uses inline styles and Alpine expressions,
+    so it gets the shared restrictions on document embeds, forms and base URLs. A policy set by the view wins.
     """
+
+    ADMIN_CSP = "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 
     # Запам’ятовує наступний обробник запиту.
     def __init__(self, get_response):
@@ -210,24 +213,21 @@ class SecurityHeadersMiddleware:
     # Встановлює політики браузера для відповіді сайту.
     def __call__(self, request):
         response = self.get_response(request)
-        if not request.path_info.startswith("/" + settings.ADMIN_URL):
+        if request.path_info.startswith("/" + settings.ADMIN_URL):
+            response.headers.setdefault("Content-Security-Policy", self.ADMIN_CSP)
+        else:
             if settings.CONTENT_SECURITY_POLICY:
                 response.headers.setdefault("Content-Security-Policy", settings.CONTENT_SECURITY_POLICY)
-            response.headers.setdefault("Permissions-Policy", settings.PERMISSIONS_POLICY)
+        response.headers.setdefault("Permissions-Policy", settings.PERMISSIONS_POLICY)
         return response
 
 
-# Обмежує спроби входу в адмінку: 10 на ім'я за 15 хвилин.
+# Обмежує спроби входу в адмінку за обліковим записом і адресою клієнта.
 class AdminLoginThrottleMiddleware:
-    """Обмежує спроби входу в адмінку: 10 на ім'я за 15 хвилин.
-
-    Slows down password guessing on the admin login: 10 attempts per username per 15 minutes.
-
-    Counted per username (not per IP): behind the reverse proxy every request has the proxy's address.
-    The cost is that someone can lock a known staff username out for 15 minutes; they still need the secret ADMIN_URL.
-    """
+    """Лімітує вхід за ім'ям та солоним хешем адреси від довіреного проксі."""
 
     LIMIT, WINDOW = 10, 15 * 60
+    IP_LIMIT = 40
 
     # Запам’ятовує наступний обробник запиту.
     def __init__(self, get_response):
@@ -238,7 +238,8 @@ class AdminLoginThrottleMiddleware:
         if request.method == "POST" and request.path_info == f"/{settings.ADMIN_URL}login/":
             username = request.POST.get("username", "").strip().lower()
             key = hashlib.sha256(username.encode()).hexdigest()[:32]  # the cache never sees the name itself
-            if is_limited("admin_login", key, limit=self.LIMIT, window=self.WINDOW):
+            if (is_limited("admin_login_ip", ip_key(client_ip(request)), limit=self.IP_LIMIT, window=self.WINDOW)
+                    or is_limited("admin_login", key, limit=self.LIMIT, window=self.WINDOW)):
                 return HttpResponse("Too many sign-in attempts. Try again in a few minutes.", status=429,
                                     content_type="text/plain; charset=utf-8")
         return self.get_response(request)

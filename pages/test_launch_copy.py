@@ -10,6 +10,7 @@ from pages.content import load_page
 class LaunchCopyTests(SimpleTestCase):
     """У текстах немає редакційних заглушок, а контакти та основні факти збережені."""
 
+    # Звіряє готовий текст і заповнені адреси.
     def test_content_is_finished_and_contacts_are_resolved(self):
         for code, _name in settings.LANGUAGES:
             for slug in ("about", "privacy", "terms", "cookies", "community-rules", "how-proof-works"):
@@ -25,6 +26,7 @@ class LaunchCopyTests(SimpleTestCase):
                         self.assertIn('href="/support/"', page["html"])
                         self.assertNotIn('id="who"', page["html"])
 
+    # Перевіряє строки й ліміти в усіх перекладах Privacy.
     def test_every_privacy_translation_keeps_the_operational_limits(self):
         for code, _name in settings.LANGUAGES:
             with self.subTest(language=code):
@@ -38,6 +40,7 @@ class LaunchCopyTests(SimpleTestCase):
 
 class NumberedLabelTests(TestCase):
     """Лендинг не має нумерованих ярликів на кшталт «01 / The standard» в жодній мові."""
+    # Звіряє відсутність декоративних номерів у заголовках.
     def test_landing_has_no_numbered_section_labels(self):
         for lang in ("en", "uk", "pl", "de", "es", "fr", "pt-br"):
             with self.subTest(lang=lang):
@@ -48,6 +51,7 @@ class NumberedLabelTests(TestCase):
 
 class LandingUptimeExampleTests(TestCase):
     """Лендинг показує стовпчики лише як позначений приклад, а реальні проєкти не отримують вигаданих даних."""
+    # Перевіряє компактний приклад із чітким підписом.
     def test_landing_example_is_labelled_and_compact(self):
         html = self.client.get("/").content.decode()
         self.assertIn('class="example-uptime"', html)
@@ -59,6 +63,7 @@ class LandingUptimeExampleTests(TestCase):
         uk = self.client.get("/", headers={"Accept-Language": "uk"}).content.decode()
         self.assertIn("Це не справжній користувач і не справжній проєкт.", uk)
 
+    # Перевіряє ілюстративні дані прикладу окремо від проєктів.
     def test_example_summary_is_not_a_real_project(self):
         from pages.views import example_uptime
         summary = example_uptime()

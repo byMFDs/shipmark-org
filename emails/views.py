@@ -18,7 +18,7 @@ from . import prefs as mail_prefs
 from .forms import NotificationsForm
 from .models import EmailOutbox, EmailPreferences
 from .outbox import enqueue
-from .tokens import confirm_token, read_confirm, read_unsubscribe
+from .tokens import confirm_token, matches_address, read_confirm, read_unsubscribe
 
 PRIVATE = "private, no-store"
 
@@ -127,15 +127,19 @@ def confirm(request, token):
     data = read_confirm(token)
     if data is None:
         return _invalid(request)
-    user_id, email = data
-    prefs = EmailPreferences.objects.filter(user_id=user_id, custom_email__iexact=email).first()
-    if prefs is None:
+    user_id, fingerprint = data
+    prefs = EmailPreferences.objects.filter(user_id=user_id, user__is_active=True).first()
+    if prefs is None or not matches_address(prefs.custom_email, fingerprint):
         return _invalid(request)
     done = bool(prefs.custom_email_confirmed_at)
     if request.method == "POST" and not done:
-        prefs.custom_email_confirmed_at = timezone.now()
-        prefs.save(update_fields=["custom_email_confirmed_at", "updated_at"])
+        now = timezone.now()
+        current = EmailPreferences.objects.filter(pk=prefs.pk, custom_email=prefs.custom_email)
+        if not current.filter(custom_email_confirmed_at__isnull=True).update(
+            custom_email_confirmed_at=now, updated_at=now,
+        ) and not current.exists():
+            return _invalid(request)
         done = True
-    response = render(request, "emails/confirm.html", {"token": token, "email": email, "done": done})
+    response = render(request, "emails/confirm.html", {"done": done})
     response["Cache-Control"] = PRIVATE
     return response

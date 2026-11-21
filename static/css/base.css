@@ -157,6 +157,7 @@ h1, h2, h3, h4, h5, h6, p, ul, ol, dl, dd, figure, blockquote, pre {
   margin: 0;
 }
 
+/* Налаштовує шрифт і ритм заголовків. */
 /* Headlines: Manrope, medium weight, tight. h4 and smaller stay in Inter. */
 h1, h2, h3 {
   font-family: var(--font-display);

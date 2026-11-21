@@ -6,7 +6,7 @@
 // Without this script nothing loops and nothing is hidden.
 
 const root = document.documentElement;
-// Apply the existing halo style to every button using the site's inline GitHub icon.
+// Додає кільце до кнопок зі знаком GitHub.
 document.querySelectorAll('.btn:has(svg path[d^="M6.766 11.328"])').forEach((el) => el.classList.add("btn--halo"));
 const primary = document.querySelector(".btn--halo-idle.btn--primary") || document.querySelector("#main .btn--primary");
 if (primary) {
@@ -17,7 +17,7 @@ if (primary) {
   primary.append(sweep);
 }
 const loops = document.querySelectorAll(".btn[data-loop]");
-// Every section enters once; legacy reveal hooks inside it share that entrance.
+// Запускає одну появу секції та її внутрішніх елементів.
 const sections = [...document.querySelectorAll("#main section")];
 const reveals = [...sections, ...[...document.querySelectorAll("[data-reveal]")].filter((el) =>
   !sections.some((section) => section.contains(el)))];
@@ -33,6 +33,7 @@ reveals.forEach((el) => {
 });
 
 root.classList.toggle("is-paused", document.hidden);
+// Ставить рух на паузу, коли вкладку сховано.
 document.addEventListener("visibilitychange", () => {
   root.classList.toggle("is-paused", document.hidden);
 });
@@ -41,11 +42,13 @@ if (!("IntersectionObserver" in window)) {
   // No observer: leave the shimmer static.
   reveals.forEach((el) => el.classList.add("is-revealed"));
 } else {
+  // Ставить цикли на паузу поза видимою ділянкою.
   const loopObserver = new IntersectionObserver((entries) => {
     entries.forEach((entry) => entry.target.classList.toggle("is-inview", entry.isIntersecting));
   }, { threshold: 0.1 });
   loops.forEach((el) => loopObserver.observe(el));
 
+  // Показує секцію один раз при першій появі.
   const revealObserver = new IntersectionObserver((entries, observer) => {
     entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
@@ -61,11 +64,13 @@ if (!("IntersectionObserver" in window)) {
 const counters = document.querySelectorAll("[data-count]");
 const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+// Анімує підсумкове число профілю один раз.
 function countUp(el) {
   const target = Number.parseInt(el.textContent.trim(), 10);
   if (!Number.isInteger(target) || target <= 0 || String(target) !== el.textContent.trim()) return;
   const start = performance.now();
   const duration = 700;
+  // Плавно оновлює число лише доки його не змінила інша дія.
   const step = (now) => {
     const t = calm.matches ? 1 : Math.min(1, (now - start) / duration);
     const eased = 1 - (1 - t) ** 3;
@@ -79,6 +84,7 @@ function countUp(el) {
 }
 
 if (!calm.matches && counters.length && "IntersectionObserver" in window) {
+  // Запускає лічбу, коли число з’явилося в межах екрана.
   const countObserver = new IntersectionObserver((entries, observer) => {
     entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
@@ -99,6 +105,7 @@ if (stamps.length && !calm.matches && "IntersectionObserver" in window) {
     const row = stamp.parentElement ? [...stamp.parentElement.querySelectorAll(":scope > .stamp.is-earned")] : [];
     stamp.style.setProperty("--stamp-at", `${Math.max(0, row.indexOf(stamp)) * 60}ms`);
   });
+  // Вибиває зароблений штамп при першому показі.
   const stampObserver = new IntersectionObserver((entries, observer) => {
     entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
@@ -119,6 +126,7 @@ try {
     root.classList.add("motion-arrival");
   }
 } catch (e) {}
+// Запам’ятовує напрямок переходу для анімації вкладок.
 document.addEventListener("click", (event) => {
   if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   const link = event.target.closest("a[href]");
@@ -132,7 +140,7 @@ document.addEventListener("click", (event) => {
   try { sessionStorage.setItem("motion-direction", current >= 0 && next < current ? "back" : "forward"); } catch (e) {}
 });
 
-// Existing launch nodes pulse once; watch only inserted timeline nodes after an inline post.
+// Позначає запис запуску при першій появі у видимій частині журналу.
 const timelineObserver = "IntersectionObserver" in window ? new IntersectionObserver((entries, observer) => {
     entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
@@ -140,6 +148,7 @@ const timelineObserver = "IntersectionObserver" in window ? new IntersectionObse
       observer.unobserve(entry.target);
     });
   }, { threshold: 0.5 }) : null;
+// Підключає спостереження за ще не показаними записами запуску.
 function observeTimeline(scope) {
   if (!timelineObserver) return;
   scope.querySelectorAll(".log-entry--launch:not(.motion-node-seen)").forEach((node) => timelineObserver.observe(node));

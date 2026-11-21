@@ -5,6 +5,7 @@ from django.conf import settings
 from django.db import migrations, models
 
 
+# Створює таблицю тижневих лічильників.
 class Migration(migrations.Migration):
 
     initial = True

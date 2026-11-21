@@ -3,7 +3,9 @@ from datetime import timedelta
 
 from django.contrib.auth.models import Permission
 from django.core.cache import cache
+from django.db import connection
 from django.test import TestCase
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
 
@@ -12,7 +14,7 @@ from verification.models import RepoLink, UptimeCheck
 
 from .forms import ProjectForm
 from .models import Project
-from .tests import make_project, make_user
+from .tests import isolate_media, make_project, make_shot, make_user
 
 
 # Перевіряє збереження даних та їх публічне відображення.
@@ -136,3 +138,41 @@ class FeaturedTests(TestCase):
         project.refresh_from_db()
         self.assertIsNone(project.featured_at)
         self.assertTrue(AuditLog.objects.filter(action="admin.project.unfeatured", actor=owner).exists())
+
+
+# Стежить за кількістю запитів на сторінці проєкту й у двох списках адмінки.
+class ShowcaseQueryTests(TestCase):
+    # Створює проєкт із Proof і активний сеанс адміністратора.
+    def setUp(self):
+        isolate_media(self)
+        self.owner = make_user("showcase-owner")
+        self.project = make_project(self.owner, "Showcase")
+        self.admin = make_user("showcase-admin", is_staff=True, is_superuser=True)
+
+    # Додає проєкти й власників із тими ж типами пов’язаних даних.
+    def populate(self, start, end):
+        for i in range(start, end):
+            person = make_user(f"listed-builder-{i}")
+            project = make_project(person, f"Listed {i}")
+            make_shot(project)
+            RepoLink.objects.create(project=project, repo_full_name=f"listed/project-{i}", github_repo_id=i,
+                                    is_owner=True, checked_at=timezone.now())
+            make_project(self.owner, f"Related {i}")
+
+    # Вимірює кількість запитів із порожнім кешем за звичайним URL.
+    def count_queries(self, url):
+        cache.clear()
+        with CaptureQueriesContext(connection) as queries:
+            response = self.client.get(url)
+        self.assertEqual(response.status_code, 200, url)
+        return len(queries)
+
+    # Порівнює ті самі сторінки з малою й більшою кількістю рядків.
+    def test_project_detail_and_admin_lists_use_constant_queries(self):
+        self.client.force_login(self.admin)
+        urls = (self.project.get_absolute_url(), reverse("admin:projects_project_changelist"),
+                reverse("admin:accounts_user_changelist"))
+        self.populate(1, 3)
+        before = [self.count_queries(url) for url in urls]
+        self.populate(3, 16)
+        self.assertEqual([self.count_queries(url) for url in urls], before)

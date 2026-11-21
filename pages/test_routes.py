@@ -19,13 +19,14 @@ from moderation import sanctions
 from moderation.models import Report, Sanction
 from news.models import NewsPost
 from projects.models import BuildLogEntry, Project
-from projects.tests import TEMP_MEDIA, make_project, make_shot, make_user
+from projects.tests import isolate_media, make_project, make_shot, make_user
 from support.models import SupportMessage
 
 ROLES = ("anon", "user", "owner", "muted", "banned", "mod", "admin")
 REASON = "Spam in every post, against the rules."
 
 
+# Описує очікувані HTTP-статуси для ролей.
 def expect(anon, user, owner=None, muted=None, banned=403, mod=None, admin=None):
     """Expected status per role; owner/muted/mod/admin default to the ordinary member's."""
     owner = user if owner is None else owner
@@ -33,9 +34,10 @@ def expect(anon, user, owner=None, muted=None, banned=403, mod=None, admin=None)
             "banned": banned, "mod": user if mod is None else mod, "admin": (user if mod is None else mod) if admin is None else admin}
 
 
-@override_settings(MEDIA_ROOT=TEMP_MEDIA, COMMUNITY_ENABLED=True)
+@override_settings(COMMUNITY_ENABLED=True)
 class RouteMatrixTests(TestCase):
     """Кожен маршрут під сімома ролями дає очікуваний статус."""
+    # Готує спільні записи матриці маршрутів.
     @classmethod
     def setUpTestData(cls):
         old = timezone.now() - timedelta(days=60)
@@ -62,10 +64,13 @@ class RouteMatrixTests(TestCase):
                                            target_repr="Tallyhook", reason="spam")
         cls.support = SupportMessage.objects.create(email="ann@example.com", category="bug", body="Broken badge.")
 
+    # Очищає кеш і готує файл для тесту маршруту.
     def setUp(self):
+        isolate_media(self)
         cache.clear()
         self.shot = make_shot(self.project)
 
+    # Вибирає роль для наступних HTTP-запитів.
     def as_role(self, role):
         self.client.logout()
         user = {"anon": None, "user": self.bob, "owner": self.ann, "muted": self.mute, "banned": self.banned,
@@ -74,6 +79,7 @@ class RouteMatrixTests(TestCase):
             self.client.force_login(user)
         return self.client
 
+    # Збирає публічні й приватні адреси з фікстур.
     def routes(self):
         """(url, expected statuses). 405: the route takes POST only."""
         a, p, d, h = "ann", self.project.slug, self.draft.slug, self.hidden.slug
@@ -160,6 +166,7 @@ class RouteMatrixTests(TestCase):
             (reverse("pages:styleguide"), expect(404, 404)),  # DEBUG only
         ]
 
+    # Звіряє статус кожної адреси для кожної ролі.
     def test_matrix(self):
         problems = []
         for url, wanted in self.routes():

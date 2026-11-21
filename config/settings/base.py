@@ -107,7 +107,7 @@ CONTENT_SECURITY_POLICY = "; ".join([
     "base-uri 'self'",
     "frame-ancestors 'none'",
 ])
-PERMISSIONS_POLICY = "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+PERMISSIONS_POLICY = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
 
 ROOT_URLCONF = "config.urls"
 # Error pages (config/errors.py; handler400/403/404/500 are set in config/urls.py). Never Django's debug pages
@@ -161,7 +161,7 @@ LOGOUT_REDIRECT_URL = "pages:landing"
 # Bump when the Terms change (use the date of the change). Saved on the user at signup
 # (terms_version_accepted). After a bump every signed-in user is asked to accept again on their next visit
 # (config.middleware.TermsAcceptanceMiddleware). Also update the date at the top of content/*/terms.md.
-TERMS_VERSION = "2026-11-13"
+TERMS_VERSION = "2026-11-21"
 
 # Moderation (/mod/). Moderators (moderator badge) stay within these limits; superusers have none and are the
 # only ones who issue permanent sanctions, revoke, restore and purge. Every action needs a reason the user sees.
@@ -323,6 +323,10 @@ ANYMAIL = {
 ANYMAIL_WEBHOOK_SECRET = env.str("ANYMAIL_WEBHOOK_SECRET", default="")
 if ANYMAIL_WEBHOOK_SECRET:
     ANYMAIL["WEBHOOK_SECRET"] = ANYMAIL_WEBHOOK_SECRET
+RESEND_WEBHOOK_SIGNING_SECRET = env.str("RESEND_WEBHOOK_SIGNING_SECRET", default="")
+SENDGRID_TRACKING_WEBHOOK_VERIFICATION_KEY = env.str("SENDGRID_TRACKING_WEBHOOK_VERIFICATION_KEY", default="")
+if SENDGRID_TRACKING_WEBHOOK_VERIFICATION_KEY:
+    ANYMAIL["SENDGRID_TRACKING_WEBHOOK_VERIFICATION_KEY"] = SENDGRID_TRACKING_WEBHOOK_VERIFICATION_KEY
 # Emails to members: project alerts, new followers, the weekly digest. Off: no email to anyone but the support inbox,
 # no email settings on the site, nothing is queued (the support notice does not depend on this flag).
 EMAIL_NOTIFICATIONS_ENABLED = env.bool("EMAIL_NOTIFICATIONS_ENABLED", default=False)

@@ -43,11 +43,15 @@ class BillingOffTests(TestCase):
         self.assertFalse(BillingEvent.objects.exists())
 
     # Звичайні сторінки не показують посилань, значків, акцентів або правового тексту Pro.
-    def test_no_site_trace_even_with_existing_pro(self):
+    @patch("billing.providers.get_provider", side_effect=AssertionError("Billing is off"))
+    def test_no_site_trace_even_with_existing_pro(self, provider):
         user = make_user("no-trace", profile_accent="lime")
         services.grant_manual(user, None, timezone.now() + timedelta(days=3), "", None)
+        for path in ("/", "/explore/", "/builders/", "/sitemap.xml"):
+            with self.subTest(path=path):
+                self.assertNotContains(self.client.get(path), "/pricing/")
         self.client.force_login(user)
-        for path in ("/settings/", "/settings/?section=pinned", "/settings/?section=share", "/settings/insights/",
+        for path in ("/feed/", "/settings/", "/settings/?section=pinned", "/settings/?section=share", "/settings/insights/",
                      "/u/no-trace/", "/legal/terms/", "/legal/privacy/"):
             with self.subTest(path=path):
                 response = self.client.get(path)
@@ -55,6 +59,8 @@ class BillingOffTests(TestCase):
                     self.assertNotContains(response, fragment)
         with self.assertNumQueries(0):
             self.assertFalse(any(can_use(user, feature) for feature in PRO_FEATURES))
+        call_command("billing_maintenance")
+        provider.assert_not_called()
 
 
 # Вправляє fake через ті самі URL, підписи, моделі та шаблони, що й реальна оплата.
@@ -210,18 +216,30 @@ class FakeBillingTests(TestCase):
             with self.assertNumQueries(0):
                 self.assertTrue(all(can_use(viewer, feature) for feature in FREE_FEATURES))
         self.assertEqual(pinned_limit(self.owner), 3)
+        self.owner.profile_accent = "teal"
+        self.owner.save(update_fields=["profile_accent"])
         profile_url = reverse("accounts:profile", args=[self.owner.username])
         self.assertContains(self.client.get(reverse("accounts:portfolio")), "Available with Pro")
         grant = services.grant_manual(self.owner, self.plan, timezone.now() + timedelta(days=10), "test", None)
+        self.assertContains(self.client.get("/settings/?section=pinned"), "Up to 10 of your published projects")
         for number in range(5):
             project = make_project(self.owner, f"Example {number}")
             PinnedProject.objects.create(user=self.owner, project=project, order=number)
         self.assertEqual(len(self.client.get(profile_url).context["pinned"]), 5)
-        self.assertContains(self.client.get(reverse("accounts:portfolio")), "Save as PDF")
+        self.assertContains(self.client.get(profile_url), 'data-accent="teal"')
+        printable = self.client.get(reverse("accounts:portfolio"))
+        self.assertContains(printable, "Save as PDF")
+        self.assertNotContains(printable, self.owner.email)
         self.assertTrue(services.revoke_manual(grant, None))
+        self.assertContains(self.client.get("/settings/?section=pinned"), "Up to 3 of your published projects")
         self.assertEqual(len(self.client.get(profile_url).context["pinned"]), 3)
+        self.assertNotContains(self.client.get(profile_url), 'data-accent="teal"')
+        self.assertContains(self.client.get(reverse("accounts:portfolio")), "Available with Pro")
         self.assertEqual(PinnedProject.objects.filter(user=self.owner).count(), 5)
         self.assertEqual(AuditLog.objects.filter(action__startswith="billing.manual.").count(), 2)
+        services.grant_manual(self.owner, self.plan, timezone.now() + timedelta(days=10), "renewed", None)
+        self.assertEqual(len(self.client.get(profile_url).context["pinned"]), 5)
+        self.assertContains(self.client.get(profile_url), 'data-accent="teal"')
 
     # Публічний проєкт із slug portfolio лишається доступний, а PDF використовує поточного власника.
     def test_pdf_never_conflicts_with_a_project_slug(self):
@@ -289,6 +307,17 @@ class FakeBillingTests(TestCase):
 
 # Перевіряє протокол адаптерів без реальних грошей та мережі.
 class ProviderTests(TestCase):
+    # Браузер може перейти лише на фіксований платіжний домен обраного провайдера.
+    @override_settings(BILLING_ENABLED=True, BILLING_PROVIDER="stripe")
+    def test_redirect_rejects_unrelated_and_ambiguous_hosts(self):
+        from .views import _provider_redirect
+
+        for url in ("https://example.invalid/?next=checkout.stripe.com", "https://checkout.stripe.com@example.invalid/",
+                    "https://checkout.stripe.com:8080/", "https://[broken"):
+            with self.subTest(url=url):
+                self.assertEqual(_provider_redirect(url).status_code, 400)
+        self.assertEqual(_provider_redirect("https://checkout.stripe.com/test").status_code, 303)
+
     # Обидва провайдери приймають справжній формат HMAC і відхиляють змінене тіло до журналу.
     @override_settings(STRIPE_WEBHOOK_SECRET="stripe-test-secret", PADDLE_WEBHOOK_SECRET="paddle-test-secret",
                        BILLING_ENABLED=True)

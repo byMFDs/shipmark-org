@@ -6,6 +6,7 @@ from django.conf import settings
 from django.db import migrations, models
 
 
+# Створює таблицю налаштувань сайту й додає початковий режим Community.
 class Migration(migrations.Migration):
 
     initial = True

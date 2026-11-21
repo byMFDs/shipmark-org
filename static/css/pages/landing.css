@@ -49,18 +49,25 @@
 
 .hero__lede { margin-top: var(--s-3); max-width: 46ch; }
 
-/* Phones: both actions full width, one under the other (side by side they would not fit in any language);
-   from 30em side by side, as wide as their labels. */
+/* Ставить дії героя в один ряд; довші переклади переносяться всередині кнопки. */
 .hero__actions {
   display: grid;
+  grid-template-columns: minmax(0, 1.26fr) minmax(0, 1fr);
   gap: var(--s-2);
   margin-top: var(--s-5);
 }
 
 .hero__actions .btn { width: 100%; }
 
-@media (max-width: 47.99em) {
-  .hero__actions .btn--lg { min-height: var(--control-h); }
+@media (max-width: 29.99em) {
+  .hero__actions .btn--lg {
+    min-height: var(--control-h);
+    padding-inline: var(--s-2);
+    font-size: var(--fs--1);
+    line-height: 1.2;
+    text-align: center;
+    white-space: normal;
+  }
 }
 
 @media (min-width: 30em) {
@@ -96,17 +103,6 @@
 .proof-card__body { display: grid; gap: var(--s-2); }
 
 .proof-card .record__rule { margin: var(--s-3) 0 var(--s-1); }
-
-.proof-card__by {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--s-2);
-  color: var(--muted);
-  font-size: var(--fs--1);
-}
-
-.proof-card__by a { color: inherit; }
 
 .proof-card__name {
   font-family: var(--font-display);
@@ -268,7 +264,7 @@
 
 .proof-list__rule { color: var(--muted); font-size: var(--fs--1); max-width: 44ch; }
 
-/* Phones: the full stamp a size smaller (it still keeps its ring and rim), so three marks take less height. */
+/* Стискає внутрішні відступи й гліфи штампів на телефоні. */
 @media (max-width: 47.99em) {
   .proof-list .stamp--full { min-width: 0; gap: var(--s-2); padding: var(--s-2) var(--s-4) var(--s-2) var(--s-2); }
   .proof-list .stamp--full .stamp__glyph { width: 1.5rem; height: 1.5rem; padding: 0.25rem; }

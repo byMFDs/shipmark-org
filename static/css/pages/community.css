@@ -9,6 +9,7 @@
 .community .feed-side { display: grid; }
 .community-main { gap: var(--s-5); }
 
+/* Згортає список дошок над матеріалами на вузьких екранах. */
 /* Boards: a list on the left from 72em; folded above the content before that. */
 .community-boards { display: grid; gap: var(--s-2); }
 .community-boards__title { margin: 0 0 var(--s-1); padding-inline: var(--s-3); color: var(--muted); }

@@ -24,6 +24,7 @@ def community_queries(captured):
 class CommunitySwitchTests(TestCase):
     """Режими env / on / off: що бачить відвідувач."""
 
+    # Готує перемикач і маршрути Community.
     def setUp(self):
         forget()
 
@@ -31,12 +32,14 @@ class CommunitySwitchTests(TestCase):
     def set_mode(self, mode):
         SiteSettings(community=mode).save()
 
+    # Перевіряє режим env без рядка БД.
     def test_no_row_follows_the_environment(self):
         with override_settings(COMMUNITY_ENABLED=True):
             self.assertTrue(flags.enabled())
         with override_settings(COMMUNITY_ENABLED=False):
             self.assertFalse(flags.enabled())
 
+    # Перевіряє вмикання в базі за вимкненої змінної.
     @override_settings(COMMUNITY_ENABLED=False)
     def test_on_beats_the_environment_and_opens_every_page_and_link(self):
         self.assertEqual(self.client.get("/community/").status_code, 404)
@@ -48,6 +51,7 @@ class CommunitySwitchTests(TestCase):
         html = self.client.get("/explore/").content.decode()
         self.assertEqual(html.count('href="/community/"'), 3)  # header bar, phone menu, footer
 
+    # Перевіряє вимикання в базі за ввімкненої змінної.
     @override_settings(COMMUNITY_ENABLED=True)
     def test_off_beats_the_environment_everywhere(self):
         self.set_mode("off")
@@ -61,6 +65,7 @@ class CommunitySwitchTests(TestCase):
                 self.assertNotContains(self.client.get(url), "/community/")
         self.assertNotIn("/community/", self.client.get("/sitemap.xml").content.decode())
 
+    # Перевіряє повернення до значення змінної.
     def test_env_mode_follows_the_variable_again(self):
         self.set_mode("off")
         self.set_mode("env")
@@ -69,11 +74,13 @@ class CommunitySwitchTests(TestCase):
         with override_settings(COMMUNITY_ENABLED=False):
             self.assertEqual(self.client.get("/community/").status_code, 404)
 
+    # Обмежує налаштування сайту єдиним рядком.
     def test_one_row_only(self):
         self.set_mode("on")
         self.set_mode("off")
         self.assertEqual(SiteSettings.objects.count(), 1)
 
+    # Перевіряє кеш налаштування в межах одного запиту.
     def test_read_once_per_request_and_never_remembered_between_requests(self):
         with CaptureQueriesContext(connection) as captured:
             self.client.get("/explore/")  # header, phone menu and footer all ask
@@ -89,6 +96,7 @@ class CommunitySwitchTests(TestCase):
 class SingleSourceTests(TestCase):
     """Ніхто, крім community/flags.py, не читає COMMUNITY_ENABLED напряму."""
 
+    # Перевіряє єдине місце читання прапорця.
     def test_only_the_flag_module_reads_the_setting(self):
         root = Path(settings.BASE_DIR)
         offenders = []
@@ -106,12 +114,14 @@ class SingleSourceTests(TestCase):
 class SiteSettingsAdminTests(TestCase):
     """Адмінка налаштувань: лише суперкористувач, радіокнопки, зміна йде в AuditLog."""
 
+    # Готує персонал і суперкористувача.
     def setUp(self):
         forget()
         User = get_user_model()
         self.boss = User.objects.create_superuser("boss", "boss@example.com", "pw")
         self.staff = User.objects.create_user("staffer", password="pw", is_staff=True)
 
+    # Відхиляє доступ звичайного персоналу.
     def test_staff_cannot_open_it(self):
         self.client.force_login(self.staff)
         for name in ("admin:pages_sitesettings_add", "admin:pages_sitesettings_changelist"):
@@ -119,6 +129,7 @@ class SiteSettingsAdminTests(TestCase):
                 self.assertIn(self.client.get(reverse(name)).status_code, (302, 403))
         self.assertNotContains(self.client.get(reverse("admin:index")), "Site settings")
 
+    # Звіряє перемикання суперкористувачем і аудит.
     @override_settings(COMMUNITY_ENABLED=False)
     def test_superuser_switches_it_and_every_change_is_logged(self):
         self.client.force_login(self.boss)
@@ -145,11 +156,13 @@ class SiteSettingsAdminTests(TestCase):
         self.assertEqual([(m["previous"], m["new"]) for m in log], [("env", "on"), ("on", "off")])
         self.assertEqual(self.client.get("/community/").status_code, 404)
 
+    # Перевіряє заборону видалення налаштування.
     def test_no_delete(self):
         SiteSettings(community="on").save()
         self.client.force_login(self.boss)
         self.assertEqual(self.client.get(reverse("admin:pages_sitesettings_delete", args=[1])).status_code, 403)
 
+    # Звіряє пункт навігації лише для суперкористувача.
     def test_sidebar_link_for_superusers(self):
         self.client.force_login(self.boss)
         self.assertContains(self.client.get(reverse("admin:index")), reverse("admin:pages_sitesettings_changelist"))

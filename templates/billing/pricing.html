@@ -21,6 +21,7 @@
 
       {# Дві картки тарифів одна біля одної (на телефоні — одна під одною); дії внизу на одній лінії. #}
       <div class="plans">
+        {# Безкоштовні перевірки, докази й публічне портфоліо. #}
         <section class="plan-card plan-card--free" aria-labelledby="plan-free">
           <h2 class="plan-card__amount" id="plan-free">{% translate "Free" context "price" %}</h2>
           <p class="plan-card__note muted">{% translate "Everything you need to prove your work." %}</p>
@@ -37,6 +38,7 @@
           </div>
         </section>
 
+        {# Підтверджена провайдером ціна й дія для поточного акаунта. #}
         <section class="plan-card plan-card--pro" aria-labelledby="plan-pro">
           <h2 class="plan-card__name" id="plan-pro">{{ offer.plan.name }}</h2>
           <p class="plan-card__price">
@@ -91,6 +93,7 @@
         </table>
       </section>
     {% else %}
+      {# Стан без активного тарифу з підтвердженими цінами. #}
       <section class="empty empty--plain"><p class="empty__text">{% translate "Pro is not on sale right now. Everything that proves your work stays free." %}</p></section>
     {% endif %}
 

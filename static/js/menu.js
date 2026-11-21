@@ -16,11 +16,13 @@ function close(menu, returnFocus) {
   if (returnFocus) menu.querySelector("summary").focus();
 }
 
+// Закриває відкрите меню клавішею Escape.
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
   menus.forEach((menu) => close(menu, menu.contains(document.activeElement)));
 });
 
+// Закриває меню після натискання поза ним.
 document.addEventListener("click", (event) => {
   menus.forEach((menu) => {
     if (!menu.contains(event.target)) close(menu, false);
@@ -75,6 +77,7 @@ function isVisible(element) {
   return Boolean(element && element.getClientRects().length);
 }
 
+// Відкриває пошук клавішею «/» поза полями введення.
 document.addEventListener("keydown", (event) => {
   if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented) return;
   const target = event.target;

@@ -40,6 +40,7 @@ class CanonicalSitemap(Sitemap):
     """Базовий клас: адреси з SITE_URL, а не з Host запиту."""
     protocol = None  # taken from SITE_URL
 
+    # Будує абсолютні адреси з канонічного домену.
     def get_urls(self, page=1, site=None, protocol=None):
         parts = urlsplit(settings.SITE_URL)
         return super().get_urls(page=page, site=SimpleNamespace(domain=parts.netloc), protocol=parts.scheme)
@@ -49,6 +50,7 @@ class StaticSitemap(CanonicalSitemap):
     """Головна, про сайт, як працюють докази, юридичні сторінки й список новин."""
     changefreq = "monthly"
 
+    # Вибирає постійні публічні сторінки й новини, якщо вони є.
     def items(self):
         names = [("pages:landing", None, 1.0), ("pages:about", None, 0.5), ("pages:how_proof_works", None, 0.7)]
         names += [("pages:legal", [slug], 0.3) for slug in ("privacy", "terms", "cookies")]
@@ -56,10 +58,12 @@ class StaticSitemap(CanonicalSitemap):
             names.append(("news:list", None, 0.5))
         return names
 
+    # Перетворює ім’я маршруту й аргументи на шлях.
     def location(self, item):
         name, args, _priority = item
         return reverse(name, args=args)
 
+    # Читає пріоритет зі списку сторінок.
     def priority(self, item):
         return item[2]
 
@@ -69,9 +73,11 @@ class NewsSitemap(CanonicalSitemap):
     changefreq = "monthly"
     priority = 0.5
 
+    # Вибирає опубліковані новини від найновішої.
     def items(self):
         return NewsPost.objects.published().order_by("-published_at")
 
+    # Повертає час останнього редагування новини.
     def lastmod(self, item):
         return item.updated_at
 
@@ -81,10 +87,12 @@ class ProjectSitemap(CanonicalSitemap):
     changefreq = "weekly"
     priority = 0.8
 
+    # Вибирає публічні проєкти справжніх видимих акаунтів.
     def items(self):
         return (published_projects().filter(owner__is_active=True).exclude(owner__is_system_account=True)
                 .filter(not_demo("owner__")).select_related("owner").order_by("-updated_at", "-pk"))
 
+    # Повертає час останньої зміни проєкту.
     def lastmod(self, item):
         return item.updated_at
 
@@ -94,15 +102,18 @@ class ProfileSitemap(CanonicalSitemap):
     changefreq = "weekly"
     priority = 0.6
 
+    # Вибирає видимі профілі з опублікованими проєктами.
     def items(self):
         published = Q(projects__status="published")
         return (real_people(User.objects.all()).filter(published)
                 .annotate(latest=Max("projects__updated_at", filter=published))
                 .order_by("-latest", "pk"))
 
+    # Складає адресу канонічного профілю.
     def location(self, item):
         return reverse("accounts:profile", args=[item.username])
 
+    # Використовує час найсвіжішого оновлення публічного проєкту.
     def lastmod(self, item):
         return item.latest
 
@@ -112,6 +123,7 @@ class ThreadSitemap(CanonicalSitemap):
     changefreq = "daily"
     priority = 0.4
 
+    # Додає публічні теми, коли спільнота доступна.
     def items(self):
         if not community_flags.enabled():
             return []
@@ -119,6 +131,7 @@ class ThreadSitemap(CanonicalSitemap):
         return (Thread.objects.public().filter(author__isnull=False).filter(not_demo("author__"))
                 .select_related("board").order_by("-last_activity_at", "-pk"))
 
+    # Повертає час останньої активності в темі.
     def lastmod(self, item):
         return item.last_activity_at
 

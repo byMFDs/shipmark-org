@@ -49,9 +49,11 @@ def verified_projects(count, owner=None):
 
 class CountingTests(TestCase):
     """Хто рахується перевіреним проєктом."""
+    # Готує кеш і дані для перевірки лічильника.
     def setUp(self):
         cache.clear()
 
+    # Рахує лише публічні проєкти видимих власників зі штампом.
     def test_only_published_projects_of_visible_owners_with_an_earned_mark(self):
         ann = make_user("ann")
         earn_repo_owner(make_project(ann, name="Owned"))
@@ -65,6 +67,7 @@ class CountingTests(TestCase):
         earn_repo_owner(make_project(make_user("sus", is_suspended=True), name="Suspended"))
         self.assertEqual(stats.count_verified_projects(), 2)
 
+    # Порівнює SQL-запити для різної кількості проєктів.
     def test_a_fixed_number_of_queries_however_many_projects(self):
         verified_projects(3)
         with self.assertNumQueries(2):  # projects (+ repo link, uptime counts), domain rows
@@ -73,6 +76,7 @@ class CountingTests(TestCase):
         with self.assertNumQueries(2):
             self.assertEqual(stats.count_verified_projects(), 9)
 
+    # Звіряє п’ятихвилинний кеш.
     def test_cached_for_five_minutes(self):
         verified_projects(2)
         self.assertEqual(stats.public_verified_count(), 2)
@@ -83,6 +87,7 @@ class CountingTests(TestCase):
         self.assertEqual(stats.public_verified_count(), 3)
         self.assertEqual(stats.VERIFIED_CACHE_SECONDS, 300)
 
+    # Звіряє правило підрахунку людей для локальних інструментів.
     def test_people_rule_is_kept_for_the_test_data_tools(self):
         self.assertTrue(User.objects.filter(username=SYSTEM_USERNAME).exists())  # made by a migration
         make_user("ann")
@@ -93,12 +98,14 @@ class CountingTests(TestCase):
 
 class FormatTests(TestCase):
     """Формат числа."""
+    # Перевіряє розділення розрядів до 99 999.
     def test_exact_with_grouping_up_to_99999(self):
         with translation.override("en"):
             self.assertEqual(stats.format_count(7), "7")
             self.assertEqual(stats.format_count(12480), "12,480")
             self.assertEqual(stats.format_count(99999), "99,999")
 
+    # Перевіряє компактний формат без округлення вгору.
     def test_compact_above_and_never_rounded_up(self):
         with translation.override("en"):
             self.assertEqual(stats.format_count(100000), "100K")
@@ -108,6 +115,7 @@ class FormatTests(TestCase):
             self.assertEqual(stats.format_count(2_000_000), "2M")
             self.assertEqual(stats.format_count(12_345_678), "12M")
 
+    # Звіряє групування та скорочення в перекладах.
     def test_other_languages_group_and_shorten_their_own_way(self):
         with translation.override("uk"):
             self.assertEqual(stats.format_count(12480).replace("\xa0", " "), "12 480")
@@ -119,13 +127,16 @@ class FormatTests(TestCase):
 @override_settings(PUBLIC_HEADER_STAT_ENABLED=True, PUBLIC_VERIFIED_COUNT_MIN=3)
 class HeaderTests(TestCase):
     """Число в шапці."""
+    # Готує вхідні дані лічильника шапки.
     def setUp(self):
         cache.clear()
 
+    # Збирає значення й видимий текст у шапці.
     def stat(self, html):
         match = re.search(r'<p class="site-count" title="([^"]+)">(.*?)</p>', html, re.S)
         return match and (match.group(1), match.group(2))
 
+    # Перевіряє число, підказку й повну назву.
     def test_header_shows_the_number_with_tooltip_and_full_label(self):
         verified_projects(3)
         html = self.client.get("/explore/").content.decode()
@@ -139,6 +150,7 @@ class HeaderTests(TestCase):
         for word in ("live", "pulse", "online", "joined"):
             self.assertNotIn(word, body)
 
+    # Перевіряє відсутність старого лічильника людей.
     def test_the_people_count_is_gone(self):
         for name in ("ann", "bob", "cid", "dan"):
             make_user(name)
@@ -146,6 +158,7 @@ class HeaderTests(TestCase):
         self.assertNotIn("joined", html)
         self.assertIsNone(self.stat(html))  # people do not count, verified projects do (there are none)
 
+    # Звіряє множини лічильника всіма мовами.
     def test_plurals_in_every_language(self):
         verified_projects(3)
         for code, _name in settings.LANGUAGES:
@@ -162,6 +175,7 @@ class HeaderTests(TestCase):
             with self.subTest(count=count):
                 self.assertIn(word, self.stat(self.client.get("/explore/").content.decode())[1])
 
+    # Перевіряє відсутність анімації компактного числа.
     def test_compact_numbers_do_not_count_up(self):
         cache.set(stats.VERIFIED_CACHE_KEY, 250_000, 60)
         _title, body = self.stat(self.client.get("/explore/").content.decode())
@@ -169,6 +183,7 @@ class HeaderTests(TestCase):
         self.assertNotIn("data-count-to", body)
         self.assertIn("250,000 verified projects", body)
 
+    # Ховає число нижче порогу.
     @override_settings(PUBLIC_VERIFIED_COUNT_MIN=9)
     def test_hidden_until_the_minimum_is_reached(self):
         verified_projects(8)
@@ -177,11 +192,13 @@ class HeaderTests(TestCase):
         cache.clear()
         self.assertIsNotNone(self.stat(self.client.get("/explore/").content.decode()))
 
+    # Звіряє початковий поріг у дев’ять проєктів.
     def test_the_default_minimum_is_nine(self):
         source = (settings.BASE_DIR / "config" / "settings" / "base.py").read_text()
         self.assertIn('PUBLIC_VERIFIED_COUNT_MIN = env.int("PUBLIC_VERIFIED_COUNT_MIN", default=9)', source)
         self.assertNotIn("PUBLIC_USER_COUNT", source)
 
+    # Перевіряє вимкнення лічильника.
     @override_settings(PUBLIC_HEADER_STAT_ENABLED=False)
     def test_switched_off(self):
         verified_projects(5)

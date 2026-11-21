@@ -1,5 +1,6 @@
 """Тести пошти: прапорець, черга й відправка, opt-in і відписка, заголовки, мова, дайджест, сповіщення, вебхук."""
 import base64
+import hmac
 import importlib
 import json
 from datetime import UTC, datetime, timedelta
@@ -26,7 +27,7 @@ from .digest import queue_digests, queue_follower_summaries
 from .models import DigestLog, EmailOutbox, EmailPreferences
 from .outbox import enqueue
 from .sending import MAX_ATTEMPTS, send_due
-from .tokens import CONFIRM_SALT, confirm_token, unsubscribe_token
+from .tokens import confirm_token, unsubscribe_token
 
 Kind = EmailOutbox.Kind
 ON = override_settings(EMAIL_NOTIFICATIONS_ENABLED=True, EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
@@ -75,9 +76,9 @@ class FlagOffTests(TestCase):
 class SupportNoticeTests(TestCase):
     """Лист підтримки команді працює через той самий механізм і не залежить від прапорця."""
 
+    # Лист підтримки йде через anymail-бекенд.
     @override_settings(EMAIL_BACKEND="anymail.backends.test.EmailBackend", SUPPORT_INBOX_EMAIL="team@example.com",
                        EMAIL_NOTIFICATIONS_ENABLED=False)
-    # Лист підтримки йде через anymail-бекенд.
     def test_support_notice_goes_through_anymail(self):
         message = SupportMessage.objects.create(email="visitor@example.com", body="Hello there", category="other")
         self.assertTrue(notify_inbox(message.pk))
@@ -207,6 +208,15 @@ class UnsubscribeTests(TestCase):
                     reverse("emails:unsubscribe_one_click", args=[token])).status_code, 404)
         self.assertTrue(EmailPreferences.objects.get().digest)
 
+    # Відхиляє справжнє підписане посилання після завершення 90 днів.
+    def test_unsubscribe_tokens_expire(self):
+        old = timezone.now() - timedelta(days=91)
+        with patch("django.core.signing.time.time", return_value=old.timestamp()):
+            token = unsubscribe_token(self.user.pk, "digest")
+        response = self.client.post(reverse("emails:unsubscribe_one_click", args=[token]))
+        self.assertEqual(response.status_code, 404)
+        self.assertTrue(EmailPreferences.objects.get().digest)
+
 
 @ON
 class SettingsAndConfirmTests(TestCase):
@@ -240,7 +250,9 @@ class SettingsAndConfirmTests(TestCase):
         self.assertEqual(alert.to_email, "ann@example.com")  # not confirmed yet: still the GitHub address
         token = confirm_token(self.user.pk, "me@work.example")
         self.client.logout()
-        self.assertContains(self.client.get(reverse("emails:confirm", args=[token])), "Confirm this address?")
+        preview = self.client.get(reverse("emails:confirm", args=[token]))
+        self.assertContains(preview, "Confirm this address?")
+        self.assertNotContains(preview, "me@work.example")
         self.client.post(reverse("emails:confirm", args=[token]))
         prefs.refresh_from_db()
         self.assertIsNotNone(prefs.custom_email_confirmed_at)
@@ -253,7 +265,7 @@ class SettingsAndConfirmTests(TestCase):
         EmailPreferences.objects.create(user=self.user, custom_email="me@work.example")
         old = timezone.now() - timedelta(days=4)
         with patch("django.core.signing.time.time", return_value=old.timestamp()):
-            expired = signing.TimestampSigner(salt=CONFIRM_SALT).sign_object({"u": self.user.pk, "e": "me@work.example"})
+            expired = confirm_token(self.user.pk, "me@work.example")
         for token in (expired, confirm_token(self.user.pk, "other@work.example"), "junk"):
             self.client.post(reverse("emails:confirm", args=[token]))
             self.assertEqual(self.client.get(reverse("emails:confirm", args=[token])).status_code, 404)
@@ -409,9 +421,13 @@ class WebhookTests(TestCase):
     # Вебхук вимагає Basic auth; відмова зупиняє листи.
     def test_with_secret_auth_is_required_and_bounces_stop_email(self):
         user = make_user("ann", email="ann@example.com")
-        with override_settings(ANYMAIL_WEBHOOK_SECRET="hook:s3cret", ANYMAIL={"WEBHOOK_SECRET": "hook:s3cret"}):
+        with override_settings(EMAIL_PROVIDER="postmark", ANYMAIL_WEBHOOK_SECRET="hook:s3cret",
+                               ANYMAIL={"WEBHOOK_SECRET": "hook:s3cret"}):
             self.reload_urls()
             url = "/email/webhooks/postmark/tracking/"
+            self.assertEqual(self.client.head(url).status_code, 405)
+            self.assertEqual(self.client.post("/email/webhooks/postmark/inbound/", {}).status_code, 404)
+            self.assertEqual(self.client.post(url, "x" * (256 * 1024 + 1), content_type="application/json").status_code, 413)
             payload = json.dumps({"RecordType": "Bounce", "Type": "HardBounce", "Email": "ann@example.com",
                                   "BouncedAt": "2026-11-21T10:00:00Z", "MessageID": "abc"})
             refused = self.client.post(url, payload, content_type="application/json")
@@ -423,9 +439,36 @@ class WebhookTests(TestCase):
             ok = self.client.post(url, payload, content_type="application/json",
                                   HTTP_AUTHORIZATION="Basic " + base64.b64encode(b"hook:s3cret").decode())
             self.assertEqual(ok.status_code, 200)
+            updated_at = EmailPreferences.objects.get(user=user).updated_at
+            self.assertEqual(self.client.post(url, payload, content_type="application/json",
+                                             HTTP_AUTHORIZATION="Basic " + base64.b64encode(b"hook:s3cret").decode()).status_code, 200)
+            self.assertEqual(EmailPreferences.objects.get(user=user).updated_at, updated_at)
         prefs = EmailPreferences.objects.get(user=user)
         self.assertEqual((prefs.undeliverable_email, prefs.undeliverable_reason), ("ann@example.com", "bounced"))
         self.assertIsNone(enqueue(user, Kind.FOLLOWERS, {"followers": [], "total": 1, "more": 0, "profile_url": "/"}))
+
+    # Resend відхиляє змінене тіло й застарілий підпис до розбору події.
+    def test_resend_checks_raw_body_signature_and_timestamp(self):
+        make_user("resend-member", email="ann@example.com")
+        key = b"a dedicated local webhook key"
+        secret = "whsec_" + base64.b64encode(key).decode()
+        with override_settings(EMAIL_PROVIDER="resend", RESEND_WEBHOOK_SIGNING_SECRET=secret,
+                               ANYMAIL_WEBHOOK_SECRET="hook:s3cret", ANYMAIL={"WEBHOOK_SECRET": "hook:s3cret"}):
+            self.reload_urls()
+            path = "/email/webhooks/resend/tracking/"
+            body = json.dumps({"type": "email.bounced", "created_at": "2026-11-21T10:00:00Z",
+                               "data": {"email_id": "email_123", "to": ["ann@example.com"]}}).encode()
+            now = int(timezone.now().timestamp())
+            for timestamp, data, status in ((now - 301, body, 400), (now, body + b" ", 400), (now, body, 200)):
+                with self.subTest(expected_status=status):
+                    digest = hmac.digest(key, f"event-123.{timestamp}.".encode() + body, "sha256")
+                    response = self.client.post(path, data, content_type="application/json", headers={
+                        "Authorization": "Basic " + base64.b64encode(b"hook:s3cret").decode(),
+                        "Svix-Id": "event-123", "Svix-Timestamp": str(timestamp),
+                        "Svix-Signature": "v1," + base64.b64encode(digest).decode(),
+                    })
+                    self.assertEqual(response.status_code, status)
+                    self.assertEqual(EmailPreferences.objects.exists(), status == 200)
 
 
 @ON

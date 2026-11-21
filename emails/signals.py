@@ -30,11 +30,12 @@ def mark_undeliverable(email, reason, when=None):
     when = when or timezone.now()
     users = User.objects.filter(Q(email__iexact=email) | Q(email_prefs__custom_email__iexact=email)).distinct()
     marked = 0
-    for user in users:
+    for user in users.iterator():
         prefs, _created = EmailPreferences.objects.get_or_create(user=user)
-        prefs.undeliverable_email, prefs.undeliverable_reason, prefs.undeliverable_at = email, reason[:20], when
-        prefs.save(update_fields=["undeliverable_email", "undeliverable_reason", "undeliverable_at", "updated_at"])
-        marked += 1
+        marked += EmailPreferences.objects.filter(pk=prefs.pk).filter(
+            Q(undeliverable_at__isnull=True) | Q(undeliverable_at__lt=when),
+        ).update(undeliverable_email=email, undeliverable_reason=reason[:20], undeliverable_at=when,
+                 updated_at=timezone.now())
     EmailOutbox.objects.filter(to_email__iexact=email, status=EmailOutbox.Status.PENDING).update(
         status=EmailOutbox.Status.CANCELLED, last_error=f"address {reason}")
     return marked

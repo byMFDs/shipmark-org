@@ -17,14 +17,13 @@ No image: the card is text and stamps, so it never delays the first paint or shi
         <span class="status-chip status-chip--quiet">{% translate "Example" %}</span>
       </div>
       <div class="record__body proof-card__body">
-        <p class="proof-card__by">{% avatar "Maya Chen" 24 %}<span>Maya Chen</span></p>
         <p class="proof-card__name">Relay</p>
         <p class="proof-card__tagline">{% translate "Calm project management for tiny teams." %}</p>
         <div class="stamp-row proof-card__stamps">{% hallmark_stamp "authored" %}{% hallmark_stamp "live" %}{% hallmark_stamp "steady" %}</div>
         <hr class="record__rule">
         <p class="label proof-card__checked">{% translate "Checked, not self-reported" %}</p>
         <dl class="checks">
-          <div class="checks__row"><dt>{% translate "Repository" %}</dt><dd>maya/relay{% icon "check" "checks__ok" %}</dd></div>
+          <div class="checks__row"><dt>{% translate "Repository" %}</dt><dd>relay/project{% icon "check" "checks__ok" %}</dd></div>
           <div class="checks__row"><dt>{% translate "Domain" %}</dt><dd><span class="pulse-dot" aria-hidden="true"></span>relay.example{% icon "check" "checks__ok" %}</dd></div>
         </dl>
         <div class="proof-card__uptime">{% include "pages/_example_uptime.html" with summary=example_uptime bars=example_bars %}</div>

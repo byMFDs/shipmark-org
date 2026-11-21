@@ -184,7 +184,7 @@ class PlanAdmin(SuperuserOnly, ModelAdmin):
             return
         for plan in queryset:
             try:
-                matches, _details = pricing.read_back(plan)
+                matches, _details = pricing.read_back(plan, actor=request.user)
             except (ProviderError, LookupError) as error:
                 messages.error(request, _("%(plan)s: the provider could not be read (%(error)s).") % {
                     "plan": plan.name, "error": str(error)[:120]})

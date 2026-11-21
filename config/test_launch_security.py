@@ -14,6 +14,7 @@ from config.jsonlog import JsonFormatter
 class LogPrivacyTests(SimpleTestCase):
     """IP, адреси, облікові ключі й імена в маршрутах не потрапляють у власні журнали."""
 
+    # Звіряє очищення stdout-повідомлень і винятків.
     def test_stdout_scrubs_access_messages_and_exceptions(self):
         secret = "sample-secret-value"
         text = f"GET /report/user/privateperson/ from 198.51.100.23 2001:db8::1 mail private@example.invalid token={secret}"
@@ -27,6 +28,7 @@ class LogPrivacyTests(SimpleTestCase):
             self.assertNotIn(private, data["exception"])
         self.assertIn("ValueError", data["exception"])
 
+    # Перевіряє приховування імен та IP у файлових журналах.
     def test_file_log_paths_are_scrubbed_for_every_username_route_and_raw_ip(self):
         for path in ("/follow/privateperson/", "/report/user/privateperson/", "/report/project/privateperson/app/",
                      "/report/log/privateperson/app/1/", "/mod/act/user/privateperson/", "/missing/198.51.100.23/"):
@@ -40,10 +42,22 @@ class LogPrivacyTests(SimpleTestCase):
                 self.assertNotIn("198.51.100.23", data["path"])
                 self.assertNotIn("privateperson", data["message"])
 
+    # Журнали приховують увесь підписаний токен у маршруті.
+    def test_signed_links_are_removed_from_log_messages_and_paths(self):
+        for route in ("email/confirm", "email/unsubscribe", "billing/fake/checkout"):
+            path = f"/{route}/encoded-data:timestamp:signature/"
+            request = RequestFactory().get(path)
+            record = logging.LogRecord("django.request", logging.WARNING, "test.py", 1, "Not Found: %s", (path,), None)
+            record.request = request
+            data = json.loads(ErrorJsonFormatter().format(record))
+            self.assertEqual(data["path"], f"/{route}/[redacted]/")
+            self.assertNotIn("encoded-data", JsonFormatter().format(record))
+
 
 class WriteCsrfTests(TestCase):
     """POST без CSRF відхиляється до виконання кожної групи дій."""
 
+    # Звіряє CSRF на всіх групах дій після входу.
     def test_write_endpoints_require_csrf_even_for_a_signed_in_user(self):
         user = User.objects.create_user("csrf-audit", terms_version_accepted=settings.TERMS_VERSION)
         client = Client(enforce_csrf_checks=True)

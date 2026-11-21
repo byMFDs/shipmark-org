@@ -1,5 +1,4 @@
 import io
-import shutil
 import tempfile
 from pathlib import Path
 
@@ -17,13 +16,14 @@ from .models import MAX_SCREENSHOTS, Project, Screenshot, Tool
 from .rendering import render_user_markdown
 
 User = get_user_model()
-TEMP_MEDIA = tempfile.mkdtemp(prefix="shipmark-test-media-")
 
 
+# Створює тестовий акаунт.
 def make_user(username, **extra):
     return User.objects.create_user(username=username, password="x", **extra)
 
 
+# Створює проєкт із заданим станом і датою публікації.
 def make_project(owner, name="Tallyhook", status=Project.Status.PUBLISHED, **extra):
     from .models import unique_slug
     project = Project.objects.create(
@@ -33,6 +33,7 @@ def make_project(owner, name="Tallyhook", status=Project.Status.PUBLISHED, **ext
     return project
 
 
+# Створює тестове зображення потрібного формату.
 def image_file(fmt="PNG", size=(40, 30), name="shot.png", mode="RGB", **save_args):
     buffer = io.BytesIO()
     Image.new(mode, size, "red").save(buffer, format=fmt, **save_args)
@@ -40,11 +41,13 @@ def image_file(fmt="PNG", size=(40, 30), name="shot.png", mode="RGB", **save_arg
     return SimpleUploadedFile(name, buffer.getvalue(), content_type=content_type)
 
 
+# Зберігає справжній тестовий скриншот.
 def make_shot(project, order=0):
     """A real stored screenshot (the model reads the image size from the file)."""
     return Screenshot.objects.create(project=project, image=clean_screenshot(image_file()), order=order)
 
 
+# Збирає маршрути редагування проєкту й файлів.
 def urls_for(project):
     u, s = project.owner.username, project.slug
     return {
@@ -56,18 +59,20 @@ def urls_for(project):
     }
 
 
-@override_settings(MEDIA_ROOT=TEMP_MEDIA)
 class ProjectTestCase(TestCase):
     """Спільні дані для тестів проєктів."""
-    @classmethod
-    def tearDownClass(cls):
-        super().tearDownClass()
-        shutil.rmtree(TEMP_MEDIA, ignore_errors=True)
-
+    # Створює окреме сховище файлів для кожного тесту, зокрема в паралельних процесах.
     def setUp(self):
+        isolate_media(self)
         cache.clear()  # rate limits live in the cache
         self.owner = make_user("owner")
         self.other = make_user("other")
+
+
+# Створює тимчасове сховище й очищає його після тесту.
+def isolate_media(test):
+    directory = test.enterContext(tempfile.TemporaryDirectory(prefix="shipmark-test-media-"))
+    test.enterContext(override_settings(MEDIA_ROOT=directory))
 
 
 class OwnershipTests(ProjectTestCase):
@@ -75,11 +80,13 @@ class OwnershipTests(ProjectTestCase):
 
     IDOR: every owner-only URL gives 404 to other users, and drafts are invisible to them."""
 
+    # Готує справжню чернетку й скриншот для перевірки доступу.
     def setUp(self):
         super().setUp()
         self.draft = make_project(self.owner, "Secret draft", Project.Status.DRAFT)
         self.shot = make_shot(self.draft)
 
+    # Збирає маршрути власника з допустимими HTTP-методами.
     def owner_urls(self, project):
         u, s = project.owner.username, project.slug
         return {
@@ -92,6 +99,7 @@ class OwnershipTests(ProjectTestCase):
             ],
         }
 
+    # Звіряє 404 на всіх чужих маршрутах редагування.
     def test_other_user_gets_404_everywhere(self):
         self.client.force_login(self.other)
         urls = self.owner_urls(self.draft)
@@ -106,6 +114,7 @@ class OwnershipTests(ProjectTestCase):
         self.assertTrue(Project.objects.filter(pk=self.draft.pk).exists())
         self.assertTrue(Screenshot.objects.filter(pk=self.shot.pk).exists())
 
+    # Блокує видалення чужого публічного проєкту.
     def test_other_user_cannot_delete_published_project(self):
         project = make_project(self.owner, "Public")
         self.client.force_login(self.other)
@@ -113,6 +122,7 @@ class OwnershipTests(ProjectTestCase):
         self.assertEqual(self.client.post(urls_for(project)["unpublish"]).status_code, 404)
         self.assertTrue(Project.objects.filter(pk=project.pk).exists())
 
+    # Вимагає вхід і приховує чернетку від гостя.
     def test_anonymous_is_sent_to_login_and_sees_no_draft(self):
         for url in self.owner_urls(self.draft)["GET"]:
             response = self.client.get(url)
@@ -120,6 +130,7 @@ class OwnershipTests(ProjectTestCase):
             self.assertIn("/login/", response["Location"])
         self.assertEqual(self.client.get(self.draft.get_absolute_url()).status_code, 404)
 
+    # Перевіряє прив’язку скриншота до проєкту в адресі.
     def test_screenshot_of_another_project_is_not_reachable_through_my_project(self):
         mine = make_project(self.other, "Mine")
         self.client.force_login(self.other)
@@ -127,11 +138,13 @@ class OwnershipTests(ProjectTestCase):
         self.assertEqual(self.client.post(url).status_code, 404)
         self.assertTrue(Screenshot.objects.filter(pk=self.shot.pk).exists())
 
+    # Дозволяє власнику читати й редагувати чернетку.
     def test_owner_sees_own_draft(self):
         self.client.force_login(self.owner)
         self.assertEqual(self.client.get(self.draft.get_absolute_url()).status_code, 200)
         self.assertEqual(self.client.get(urls_for(self.draft)["edit"]).status_code, 200)
 
+    # Приховує проєкт і блокує повернення в публічний стан.
     def test_hidden_project_is_404_for_others_but_owner_cannot_republish_it(self):
         hidden = make_project(self.owner, "Hidden", Project.Status.HIDDEN)
         self.assertEqual(self.client.get(hidden.get_absolute_url()).status_code, 404)
@@ -140,12 +153,14 @@ class OwnershipTests(ProjectTestCase):
         hidden.refresh_from_db()
         self.assertEqual(hidden.status, Project.Status.HIDDEN)
 
+    # Приховує матеріали призупинених власників.
     def test_projects_of_suspended_user_are_hidden(self):
         project = make_project(self.owner)
         self.owner.is_suspended = True
         self.owner.save()
         self.assertEqual(self.client.get(project.get_absolute_url()).status_code, 404)
 
+    # Відхиляє запис від призупиненого акаунта.
     def test_suspended_user_cannot_write(self):
         project = make_project(self.owner, "P", Project.Status.DRAFT)
         self.owner.is_suspended = True
@@ -156,6 +171,7 @@ class OwnershipTests(ProjectTestCase):
         self.assertEqual(self.client.post(urls_for(project)["delete"]).status_code, 403)
         self.assertEqual(Project.objects.filter(owner=self.owner).count(), 2)  # draft from setUp + P; nothing new
 
+    # Звіряє CSRF для публікації та попереднього перегляду.
     def test_csrf_is_enforced(self):
         from django.test import Client
         client = Client(enforce_csrf_checks=True)
@@ -180,17 +196,20 @@ class PublicPageTests(ProjectTestCase):
             self.assertContains(response, kind)
         self.assertEqual(response.content.decode().count("Not yet"), 3)
 
+    # Перевіряє дії редактора для власника.
     def test_owner_sees_controls(self):
         project = make_project(self.owner)
         self.client.force_login(self.owner)
         self.assertContains(self.client.get(project.get_absolute_url()), "Edit project")
 
+    # Перенаправляє великий регістр імені до канонічної адреси.
     def test_uppercase_username_redirects(self):
         project = make_project(self.owner)
         url = reverse("projects:detail", args=["OWNER", project.slug])
         response = self.client.get(url)
         self.assertRedirects(response, project.get_absolute_url(), status_code=301)
 
+    # Відкидає JavaScript URL навіть із рядка бази.
     def test_javascript_url_stored_in_db_is_not_rendered_as_link(self):
         project = make_project(self.owner, live_url="javascript:alert(1)")
         self.assertNotContains(self.client.get(project.get_absolute_url()), "javascript:")
@@ -198,12 +217,14 @@ class PublicPageTests(ProjectTestCase):
 
 class MarkdownSanitizingTests(ProjectTestCase):
     """Очищення markdown."""
+    # Звіряє очищення тегів скрипту й обробників подій.
     def test_script_and_event_handlers_are_neutralized(self):
         html = render_user_markdown('hi <script>alert(1)</script> <img src=x onerror=alert(1)> <b onclick="x()">b</b>')
         self.assertNotIn("<script", html)
         self.assertNotIn("<img", html)
         self.assertNotIn("<b ", html)
 
+    # Звіряє видалення JavaScript і data-посилань.
     def test_javascript_and_data_links_are_dropped(self):
         for source in (
             "[x](javascript:alert(1))", "[x](JaVaScRiPt:alert(1))", "[x](java&#115;cript:alert(1))",
@@ -215,19 +236,23 @@ class MarkdownSanitizingTests(ProjectTestCase):
             self.assertNotIn("vbscript", html, source)
             self.assertNotIn("href", html, source)
 
+    # Перевіряє rel для зовнішніх посилань.
     def test_external_links_get_rel(self):
         html = render_user_markdown("[ok](https://example.com)")
         self.assertIn('href="https://example.com"', html)
         self.assertIn('rel="nofollow ugc noopener"', html)
 
+    # Відкидає зображення в користувацькому Markdown.
     def test_images_are_not_allowed(self):
         self.assertNotIn("<img", render_user_markdown("![a](https://example.com/a.png)"))
 
+    # Починає заголовки вмісту з h3.
     def test_headings_start_at_h3(self):
         html = render_user_markdown("# Big")
         self.assertIn("<h3>", html)
         self.assertNotIn("<h1", html)
 
+    # Перевіряє спільну санітизацію сторінки і редактора.
     def test_page_and_preview_endpoint_are_sanitized(self):
         project = make_project(self.owner, description="<script>alert(1)</script>[x](javascript:alert(1))")
         response = self.client.get(project.get_absolute_url())
@@ -238,6 +263,7 @@ class MarkdownSanitizingTests(ProjectTestCase):
         self.assertNotIn("<script", data["html"])
         self.assertNotIn("javascript", data["html"])
 
+    # Вимагає вхід і POST для попереднього перегляду.
     def test_preview_needs_login_and_post(self):
         self.assertEqual(self.client.post(reverse("projects:preview"), {"text": "x"}).status_code, 302)
         self.client.force_login(self.owner)
@@ -247,15 +273,18 @@ class MarkdownSanitizingTests(ProjectTestCase):
 
 class ScreenshotTests(ProjectTestCase):
     """Скриншоти."""
+    # Готує проєкт для перевірок завантаження.
     def setUp(self):
         super().setUp()
         self.project = make_project(self.owner, status=Project.Status.DRAFT)
         self.client.force_login(self.owner)
         self.add_url = urls_for(self.project)["add"]
 
+    # Надсилає скриншот у форму.
     def upload(self, file):
         return self.client.post(self.add_url, {"image": file}, follow=True)
 
+    # Звіряє WebP з випадковим іменем файлу.
     def test_valid_image_is_reencoded_to_webp_with_random_name(self):
         self.upload(image_file("PNG", name="../../evil name.png"))
         shot = self.project.screenshots.get()
@@ -264,6 +293,7 @@ class ScreenshotTests(ProjectTestCase):
             self.assertEqual(stored.format, "WEBP")
         self.assertEqual((shot.width, shot.height), (40, 30))
 
+    # Перевіряє очищення метаданих зображення.
     def test_metadata_is_stripped(self):
         buffer = io.BytesIO()
         exif = Image.Exif()
@@ -275,11 +305,13 @@ class ScreenshotTests(ProjectTestCase):
         with Image.open(shot.image.path) as stored:
             self.assertEqual(len(stored.getexif()), 0)
 
+    # Звіряє зменшення завеликого зображення.
     def test_big_images_are_scaled_down(self):
         self.upload(image_file("PNG", size=(3000, 1000)))
         shot = self.project.screenshots.get()
         self.assertEqual(max(shot.width, shot.height), 1600)
 
+    # Відхиляє файли непридатного формату.
     def test_wrong_types_are_rejected(self):
         bad = [
             image_file("GIF", name="a.gif"),
@@ -292,6 +324,7 @@ class ScreenshotTests(ProjectTestCase):
             self.upload(file)
         self.assertEqual(self.project.screenshots.count(), 0)
 
+    # Відхиляє файл понад п’ять мегабайтів.
     def test_file_over_5_mb_is_rejected(self):
         header = image_file("PNG").read()
         too_big = SimpleUploadedFile("big.png", header + b"\0" * (5 * 1024 * 1024), content_type="image/png")
@@ -299,15 +332,18 @@ class ScreenshotTests(ProjectTestCase):
         self.assertEqual(self.project.screenshots.count(), 0)
         self.assertContains(response, "larger than 5 MB")
 
+    # Перевіряє ліміт кількості пікселів.
     def test_too_many_pixels_are_rejected(self):
         response = self.upload(image_file("PNG", size=(6000, 5000)))  # 30 MP, tiny file
         self.assertEqual(self.project.screenshots.count(), 0)
         self.assertContains(response, "too many pixels")
 
+    # Перевіряє помилку без прикріпленого файлу.
     def test_missing_file(self):
         response = self.client.post(self.add_url, {}, follow=True)
         self.assertContains(response, "Choose an image first.")
 
+    # Відхиляє п’ятий скриншот.
     def test_fifth_screenshot_is_rejected(self):
         for _i in range(MAX_SCREENSHOTS):
             self.upload(image_file("PNG"))
@@ -316,6 +352,7 @@ class ScreenshotTests(ProjectTestCase):
         self.assertEqual(self.project.screenshots.count(), 4)
         self.assertContains(response, "at most 4 screenshots")
 
+    # Звіряє неперервний порядок після переміщення й видалення.
     def test_reorder_and_delete_keep_order_continuous(self):
         for _i in range(3):
             self.upload(image_file("PNG"))
@@ -330,6 +367,7 @@ class ScreenshotTests(ProjectTestCase):
             self.client.post(reverse("projects:screenshot_delete", args=[u, s, first.pk]))
         self.assertEqual([x.order for x in self.project.screenshots.all()], [0, 1])
 
+    # Перевіряє очищення файлів разом із записом.
     def test_files_are_removed_with_screenshot_and_with_project(self):
         self.upload(image_file("PNG"))
         path = Path(self.project.screenshots.get().image.path)
@@ -342,11 +380,13 @@ class ScreenshotTests(ProjectTestCase):
 
 class FormAndLifecycleTests(ProjectTestCase):
     """Форма й життєвий цикл проєкту."""
+    # Повертає коректні дані редактора.
     def valid(self, **extra):
         data = {"name": "Tallyhook", "tagline": "Replay webhooks", "description": "", "live_url": "", "repo_full_name": "", "tags_text": ""}
         data.update(extra)
         return data
 
+    # Перевіряє стан чернетки попри надісланий статус.
     def test_create_makes_a_draft_even_if_status_is_posted(self):
         self.client.force_login(self.owner)
         response = self.client.post(reverse("projects:new"), self.valid(status="published", slug="hacked", owner=self.other.pk))
@@ -354,6 +394,7 @@ class FormAndLifecycleTests(ProjectTestCase):
         self.assertEqual((project.status, project.slug, project.owner), ("draft", "tallyhook", self.owner))
         self.assertRedirects(response, urls_for(project)["edit"])
 
+    # Звіряє унікальні адреси й збереження адреси при редагуванні.
     def test_same_name_gets_a_new_slug_and_edit_keeps_slug(self):
         self.client.force_login(self.owner)
         for _i in range(2):
@@ -365,16 +406,19 @@ class FormAndLifecycleTests(ProjectTestCase):
         project.refresh_from_db()
         self.assertEqual((project.name, project.slug), ("Renamed", "tallyhook"))
 
+    # Дозволяє різним власникам однаковий slug.
     def test_two_owners_can_use_the_same_slug(self):
         a = make_project(self.owner, "Same")
         b = make_project(self.other, "Same")
         self.assertEqual(a.slug, b.slug)
 
+    # Перевіряє slug для назви без латиниці.
     def test_name_without_latin_letters_still_gets_a_slug(self):
         self.client.force_login(self.owner)
         self.client.post(reverse("projects:new"), self.valid(name="Розклад"))
         self.assertEqual(Project.objects.get().slug, "project")
 
+    # Публікує проєкт і знімає його з публікації.
     def test_publish_and_unpublish(self):
         project = make_project(self.owner, status=Project.Status.DRAFT)
         self.client.force_login(self.owner)
@@ -390,6 +434,7 @@ class FormAndLifecycleTests(ProjectTestCase):
         self.client.logout()
         self.assertEqual(self.client.get(project.get_absolute_url()).status_code, 200)
 
+    # Відхиляє зміну публікації та видалення через GET.
     def test_publish_and_delete_do_not_work_with_get(self):
         project = make_project(self.owner, status=Project.Status.DRAFT)
         self.client.force_login(self.owner)
@@ -397,6 +442,7 @@ class FormAndLifecycleTests(ProjectTestCase):
         self.assertContains(self.client.get(urls_for(project)["delete"]), "cannot be undone")
         self.assertTrue(Project.objects.filter(pk=project.pk).exists())
 
+    # Видаляє проєкт через POST.
     def test_delete_with_post(self):
         project = make_project(self.owner)
         self.client.force_login(self.owner)
@@ -404,12 +450,15 @@ class FormAndLifecycleTests(ProjectTestCase):
         self.assertRedirects(response, reverse("accounts:profile", args=["owner"]))
         self.assertFalse(Project.objects.exists())
 
+    # Створює форму проєкту для перевірки полів.
     def form(self, **extra):
         return ProjectForm(self.valid(**extra))
 
+    # Заповнює коректну форму проєкту.
     def valid_data(self, **extra):
         return self.valid(**extra)
 
+    # Звіряє нормалізацію і перевірку назви репозиторію.
     def test_repo_name_is_normalized_and_validated(self):
         for raw, expected in [
             ("octocat/hello", "octocat/hello"),
@@ -422,6 +471,7 @@ class FormAndLifecycleTests(ProjectTestCase):
         for bad in ["octocat", "a/b/c", "https://evil.com/a/b", "a b/c", "../x/y"]:
             self.assertIn("repo_full_name", self.form(repo_full_name=bad).errors, bad)
 
+    # Приймає лише публічні HTTP або HTTPS адреси.
     def test_live_url_must_be_public_http(self):
         for bad in ["javascript:alert(1)", "ftp://example.com", "http://localhost", "https://user:pw@example.com", "data:text/html,x"]:
             self.assertIn("live_url", self.form(live_url=bad).errors, bad)
@@ -429,6 +479,7 @@ class FormAndLifecycleTests(ProjectTestCase):
         self.assertTrue(form.is_valid(), form.errors)
         self.assertEqual(form.cleaned_data["live_url"], "https://example.com")
 
+    # Звіряє ліміт тегів і видалення повторів.
     def test_tags_are_limited_and_deduplicated(self):
         self.assertIn("tags_text", self.form(tags_text="a1,b1,c1,d1,e1,f1").errors)
         self.assertIn("tags_text", self.form(tags_text="<script>").errors)
@@ -437,23 +488,28 @@ class FormAndLifecycleTests(ProjectTestCase):
         self.client.post(reverse("projects:new"), self.valid(tags_text="DevTools, devtools,  Open  Source"))
         self.assertEqual(sorted(Project.objects.get().tags.values_list("name", flat=True)), ["devtools", "open source"])
 
+    # Перевіряє вибір лише наявних інструментів.
     def test_only_listed_tools_can_be_chosen(self):
         self.assertIn("built_with", self.form(built_with=[99999]).errors)
         tool = Tool.objects.get(name="Cursor")
         form = self.form(built_with=[tool.pk])
         self.assertTrue(form.is_valid(), form.errors)
 
+    # Звіряє заповнений список інструментів.
     def test_seeded_tools(self):
         self.assertTrue(Tool.objects.filter(name="Claude Code").exists())
         self.assertGreaterEqual(Tool.objects.count(), 10)
 
+    # Перевіряє межу довжини опису.
     def test_description_length_limit(self):
         self.assertIn("description", self.form(description="x" * 5001).errors)
 
+    # Вимагає вхід для створення проєкту.
     def test_new_requires_login(self):
         response = self.client.get(reverse("projects:new"))
         self.assertEqual(response.status_code, 302)
 
+    # Перевіряє ліміт створення проєктів.
     def test_creating_is_rate_limited(self):
         self.client.force_login(self.owner)
         for _i in range(11):
@@ -463,6 +519,7 @@ class FormAndLifecycleTests(ProjectTestCase):
 
 class ProfileListTests(ProjectTestCase):
     """Проєкти в профілі."""
+    # Звіряє публічні проєкти і приватний список чернеток.
     def test_profile_lists_only_published_and_drafts_only_for_owner(self):
         make_project(self.owner, "Public one")
         make_project(self.owner, "Private draft", Project.Status.DRAFT)

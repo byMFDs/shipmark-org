@@ -23,6 +23,7 @@ function whenVisible() {
     send();
     return;
   }
+  // Знімає слухач після першого фактичного показу вкладки.
   const onShow = () => {
     if (document.visibilityState === "visible") {
       document.removeEventListener("visibilitychange", onShow);

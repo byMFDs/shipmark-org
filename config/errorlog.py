@@ -55,11 +55,13 @@ _RULES = [
 ]
 # These routes name a person. Mask them in messages as well as structured path fields.
 _USER_PATH = re.compile(r"(/(?:u|badge|contact|follow|unfollow|like|unlike|report/(?:user|project|log)|mod/act/user)/)[^/\s?#.\"']+")
+# Приховує підписані посилання цілком, включно з їхнім відкритим вмістом.
+_TOKEN_PATH = re.compile(r"(/(?:email/(?:confirm|unsubscribe)|billing/fake/checkout)/)[^/\s?#\"']+")
 
 
 # Приховує імена користувачів у маршрутах журналу.
 def mask_path(path):
-    return _USER_PATH.sub(r"\1[user]", path or "")
+    return _TOKEN_PATH.sub(r"\1[redacted]", _USER_PATH.sub(r"\1[user]", path or ""))
 
 
 # Прибирає з тексту паролі, токени, адреси й обрізає довжину.
@@ -172,8 +174,8 @@ class NotFoundFilter(logging.Filter):
             self._seen[key] = now
         return True
 
-    @classmethod
     # Скидає стан обробника між перевірками.
+    @classmethod
     def reset(cls):
         with cls._lock:
             cls._seen.clear()

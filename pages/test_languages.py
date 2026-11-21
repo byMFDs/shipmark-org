@@ -24,6 +24,7 @@ ALL_SLUGS = ("about", "how-proof-works", "privacy", "terms", "cookies")
 
 class LanguageListTests(SimpleTestCase):
     """Список мов."""
+    # Звіряє перелік перекладів і відсутність російської.
     def test_expected_languages_and_never_russian(self):
         self.assertEqual(CODES, ["en", "uk", "pl", "de", "es", "fr", "pt-br"])
         self.assertNotIn("ru", CODES)
@@ -34,9 +35,11 @@ class AcceptLanguageTests(TestCase):
 
     The browser's Accept-Language picks the language when there is no saved choice."""
 
+    # Відкриває сторінку із заданим мовним заголовком.
     def get(self, header, path="/explore/"):
         return self.client.get(path, headers={"Accept-Language": header}).content.decode()
 
+    # Звіряє відповідь для кожної мови.
     def test_each_language_is_served(self):
         english = self.get("en")
         self.assertIn('<html lang="en">', english)
@@ -50,15 +53,18 @@ class AcceptLanguageTests(TestCase):
                 self.assertIn(translated, html)
                 self.assertNotIn(">Show projects<", html)
 
+    # Перевіряє зіставлення регіональних кодів із мовами.
     def test_regional_variants_find_the_language(self):
         for header, code in [("pt-BR", "pt-br"), ("pt", "pt-br"), ("pt-PT,pt;q=0.8", "pt-br"),
                              ("de-AT", "de"), ("fr-CA", "fr"), ("es-MX", "es"), ("pl-PL", "pl"), ("uk-UA", "uk")]:
             with self.subTest(header=header):
                 self.assertIn(f'<html lang="{code}">', self.get(header))
 
+    # Вибирає найкращу підтримувану мову за пріоритетами.
     def test_quality_values_choose_the_best_supported_language(self):
         self.assertIn('<html lang="de">', self.get("ja;q=0.9, de;q=0.8, en;q=0.5"))
 
+    # Перевіряє англійський запасний варіант.
     def test_russian_and_unsupported_fall_back_to_english(self):
         for header in ("ru", "ru-RU,ru;q=0.9", "ja", "zh-CN"):
             with self.subTest(header=header):
@@ -67,6 +73,7 @@ class AcceptLanguageTests(TestCase):
 
 class CatalogTests(SimpleTestCase):
     """Каталоги перекладів."""
+    # Звіряє форми множини в кожному каталозі.
     def test_every_catalog_translates_plural_forms(self):
         """Each language answers ngettext() for 0..30 with a non-empty text that is not the English one."""
         for code in OTHER_CODES:
@@ -77,17 +84,22 @@ class CatalogTests(SimpleTestCase):
                         self.assertNotIn("project", text.lower())
                         self.assertIn(str(n), text)
 
+    # Перевіряє повноту перекладів.
     def test_catalogs_are_complete(self):
-        """No empty or fuzzy messages: msgfmt statistics would show them. Checked on the .po files."""
+        """No empty or fuzzy messages, and every translated plural has all its forms."""
         for locale_dir in sorted(p for p in settings.LOCALE_PATHS[0].iterdir() if p.is_dir()):
             text = (locale_dir / "LC_MESSAGES" / "django.po").read_text(encoding="utf-8")
             with self.subTest(locale=locale_dir.name):
-                self.assertNotIn("#, fuzzy\nmsgid", text.split('msgid ""\nmsgstr ""', 1)[1].split("\n\n", 1)[1])
+                plural_count = int(re.search(r"nplurals=(\d+)", text)[1])
                 for entry in re.split(r"\n\n+", text.strip()):
                     if 'msgid ""\n' in entry and "Project-Id-Version" in entry:
                         continue
+                    self.assertNotRegex(entry, r"(?m)^#, [^\n]*\bfuzzy\b")
                     if re.search(r'^msgstr(?:\[\d+\])? ""\n(?!")', entry + "\n", re.MULTILINE):
                         self.fail(f"Empty translation in {locale_dir.name}: {entry[:120]!r}")
+                    if re.search(r"(?m)^msgid_plural ", entry):
+                        forms = re.findall(r"(?m)^msgstr\[(\d+)\] ", entry)
+                        self.assertEqual(forms, [str(i) for i in range(plural_count)], entry[:120])
 
 
 class ContentPagesTests(SimpleTestCase):
@@ -95,16 +107,19 @@ class ContentPagesTests(SimpleTestCase):
 
     content/<lang>/<slug>.md: every language has every page, with the same structure as English."""
 
+    # Читає вихідний Markdown потрібною мовою.
     @staticmethod
     def read(lang, slug):
         return (settings.CONTENT_DIR / lang / f"{slug}.md").read_text(encoding="utf-8")
 
+    # Звіряє наявність усіх сторінок усіма мовами.
     def test_all_pages_exist_in_all_languages(self):
         for code in OTHER_CODES:
             for slug in ALL_SLUGS:
                 with self.subTest(code=code, slug=slug):
                     self.assertTrue((settings.CONTENT_DIR / code / f"{slug}.md").is_file())
 
+    # Звіряє підстановки, якорі й посилання з англійською.
     def test_placeholders_anchors_and_links_match_english(self):
         """A translator cannot lose a {{ placeholder }}, a #section anchor or a link target."""
         for slug in ALL_SLUGS:
@@ -127,6 +142,7 @@ class ContentPagesTests(SimpleTestCase):
                     with self.subTest(code=code, slug=slug, key=key):
                         self.assertEqual(got[key], want[key])
 
+    # Перевіряє текст про пріоритет англійської редакції.
     def test_legal_pages_in_new_languages_say_the_english_version_prevails(self):
         for code in CONVENIENCE_CODES:
             for slug in LEGAL_SLUGS:
@@ -142,6 +158,7 @@ class ContentPagesTests(SimpleTestCase):
                     self.assertIn(f"<p>{note}</p>", html)
                     self.assertNotIn(f"<blockquote>\n<p>{note}", html)
 
+    # Завантажує HTML із потрібною мовою.
     def client_html(self, code, slug):
         from pages.content import load_page
 
@@ -149,6 +166,7 @@ class ContentPagesTests(SimpleTestCase):
         self.assertEqual(page["language"], code)
         return page["html"]
 
+    # Відкриває бразильську португальську за регіональним кодом.
     def test_pt_br_pages_load_for_the_pt_br_language_code(self):
         from pages.content import load_page
 
@@ -157,6 +175,7 @@ class ContentPagesTests(SimpleTestCase):
 
 class NewLanguagePagesTests(TestCase):
     """Сторінки нових мов."""
+    # Звіряє переклад How proof works і його якорі.
     def test_how_proof_works_is_translated_and_keeps_section_ids(self):
         for code in OTHER_CODES:
             with self.subTest(code=code):
@@ -167,6 +186,7 @@ class NewLanguagePagesTests(TestCase):
                 self.assertIn('class="toc"', html)  # the table of contents on top
                 self.assertEqual(html.count('class="stamp stamp--full is-earned"'), 3)  # one stamp per hallmark
 
+    # Відкриває юридичну сторінку кожною мовою.
     def test_legal_page_is_served_in_each_language(self):
         for code in CONVENIENCE_CODES:
             with self.subTest(code=code):
@@ -178,6 +198,7 @@ class NewLanguagePagesTests(TestCase):
 
 class AboutPageTests(TestCase):
     """Сторінка «Про нас»."""
+    # Перевіряє повноцінний текст About усіма мовами.
     def test_about_is_real_content_in_every_language(self):
         from config import branding
 
@@ -201,11 +222,13 @@ class SignInLanguageTests(TestCase):
 
     The "signed in" / "signed out" toasts are in the same language as the page that shows them."""
 
+    # Готує користувача зі збереженою мовою.
     def setUp(self):
         self.user = make_user("olena")
         self.user.preferred_language = "uk"
         self.user.save(update_fields=["preferred_language"])
 
+    # Звіряє мову повідомлення при вході.
     def test_signed_in_message_uses_the_saved_language(self):
         # The GitHub callback starts in the browser language (English here), not in the saved one.
         request = RequestFactory().get("/accounts/github/login/callback/", headers={"Accept-Language": "en"})
@@ -223,6 +246,7 @@ class SignInLanguageTests(TestCase):
         self.assertNotEqual(expected, "Signed in as olena.")
         self.assertEqual(request.saved_language, "uk")  # the middleware writes it to the language cookie
 
+    # Звіряє відповідність cookie вибраній мові.
     def test_language_cookie_follows_the_saved_preference(self):
         self.client.force_login(self.user)
         response = self.client.get("/explore/", headers={"Accept-Language": "en"})
@@ -230,6 +254,7 @@ class SignInLanguageTests(TestCase):
         again = self.client.get("/explore/")
         self.assertNotIn(settings.LANGUAGE_COOKIE_NAME, again.cookies)  # written only when it differs
 
+    # Звіряє мову після виходу.
     def test_signed_out_page_and_message_stay_in_the_saved_language(self):
         self.client.force_login(self.user)
         self.client.get("/explore/", headers={"Accept-Language": "en"})  # syncs the cookie
@@ -239,6 +264,7 @@ class SignInLanguageTests(TestCase):
         with translation.override("uk"):
             self.assertIn(gettext("You are signed out."), html)
 
+    # Перевіряє відсутність мовного cookie без вибору гостя.
     def test_anonymous_requests_never_get_a_language_cookie(self):
         response = self.client.get("/explore/", headers={"Accept-Language": "de"})
         self.assertNotIn(settings.LANGUAGE_COOKIE_NAME, response.cookies)

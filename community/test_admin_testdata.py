@@ -3,10 +3,12 @@ import io
 import tempfile
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlparse
+from unittest import skipUnless
 
 from django.contrib.auth.models import Permission
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.db import connection
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -26,12 +28,14 @@ from .models import (Board, CommunityImage, Reply, ReplyNotification, TestDataFi
 LOCAL = {"DEBUG": True, "SITE_URL": "http://localhost:8000", "COMMUNITY_ENABLED": True}
 
 
+# Створює тестовий PNG для завантаження.
 def png(name="pic.png", size=(320, 240), color=(120, 200, 90)):
     buffer = io.BytesIO()
     Image.new("RGB", size, color).save(buffer, format="PNG")
     return SimpleUploadedFile(name, buffer.getvalue(), content_type="image/png")
 
 
+# Заповнює форму тестового профілю.
 def profile_post(username, **extra):
     data = {"username": username, "display_name": "", "headline": "", "location": "", "status": "", "about": "",
             "preferred_language": "", "skills_text": "", "_save": "Save"}
@@ -43,11 +47,14 @@ def profile_post(username, **extra):
 
 class MediaMixin:
     """Окремий каталог media й локальні налаштування для кожного тесту."""
+    # Готує окреме медіасховище, суперкористувача й дошку.
     def setUp(self):
         super().setUp()
         self.media = tempfile.TemporaryDirectory()
         self.addCleanup(self.media.cleanup)
-        override = override_settings(MEDIA_ROOT=self.media.name, **LOCAL)
+        override = override_settings(
+            MEDIA_ROOT=self.media.name, TEST_DATA_ADMIN_ENABLED=connection.vendor == "postgresql", **LOCAL,
+        )
         override.enable()
         self.addCleanup(override.disable)
         cache.clear()
@@ -55,15 +62,18 @@ class MediaMixin:
         self.real = User.objects.create_user("realperson", password="pw", display_name="Real Person")
         self.board = Board.objects.get(slug="help")
 
+    # Будує адресу розділу тестових даних.
     def admin_url(self, name, *args):
         return reverse(f"admin:community_{name}", args=args)
 
+    # Додає тестовий профіль через адмінку.
     def add_test_user(self, username, **extra):
         self.client.force_login(self.boss)
         response = self.client.post(self.admin_url("testaccount_add"), profile_post(username, **extra))
         self.assertEqual(response.status_code, 302, getattr(response, "context", None) and response.context["adminform"].form.errors)
         return User.objects.get(username=username)
 
+    # Додає тему від тестового автора.
     def add_thread(self, author, title="Testing the new board", body="Hello from a test account", images=()):
         self.client.force_login(self.boss)
         data = {"author": author.pk, "board": self.board.pk, "title": title, "body": body, "_save": "Save"}
@@ -71,6 +81,7 @@ class MediaMixin:
             data["images"] = list(images)
         return self.client.post(self.admin_url("testthread_add"), data)
 
+    # Додає тестову відповідь і за потреби батьківський допис.
     def add_reply(self, author, thread, parent=None, body="A test answer", images=()):
         self.client.force_login(self.boss)
         data = {"author": author.pk, "thread": thread.pk, "parent": parent.pk if parent else "", "body": body,
@@ -124,6 +135,7 @@ class TestUserAdminTests(MediaMixin, TestCase):
         self.assertEqual(person.display_name, "Maple L.")
         self.assertEqual(person.skills.count(), 0)  # skills are replaced as a whole, like in Settings
 
+    # Перевіряє фільтрацію списку за технічним реєстром.
     def test_only_registered_synthetic_accounts_are_listed(self):
         test = self.add_test_user("listed-one")
         page = self.client.get(self.admin_url("testaccount_changelist"))
@@ -133,6 +145,7 @@ class TestUserAdminTests(MediaMixin, TestCase):
         self.assertIn(test.pk, list(tools.test_users().values_list("pk", flat=True)))
         self.assertNotIn(system_user().pk, list(tools.test_users().values_list("pk", flat=True)))
 
+    # Звіряє відмову читання й запису справжніх і системних акаунтів.
     def test_real_and_system_accounts_cannot_be_opened_or_saved(self):
         self.client.force_login(self.boss)
         for target in (self.real, system_user(), self.boss):
@@ -144,6 +157,7 @@ class TestUserAdminTests(MediaMixin, TestCase):
             self.assertEqual((after.username, after.display_name), (before.username, before.display_name))
         self.assertFalse(TestDataObject.objects.filter(model_label="accounts.user", object_id=self.real.pk).exists())
 
+    # Викликає захист справжнього акаунта без форми.
     def test_server_check_refuses_a_real_account_even_if_the_form_is_bypassed(self):
         with self.assertRaises(Exception):
             tools.require_test_user(self.real)
@@ -153,11 +167,13 @@ class TestUserAdminTests(MediaMixin, TestCase):
         with self.assertRaises(Exception):
             tools.require_test_user(self.real)
 
+    # Приховує тестовий акаунт після видачі бейджа.
     def test_a_test_account_given_a_badge_drops_out(self):
         person = self.add_test_user("badge-later")
         UserBadge.objects.create(user=person, kind=UserBadge.Kind.MODERATOR)
         self.assertEqual(self.client.get(self.admin_url("testaccount_change", person.pk)).status_code, 302)
 
+    # Звіряє недоступність тестових дій звичайним ролям.
     def test_nobody_else_gets_in(self):
         staff = User.objects.create_user("helper", password="pw", is_staff=True)
         staff.user_permissions.set(Permission.objects.filter(content_type__app_label__in=["community", "accounts"]))
@@ -174,7 +190,8 @@ class TestUserAdminTests(MediaMixin, TestCase):
             self.assertIn(response.status_code, (302, 403))
         self.assertFalse(User.objects.filter(username="sneaky").exists())
 
-    @override_settings(DEBUG=False)
+    # Перевіряє заборону доступу суперкористувачу поза dev.
+    @override_settings(DEBUG=False, TEST_DATA_ADMIN_ENABLED=False)
     def test_superuser_outside_local_development_gets_nothing(self):
         self.client.force_login(self.boss)
         self.assertEqual(self.client.get(self.admin_url("testaccount_add")).status_code, 403)
@@ -184,6 +201,7 @@ class TestUserAdminTests(MediaMixin, TestCase):
 
 class TestPostAdminTests(MediaMixin, TestCase):
     """Теми й відповіді від тестових акаунтів через звичайні сервіси спільноти."""
+    # Звіряє тему, зображення і вкладені відповіді на форумі.
     def test_thread_with_image_and_nested_replies_appear_in_the_community(self):
         ann = self.add_test_user("ann-test")
         bob = self.add_test_user("bob-test")
@@ -212,6 +230,7 @@ class TestPostAdminTests(MediaMixin, TestCase):
         self.assertContains(self.client.get(f"/community/b/{self.board.slug}/"), "Testing the new board")
         self.assertContains(self.client.get("/community/", {"q": "Testing the new"}), "Testing the new board")
 
+    # Відхиляє справжнього чи системного автора без запису.
     def test_real_or_system_author_is_refused_without_changes(self):
         for author in (self.real, system_user(), self.boss):
             before = (Thread.objects.count(), TestDataObject.objects.count())
@@ -220,11 +239,13 @@ class TestPostAdminTests(MediaMixin, TestCase):
             self.assertTrue(response.context["adminform"].form.errors.get("author"))
             self.assertEqual((Thread.objects.count(), TestDataObject.objects.count()), before)
 
+    # Перевіряє захист автора при прямому виклику сервісу.
     def test_server_refuses_a_real_author_even_without_the_form(self):
         with self.assertRaises(Exception):
             tools.create_thread(self.real, self.board, "Direct call", "x")
         self.assertFalse(Thread.objects.filter(title="Direct call").exists())
 
+    # Перевіряє захист справжніх тем від тестових правок і відповідей.
     def test_real_posts_cannot_be_edited_or_answered(self):
         ann = self.add_test_user("ann-test")
         real_thread = services.create_thread(self.real, self.board, "A real question", "Real words")
@@ -243,6 +264,7 @@ class TestPostAdminTests(MediaMixin, TestCase):
             tools.create_reply(ann, real_thread, body="Direct into a real thread")
         self.assertFalse(Reply.objects.filter(body="Direct into a real thread").exists())
 
+    # Звіряє збереження автора при редагуванні.
     def test_edit_keeps_the_author(self):
         ann = self.add_test_user("ann-test")
         self.add_thread(ann)
@@ -256,11 +278,14 @@ class TestPostAdminTests(MediaMixin, TestCase):
 
 
 @override_settings(SOCIALACCOUNT_PROVIDERS=FAKE_GITHUB_APP)
+@skipUnless(connection.vendor == "sqlite", "The test-data cleanup command requires a local SQLite file.")
 class PeopleCountScenarioTests(MediaMixin, TestCase):
     """3 → 28 (25 тестових) → 29 (справжня реєстрація через GitHub) → 4 (очищення тестових)."""
+    # Повертає підрахунок публічних профілів.
     def counted(self):
         return stats.public_user_count()
 
+    # Запускає локальний сценарій реєстрації GitHub.
     def sign_up_with_github(self, uid, login):
         self.client.logout()
         fake = FakeGitHub({"id": uid, "login": login, "name": login, "bio": "", "avatar_url": ""})
@@ -272,6 +297,7 @@ class PeopleCountScenarioTests(MediaMixin, TestCase):
             response = self.client.post(reverse("socialaccount_signup"), {"username": login.lower(), "terms": "on"})
         self.assertEqual(response.status_code, 302)
 
+    # Порівнює кількість профілів до наповнення, після входу й після очищення.
     def test_three_twenty_eight_twenty_nine_four(self):
         User.objects.create_user("third", password="pw")
         self.assertEqual(self.counted(), 3)  # boss, realperson, third; never the system account
@@ -294,13 +320,16 @@ class PeopleCountScenarioTests(MediaMixin, TestCase):
         self.assertFalse(User.objects.filter(username__startswith="tester-").exists())
 
 
+@skipUnless(connection.vendor == "sqlite", "The test-data cleanup command requires a local SQLite file.")
 class CleanupOfManualDataTests(MediaMixin, TestCase):
     """Команда очищення бачить ручні тестові дані й не чіпає справжні."""
+    # Запускає очищення із заміненою перевіркою бекапу.
     def clean(self, name=None):
         with patch.object(testdata, "backup", return_value="verified-test-backup"):
             with self.captureOnCommitCallbacks(execute=True):
                 return testdata.clean(name)
 
+    # Перевіряє пошук і видалення тестових рядків разом із файлами.
     def test_manual_data_is_listed_and_cleaned_with_files(self):
         ann = self.add_test_user("ann-test", link0_url="https://ann.example.org", skills_text="python", avatar_file=png())
         bob = self.add_test_user("bob-test")
@@ -322,6 +351,7 @@ class CleanupOfManualDataTests(MediaMixin, TestCase):
         self.assertTrue(Thread.objects.filter(pk=real_thread.pk).exists())
         self.assertTrue(User.objects.filter(pk=self.real.pk).exists())
 
+    # Блокує очищення за наявності справжньої відповіді.
     def test_a_real_reply_under_a_test_thread_blocks_cleanup(self):
         ann = self.add_test_user("ann-test")
         self.add_thread(ann)
@@ -337,6 +367,7 @@ class CleanupOfManualDataTests(MediaMixin, TestCase):
 @override_settings(COMMUNITY_ENABLED=True)
 class SystemAccountTests(TestCase):
     """Офіційний акаунт: без публічного профілю, але автор новин і дописів; редагує лише суперкористувач."""
+    # Готує системного автора, звичайну людину й персонал.
     def setUp(self):
         cache.clear()
         self.system = system_user()
@@ -347,6 +378,7 @@ class SystemAccountTests(TestCase):
         self.news = NewsPost.objects.create(title="Official news", slug="official-news", body="News body",
                                             created_by=self.boss, published_at=timezone.now())
 
+    # Перевіряє 404 публічного профілю системного автора.
     def test_profile_is_404_for_everyone(self):
         for viewer in (None, self.person, self.boss):
             if viewer:
@@ -355,11 +387,13 @@ class SystemAccountTests(TestCase):
                 self.assertEqual(self.client.get(path).status_code, 404, (viewer, path))
         self.assertEqual(self.client.get("/u/plainperson/").status_code, 200)
 
+    # Звіряє системну ознаку незалежно від імені.
     def test_the_mark_is_not_the_username(self):
         User.objects.filter(pk=self.system.pk).update(username="renamed-system")
         self.assertEqual(self.client.get("/u/renamed-system/").status_code, 404)
         self.assertEqual(system_user().pk, self.system.pk)
 
+    # Перевіряє доступність дописів і новин без посилання на профіль.
     def test_posts_and_news_stay_readable_without_a_profile_link(self):
         page = self.client.get(self.thread.get_absolute_url())
         self.assertContains(page, "Official words")
@@ -374,6 +408,7 @@ class SystemAccountTests(TestCase):
         self.assertContains(news, "News body")
         self.assertNotContains(news, 'href="/u/shipmark/"')
 
+    # Перевіряє недоступність підписки, скарги, бейджа й пошуку.
     def test_no_follow_report_badge_or_search(self):
         self.client.force_login(self.person)
         self.assertEqual(self.client.post("/follow/shipmark/").status_code, 404)
@@ -383,6 +418,7 @@ class SystemAccountTests(TestCase):
         from accounts.people import searchable_people
         self.assertFalse(searchable_people().filter(pk=self.system.pk).exists())
 
+    # Обмежує редагування системного автора суперкористувачами.
     def test_only_superusers_change_it_in_the_admin(self):
         staff = User.objects.create_user("staffer", password="pw", is_staff=True)
         staff.user_permissions.set(Permission.objects.filter(codename__in=["change_user", "view_user", "delete_user"]))

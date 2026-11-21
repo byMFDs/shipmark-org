@@ -22,12 +22,15 @@ from .uptime import BAR_MIN, Day, bar_height, percent, probe, steady_rule, uptim
 V = DomainVerification
 
 
+# Будує тестову HTTP-відповідь перевірки.
 def answer(status):
     return FetchResult(url="https://example.com/", status_code=status, headers=httpx.Headers(), content=b"")
 
 
+# Підміняє безпечне завантаження відповідями фікстури.
 def fake_fetch(*replies):
     """Each reply is a status code or an exception. The last one repeats. Records (url, method)."""
+    # Запам’ятовує параметри імітованого завантаження.
     def fetch(url, method="GET", **kwargs):
         fetch.calls.append((url, method))
         reply = replies[min(len(fetch.calls), len(replies)) - 1]
@@ -40,11 +43,13 @@ def fake_fetch(*replies):
 
 class UptimeTestCase(TestCase):
     """Спільні дані для тестів аптайму."""
+    # Готує власника й час перевірок.
     def setUp(self):
         self.owner = make_user("ann")
         self.project = self.live_project("https://example.com/")
         self.now = timezone.now()
 
+    # Створює проєкт із чинним Live.
     def live_project(self, url, owner=None, name="Tallyhook", confirmed_days_ago=0):
         project = make_project(owner or self.owner, name=name, live_url=url)
         row = verification_for(project, create=True)
@@ -53,6 +58,7 @@ class UptimeTestCase(TestCase):
         row.save()
         return project
 
+    # Готує набір вимірів аптайму.
     def add_checks(self, ok, failed=0, project=None, days_ago=1):
         """`ok` good and `failed` bad checks around noon of the day `days_ago` days back (one strip cell)."""
         noon = timezone.localtime(self.now - timedelta(days=days_ago)).replace(hour=12, minute=0, second=0)
@@ -62,6 +68,7 @@ class UptimeTestCase(TestCase):
             for i in range(ok + failed)
         )
 
+    # Обчислює штампи для проєкту.
     def hallmarks(self, project=None):
         fresh = Project.objects.prefetch_related("domain_verifications").get(pk=(project or self.project).pk)
         return {h.kind: h.earned for h in compute_hallmarks(fresh)}
@@ -69,6 +76,7 @@ class UptimeTestCase(TestCase):
 
 class ProbeTests(TestCase):
     """Запит до сайту."""
+    # Звіряє успіх для статусу до 400.
     def test_ok_is_status_below_400(self):
         for status, ok in ((200, True), (301, True), (399, True), (400, False), (503, False)):
             mock, _fetch = fake_fetch(status)
@@ -76,12 +84,14 @@ class ProbeTests(TestCase):
                 result = probe("https://example.com/")
             self.assertEqual((result.ok, result.status_code), (ok, status))
 
+    # Звіряє першу спробу HEAD без тіла.
     def test_head_first_without_body(self):
         mock, fetch = fake_fetch(200)
         with mock:
             probe("https://example.com/")
         self.assertEqual(fetch.calls, [("https://example.com/", "HEAD")])
 
+    # Пробує GET після відмови на HEAD.
     def test_falls_back_to_get_when_head_is_refused(self):
         mock, fetch = fake_fetch(405, 200)
         with mock:
@@ -89,12 +99,14 @@ class ProbeTests(TestCase):
         self.assertEqual([m for _u, m in fetch.calls], ["HEAD", "GET"])
         self.assertTrue(result.ok)
 
+    # Пробує GET після помилки HEAD.
     def test_falls_back_to_get_when_head_breaks(self):
         mock, fetch = fake_fetch(FetchError("connect"), 200)
         with mock:
             self.assertTrue(probe("https://example.com/").ok)
         self.assertEqual(len(fetch.calls), 2)
 
+    # Пропускає повтор при обмеженні адреси або тайм-ауті.
     def test_no_retry_for_blocked_or_timeout(self):
         for error in (BlockedURL("private_ip"), FetchError("timeout")):
             mock, fetch = fake_fetch(error, 200)
@@ -106,6 +118,7 @@ class ProbeTests(TestCase):
 
 class ThrottleTests(UptimeTestCase):
     """Не частіше раз на 3 години."""
+    # Пропускає перевірку в межах трьох годин.
     def test_second_check_within_3_hours_is_skipped(self):
         UptimeCheck.objects.create(project=self.project, checked_at=self.now - timedelta(hours=2, minutes=59), ok=True)
         mock, fetch = fake_fetch(200)
@@ -114,6 +127,7 @@ class ThrottleTests(UptimeTestCase):
         self.assertEqual(fetch.calls, [])
         self.assertEqual(UptimeCheck.objects.count(), 1)
 
+    # Виконує перевірку після трьох годин.
     def test_check_after_3_hours_runs(self):
         UptimeCheck.objects.create(project=self.project, checked_at=self.now - timedelta(hours=3), ok=True)
         mock, _fetch = fake_fetch(200)
@@ -122,6 +136,7 @@ class ThrottleTests(UptimeTestCase):
         self.assertTrue(check.ok)
         self.assertEqual(UptimeCheck.objects.count(), 2)
 
+    # Звіряє один запис після двох запусків команди.
     def test_command_twice_stores_one_check(self):
         mock, fetch = fake_fetch(200)
         with mock:
@@ -133,6 +148,7 @@ class ThrottleTests(UptimeTestCase):
 
 class CommandTests(UptimeTestCase):
     """Команда check_uptime."""
+    # Викликає команду перевірки аптайму.
     def run_command(self, *replies, **options):
         mock, fetch = fake_fetch(*replies)
         out = StringIO()
@@ -140,6 +156,7 @@ class CommandTests(UptimeTestCase):
             call_command("check_uptime", stdout=out, **options)
         return fetch, out.getvalue()
 
+    # Перевіряє лише проєкти з чинним Live.
     def test_only_live_projects_are_checked(self):
         pending = make_project(self.owner, name="Pending", live_url="https://pending.dev/")
         verification_for(pending, create=True)
@@ -152,15 +169,18 @@ class CommandTests(UptimeTestCase):
         self.assertEqual([u for u, _m in fetch.calls], ["https://example.com/"])
         self.assertIn("Up 1, down 0, skipped 1", out)
 
+    # Записує збій сайту як недоступність.
     def test_failed_site_is_stored_as_down(self):
         self.run_command(FetchError("timeout"))
         check = UptimeCheck.objects.get()
         self.assertEqual((check.ok, check.status_code, check.error), (False, None, "timeout"))
 
+    # Продовжує перевірки після збою одного сайту.
     def test_one_broken_site_does_not_stop_the_run(self):
         second = self.live_project("https://second.dev/", name="Second")
         real = uptime.probe
 
+        # Імітує збій окремого проєкту.
         def probe_or_crash(url, **kwargs):
             if url == "https://example.com/":
                 raise RuntimeError("bug")
@@ -174,12 +194,14 @@ class CommandTests(UptimeTestCase):
 
 class PruneTests(UptimeTestCase):
     """Видалення старих перевірок."""
+    # Видаляє зразки старші за 90 днів.
     def test_checks_older_than_90_days_are_deleted(self):
         for days in (91, 90.1, 89, 1):
             UptimeCheck.objects.create(project=self.project, checked_at=self.now - timedelta(days=days), ok=True)
         self.assertEqual(uptime.prune(now=self.now), 2)
         self.assertEqual(UptimeCheck.objects.count(), 2)
 
+    # Перевіряє очищення старих вимірів командою.
     def test_command_prunes(self):
         UptimeCheck.objects.create(project=self.project, checked_at=self.now - timedelta(days=100), ok=True)
         mock, _fetch = fake_fetch(200)
@@ -190,6 +212,7 @@ class PruneTests(UptimeTestCase):
 
 class PercentTests(UptimeTestCase):
     """Відсоток успішних перевірок."""
+    # Звіряє відсотки аптайму.
     def test_math(self):
         self.assertIsNone(percent(0, 0))
         self.assertEqual(percent(40, 40), 100.0)
@@ -199,6 +222,7 @@ class PercentTests(UptimeTestCase):
         self.assertEqual(percent(1999, 2000), 99.9)  # never shows 100 with a failed check
         self.assertEqual(percent(0, 5), 0.0)
 
+    # Рахує лише зразки останніх 30 днів.
     def test_summary_counts_only_last_30_days(self):
         self.add_checks(ok=3, failed=1, days_ago=2)
         self.add_checks(ok=0, failed=5, days_ago=31)  # outside the window
@@ -209,6 +233,7 @@ class PercentTests(UptimeTestCase):
         states = {day.state for day in summary.days}
         self.assertEqual(states, {"none", "partial"})
 
+    # Звіряє стани днів у зведенні.
     def test_day_states(self):
         self.add_checks(ok=2, days_ago=1)
         self.add_checks(ok=0, failed=2, days_ago=3)
@@ -218,6 +243,7 @@ class PercentTests(UptimeTestCase):
         self.assertEqual(days[timezone.localdate(self.now - timedelta(days=3))], "down")
         self.assertEqual(days[today], "none")
 
+    # Показує останню перевірку поза тридцятиденним вікном.
     def test_last_check_shown_even_when_older_than_30_days(self):
         self.add_checks(ok=1, days_ago=40)
         summary = uptime_summary(self.project, now=self.now)
@@ -227,6 +253,7 @@ class PercentTests(UptimeTestCase):
 
 class SteadyTests(UptimeTestCase):
     """Марка «Steady»."""
+    # Перевіряє граничні значення правила.
     def test_rule_boundaries(self):
         self.assertTrue(steady_rule(38, 40))  # exactly 95%
         self.assertFalse(steady_rule(37, 40))  # 92.5%
@@ -234,28 +261,34 @@ class SteadyTests(UptimeTestCase):
         self.assertTrue(steady_rule(95, 100))
         self.assertFalse(steady_rule(94, 100))
 
+    # Видає Steady з Live і достатньою кількістю успіхів.
     def test_live_with_enough_good_checks_is_steady(self):
         self.add_checks(ok=38, failed=2)
         self.assertEqual(self.hallmarks(), {"authored": False, "live": True, "steady": True})
 
+    # Знімає Steady при надлишку невдалих вимірів.
     def test_too_many_failures_is_not_steady(self):
         self.add_checks(ok=37, failed=3)
         self.assertFalse(self.hallmarks()["steady"])
 
+    # Знімає Steady при недостатній кількості перевірок.
     def test_too_few_checks_is_not_steady(self):
         self.add_checks(ok=39)
         self.assertFalse(self.hallmarks()["steady"])
 
+    # Відкидає старі виміри.
     def test_old_checks_do_not_count(self):
         self.add_checks(ok=20, days_ago=1)
         self.add_checks(ok=20, days_ago=31)
         self.assertFalse(self.hallmarks()["steady"])
 
+    # Перевіряє залежність Steady від Live.
     def test_steady_needs_live(self):
         self.add_checks(ok=40)
         V.objects.filter(project=self.project).update(last_confirmed_at=self.now - timedelta(days=36))
         self.assertEqual(self.hallmarks(), {"authored": False, "live": False, "steady": False})
 
+    # Порівнює SQL-агрегат зі звичайним підрахунком без додаткових запитів.
     def test_annotation_gives_same_answer_without_extra_queries(self):
         self.add_checks(ok=40)
         other = self.live_project("https://other.dev/", name="Other")
@@ -269,10 +302,12 @@ class SteadyTests(UptimeTestCase):
 
 class ProjectPageTests(UptimeTestCase):
     """Блок аптайму на сторінці проєкту."""
+    # Будує маршрут публічного проєкту.
     def url(self, project=None):
         project = project or self.project
         return reverse("projects:detail", args=[project.owner.username, project.slug])
 
+    # Звіряє відсоток і смужку вимірів.
     def test_shows_percentage_and_strip(self):
         self.add_checks(ok=39, failed=1)
         response = self.client.get(self.url())
@@ -287,6 +322,7 @@ class ProjectPageTests(UptimeTestCase):
         response = self.client.get(self.url())
         self.assertContains(response, "Collecting data · 0 of 40 checks so far")
 
+    # Ховає смужку без Live та історії вимірів.
     def test_hidden_when_not_live_and_never_checked(self):
         project = make_project(self.owner, name="Plain", live_url="https://plain.dev/")
         response = self.client.get(self.url(project))
@@ -298,12 +334,15 @@ class FinalHostTests(UptimeTestCase):
 
     A check counts only when the answer comes from the verified domain, after all redirects."""
 
+    # Підміняє завантаження переадресацією.
     def fetch_to(self, final_url, status=200):
+        # Підміняє HTTP-відповідь для тесту переадресації.
         def fetch(url, method="GET", **kwargs):
             return FetchResult(url=final_url, status_code=status, headers=httpx.Headers(), content=b"",
                                redirects=[final_url] if final_url != url else [])
         return patch.object(uptime, "safe_fetch", fetch)
 
+    # Рахує переадресацію на чужий домен як збій.
     def test_redirect_to_another_domain_is_down(self):
         with self.fetch_to("https://someone-else.com/landing"):
             check = uptime.check_project(self.project)
@@ -311,16 +350,19 @@ class FinalHostTests(UptimeTestCase):
         self.assertEqual(check.error, uptime.OTHER_HOST)
         self.assertEqual(check.status_code, 200)
 
+    # Дозволяє переадресацію в межах домену.
     def test_redirects_within_the_domain_are_fine(self):
         for final in ("https://www.example.com/app", "https://example.com/en/"):
             UptimeCheck.objects.all().delete()
             with self.subTest(final=final), self.fetch_to(final):
                 self.assertTrue(uptime.check_project(self.project).ok)
 
+    # Вважає піддомен окремим хостом.
     def test_subdomain_is_another_host(self):
         with self.fetch_to("https://app.example.com/"):
             self.assertFalse(uptime.check_project(self.project).ok)
 
+    # Звіряє типову поведінку перевірки без заданого домену.
     def test_probe_without_expected_domain_keeps_old_behaviour(self):
         with self.fetch_to("https://elsewhere.com/"):
             self.assertTrue(probe("https://example.com/").ok)
@@ -328,18 +370,21 @@ class FinalHostTests(UptimeTestCase):
 
 class BarScaleTests(UptimeTestCase):
     """Висота стовпчиків: шкала 90-100% і порожній день."""
+    # Звіряє висоту індикатора для 90–100 відсотків.
     def test_scale_maps_90_to_100_percent_onto_the_track(self):
         self.assertEqual(bar_height(100.0), 100)
         self.assertEqual(bar_height(90.0), BAR_MIN)
         self.assertEqual(bar_height(95.0), round(BAR_MIN + (100 - BAR_MIN) / 2))
         self.assertGreater(bar_height(99.0), bar_height(98.0))
 
+    # Зберігає видимий мінімум для малих або відсутніх вимірів.
     def test_low_and_missing_values_keep_a_visible_minimum(self):
         for value in (89.9, 50.0, 0.0, None):
             with self.subTest(value=value):
                 self.assertEqual(bar_height(value), BAR_MIN)
         self.assertGreater(BAR_MIN, 0)
 
+    # Звіряє ступінчасті висоти й стани днів.
     def test_day_height_step_and_state(self):
         self.assertEqual((Day(None, 4, 4).height, Day(None, 4, 4).step, Day(None, 4, 4).state), (100, 20, "up"))
         partial = Day(None, 40, 39)  # 97.5%
@@ -351,6 +396,7 @@ class BarScaleTests(UptimeTestCase):
         self.assertEqual((empty.percent, empty.height, empty.state), (None, BAR_MIN, "none"))
         self.assertEqual(empty.step, 3)
 
+    # Звіряє денні підсумки зведення.
     def test_summary_day_counts(self):
         self.add_checks(ok=2, days_ago=1)
         self.add_checks(ok=1, failed=1, days_ago=2)
@@ -361,6 +407,7 @@ class BarScaleTests(UptimeTestCase):
 
 class BarsPageTests(UptimeTestCase):
     """Стовпчики на сторінці проєкту: лише реальні дані, стан «немає даних», підписи."""
+    # Відкриває проєкт для перевірки графіка.
     def page(self):
         return self.client.get(reverse("projects:detail", args=[self.owner.username, self.project.slug])).content.decode()
 
@@ -371,6 +418,7 @@ class BarsPageTests(UptimeTestCase):
         self.assertNotIn('data-uptime-bars', html)
         self.assertNotIn("Example data", html)
 
+    # Порівнює графік із записаними вимірами.
     def test_real_page_bars_follow_the_stored_checks(self):
         self.add_checks(ok=2, days_ago=1)
         self.add_checks(ok=39, failed=1, days_ago=2)

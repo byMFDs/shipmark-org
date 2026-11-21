@@ -6,15 +6,15 @@ the placeholder letter.
 """
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import override_settings
 from django.urls import reverse
 
 from config.ratelimit import is_limited
 
 from .models import MAX_SCREENSHOTS, Project
-from .tests import TEMP_MEDIA, ProjectTestCase, image_file, make_project, make_shot, make_user, urls_for
+from .tests import ProjectTestCase, image_file, make_project, make_shot, make_user, urls_for
 
 
+# Готує дані редактора проєкту з файлами.
 def form_data(project=None, **extra):
     data = {
         "name": project.name if project else "Tallyhook",
@@ -25,9 +25,9 @@ def form_data(project=None, **extra):
     return data
 
 
-@override_settings(MEDIA_ROOT=TEMP_MEDIA)
 class OneFlowTests(ProjectTestCase):
     """Скриншоти зберігаються разом з формою."""
+    # Готує чернетку й сесію власника.
     def setUp(self):
         super().setUp()
         self.project = make_project(self.owner, status=Project.Status.DRAFT)
@@ -42,6 +42,7 @@ class OneFlowTests(ProjectTestCase):
         self.assertIn('name="publish"', html.split('id="project-form"')[1].split("</form>")[0])
         self.assertNotIn(reverse("projects:screenshot_add", args=[self.owner.username, self.project.slug]), html)
 
+    # Звіряє пакетне завантаження й появу мініатюр.
     def test_save_uploads_several_files_and_shows_thumbnails(self):
         response = self.client.post(self.edit_url, form_data(self.project, screenshots=[image_file(), image_file()]))
         self.assertRedirects(response, self.edit_url + "#screenshots", fetch_redirect_response=False)
@@ -53,6 +54,7 @@ class OneFlowTests(ProjectTestCase):
         self.assertContains(page, f'form="shot-delete-{shots[0].pk}"')
         self.assertContains(page, f'id="shot-move-{shots[1].pk}"')
 
+    # Перевіряє збереження файлів перед публікацією з форми.
     def test_publish_from_the_form_saves_files_then_publishes(self):
         response = self.client.post(self.edit_url, form_data(self.project, screenshots=[image_file()], publish="1"))
         self.assertRedirects(response, self.project.get_absolute_url(), fetch_redirect_response=False)
@@ -60,6 +62,7 @@ class OneFlowTests(ProjectTestCase):
         self.assertEqual(self.project.status, Project.Status.PUBLISHED)
         self.assertEqual(self.project.screenshots.count(), 1)
 
+    # Перевіряє збереження файлів на окремому маршруті публікації.
     def test_publish_endpoint_keeps_screenshots(self):
         make_shot(self.project)
         self.client.post(urls_for(self.project)["publish"])
@@ -67,6 +70,7 @@ class OneFlowTests(ProjectTestCase):
         self.assertEqual(self.project.status, Project.Status.PUBLISHED)
         self.assertEqual(self.project.screenshots.count(), 1)
 
+    # Створює проєкт разом зі скриншотами.
     def test_new_project_with_screenshots(self):
         response = self.client.post(reverse("projects:new"), form_data(name="Lantern", screenshots=[image_file()]))
         project = Project.objects.get(owner=self.owner, name="Lantern")
@@ -74,6 +78,7 @@ class OneFlowTests(ProjectTestCase):
         self.assertEqual(project.screenshots.count(), 1)
         self.assertEqual(project.status, Project.Status.DRAFT)
 
+    # Відхиляє непридатний файл без запису.
     def test_invalid_file_shows_an_error_and_saves_nothing(self):
         bad = SimpleUploadedFile("notes.png", b"not an image", content_type="image/png")
         response = self.client.post(self.edit_url, form_data(self.project, tagline="Changed", screenshots=[image_file(), bad]))
@@ -84,6 +89,7 @@ class OneFlowTests(ProjectTestCase):
         self.project.refresh_from_db()
         self.assertEqual(self.project.tagline, "A tagline")
 
+    # Перевіряє повідомлення про завеликий файл.
     def test_too_big_file_shows_an_error(self):
         header = image_file().read()
         big = SimpleUploadedFile("big.png", header + b"\0" * (5 * 1024 * 1024), content_type="image/png")
@@ -91,6 +97,7 @@ class OneFlowTests(ProjectTestCase):
         self.assertContains(response, "larger than 5 MB")
         self.assertEqual(self.project.screenshots.count(), 0)
 
+    # Блокує понад чотири скриншоти в сумі.
     def test_more_than_four_in_total_is_refused(self):
         for order in range(3):
             make_shot(self.project, order)
@@ -103,11 +110,13 @@ class OneFlowTests(ProjectTestCase):
         self.assertContains(response, "at most 4 screenshots. Remove one first.")
         self.assertEqual(self.project.screenshots.count(), MAX_SCREENSHOTS)
 
+    # Звіряє підказку повторного вибору файлів після помилки.
     def test_other_errors_say_the_images_must_be_chosen_again(self):
         response = self.client.post(self.edit_url, form_data(self.project, name="", screenshots=[image_file()]))
         self.assertContains(response, "Choose them again, then save.")
         self.assertEqual(self.project.screenshots.count(), 0)
 
+    # Звіряє витрату ліміту на кожен файл.
     def test_upload_rate_limit_counts_each_file(self):
         cache.clear()
         for _i in range(20):  # 20 uploads per hour per user, used up elsewhere
@@ -116,12 +125,14 @@ class OneFlowTests(ProjectTestCase):
         self.assertContains(response, "Too many changes")
         self.assertEqual(self.project.screenshots.count(), 0)
 
+    # Перевіряє заборону завантаження у чужий проєкт.
     def test_someone_else_cannot_upload_to_my_project(self):
         self.client.force_login(make_user("mallory"))
         response = self.client.post(self.edit_url, form_data(self.project, screenshots=[image_file()]))
         self.assertEqual(response.status_code, 404)
         self.assertEqual(self.project.screenshots.count(), 0)
 
+    # Блокує завантаження призупиненого власника.
     def test_suspended_owner_cannot_upload(self):
         self.owner.is_suspended = True
         self.owner.save()
@@ -130,12 +141,12 @@ class OneFlowTests(ProjectTestCase):
         self.assertEqual(self.project.screenshots.count(), 0)
 
 
-@override_settings(MEDIA_ROOT=TEMP_MEDIA)
 class CoverTests(ProjectTestCase):
     """Обкладинка з'являється всюди після завантаження.
 
     After an upload through the editor the cover appears everywhere the project is shown."""
 
+    # Готує проєкт і список скриншотів для галереї.
     def setUp(self):
         super().setUp()
         self.project = make_project(self.owner, status=Project.Status.DRAFT)

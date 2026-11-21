@@ -6,6 +6,7 @@ from django.conf import settings
 from django.db import migrations, models
 
 
+# Створює налаштування, чергу листів, журнал дайджестів і стан сповіщень.
 class Migration(migrations.Migration):
 
     initial = True

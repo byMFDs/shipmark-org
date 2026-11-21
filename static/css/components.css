@@ -100,6 +100,7 @@
   .btn--danger-solid:hover { --btn-bg: var(--danger-hover); --btn-edge: var(--danger-hover); }
 }
 
+/* Показує реакцію на натискання. */
 /* Press: a small scale (above) plus the hover colour, so touch screens get an answer too. */
 .btn--primary:active { --btn-bg: var(--accent-hover); --btn-edge: var(--focus-edge); }
 .btn--secondary:active { --btn-bg: var(--tint); --btn-edge: var(--text); }
@@ -119,6 +120,7 @@
   transform: none;
 }
 
+/* Позначає очікування і блокує повторні натискання. */
 /* Loading: aria-busy="true" (any script) blocks further clicks. busy.js also sets data-busy-ring on the button
    that submitted a normal form: the label turns transparent and a ring turns in its place, so the button keeps its
    size. Scripts with their own busy text (domain check) and like/follow (optimistic) keep their label. */
@@ -484,6 +486,7 @@
 }
 
 /* Радіокнопка: кругла пара чекбокса. */
+/* Показує вибір у групі радіокнопок. */
 /* Radio: the round twin of the checkbox (a chosen option is filled with the text color). */
 .radio {
   appearance: none;
@@ -828,6 +831,7 @@
   border-bottom: 1px solid var(--line);
 }
 
+/* Переносить усі компактні штампи на окремий рядок у вузьких картках. */
 /* Phones: the marks get the whole row under the thumbnail and text (in the text column alone, 230px wide at 360,
    they stood one per line). */
 .plate-row__marks { grid-column: 1 / -1; }
@@ -962,6 +966,7 @@
 .user-mark:active { transform: scale(0.92); }
 @media (hover: hover) { .user-mark:hover { transform: scale(1.08); } }
 
+/* Розташовує назву бейджа над іменем. */
 /* Tooltip: the badge's own label. Physical left + translateX keeps it centred in both directions (RTL too). */
 .user-mark::after {
   content: attr(data-tip);
@@ -1085,6 +1090,7 @@
 .mod-menu[open] .mod-menu__panel { animation: menu-in var(--t-base) var(--ease-out); }
 
 /* ---------- Hallmark: пласка марка-«пігулка» «✓ Repo owner» ---------- */
+/* Відрізняє зароблену пробу від порожньої. */
 /* Earned: lime fill, ink mono label, a check. Not earned: dashed outline, muted, "Not yet".
    Names stay English in every language (see docs/EDITING.md), so chips keep one width. */
 
@@ -1158,6 +1164,7 @@
   line-height: var(--lh-snug);
 }
 
+/* Ставить підтверджений факт під великою позначкою. */
 /* L: the fact goes under the chip. */
 .hallmark--l {
   flex-direction: column;
@@ -1366,6 +1373,7 @@ a.chip::after {
 }
 
 /* ---------- Шапка сайту: логотип, навігація, пошук, головна дія, акаунт ---------- */
+/* Вирівнює логотип, меню і швидку дію на різних ширинах. */
 /* Phones: the logo and the menu button in one 56px row (64px from 48em; --header-h). 48-80em: the main action stays
    beside the menu button (.site-header__quick). From 80em one balanced line: logo · nav · count · search · action ·
    account. Not sticky on purpose: on phones the feed and community tabs stick to the top, and two sticky bars would
@@ -1439,6 +1447,7 @@ a.chip::after {
   transition: none;
 }
 
+/* Показує коротке підкреслення активної дії. */
 /* Hover: the same short bar grows under the word. */
 .site-nav__link::after {
   content: "";
@@ -1939,6 +1948,7 @@ a.chip::after {
 .site-footer__controls .theme-switch { flex: none; }
 
 /* Мова: один контрол. Без JS вибір і кнопка «Change» з'єднані (звичайний POST); з JS вибір сам надсилає форму. */
+/* Об’єднує поле мови з кнопкою надсилання для режиму без JavaScript. */
 /* Language: one control. Without JS the select and "Change" are joined (plain POST); with JS the select sends the
    form on change (language.js) and the button is hidden, so the select gets all four corners. */
 .lang-form { display: flex; min-width: 0; }
@@ -2214,6 +2224,7 @@ html:not(.js) .toasts:not(:empty) {
 }
 
 /* Панель: одна секція форми в рамці; червона (danger) лінія зверху = незворотна дія. */
+/* Змінює внутрішній відступ панелей за шириною екрана. */
 /* Phones: 16px inside, 24px from 30em, 32px from 48em. */
 .panel {
   padding: var(--s-4);
@@ -2373,6 +2384,7 @@ html:not(.js) .toasts:not(:empty) {
 .uptime-bar--h19 { --h: 95%; }
 .uptime-bar--h20 { --h: 100%; }
 
+/* Показує дату й відсоток вимірювання мишею та клавіатурою. */
 /* Tooltip: date and percent. Opens on hover and on keyboard focus; the text alternative is in the item itself. */
 .uptime-bar__tip {
   position: absolute;
@@ -2605,10 +2617,8 @@ html:not(.js) .toasts:not(:empty) {
 .project-card__by .social-form { margin-inline-start: auto; }
 .project-card__marks {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   gap: var(--s-1);
-  overflow-x: auto;
-  scrollbar-width: thin;
   padding-block: 1px;
 }
 .project-card__marks .stamp { flex: 0 0 auto; padding-inline: var(--s-1) var(--s-2); }
@@ -2640,6 +2650,18 @@ html:not(.js) .toasts:not(:empty) {
 @container project-card (max-width: 22rem) {
   .project-card__marks:has(.stamp:nth-child(3)) .stamp { padding-inline: var(--s-3); }
   .project-card__marks:has(.stamp:nth-child(3)) .stamp__body {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* Довгі українські назви лишають місце для всіх штампів у вузькій картці. */
+@container project-card (max-width: 26rem) {
+  .project-card__marks:lang(uk):has(.stamp:nth-child(2)) .stamp { padding-inline: var(--s-3); }
+  .project-card__marks:lang(uk):has(.stamp:nth-child(2)) .stamp__body {
     position: absolute;
     width: 1px;
     height: 1px;

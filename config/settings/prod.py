@@ -9,6 +9,9 @@ from .base import *  # noqa: F403
 
 DEBUG = False
 
+# Блокує створення синтетичних акаунтів і матеріалів у production навіть зі старим Config Var.
+TEST_DATA_ADMIN_ENABLED = False
+
 # Both are required in production: a missing value raises ImproperlyConfigured at startup.
 SECRET_KEY = env.str("SECRET_KEY")  # noqa: F405
 if (len(SECRET_KEY) < 50 or len(set(SECRET_KEY)) < 5
@@ -87,6 +90,8 @@ CONTENT_SECURITY_POLICY = CONTENT_SECURITY_POLICY.replace(  # noqa: F405
 # Without EMAIL_PROVIDER: SMTP (base.py reads EMAIL_HOST etc. from env); the console backend is dev only.
 if not EMAIL_PROVIDER:  # noqa: F405
     EMAIL_BACKEND = env.str("EMAIL_BACKEND", default="django.core.mail.backends.smtp.EmailBackend")  # noqa: F405
+if EMAIL_BACKEND == "django.core.mail.backends.console.EmailBackend":
+    raise ImproperlyConfigured("The console email backend is restricted to local development.")
 
 # HTTPS (the app runs behind a reverse proxy that sets X-Forwarded-Proto).
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

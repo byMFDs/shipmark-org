@@ -143,7 +143,7 @@
           {% if section == "pinned" or section == "all" %}
           <section class="panel stack" aria-labelledby="pins-title">
             <h2 id="pins-title">{{ form.pinned.label }}</h2>
-            <p class="field__hint">{{ form.pinned.help_text }}</p>
+            <p class="field__hint">{% blocktranslate with n=form.pin_limit %}Up to {{ n }} of your published projects, shown first on your profile.{% endblocktranslate %}</p>
             {% if form.pin_limit < form.pro_pins %}{% translate "Pin up to 10 projects." as pro_pins %}{% include "billing/_pro_hint.html" with text=pro_pins %}{% endif %}
             {% if form.pinned.field.queryset.exists %}
               <div class="tool-grid">{% for box in form.pinned %}<label class="check" for="{{ box.id_for_label }}">{{ box.tag }}<span>{{ box.choice_label }}</span></label>{% endfor %}</div>

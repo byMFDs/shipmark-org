@@ -13,11 +13,13 @@ from django.test import SimpleTestCase
 class HerokuSettingsTests(SimpleTestCase):
     """Production вимагає стійке сховище, а локальна розробка лишається локальною."""
 
+    # Запускає ізольовану перевірку production settings.
     def probe(self, code="from config.wsgi import application; print('ready')", **env):
         from config.tests import ProductionSettingsTests
 
         return ProductionSettingsTests._manage(self, "shell", "-c", code, **env)
 
+    # Перевіряє обов’язковість кожної змінної S3.
     def test_every_s3_variable_is_required_without_a_disk_fallback(self):
         from config.tests import S3_ENV
 
@@ -27,6 +29,7 @@ class HerokuSettingsTests(SimpleTestCase):
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn(name, result.stderr)
 
+    # Відхиляє неоднозначні або незахищені адреси S3.
     def test_storage_endpoint_must_be_one_https_origin(self):
         for endpoint in ("http://objects.example.invalid", "https://key:secret@objects.example.invalid",
                          "https://objects.example.invalid/path", "https://objects.example.invalid/?key=value"):
@@ -34,6 +37,7 @@ class HerokuSettingsTests(SimpleTestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("AWS_S3_ENDPOINT_URL", result.stderr)
 
+    # Перевіряє підпис медіа й приватність вкладень.
     def test_production_media_is_signed_and_support_has_no_browser_url(self):
         result = self.probe(
             "import json; from django.core.files.storage import storages; "
@@ -54,6 +58,7 @@ class HerokuSettingsTests(SimpleTestCase):
         with self.assertRaisesMessage(ValueError, "no public URL"):
             storage.url("attachment.webp")
 
+    # Звіряє початковий стан Community та канонічні адреси.
     def test_community_stays_disabled_in_production_and_canonical_hosts_work(self):
         result = self.probe(
             "import json; from django.conf import settings as s; "
@@ -71,6 +76,7 @@ class HerokuSettingsTests(SimpleTestCase):
         self.assertIn("img-src 'self' data: https://objects.example.invalid", csp)
         self.assertNotIn("unsafe-inline", csp)
 
+    # Розбирає Postgres URL без з’єднання з сервером.
     def test_heroku_postgres_scheme_is_parsed_without_connecting(self):
         result = self.probe(
             "from django.conf import settings as s; d=s.DATABASES['default']; print(d['ENGINE'],d['NAME'],d['HOST'])",
@@ -79,10 +85,21 @@ class HerokuSettingsTests(SimpleTestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("django.db.backends.postgresql test_database localhost", result.stdout)
 
+    # Залишена змінна Heroku не відкриває інструменти тестових даних.
+    def test_production_ignores_test_data_opt_in(self):
+        result = self.probe(
+            "from community.testdata_tools import tools_enabled; print(tools_enabled())",
+            TEST_DATA_ADMIN_ENABLED="true",
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.splitlines()[-1], "False")
+
+    # Звіряє локальні сховища для dev.
     def test_dev_keeps_local_upload_and_private_storage(self):
         self.assertEqual(settings.STORAGES["default"]["BACKEND"], "django.core.files.storage.FileSystemStorage")
         self.assertEqual(settings.STORAGES["support"]["BACKEND"], "support.storage.PrivateStorage")
 
+    # Перевіряє адреси прив’язки Gunicorn і процеси Procfile.
     def test_gunicorn_uses_heroku_port_and_local_loopback(self):
         with patch.dict(os.environ, {}, clear=True):
             self.assertEqual(runpy.run_path("gunicorn.conf.py")["bind"], "127.0.0.1:8000")

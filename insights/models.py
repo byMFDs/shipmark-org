@@ -39,7 +39,10 @@ class InsightCounter(models.Model):
             models.UniqueConstraint(fields=["kind", "project", "week_start"], condition=Q(project__isnull=False),
                                     name="unique_project_insight_week"),
         ]
-        indexes = [models.Index(fields=["owner", "week_start"], name="insight_owner_week")]
+        indexes = [
+            models.Index(fields=["owner", "week_start"], name="insight_owner_week"),
+            models.Index(fields=["week_start"], name="insight_retention_week"),
+        ]
         verbose_name = _("insight counter")
         verbose_name_plural = _("insight counters")
 

@@ -146,7 +146,6 @@ class SettingsForm(StyledFormMixin, forms.ModelForm):
     pinned = forms.ModelMultipleChoiceField(
         queryset=Project.objects.none(), required=False, widget=forms.CheckboxSelectMultiple,
         label=_("Pinned projects"),
-        help_text=_("Up to 3 of your published projects, shown first on your profile."),
     )
     # Pro: the profile's accent palette. Shown only with billing on; saved only for people who have Pro.
     profile_accent = forms.ChoiceField(
@@ -201,9 +200,6 @@ class SettingsForm(StyledFormMixin, forms.ModelForm):
         self.fields["pinned"].label_from_instance = lambda project: project.name
         self.pin_limit = pinned_limit(user) if user.pk else FREE_PINS
         self.pro_pins = PRO_PINS
-        if self.pin_limit != FREE_PINS:
-            self.fields["pinned"].help_text = _("Up to %(n)s of your published projects, shown first on your profile.") % {
-                "n": self.pin_limit}
         self.fields["profile_accent"].choices = [("", _("Standard")), *User.Accent.choices]
         self.fields["profile_accent"].initial = user.profile_accent
         self.can_accent = bool(user.pk) and can_use(user, PROFILE_ACCENTS)

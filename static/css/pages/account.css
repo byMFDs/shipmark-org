@@ -74,6 +74,7 @@
 .settings-cover img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 1; object-fit: cover; }
 
 .link-rows { display: grid; gap: var(--s-3); }
+/* На телефоні лишає достатню ширину для поля адреси. */
 /* Phones: the kind gets a fixed 7.5rem and the address the rest (the kind took half the row and the address was
    cut off at 360px). From 48em there is room for a wider kind. */
 .link-rows__head, .link-row { display: grid; gap: var(--s-2); grid-template-columns: 7.5rem minmax(0, 1fr); align-items: start; }
