@@ -177,8 +177,8 @@ The brand's own mark for earned proof, like an assay mark struck on metal: flat,
   projects, from three, when there are fewer than three in "Shipped this week"; `includes/shipped_week.html`) · README badge · FAQ ·
   closing band ("Less claim. More shipped."). Signed-in people go to For You.
 - Hero: mono eyebrow, H1 "Proof of what you shipped with AI." (two lines on a 390 phone, sized by its column with
-  `cqi`), lede, "Create your portfolio" (GitHub sign-in) + "Browse builders", one muted line of facts. Phones: the two
-  actions full width, one under the other; 390x844 shows everything down to the top of the card.
+  `cqi`), lede, "Create your portfolio" (GitHub sign-in) + "Browse builders", one muted line of facts. On phones the
+  two actions share a row and long labels wrap inside the buttons. Both touch targets are at least 44 px high.
 - Hero card (`_hero_card.html`, a `.record`): the real published project with the most earned marks (compact stamps,
   checked facts, View project / Visit live) or, on a new site, the made-up "Relay" with an "Example" pill and caption.
   No image, so nothing delays the first paint.

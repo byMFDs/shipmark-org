@@ -1,10 +1,12 @@
 # Politique relative aux cookies
 
-Dernière mise à jour le 12 novembre 2026.
+Dernière mise à jour le 21 novembre 2026.
 
 Traduction fournie à titre indicatif ; la version anglaise prévaut.
 
 {{ site_name }} n’utilise que les cookies nécessaires au fonctionnement du site. Il n’y a ni cookies d’analyse, ni cookies publicitaires, ni cookies tiers, donc nous ne demandons pas de consentement avec un bandeau.
+
+Cette politique concerne notre site. Les sites externes, dont GitHub pour la connexion, gèrent leurs propres cookies.
 
 ## Cookies que nous déposons {#list}
 

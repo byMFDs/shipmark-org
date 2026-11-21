@@ -5,7 +5,7 @@ Every piece of personal data the code stores or processes. The privacy, terms an
 **When a model gets a new personal field, or data goes somewhere new, update this file, the legal
 pages and `accounts/export.py`.**
 
-Last checked against the code: 2026-11-21 (upgrade part 6: owner insights, email notifications).
+Last checked against the code: 2026-11-21 (upgrade release).
 
 "Public" means anyone on the internet, signed in or not. "Staff" means people with admin access
 (`is_staff`) at `ADMIN_URL`. Every record below is in the export unless the "Export" column says no.
@@ -135,6 +135,9 @@ client address comes from `CLIENT_IP_HEADER` (set by the reverse proxy) or `REMO
 | `EmailOutbox` (recipient account, project, address, kind, language, subject, text and HTML body, headers, status, attempts, error class, times) | Queued by events (checks, follows, digest, address confirmation) | Send with retries (`send_email_queue`) | Finished rows 90 days (`send_email_queue` prunes); with the account | Staff (admin queue) | yes (kind, address, status, times; not the body) |
 | `DigestLog` (account, ISO week, queued / nothing to say) | `send_weekly_digest` | One digest per person per week | 1 year; with the account | Staff | yes |
 | `UptimeAlertState` (project, down since, announced, last "down" email) | `check_uptime` | At most one "site down" email a day, a "back up" email after an announced outage | With the project | Staff (no admin page) | no (project facts, no personal data) |
+
+Email confirmation links expire after three days and carry an address fingerprint. Unsubscribe links expire after 90 days.
+Both link tokens are redacted from application logs. Tracking webhooks accept only authenticated POSTs for delivery events.
 
 ## 6d. Billing (`billing`, enabled with `BILLING_ENABLED`)
 

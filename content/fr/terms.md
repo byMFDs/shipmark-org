@@ -1,6 +1,6 @@
 # Conditions d’utilisation
 
-Dernière mise à jour le 14 novembre 2026 (version {{ terms_version }}).
+Dernière mise à jour le 21 novembre 2026 (version {{ terms_version }}).
 
 Traduction fournie à titre indicatif ; la version anglaise prévaut.
 
@@ -8,7 +8,7 @@ Ces conditions constituent l’accord entre vous et l’exploitant de {{ site_na
 
 ## Ce qu’est {{ site_name }} {#service}
 
-Un lieu public pour présenter des logiciels que vous avez livrés, avec des poinçons que nous contrôlons nous-mêmes : Repo owner (dépôt GitHub), Domain verified (contrôle du domaine) et Steady (disponibilité). Le fonctionnement de chaque contrôle est expliqué dans [Comment fonctionne la preuve](/how-proof-works/). Le service est gratuit.
+Un lieu public pour présenter des logiciels que vous avez livrés, avec des poinçons que nous contrôlons nous-mêmes : Repo owner (dépôt GitHub), Domain verified (contrôle du domaine) et Steady (disponibilité). Le fonctionnement de chaque contrôle est expliqué dans [Comment fonctionne la preuve](/how-proof-works/). La publication, les vérifications et l’annuaire public sont gratuits.
 
 ## Votre compte {#account}
 

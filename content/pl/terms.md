@@ -1,6 +1,6 @@
 # Regulamin
 
-Ostatnia aktualizacja: 14 listopada 2026 (wersja {{ terms_version }}).
+Ostatnia aktualizacja: 21 listopada 2026 (wersja {{ terms_version }}).
 
 Tłumaczenie dla wygody; obowiązuje wersja angielska.
 
@@ -8,7 +8,7 @@ Ten regulamin jest umową między Tobą a operatorem {{ site_name }} (operator: 
 
 ## Czym jest {{ site_name }} {#service}
 
-Publiczne miejsce na pokazanie oprogramowania, które trafiło do użytkowników, ze znakami sprawdzanymi przez nas samych: Repo owner (repozytorium GitHub), Domain verified (kontrola nad domeną) i Steady (dostępność). Jak działa każde sprawdzenie, wyjaśnia strona [Jak działa dowód](/how-proof-works/). Usługa jest bezpłatna.
+Publiczne miejsce na pokazanie oprogramowania, które trafiło do użytkowników, ze znakami sprawdzanymi przez nas samych: Repo owner (repozytorium GitHub), Domain verified (kontrola nad domeną) i Steady (dostępność). Jak działa każde sprawdzenie, wyjaśnia strona [Jak działa dowód](/how-proof-works/). Publikowanie, weryfikacja i publiczny katalog są bezpłatne.
 
 ## Twoje konto {#account}
 

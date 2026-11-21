@@ -339,14 +339,15 @@ HTML, текст і скриншоти (світлий, темний; 390 і 700
 
 **Сторінки:** налаштування — `templates/emails/notifications.html`, відписка — `unsubscribe.html`, підтвердження
 адреси — `confirm.html`, «посилання не працює» — `invalid_link.html`.
+Посилання підтвердження діє 3 дні й містить відбиток адреси. Посилання відписки діє 90 днів.
 
 **Статистика власника** (`/settings/insights/`) — `templates/insights/insights.html`, віджет «This week» —
 `templates/insights/_widget.html`, вигляд — `static/css/pages/insights.css`. Що рахується і що ні — `insights/track.py`.
-Які можливості потім стануть платними — лише `accounts/features.py` (`can_use`).
+Ліміти доступу до розширеної статистики перевіряє `accounts/features.py` (`can_use`).
 
 ## 8б. Тарифи, оплата й портфоліо у PDF
 
-- **Тарифи й ціни.** Увімкни Billing у тестовому середовищі за `docs/DEPLOY_NOTES.md`, увійди як суперкористувач і відкрий **Billing → Plans**. Введи суми в мінімальних одиницях валюти (наприклад, 900 для USD 9). Після збереження звір **Confirmed by the provider**. Pricing бере суми з цього поля. Нові ціни застосовуються до нових підписок.
+- **Тарифи й ціни.** Увімкни Billing у тестовому середовищі за `docs/DEPLOY_NOTES.md`, увійди як суперкористувач і відкрий **Billing → Plans**. Введи суми в мінімальних одиницях валюти (наприклад, 900 для USD 9). Зміни більш ніж утричі потребують підтвердження. Після збереження звір **Confirmed by the provider**. Pricing бере суми з цього поля. Нові ціни застосовуються до нових підписок. Якщо під час зчитування з провайдера ціна різко змінилася, тариф ховається до явного підтвердження через форму.
 - **Текст тарифу.** У Plan можна змінити назву й зазначити одну перевагу на рядок. Порожній опис показує стандартний перекладений перелік. Власний опис показується як введено. Кнопки, перелік Free/Pro та FAQ містяться в `templates/billing/pricing.html`, тексти звичайних станів і тестового провайдера — в інших `templates/billing/`, переклади — у `locale/`.
 - **Приватність і умови оплати.** Відредагуй `_billing-privacy.md`, `_billing-terms.md` і `_refund-policy.md` у кожній з семи папок `content/<lang>/`. Вони вбудовуються в Privacy й Terms лише з увімкненим Billing. `{{ payment_provider }}` підставляє назву провайдера, `{{ billing_grace_days }}` — число днів до втрати доступу. `LEGAL_REFUND_POLICY_TEXT` замінює перекладений абзац повернення одним текстом для всіх мов. Для окремих перекладів використовуй файли.
 - **Профіль і PDF.** Палітри налаштовуються в `static/css/tokens.css`, форма — у `templates/accounts/settings.html`. Для друку браузер використовує `templates/accounts/portfolio.html` і `static/css/pages/portfolio.css`. Сторінка доступна власнику з Pro за `/settings/portfolio/`.
@@ -357,7 +358,13 @@ HTML, текст і скриншоти (світлий, темний; 390 і 700
 ```bash
 python manage.py check
 python manage.py test pages
+python scripts/contrast.py
+python scripts/screens.py final
+python scripts/screens.py final-flags-off --billing-off --email-off
 ```
+
+Скрипт знімає шість ширин і дві теми в окремій SQLite. Для порожнього сайту додай `--empty` і обери іншу папку.
+Фінальна перевірка релізу, PostgreSQL і Runbook є в [Реліз upgrade](DEPLOY_NOTES.md#реліз-upgrade).
 
 ## Відбір проєктів у Featured
 

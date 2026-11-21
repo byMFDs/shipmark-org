@@ -1,10 +1,12 @@
 # Polityka plików cookie
 
-Ostatnia aktualizacja: 12 listopada 2026.
+Ostatnia aktualizacja: 21 listopada 2026.
 
 Tłumaczenie dla wygody; obowiązuje wersja angielska.
 
 {{ site_name }} używa tylko tych plików cookie, które są potrzebne do działania serwisu. Nie ma analityki, reklam ani plików cookie osób trzecich, dlatego nie prosimy o zgodę banerem.
+
+Ta polityka dotyczy naszej witryny. Zewnętrzne strony, w tym GitHub podczas logowania, zarządzają własnymi plikami cookie.
 
 ## Pliki cookie, które ustawiamy {#list}
 

@@ -1,6 +1,6 @@
 # Nutzungsbedingungen
 
-Zuletzt aktualisiert am 14. November 2026 (Version {{ terms_version }}).
+Zuletzt aktualisiert am 21. November 2026 (Version {{ terms_version }}).
 
 Übersetzung zur Orientierung; maßgeblich ist die englische Fassung.
 
@@ -8,7 +8,7 @@ Diese Bedingungen sind die Vereinbarung zwischen dir und dem Betreiber von {{ si
 
 ## Was {{ site_name }} ist {#service}
 
-Ein öffentlicher Ort, um veröffentlichte Software zu zeigen, mit Prüfzeichen, die wir selbst prüfen: Repo owner (GitHub-Repository), Domain verified (Kontrolle über die Domain) und Steady (Uptime). Wie jede Prüfung funktioniert, steht unter [So funktioniert der Nachweis](/how-proof-works/). Der Dienst ist kostenlos.
+Ein öffentlicher Ort, um veröffentlichte Software zu zeigen, mit Prüfzeichen, die wir selbst prüfen: Repo owner (GitHub-Repository), Domain verified (Kontrolle über die Domain) und Steady (Uptime). Wie jede Prüfung funktioniert, steht unter [So funktioniert der Nachweis](/how-proof-works/). Veröffentlichungen, Prüfungen und das öffentliche Verzeichnis sind kostenlos.
 
 ## Dein Konto {#account}
 

@@ -1,6 +1,6 @@
 # Términos de uso
 
-Última actualización el 14 de noviembre de 2026 (versión {{ terms_version }}).
+Última actualización el 21 de noviembre de 2026 (versión {{ terms_version }}).
 
 Traducción de cortesía; prevalece la versión en inglés.
 
@@ -8,7 +8,7 @@ Estos términos son el acuerdo entre tú y el operador de {{ site_name }} (opera
 
 ## Qué es {{ site_name }} {#service}
 
-Un lugar público para mostrar el software que has publicado, con sellos que comprobamos nosotros mismos: Repo owner (repositorio de GitHub), Domain verified (control del dominio) y Steady (disponibilidad). Cómo funciona cada comprobación se explica en [Cómo funciona la verificación](/how-proof-works/). El servicio es gratuito.
+Un lugar público para mostrar el software que has publicado, con sellos que comprobamos nosotros mismos: Repo owner (repositorio de GitHub), Domain verified (control del dominio) y Steady (disponibilidad). Cómo funciona cada comprobación se explica en [Cómo funciona la verificación](/how-proof-works/). Publicar, verificar y consultar el directorio público es gratis.
 
 ## Tu cuenta {#account}
 

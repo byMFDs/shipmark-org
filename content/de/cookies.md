@@ -1,10 +1,12 @@
 # Cookie-Richtlinie
 
-Zuletzt aktualisiert am 12. November 2026.
+Zuletzt aktualisiert am 21. November 2026.
 
 Übersetzung zur Orientierung; maßgeblich ist die englische Fassung.
 
 {{ site_name }} verwendet nur Cookies, die für den Betrieb der Seite nötig sind. Es gibt keine Analyse-, Werbe- oder Drittanbieter-Cookies, deshalb fragen wir nicht per Banner nach deiner Einwilligung.
+
+Diese Richtlinie gilt für unsere Website. Verlinkte Websites, darunter GitHub bei der Anmeldung, verwalten ihre eigenen Cookies.
 
 ## Cookies, die wir setzen {#list}
 

@@ -1,12 +1,12 @@
 # Terms of use
 
-Last updated 14 November 2026 (version {{ terms_version }}).
+Last updated 21 November 2026 (version {{ terms_version }}).
 
 These terms are the agreement between you and the operator of {{ site_name }} (operator: **{{ legal_operator_name }}**). By creating an account you accept them. Questions: [{{ legal_contact_email }}](mailto:{{ legal_contact_email }}).
 
 ## What {{ site_name }} is {#service}
 
-A public place to show software you shipped, with hallmarks that we check ourselves: Repo owner (GitHub repository), Domain verified (domain control) and Steady (uptime). How each check works is explained on [How proof works](/how-proof-works/). The service is free.
+A public place to show software you shipped, with hallmarks that we check ourselves: Repo owner (GitHub repository), Domain verified (domain control) and Steady (uptime). How each check works is explained on [How proof works](/how-proof-works/). Publishing, proof checks and the public directory are free.
 
 ## Your account {#account}
 
