@@ -2647,3 +2647,33 @@ html:not(.js) .toasts:not(:empty) {
     clip-path: inset(50%);
   }
 }
+
+/* ---------- Підказка «Available with Pro» (лише з BILLING_ENABLED): тихий рядок із замком і посиланням ---------- */
+.pro-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs--1);
+}
+.pro-hint .icon { flex: none; width: var(--icon-s); height: var(--icon-s); margin-top: 0.2em; }
+.pro-hint a { color: var(--text); font-weight: 500; }
+
+/* Значок «Pro» біля імені власника: маленька моно-пігулка з контуром, не лаймова (це не доказ). */
+.pro-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: var(--s-2);
+  padding: 0 var(--s-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: var(--fs--2);
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  vertical-align: middle;
+  color: var(--muted);
+}

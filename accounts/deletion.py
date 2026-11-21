@@ -18,7 +18,13 @@ all of the person's replies stay with their text and no author (shown as "[delet
 
 Support: the person's messages are deleted with their attachment files, also the ones sent while signed out from
 the account's email address.
+
+Shipmark Pro: a live subscription is cancelled at the payment provider FIRST (immediately, nothing renews). If the
+provider refuses, nothing is deleted (billing.providers.base.ProviderError reaches the view), so nobody keeps being
+charged for a deleted account. The subscription rows and the customer link go with the user row; billing events keep
+only provider ids and outcomes (no person). The provider keeps its own invoices as the law requires.
 """
+from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.db.models import Exists, F, OuterRef
 
@@ -71,7 +77,11 @@ def delete_account(user):
     """Видаляє користувача й усе, що йому належить; повертає запис AuditLog.
 
     Delete `user` and everything they own. Returns the AuditLog entry."""
+    from billing.services import cancel_for_deletion
+
     with transaction.atomic():
+        get_user_model().objects.select_for_update().get(pk=user.pk)
+        cancelled = cancel_for_deletion(user)  # A provider error leaves the account in place.
         user_id = user.pk
         project_count = user.projects.count()
         anonymized = Report.objects.filter(reporter=user).update(reporter=None)
@@ -85,7 +95,7 @@ def delete_account(user):
             target_id=str(user_id),
             target_repr=f"deleted user #{user_id}",
             metadata={"projects_deleted": project_count, "reports_anonymized": anonymized,
-                      "support_messages_deleted": support, **community},
+                      "support_messages_deleted": support, "subscriptions_cancelled": cancelled, **community},
         )
         user.delete()
     return entry

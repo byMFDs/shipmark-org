@@ -12,6 +12,7 @@ from django.utils import timezone, translation
 from django.utils.cache import patch_cache_control
 from django.views.decorators.http import require_safe
 
+from accounts.features import BADGE_STYLES, can_use
 from accounts.profile import profile_projects
 from accounts.shipweek import shipped_weeks, streak
 from moderation.visibility import visible_owner, visible_users
@@ -57,7 +58,15 @@ def profile_badge(request, username):
     if person is None:
         return _svg(badges.not_found_badge(), NOT_FOUND_MAX_AGE)
     counts = [project.hallmarks.earned_count for project in profile_projects(person)]
-    if request.GET.get("style") != "builder":
+    style = request.GET.get("style")
+    if style in badges.PRO_STYLES:
+        # Pro styles only while the owner has Pro; otherwise the classic badge (a README never breaks).
+        if not can_use(person, BADGE_STYLES):
+            return _svg(badges.profile_badge(person.username, sum(counts)), NOT_FOUND_MAX_AGE)
+        weeks = streak(shipped_weeks(person.pk), timezone.now())
+        svg = badges.styled_profile_badge(person.username, style, verified=sum(bool(c) for c in counts), weeks=weeks)
+        return _svg(svg, FOUND_MAX_AGE)
+    if style != "builder":
         return _svg(badges.profile_badge(person.username, sum(counts)), FOUND_MAX_AGE)
 
     language = request.GET.get("lang", "en")

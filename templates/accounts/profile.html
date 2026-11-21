@@ -18,13 +18,13 @@
 {% block content %}
   <div class="container shell profile">
     {# Обкладинка, ім’я та факти профілю. #}
-    <header class="profile-card{% if person.cover %} has-cover{% endif %}">
+    <header class="profile-card{% if person.cover %} has-cover{% endif %}"{% if accent %} data-accent="{{ accent }}"{% endif %}>
       {% if person.cover %}<div class="profile-card__cover"><img src="{{ person.cover.url }}" width="1500" height="500" alt=""></div>{% endif %}
       <div class="profile-card__body">
         <div class="profile-card__avatar">{% user_avatar person 128 %}</div>
         <div class="profile-card__text">
           <div class="profile-card__titles">
-            <h1 class="profile-head__name">{{ person.display_name|default:person.username }}{% user_marks person "l" %}</h1>
+            <h1 class="profile-head__name">{{ person.display_name|default:person.username }}{% user_marks person "l" %}{% if pro_badge %}<span class="pro-badge" title="{% translate 'Shipmark Pro member' %}">{% translate "Pro" %}</span>{% endif %}</h1>
             <p class="profile-head__handle muted">@{{ person.username }}</p>
           </div>
           {% if person.headline %}<p class="profile-head__headline">{{ person.headline }}</p>{% endif %}
@@ -47,6 +47,7 @@
             {% if is_me %}
               <a class="btn btn--primary" href="{% url 'accounts:settings' %}">{% translate "Edit profile" %}</a>
               <a class="btn btn--secondary" href="{% url 'accounts:settings' %}?section=share">{% translate "Share" %}</a>
+              {% if billing_enabled %}<a class="btn btn--secondary" href="{% url 'accounts:portfolio' %}">{% translate "Portfolio PDF" %}</a>{% endif %}
             {% else %}
               {% include "social/_follow.html" with count_target="followers-count" %}
               {% if contact %}<a class="btn btn--secondary" href="{% url 'accounts:contact' person.username %}" rel="nofollow ugc noopener">{% translate "Contact" %}</a>{% endif %}

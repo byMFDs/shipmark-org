@@ -6968,3 +6968,707 @@ msgstr "Este repositorio ya está vinculado a otro proyecto."
 
 #~ msgid "Registered accounts"
 #~ msgstr "Cuentas registradas"
+
+#, python-format
+msgid "%(name)s · Portfolio"
+msgstr "%(name)s · Portafolio"
+
+#, python-format
+msgid "%(plan)s: the provider charges exactly the prices set here."
+msgstr "%(plan)s: el proveedor cobra exactamente los precios configurados aquí."
+
+#, python-format
+msgid "%(plan)s: the provider could not be read (%(error)s)."
+msgstr "%(plan)s: no se pudo consultar al proveedor (%(error)s)."
+
+#, python-format
+msgid "%(plan)s: the provider prices are unavailable. The plan is hidden from Pricing."
+msgstr "%(plan)s: los precios del proveedor no están disponibles. El plan está oculto en la página de precios."
+
+#, python-format
+msgid "%(plan)s: the provider's prices differ from the ones set here. Pricing now shows the provider's prices; use “Push prices to the provider” to apply yours."
+msgstr "%(plan)s: los precios del proveedor difieren de los configurados. La página muestra los precios del proveedor. Para aplicar los tuyos, usa «Enviar precios al proveedor»."
+
+msgid "+ compact, dark, streak"
+msgstr "+ compacta, oscura y racha"
+
+msgid "12 weeks of insights, by project"
+msgstr "Estadísticas de 12 semanas por proyecto"
+
+msgid "12 weeks, by project"
+msgstr "12 semanas por proyecto"
+
+msgid "3 pinned projects, SVG badges"
+msgstr "3 proyectos fijados e insignias SVG"
+
+msgid "5 palettes"
+msgstr "5 paletas"
+
+msgid "A failed event is answered with an error, so the provider sends it again (Stripe for 3 days, Paddle for about 3 days). It is processed once a retry succeeds. Many failures in a row usually mean a wrong webhook secret or a missing migration."
+msgstr "Si el evento falla, el proveedor lo reenvía (Stripe durante 3 días y Paddle unos 3 días). El evento se procesa cuando un reintento funciona. Si hay muchos fallos, revisa el secreto del webhook y las migraciones."
+
+msgid "A print-ready portfolio with your projects, hallmarks and their dates, ready to save as PDF."
+msgstr "Portafolio listo para imprimir con proyectos, sellos y fechas, disponible como PDF."
+
+msgid "A short internal name, e.g. pro. Not shown."
+msgstr "Código interno corto, p. ej., pro. Se oculta al público."
+
+msgid "A small label on your profile. It does not change your hallmarks or your place in any list."
+msgstr "Etiqueta pequeña en tu perfil. No cambia tus sellos ni tu posición en las listas."
+
+#, python-format
+msgid "About %(price)s a month, billed once a year."
+msgstr "Aproximadamente %(price)s al mes, con un cobro anual."
+
+msgid "Activating Pro"
+msgstr "Activando Pro"
+
+msgid "Activating…"
+msgstr "Activando…"
+
+msgid "Active Pro"
+msgstr "Pro activos"
+
+msgid "After cancelling, Pro stays until the end of the paid period. Nothing is deleted when it ends."
+msgstr "Tras cancelar, Pro sigue activo hasta el fin del período pagado. Conservas tus datos."
+
+msgid "Already paid and nothing happens? Do not pay again: the confirmation can take a minute."
+msgstr "¿Ya pagaste? Espera la confirmación, que puede tardar un minuto."
+
+msgid "At the provider"
+msgstr "En el proveedor"
+
+msgid "Available with Pro"
+msgstr "Disponible con Pro"
+
+msgid "Back to Pricing"
+msgstr "Volver a precios"
+
+msgid "Back to profile"
+msgstr "Volver al perfil"
+
+msgid "Badge styles"
+msgstr "Estilos de insignia"
+
+msgid "Billing"
+msgstr "Facturación"
+
+msgid "Billing events"
+msgstr "Eventos de facturación"
+
+msgid "Billing events with errors"
+msgstr "Eventos de facturación con errores"
+
+msgid "Billing is off (BILLING_ENABLED)."
+msgstr "La facturación está desactivada (BILLING_ENABLED)."
+
+msgid "Billing period"
+msgstr "Ciclo de facturación"
+
+msgid "Can I get a refund?"
+msgstr "¿Puedo solicitar un reembolso?"
+
+msgid "Cancel at period end"
+msgstr "Cancelar al final del período"
+
+msgid "Canceled"
+msgstr "Cancelada"
+
+msgid "Cancellation sent. Pro stays until the end of the paid period; this page shows it once the payment provider confirms."
+msgstr "Se envió la cancelación. Pro sigue activo hasta el fin del período pagado. El estado se actualiza cuando el proveedor confirma."
+
+msgid "Cancellations, last 7 days"
+msgstr "Cancelaciones, últimos 7 días"
+
+msgid "Cancels at the end of the period"
+msgstr "Se cancela al final del período"
+
+msgid "Card, invoices and receipts are in the payment provider's portal. Your card details never reach Shipmark."
+msgstr "La tarjeta, las facturas y los recibos están en el portal del proveedor. Shipmark no recibe datos de tu tarjeta."
+
+msgid "Check again"
+msgstr "Comprobar de nuevo"
+
+msgid "Checks and hallmarks"
+msgstr "Verificaciones y sellos"
+
+msgid "Checks, hallmarks and this week's insights stay free, as always."
+msgstr "Las verificaciones, los sellos y las estadísticas de esta semana siguen siendo gratis."
+
+msgid "Checks, hallmarks, their dates, your place in Discover and Builders, ranking and the Contact button are the same for everyone. Pro never buys proof or attention."
+msgstr "Las verificaciones, los sellos con fechas, la visibilidad en Descubrir y Creadores, la clasificación y el contacto son iguales para todos. Las pruebas y las posiciones no se compran."
+
+msgid "Choose a date in the future."
+msgstr "Elige una fecha futura."
+
+msgid "Chosen by the team"
+msgstr "Elección del equipo"
+
+msgid "Classic, builder"
+msgstr "Clásica, creador"
+
+msgid "Colours the top of your profile card, your avatar ring and your links. Only on your profile."
+msgstr "Cambia el color de la parte superior de la tarjeta, el borde del avatar y los enlaces de tu perfil."
+
+msgid "Compact badge"
+msgstr "Insignia compacta"
+
+msgid "Compact, dark and streak badges for READMEs and personal sites."
+msgstr "Insignias compactas, oscuras y de racha para archivos README y sitios personales."
+
+msgid "Confirmed by the provider"
+msgstr "Confirmado por el proveedor"
+
+msgid "Contact support"
+msgstr "Contactar con soporte"
+
+msgid "Dark badge"
+msgstr "Insignia oscura"
+
+msgid "Deliver the delayed webhook"
+msgstr "Entregar el webhook pendiente"
+
+msgid "Discover, Builders, ranking"
+msgstr "Descubrir, Creadores y clasificación"
+
+msgid "Do I get an invoice or receipt?"
+msgstr "¿Recibo una factura o un recibo?"
+
+msgid "Ended"
+msgstr "Finalizada"
+
+msgid "Enter a price greater than zero."
+msgstr "Introduce un precio mayor que cero."
+
+msgid "Events, last 7 days"
+msgstr "Eventos, últimos 7 días"
+
+msgid "Everything in Free"
+msgstr "Todo lo del plan gratuito"
+
+msgid "Everything you need to prove your work."
+msgstr "Todo lo necesario para demostrar tu trabajo."
+
+msgid "Failed and not yet processed"
+msgstr "Fallidos y pendientes"
+
+msgid "Failed, last 7 days"
+msgstr "Fallos, últimos 7 días"
+
+msgid "Fake provider · local only"
+msgstr "Proveedor de prueba · solo local"
+
+msgid "Find invoices and receipts in the billing portal (Settings → Billing → Manage subscription)."
+msgstr "Consulta facturas y recibos en el portal (Ajustes → Facturación → Gestionar suscripción)."
+
+msgid "Free and Pro, side by side"
+msgstr "Comparación del plan gratuito y Pro"
+
+msgid "Free plan. Checks, hallmarks and your portfolio are free, always."
+msgstr "Plan gratuito. Las verificaciones, los sellos y tu portafolio siempre son gratis."
+
+msgid "Full refund"
+msgstr "Reembolso íntegro"
+
+msgid "Get Pro monthly"
+msgstr "Contratar Pro mensual"
+
+msgid "Get Pro yearly"
+msgstr "Contratar Pro anual"
+
+msgid "Granted by the team"
+msgstr "Concedido por el equipo"
+
+#, python-format
+msgid "Hallmarks are checked facts, re-checked by %(site)s. Printed %(date)s."
+msgstr "Los sellos certifican hechos que %(site)s vuelve a comprobar. Impreso el %(date)s."
+
+msgid "Hallmarks, stamps and their history"
+msgstr "Sellos, marcas y su historial"
+
+msgid "History of 12 weeks and numbers for every project."
+msgstr "Historial de 12 semanas y cifras de cada proyecto."
+
+msgid "How do I cancel?"
+msgstr "¿Cómo cancelo la suscripción?"
+
+msgid "ISO code, e.g. usd or eur."
+msgstr "Código ISO, p. ej., usd o eur."
+
+msgid "Ignored (not used)"
+msgstr "Ignorado"
+
+msgid "In Settings → Billing, any time. Pro stays until the end of the period you paid for, and nothing renews after it."
+msgstr "En cualquier momento en Ajustes → Facturación. Pro sigue activo hasta el fin del período pagado y la suscripción no se renueva."
+
+msgid "In cents: 900 = 9.00."
+msgstr "En centavos: 900 = 9,00."
+
+msgid "In cents: 9000 = 90.00."
+msgstr "En centavos: 9000 = 90,00."
+
+msgid "In the print dialog choose “Save as PDF”. Your account email is never on this page."
+msgstr "En el diálogo de impresión, elige «Guardar como PDF». El correo de tu cuenta no aparece aquí."
+
+msgid "Inactive plans are not offered. Existing subscribers keep them."
+msgstr "Los planes inactivos se ocultan a nuevos suscriptores. Los actuales los conservan."
+
+msgid "Ink"
+msgstr "Tinta"
+
+msgid "Insights for this week and the last"
+msgstr "Estadísticas de esta semana y la anterior"
+
+msgid "Invoices for every payment are in Manage subscription."
+msgstr "Todas las facturas están en «Gestionar suscripción»."
+
+msgid "Is paying safe?"
+msgstr "¿Es seguro pagar?"
+
+msgid "Last event processed"
+msgstr "Último evento procesado"
+
+msgid "Lime"
+msgstr "Lima"
+
+msgid "Live"
+msgstr "Vigente"
+
+msgid "Manage"
+msgstr "Gestionar"
+
+msgid "Manage in Settings"
+msgstr "Gestionar en ajustes"
+
+msgid "Manage subscription"
+msgstr "Gestionar suscripción"
+
+msgid "Marked as Pro in the team's queue"
+msgstr "Marca Pro en la cola del equipo"
+
+msgid "Mist"
+msgstr "Niebla"
+
+msgid "Monthly"
+msgstr "Mensual"
+
+msgid "More badge styles"
+msgstr "Más estilos de insignia"
+
+msgid "Needed when a price changes more than 3 times up or down (a typo in cents is the usual cause)."
+msgstr "Necesario si el precio sube o baja más de tres veces. Comprueba que no haya un error de centavos."
+
+msgid "New Pro, last 7 days"
+msgstr "Nuevos Pro, últimos 7 días"
+
+msgid "New prices created at the provider. New subscriptions use them; current subscribers keep their price."
+msgstr "Se crearon los nuevos precios en el proveedor. Se aplican a suscripciones nuevas. Las actuales conservan el precio."
+
+msgid "Next payment"
+msgstr "Próximo pago"
+
+#, python-format
+msgid "Next payment: %(date)s. You can cancel any time in Settings → Billing; Pro then stays until the end of the paid period."
+msgstr "Próximo pago: %(date)s. Cancela cuando quieras en Ajustes → Facturación. Pro sigue activo hasta el fin del período pagado."
+
+msgid "No live test subscription. Start one on the Pricing page."
+msgstr "No hay una suscripción de prueba vigente. Inicia una en la página de precios."
+
+msgid "No money is charged. Pay sends a signed test webhook."
+msgstr "No se cobra dinero. Pagar envía un webhook de prueba firmado."
+
+msgid "No published projects yet."
+msgstr "Aún no hay proyectos publicados."
+
+msgid "Not synced yet: Pricing does not offer this plan."
+msgstr "Los precios aún no están sincronizados. El plan está oculto en la página de precios."
+
+msgid "Nothing is deleted if Pro ends: your projects, hallmarks and settings stay."
+msgstr "Al terminar Pro, conservas tus proyectos, sellos y ajustes."
+
+#, python-format
+msgid "Nothing is deleted. Projects pinned beyond three are hidden from your profile and come back when you subscribe again; your accent returns to the standard one. If a payment fails, Pro stays for %(days)s days while the card is retried."
+msgstr "Se conservan tus datos. Los proyectos fijados a partir del cuarto se ocultan hasta que te suscribas otra vez y el color del perfil vuelve al predeterminado. Si falla el pago, Pro sigue activo %(days)s días mientras se reintenta."
+
+msgid "Older than the saved state"
+msgstr "Anterior al estado guardado"
+
+msgid "Olive"
+msgstr "Oliva"
+
+msgid "One benefit per line, shown on the Pricing page. Leave empty to show the standard list."
+msgstr "Una ventaja por línea en precios. Si se deja vacío, se muestra la lista estándar."
+
+msgid "Open Billing settings"
+msgstr "Abrir ajustes de facturación"
+
+#, python-format
+msgid "Or %(price)s a year."
+msgstr "O %(price)s al año."
+
+msgid "Pay (webhook later)"
+msgstr "Pagar (webhook luego)"
+
+msgid "Pay (webhook now)"
+msgstr "Pagar (webhook ahora)"
+
+msgid "Payment failed"
+msgstr "Pago fallido"
+
+msgid "Payment fails"
+msgstr "Simular pago fallido"
+
+msgid "Payment provider"
+msgstr "Proveedor de pagos"
+
+msgid "Payment recovers"
+msgstr "Simular reintento exitoso"
+
+#, python-format
+msgid "Pin at most %(n)s projects."
+msgstr "Fija como máximo %(n)s proyectos."
+
+msgid "Pin up to 10 projects."
+msgstr "Fija hasta 10 proyectos."
+
+msgid "Plan"
+msgstr "Plan"
+
+msgid "Plans"
+msgstr "Planes"
+
+msgid "Portfolio PDF"
+msgstr "Portafolio en PDF"
+
+msgid "Portfolio PDF for clients"
+msgstr "Portafolio en PDF para clientes"
+
+msgid "Prices"
+msgstr "Precios"
+
+msgid "Pricing"
+msgstr "Precios"
+
+msgid "Pro"
+msgstr "Pro"
+
+msgid "Pro activated"
+msgstr "Pro activado"
+
+msgid "Pro badge"
+msgstr "Insignia Pro"
+
+msgid "Pro ended"
+msgstr "Pro finalizado"
+
+msgid "Pro ends on"
+msgstr "Pro termina el"
+
+msgid "Pro is not on sale right now. Everything that proves your work stays free."
+msgstr "Pro no está a la venta ahora. Todo lo que demuestra tu trabajo sigue siendo gratuito."
+
+msgid "Pro is on"
+msgstr "Pro está activo"
+
+msgid "Pro is on. Thank you."
+msgstr "Pro está activo. Gracias."
+
+msgid "Pro payment failed"
+msgstr "El pago de Pro falló"
+
+#, python-format
+msgid "Pro stays on until %(date)s. To keep it, update your card in the billing portal."
+msgstr "Pro sigue activo hasta el %(date)s. Para mantenerlo, actualiza tu tarjeta en el portal de facturación."
+
+msgid "Pro stays until"
+msgstr "Pro sigue activo hasta"
+
+msgid "Pro turns on after the payment provider confirms. If you already paid, wait for confirmation before trying again."
+msgstr "Pro se activa cuando el proveedor confirma el pago. Si ya pagaste, espera la confirmación."
+
+msgid "Pro until"
+msgstr "Pro hasta"
+
+msgid "Pro was granted to you by the Shipmark team. Nothing is charged."
+msgstr "El equipo de Shipmark te concedió Pro. No se realiza ningún cobro."
+
+msgid "Processed"
+msgstr "Procesado"
+
+msgid "Profile accent"
+msgstr "Color de perfil"
+
+msgid "Profile accent colours"
+msgstr "Colores de perfil"
+
+msgid "Proof is free and stays free. Pro adds tools for showing your work."
+msgstr "Las pruebas siguen siendo gratis. Pro añade herramientas para mostrar tu trabajo."
+
+msgid "Provider"
+msgstr "Proveedor"
+
+msgid "Provider price ids"
+msgstr "Identificadores de precios del proveedor"
+
+msgid "Public portfolio, Discover and Builders"
+msgstr "Portafolio público, Descubrir y Creadores"
+
+msgid "Push prices to the provider"
+msgstr "Enviar precios al proveedor"
+
+msgid "Renew (next period paid)"
+msgstr "Renovar para el siguiente período"
+
+msgid "Repository and domain checks, uptime"
+msgstr "Verificación de repositorio, dominio y disponibilidad"
+
+msgid "Resume"
+msgstr "Reanudar"
+
+msgid "Revoke manually granted Pro"
+msgstr "Revocar Pro concedido manualmente"
+
+#, python-format
+msgid "Revoked: %(n)s."
+msgstr "Revocados: %(n)s."
+
+msgid "Same as Free"
+msgstr "Igual que el gratuito"
+
+msgid "Save"
+msgstr "Guardar"
+
+msgid "Save as PDF"
+msgstr "Guardar como PDF"
+
+msgid "Saving new prices creates new prices at the payment provider. They apply to NEW subscriptions only: current subscribers keep the price they signed up with. The Pricing page shows a price only after the provider confirmed it."
+msgstr "Guardar crea nuevos precios en el proveedor de pagos. Se aplican a suscripciones nuevas. Las actuales conservan el precio. La página muestra el precio tras la confirmación del proveedor."
+
+msgid "See Pro"
+msgstr "Ver Pro"
+
+msgid "See Pro plans"
+msgstr "Ver planes Pro"
+
+msgid "Shipmark Pro"
+msgstr "Shipmark Pro"
+
+msgid "Shipmark Pro member"
+msgstr "Miembro de Shipmark Pro"
+
+msgid "Shipmark is free: checks, hallmarks and your public portfolio. Pro adds longer insights, more pinned projects, profile accents and a portfolio PDF."
+msgstr "Shipmark es gratis: verificaciones, sellos y portafolio público. Pro añade más historial, proyectos fijados, colores de perfil y portafolio en PDF."
+
+msgid "Show “Pro” next to my name"
+msgstr "Mostrar «Pro» junto a mi nombre"
+
+msgid "Sign in to get Pro"
+msgstr "Iniciar sesión para contratar Pro"
+
+msgid "Standard"
+msgstr "Estándar"
+
+msgid "Still waiting for the confirmation"
+msgstr "Seguimos esperando la confirmación"
+
+msgid "Streak badge"
+msgstr "Insignia de racha"
+
+msgid "Subscription ends now"
+msgstr "Finalizar la suscripción ahora"
+
+msgid "Subscriptions"
+msgstr "Suscripciones"
+
+msgid "Sync prices from provider"
+msgstr "Sincronizar precios del proveedor"
+
+msgid "Teal"
+msgstr "Turquesa"
+
+msgid "Test billing portal"
+msgstr "Portal de facturación de prueba"
+
+msgid "Test checkout"
+msgstr "Pago de prueba"
+
+msgid "Thank you. Pro is on for your account: 12 weeks of insights with every project, up to 10 pinned projects, profile accents, the portfolio PDF and more badge styles."
+msgstr "Gracias. Tu cuenta tiene Pro: 12 semanas de estadísticas por proyecto, hasta 10 proyectos fijados, colores de perfil, portafolio PDF y más insignias."
+
+msgid "The billing portal could not be opened. Try again in a minute."
+msgstr "No se pudo abrir el portal de facturación. Inténtalo en un minuto."
+
+msgid "The cancellation did not go through. Nothing changed. Try again, or use Manage subscription."
+msgstr "No se pudo cancelar. El estado sigue igual. Inténtalo de nuevo o usa «Gestionar suscripción»."
+
+msgid "The last payment did not go through. Update your card in the billing portal to keep Pro."
+msgstr "El último pago falló. Actualiza tu tarjeta en el portal para conservar Pro."
+
+msgid "The new price differs from the old one more than 3 times. Check it and tick the box to confirm."
+msgstr "El precio nuevo difiere más de tres veces del anterior. Revísalo y marca la casilla de confirmación."
+
+msgid "The payment page could not be opened. Nothing was charged. Try again in a minute."
+msgstr "No se pudo abrir la página de pago. No se ha cobrado nada. Inténtalo en un minuto."
+
+msgid "The payment provider could not charge your card. It will try again over the next days."
+msgstr "El proveedor no pudo cobrar a tu tarjeta. Volverá a intentarlo en los próximos días."
+
+msgid "The payment provider returned an invalid link."
+msgstr "El proveedor de pagos devolvió un enlace no válido."
+
+#, python-format
+msgid "The provider did not accept the new prices (%(error)s). Pricing keeps showing the old prices, which are still the ones charged."
+msgstr "El proveedor rechazó los precios nuevos (%(error)s). La página sigue mostrando los precios anteriores que se cobran."
+
+msgid "This offer changed or expired. Review the current price before continuing."
+msgstr "La oferta cambió o venció. Revisa el precio actual antes de continuar."
+
+msgid "This takes a few seconds: we wait for the payment provider to confirm. The page refreshes by itself."
+msgstr "Esperamos la confirmación del proveedor de pagos. La página se actualiza sola en unos segundos."
+
+msgid "This week and last"
+msgstr "Esta semana y la anterior"
+
+msgid "Trial"
+msgstr "Período de prueba"
+
+#, python-format
+msgid "Up to %(n)s of your published projects, shown first on your profile."
+msgstr "Hasta %(n)s de tus proyectos publicados, que se muestran primero en tu perfil."
+
+msgid "Up to 10 pinned projects"
+msgstr "Hasta 10 proyectos fijados"
+
+msgid "Update payment method"
+msgstr "Actualizar método de pago"
+
+msgid "Use a three-letter ISO code, e.g. usd."
+msgstr "Usa un código ISO de tres letras, p. ej., usd."
+
+msgid "Verification is always free."
+msgstr "La verificación siempre es gratis."
+
+msgid "View your profile"
+msgstr "Ver tu perfil"
+
+msgid "Webhook health"
+msgstr "Estado de webhooks"
+
+msgid "What happens to my data when Pro ends?"
+msgstr "¿Qué pasa con mis datos cuando termina Pro?"
+
+msgid "Write to us through the support form. Refund rules are in the Terms; a full refund ends Pro at once."
+msgstr "Escríbenos a través del formulario de soporte. Las condiciones detallan los reembolsos. Un reembolso íntegro termina Pro de inmediato."
+
+msgid "Yearly"
+msgstr "Anual"
+
+msgid "Yes, I mean this price"
+msgstr "Sí, confirmo este precio"
+
+msgid "You already have Pro."
+msgstr "Ya tienes Pro."
+
+msgid "You get this email because it is about your subscription. Receipts come from the payment provider."
+msgstr "Este correo trata de tu suscripción. El proveedor de pagos envía los recibos."
+
+msgid "You pay"
+msgstr "Pagas"
+
+msgid "You pay on the payment provider's own page. Your card details never reach Shipmark; we only learn that the subscription is active."
+msgstr "Pagas en la página del proveedor. Shipmark no recibe datos de la tarjeta, solo información de la suscripción."
+
+#, python-format
+msgid "Your %(plan)s has ended"
+msgstr "Tu suscripción a %(plan)s terminó"
+
+#, python-format
+msgid "Your %(plan)s is active"
+msgstr "Tu suscripción a %(plan)s está activa"
+
+#, python-format
+msgid "Your %(plan)s payment did not go through"
+msgstr "El pago de %(plan)s falló"
+
+msgid "Your Pro features are ready: longer insights, more pinned projects, profile accents, the portfolio PDF and more badge styles."
+msgstr "Ya puedes usar Pro: más historial, proyectos fijados, colores de perfil, portafolio PDF y más insignias."
+
+msgid "Your account is back on the free plan. Nothing was deleted: projects pinned beyond three are only hidden from your profile, and your accent and badge styles come back if you subscribe again."
+msgstr "Tu cuenta vuelve al plan gratuito. Conservas tus datos: a partir del cuarto se ocultan los proyectos fijados y el color y las insignias adicionales vuelven cuando te suscribas otra vez."
+
+msgid "Your plan"
+msgstr "Tu plan"
+
+msgid "Your subscription could not be cancelled at the payment provider, so nothing was deleted. Try again in a few minutes or write to support."
+msgstr "El proveedor no pudo cancelar la suscripción. La cuenta sigue intacta. Inténtalo en unos minutos o escribe a soporte."
+
+msgid "active"
+msgstr "activo"
+
+msgid "benefits"
+msgstr "ventajas"
+
+msgid "billing customer"
+msgstr "cliente de facturación"
+
+msgid "billing customers"
+msgstr "clientes de facturación"
+
+msgid "billing event"
+msgstr "evento de facturación"
+
+msgid "billing events"
+msgstr "eventos de facturación"
+
+msgid "currency"
+msgstr "moneda"
+
+msgid "live"
+msgstr "vigencia"
+
+msgid "monthly price"
+msgstr "precio mensual"
+
+msgid "name"
+msgstr "nombre"
+
+msgid "note"
+msgstr "nota"
+
+msgid "owner has Pro"
+msgstr "el propietario tiene Pro"
+
+msgid "paid until"
+msgstr "pagado hasta"
+
+msgid "per month"
+msgstr "al mes"
+
+msgid "per year"
+msgstr "al año"
+
+msgid "plan"
+msgstr "plan"
+
+msgid "plans"
+msgstr "planes"
+
+msgctxt "price"
+msgid "Free"
+msgstr "Gratis"
+
+msgid "provider price ids"
+msgstr "identificadores de precios del proveedor"
+
+#, python-format
+msgid "save %(n)s%%"
+msgstr "ahorra un %(n)s%%"
+
+msgid "subscription"
+msgstr "suscripción"
+
+msgid "subscriptions"
+msgstr "suscripciones"
+
+msgid "yearly price"
+msgstr "precio anual"

@@ -1,0 +1,84 @@
+{# Settings → Billing: тариф, стан, дати, керування в порталі провайдера, скасування, історія, значок Pro. #}{% extends "base.html" %}
+{% load i18n static ui %}
+
+{% block title %}{% translate "Billing" %} · {{ brand.SITE_NAME }}{% endblock %}
+{% block canonical %}{% endblock %}
+{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/pages/account.css' %}"><link rel="stylesheet" href="{% static 'css/pages/billing.css' %}">{% endblock %}
+
+{% block content %}
+  <div class="container shell">
+    <header class="page-head"><h1>{% translate "Settings" %}</h1></header>
+    <div class="settings-layout">
+      {% include "accounts/_settings_nav.html" %}
+      <div class="settings-content">
+        {# Поточний тариф і стан. #}
+        <section class="record" aria-labelledby="plan-title">
+          <div class="record__head"><h2 class="label" id="plan-title">{% translate "Your plan" %}</h2></div>
+          <div class="record__body stack">
+          {% if live %}
+            <dl class="settings__facts billing-facts">
+              <div><dt>{% translate "Plan" %}</dt><dd>{{ live.plan.name|default:"Shipmark Pro" }}{% if live.period %} · {{ live.get_period_display }}{% endif %}</dd></div>
+              <div><dt>{% translate "State" %}</dt><dd><span class="status-chip{% if not is_pro %} status-chip--quiet{% endif %}">{% if live.cancel_at_period_end %}{% translate "Cancels at the end of the period" %}{% else %}{{ live.get_status_display }}{% endif %}</span></dd></div>
+              {% if amount %}<div><dt>{% translate "You pay" %}</dt><dd class="numeric">{{ amount }}</dd></div>{% endif %}
+              {% if live.source == "manual" %}
+                <div><dt>{% translate "Pro until" %}</dt><dd>{{ live.current_period_end|date:"DATE_FORMAT" }}</dd></div>
+              {% elif live.status == "past_due" %}
+                <div><dt>{% translate "Pro stays until" %}</dt><dd>{{ live.grace_until|date:"DATE_FORMAT" }}</dd></div>
+              {% elif live.cancel_at_period_end %}
+                <div><dt>{% translate "Pro ends on" %}</dt><dd>{{ live.current_period_end|date:"DATE_FORMAT" }}</dd></div>
+              {% elif live.current_period_end %}
+                <div><dt>{% translate "Next payment" %}</dt><dd>{{ live.current_period_end|date:"DATE_FORMAT" }}</dd></div>
+              {% endif %}
+            </dl>
+            {% if live.source == "manual" %}<p class="field__hint">{% translate "Pro was granted to you by the Shipmark team. Nothing is charged." %}</p>{% endif %}
+            {% if live.status == "past_due" %}<p class="notice" role="status">{% translate "The last payment did not go through. Update your card in the billing portal to keep Pro." %}</p>{% endif %}
+          {% else %}
+            <p>{% translate "Free plan. Checks, hallmarks and your portfolio are free, always." %}</p>
+            <p><a class="btn btn--primary btn--halo" href="{% url 'billing:pricing' %}">{% translate "See Pro" %}</a></p>
+          {% endif %}
+          </div>
+        </section>
+
+        {# Дії: портал провайдера (картка, рахунки, скасування) і скасування наприкінці періоду. #}
+        {% if has_portal or can_cancel %}
+          <section class="panel stack" aria-labelledby="manage-title">
+            <h2 id="manage-title">{% translate "Manage" %}</h2>
+            <p class="field__hint">{% translate "Card, invoices and receipts are in the payment provider's portal. Your card details never reach Shipmark." %}</p>
+            <div class="billing-actions">
+              {% if has_portal %}<form method="post" action="{% url 'billing:portal' %}">{% csrf_token %}<button class="btn btn--secondary" type="submit">{% icon "arrow-up-right" %}{% translate "Manage subscription" %}</button></form>{% endif %}
+              {% if can_cancel %}<form method="post" action="{% url 'billing:cancel' %}">{% csrf_token %}<button class="btn btn--danger" type="submit">{% translate "Cancel at period end" %}</button></form>{% endif %}
+            </div>
+            {% if can_cancel %}<p class="field__hint">{% translate "After cancelling, Pro stays until the end of the paid period. Nothing is deleted when it ends." %}</p>{% endif %}
+          </section>
+        {% endif %}
+
+        {# Значок «Pro» біля імені: можна вимкнути. #}
+        {% if show_badge_setting %}
+          <form method="post" class="panel stack" aria-labelledby="badge-title">{% csrf_token %}
+            <h2 id="badge-title">{% translate "Pro badge" %}</h2>
+            <div class="field field--check">
+              <label class="check" for="id_show_pro_badge"><input class="checkbox" type="checkbox" name="show_pro_badge" id="id_show_pro_badge" aria-describedby="id_show_pro_badge_hint"{% if user.show_pro_badge %} checked{% endif %}><span class="check__text"><span>{% translate "Show “Pro” next to my name" %}</span><span class="field__hint" id="id_show_pro_badge_hint">{% translate "A small label on your profile. It does not change your hallmarks or your place in any list." %}</span></span></label>
+            </div>
+            <div><button class="btn btn--secondary" type="submit">{% translate "Save" %}</button></div>
+          </form>
+        {% endif %}
+
+        {# Історія попередніх підписок; рахунки — у порталі провайдера. #}
+        {% if history %}
+          <section class="record" aria-labelledby="history-title">
+            <div class="record__head"><h2 class="label" id="history-title">{% translate "History" %}</h2></div>
+            <div class="record__body">
+            <ul class="billing-history">
+              {% for sub in history %}
+                <li><span>{{ sub.plan.name|default:"Shipmark Pro" }}{% if sub.period %} · {{ sub.get_period_display }}{% endif %}</span><span class="muted mono">{{ sub.started_at|date:"DATE_FORMAT" }} – {% if sub.ended_at %}{{ sub.ended_at|date:"DATE_FORMAT" }}{% else %}…{% endif %}</span><span class="status-chip status-chip--quiet">{{ sub.get_status_display }}</span></li>
+              {% endfor %}
+            </ul>
+            {% if has_portal %}<p class="field__hint">{% translate "Invoices for every payment are in Manage subscription." %}</p>{% endif %}
+            </div>
+          </section>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% endblock %}

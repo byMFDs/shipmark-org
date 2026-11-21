@@ -15,13 +15,14 @@ from projects.tags import parse_tag_names
 
 from . import avatars
 from .avatars import download_github_avatar, github_avatar_url
+from .features import FREE_PINS, PRO_PINS, PROFILE_ACCENTS, can_use, pinned_limit
 from .contact import clean_contact
 from .links import MAX_LINKS, clean_link
 from .models import PinnedProject, ProfileLink, User
 from .usernames import is_taken, validate_display_name, validate_username
 
 MAX_SKILLS = 10
-MAX_PINNED = 3
+MAX_PINNED = FREE_PINS  # Pro: PRO_PINS (accounts.features.pinned_limit)
 POPULAR_SKILLS = ("python", "django", "typescript", "react", "cursor", "claude code")
 SETTINGS_SECTIONS = {
     "profile": _("Profile"),
@@ -33,7 +34,7 @@ SETTINGS_SECTIONS = {
 }
 SECTION_FIELDS = {
     "profile": ("avatar_file", "use_github_avatar", "remove_avatar", "cover_file", "remove_cover",
-                "display_name", "headline", "location", "about"),
+                "display_name", "headline", "location", "about", "profile_accent"),
     "hiring": ("status", "specialization", "contact_url"),
     "skills": ("skills_text", *(f"link{i}_{part}" for i in range(MAX_LINKS) for part in ("kind", "url"))),
     "pinned": ("pinned",),
@@ -48,7 +49,7 @@ class StyledFormMixin:
 
     Adds our CSS classes and accessibility attributes to every widget."""
 
-    WIDGET_CLASSES = {"textarea": "textarea", "select": "select", "checkbox": "checkbox"}
+    WIDGET_CLASSES = {"textarea": "textarea", "select": "select", "checkbox": "checkbox", "radio": "radio"}
 
     # Підключає дані й атрибути полів форми.
     def __init__(self, *args, **kwargs):
@@ -147,6 +148,11 @@ class SettingsForm(StyledFormMixin, forms.ModelForm):
         label=_("Pinned projects"),
         help_text=_("Up to 3 of your published projects, shown first on your profile."),
     )
+    # Pro: the profile's accent palette. Shown only with billing on; saved only for people who have Pro.
+    profile_accent = forms.ChoiceField(
+        required=False, label=_("Profile accent"), widget=forms.RadioSelect,
+        help_text=_("Colours the top of your profile card, your avatar ring and your links. Only on your profile."),
+    )
     preferred_language = forms.ChoiceField(
         label=_("Site language"),
         required=False,
@@ -193,6 +199,20 @@ class SettingsForm(StyledFormMixin, forms.ModelForm):
         self.fields["pinned"].queryset = (Project.objects.filter(owner=user, status=Project.Status.PUBLISHED).order_by("name")
                                           if user.pk else Project.objects.none())
         self.fields["pinned"].label_from_instance = lambda project: project.name
+        self.pin_limit = pinned_limit(user) if user.pk else FREE_PINS
+        self.pro_pins = PRO_PINS
+        if self.pin_limit != FREE_PINS:
+            self.fields["pinned"].help_text = _("Up to %(n)s of your published projects, shown first on your profile.") % {
+                "n": self.pin_limit}
+        self.fields["profile_accent"].choices = [("", _("Standard")), *User.Accent.choices]
+        self.fields["profile_accent"].initial = user.profile_accent
+        self.can_accent = bool(user.pk) and can_use(user, PROFILE_ACCENTS)
+        from billing.flags import enabled as billing_enabled
+
+        if not billing_enabled():
+            del self.fields["profile_accent"]  # no trace of Pro while billing is off
+        elif not self.can_accent:
+            self.fields["profile_accent"].disabled = True
         self.has_github_picture = bool(github_avatar_url(user)) if user.pk else False
         if not self.has_github_picture:
             del self.fields["use_github_avatar"]
@@ -253,13 +273,24 @@ class SettingsForm(StyledFormMixin, forms.ModelForm):
     def clean_skills_text(self):
         return parse_tag_names(self.cleaned_data["skills_text"], MAX_SKILLS, _("Use at most 10 skills."))
 
-    # Не більше трьох закріплених проєктів.
+    # Не більше 3 закріплених проєктів (з Pro — 10); збережені раніше з Pro можна лишити (вони сховані, не видалені).
     def clean_pinned(self):
-        """Не більше трьох закріплених проєктів."""
-        pinned = self.cleaned_data["pinned"]
-        if len(pinned) > MAX_PINNED:
+        """Free: 3. Pro: 10. After Pro ends, pins saved with Pro may stay selected (the profile shows the first three;
+        the rest come back with Pro), but no new pin beyond the limit can be added."""
+        pinned = list(self.cleaned_data["pinned"])
+        if len(pinned) <= self.pin_limit:
+            return pinned
+        saved = set(self.instance.pins.values_list("project_id", flat=True)) if self.instance.pk else set()
+        if len(pinned) <= PRO_PINS and {p.pk for p in pinned} <= saved:
+            return pinned
+        if self.pin_limit == FREE_PINS:
             raise ValidationError(_("Pin at most 3 projects."))
-        return list(pinned)
+        raise ValidationError(_("Pin at most %(n)s projects.") % {"n": self.pin_limit})
+
+    # Акцент профілю: лише з Pro; без Pro лишається збережений (повернеться разом із Pro).
+    def clean_profile_accent(self):
+        value = self.cleaned_data.get("profile_accent") or ""
+        return value if self.can_accent else self.instance.profile_accent
 
     # Пропускає завантажену картинку через спільний конвеєр зображень.
     def _image(self, field, cleaner, limit_name):
@@ -326,6 +357,8 @@ class SettingsForm(StyledFormMixin, forms.ModelForm):
             if "preferred_language" in self.fields:
                 user.save(update_fields=["preferred_language"])
             return user
+        if "profile_accent" in self.fields:
+            user.profile_accent = data.get("profile_accent") or ""
         with transaction.atomic():
             if self.avatar_content is not None:
                 avatars.set_avatar(user, self.avatar_content, self.avatar_source)
@@ -339,6 +372,8 @@ class SettingsForm(StyledFormMixin, forms.ModelForm):
                 fields = [name for name in self.Meta.fields if name in self.fields]
                 if self.section == "profile":
                     fields += ["avatar", "avatar_source", "cover"]
+                if "profile_accent" in self.fields:
+                    fields.append("profile_accent")
                 user.save(update_fields=fields)
             else:
                 user.save()
@@ -352,10 +387,13 @@ class SettingsForm(StyledFormMixin, forms.ModelForm):
                     for i, (kind, url) in enumerate(self.links_clean)
                 ])
             if "pinned" in self.fields:
+                # Keep the saved order (the first ones show on the profile); new pins go after, by name.
+                order = {pin.project_id: pin.order for pin in user.pins.all()}
+                chosen = sorted(data["pinned"], key=lambda p: (p.pk not in order, order.get(p.pk, 0), p.name.lower()))
                 user.pins.all().delete()
                 PinnedProject.objects.bulk_create([
                     PinnedProject(user=user, project=project, order=i)
-                    for i, project in enumerate(data["pinned"])
+                    for i, project in enumerate(chosen)
                 ])
         return user
 

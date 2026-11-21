@@ -5,7 +5,7 @@ import hmac
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.http import Http404, HttpResponse
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
@@ -68,10 +68,13 @@ def insights_page(request):
     now = timezone.now()
     project = None
     slug = request.GET.get("project")
+    by_project = can_use(user, INSIGHTS_PROJECTS)
     if slug:
         project = get_object_or_404(Project.objects.exclude(status=Project.Status.REMOVED), owner=user, slug=slug)
+        if not by_project:
+            return redirect("insights:page")
     can_history = can_use(user, INSIGHTS_HISTORY)
-    can_projects = can_use(user, INSIGHTS_PROJECTS) and project is None
+    can_projects = by_project and project is None
     rows = stats.history(user, now, project) if can_history else []
     context = {
         "sections": SETTINGS_SECTIONS, "section": "insights",

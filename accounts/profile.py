@@ -57,14 +57,17 @@ LOG_SHOWN = 30
 BUILT_WITH_SHOWN = 6
 
 
-# Закріплені проєкти, які досі публічні, у порядку закріплення.
-def profile_pinned(person, projects):
+# Закріплені проєкти, які досі публічні, у порядку закріплення (не більше ліміту: 3, з Pro — 10).
+def profile_pinned(person, projects, limit=None):
     """Закріплені проєкти, які досі публічні, у порядку закріплення.
 
     The pinned projects that are still public, in pin order. `projects` is the list from profile_projects,
-    so a project that was unpublished, removed or hidden since is simply not there (no extra query)."""
+    so a project that was unpublished, removed or hidden since is simply not there (no extra query).
+    `limit` (accounts.features.pinned_limit): pins beyond it are kept in the database, only not shown (after Pro ends
+    they come back with Pro)."""
     public = {p.pk: p for p in projects}
-    return [public[pin.project_id] for pin in person.pins.all() if pin.project_id in public]
+    shown = [public[pin.project_id] for pin in person.pins.all() if pin.project_id in public]
+    return shown[:limit] if limit is not None else shown
 
 
 # Останні записи журналу збірки з усіх проєктів людини.

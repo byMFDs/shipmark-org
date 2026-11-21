@@ -106,6 +106,10 @@ def pairs(theme, t, brand, band_bg):
         for part in ("halo-lit", "halo-glow", "halo-spark"):
             rows.append(("ui", part, t[part], bg, t[bg], 3.0))
         rows.append(("ui", "proof-edge", t["proof-edge"], bg, t[bg], 3.0))
+    # Profile accents (Pro): the link colour of every palette is text, so >= 4.5:1 on the page and the card.
+    for palette in ("lime", "teal", "mist", "olive", "ink"):
+        for bg in ("paper", "surface"):
+            rows.append(("text", f"pa-{palette}-link", t[f"pa-{palette}-link"], bg, t[bg], 4.5))
     rows += [
         ("ui", "focus", t["focus"], "focus-edge", t["focus-edge"], 3.0),
         ("ui", "accent", t["accent"], "focus-edge", t["focus-edge"], 3.0),

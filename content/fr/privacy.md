@@ -127,6 +127,8 @@ Quand un message arrive, notre serveur envoie à la boîte de l’équipe un cou
 - Statistiques pour le propriétaire : totaux hebdomadaires pendant 104 semaines ; l’empreinte qui compte une visite par jour, seulement jusqu’à la fin de cette journée.
 - E-mails qui vous sont envoyés (type, adresse, état, texte) : 90 jours. La trace des récapitulatifs hebdomadaires envoyés : 1 an.
 
+{{ billing_privacy }}
+
 ## Qui d’autre reçoit des données {#recipients}
 
 - **Les prestataires d’hébergement web et de base de données gérée** exploitent l’application et conservent ses enregistrements pour nous.

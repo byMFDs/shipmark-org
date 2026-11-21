@@ -53,6 +53,8 @@ INSTALLED_APPS = [
     # Owner insights (aggregated weekly counters) and email notifications (upgrade part 6).
     "insights",
     "emails",
+    # Shipmark Pro subscriptions (upgrade part 7). Always installed; BILLING_ENABLED decides whether any of it shows.
+    "billing",
 ]
 
 MIDDLEWARE = [
@@ -65,6 +67,7 @@ MIDDLEWARE = [
     # X-Robots-Tag: noindex for private pages, the admin and every error response.
     "config.robots.RobotsHeaderMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
+    "billing.middleware.BillingAvailabilityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -133,6 +136,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "config.context_processors.brand",
                 "moderation.context_processors.account",
+                "billing.context_processors.billing",
             ],
         },
     },
@@ -342,6 +346,27 @@ CLIENT_IP_HEADER = env.str("CLIENT_IP_HEADER", default="")
 # right. Raise it only when another proxy you control (not Cloudflare in DNS-only mode) sits in front of Heroku.
 TRUSTED_PROXY_COUNT = max(1, env.int("TRUSTED_PROXY_COUNT", default=1))
 
+# ---------- Shipmark Pro (billing/, upgrade part 7) ----------
+# Off: no route answers (404), no link, word or price about Pro anywhere on the site, provider code is never imported
+# and nothing talks to a payment provider. Only billing.flags.enabled() reads these (a test checks).
+BILLING_ENABLED = env.bool("BILLING_ENABLED", default=False)
+# stripe | paddle (production) or fake (local only: DEBUG must be on; a pretend checkout on this site, no keys).
+BILLING_PROVIDER = env.str("BILLING_PROVIDER", default="stripe").strip().lower()
+# The currency new prices are created in when a plan does not name one (ISO 4217, lowercase as Stripe expects).
+BILLING_CURRENCY = env.str("BILLING_CURRENCY", default="usd").strip().lower()
+# Secrets: only from the environment, never logged or shown.
+STRIPE_SECRET_KEY = env.str("STRIPE_SECRET_KEY", default="")
+STRIPE_WEBHOOK_SECRET = env.str("STRIPE_WEBHOOK_SECRET", default="")
+STRIPE_AUTOMATIC_TAX = env.bool("STRIPE_AUTOMATIC_TAX", default=False)
+PADDLE_API_KEY = env.str("PADDLE_API_KEY", default="")
+PADDLE_WEBHOOK_SECRET = env.str("PADDLE_WEBHOOK_SECRET", default="")
+PADDLE_ENVIRONMENT = env.str("PADDLE_ENVIRONMENT", default="sandbox").strip().lower()  # sandbox | production
+PADDLE_CHECKOUT_URL = env.str("PADDLE_CHECKOUT_URL", default="").strip()
+# Days of Pro after a failed payment while the provider retries the card (past_due).
+BILLING_GRACE_DAYS = max(0, env.int("BILLING_GRACE_DAYS", default=7))
+# Refund rules shown in Terms when billing is on. Empty: content/<lang>/_refund-policy.md (edit that file instead).
+LEGAL_REFUND_POLICY_TEXT = env.str("LEGAL_REFUND_POLICY_TEXT", default="")
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # --- Admin look (django-unfold). Name and logo from branding.py; colours mirror tokens.css (admin-palette.css). ---
@@ -487,6 +512,23 @@ UNFOLD = {
                     {"title": _("Digest log"), "icon": "event_note", "link": reverse_lazy("admin:emails_digestlog_changelist")},
                     {"title": _("Email settings"), "icon": "mark_email_read", "link": reverse_lazy("admin:emails_emailpreferences_changelist")},
                     {"title": _("Insight counters"), "icon": "query_stats", "link": reverse_lazy("admin:insights_insightcounter_changelist")},
+                ],
+            },
+            {
+                # Shipmark Pro (billing/admin.py): superusers only while billing is enabled.
+                "title": _("Billing"),
+                "items": [
+                    {"title": _("Plans"), "icon": "sell", "link": reverse_lazy("admin:billing_plan_changelist"),
+                     "permission": "billing.admin.sidebar_permission"},
+                    {"title": _("Subscriptions"), "icon": "card_membership",
+                     "link": reverse_lazy("admin:billing_subscription_changelist"),
+                     "permission": "billing.admin.sidebar_permission"},
+                    {"title": _("Billing events"), "icon": "webhook",
+                     "link": reverse_lazy("admin:billing_billingevent_changelist"),
+                     "permission": "billing.admin.sidebar_permission"},
+                    {"title": _("Webhook health"), "icon": "monitor_heart",
+                     "link": reverse_lazy("admin:billing_billingevent_webhook_health"),
+                     "permission": "billing.admin.sidebar_permission"},
                 ],
             },
             {

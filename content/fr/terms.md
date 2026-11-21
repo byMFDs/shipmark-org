@@ -65,6 +65,8 @@ Chaque décision s’accompagne d’un motif que vous voyez. Les sanctions plus 
 
 Vous pouvez nous écrire via le [formulaire de support](/support/). Nous lisons chaque message mais ne pouvons pas promettre de répondre à tous. N’envoyez ni mots de passe, ni clés, ni données privées d’autrui. Le spam, les menaces ou le harcèlement via le formulaire sont traités comme tout autre abus du site. La façon dont nous traitons votre message est décrite dans la [Politique de confidentialité](/legal/privacy/#support).
 
+{{ billing_terms }}
+
 ## Fin du service {#ending}
 
 Vous pouvez supprimer votre compte à tout moment dans les Réglages. Nous pouvons fermer un compte qui enfreint gravement ou à plusieurs reprises ces conditions. Ce qu’il advient de vos données est expliqué dans la [Politique de confidentialité](/legal/privacy/).

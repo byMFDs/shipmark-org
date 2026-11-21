@@ -1,0 +1,7 @@
+{# Текст листа: Pro завершилось. #}{% extends "emails/mail/base.txt" %}{% load i18n %}{% block content %}{{ subject }}
+
+{% translate "Your account is back on the free plan. Nothing was deleted: projects pinned beyond three are only hidden from your profile, and your accent and badge styles come back if you subscribe again." %}
+
+{% translate "Checks, hallmarks and this week's insights stay free, as always." %}
+
+{% translate "See Pro plans" %}: {{ pricing_url }}{% endblock %}

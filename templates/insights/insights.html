@@ -43,6 +43,9 @@
           <p class="insights-note muted">{% translate "Weeks start on Monday, 00:00 UTC. The owner, staff, bots and link previews are not counted; one person counts once a day." %}</p>
         </section>
 
+        {# Без Pro (лише коли Pro увімкнено): тиха підказка про історію й розбивку по проєктах. #}
+        {% if not can_history %}{% translate "History of 12 weeks and numbers for every project." as pro_text %}{% include "billing/_pro_hint.html" with text=pro_text %}{% endif %}
+
         {# Історія за 12 тижнів: стовпчики SVG, підписи тижнів HTML, таблиця як текстова альтернатива. #}
         {% if can_history and chart and not empty %}
           <section class="record" aria-labelledby="history-title">

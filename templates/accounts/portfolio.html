@@ -1,0 +1,72 @@
+{# Портфоліо для друку (Pro): аркуш A4 з іменем, статусом, контактом, проєктами, штампами й датами; кнопка «Save as PDF». #}{% extends "base.html" %}
+{% load i18n static ui %}
+
+{% block title %}{% blocktranslate with name=person.display_name|default:person.username %}{{ name }} · Portfolio{% endblocktranslate %} · {{ brand.SITE_NAME }}{% endblock %}
+{% block canonical %}{% endblock %}
+{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/pages/portfolio.css' %}">{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'js/print.js' %}"></script>{% endblock %}
+
+{% block content %}
+  <div class="container shell shell--narrow portfolio-page">
+    {% if allowed %}
+      {# Панель над аркушем (не друкується): збереження в PDF і повернення до профілю. #}
+      <div class="portfolio-toolbar">
+        <button class="btn btn--primary needs-js" type="button" data-print>{% translate "Save as PDF" %}</button>
+        <a class="btn btn--secondary" href="{% url 'accounts:profile' person.username %}">{% translate "Back to profile" %}</a>
+        <p class="field__hint">{% translate "In the print dialog choose “Save as PDF”. Your account email is never on this page." %}</p>
+      </div>
+
+      {# Аркуш: шапка з людиною й контактом. #}
+      <article class="portfolio-sheet">
+        <header class="portfolio-sheet__head">
+          <div>
+            <h1 class="portfolio-sheet__name">{{ person.display_name|default:person.username }}</h1>
+            <p class="portfolio-sheet__handle mono">@{{ person.username }}</p>
+            {% if person.headline %}<p class="portfolio-sheet__headline">{{ person.headline }}</p>{% endif %}
+          </div>
+          <dl class="portfolio-sheet__facts">
+            {% if person.status %}<div><dt>{% translate "Status" %}</dt><dd>{{ person.status|status_label }}</dd></div>{% endif %}
+            {% if person.specialization %}<div><dt>{% translate "Specialization" %}</dt><dd>{{ person.get_specialization_display }}</dd></div>{% endif %}
+            {% if person.location %}<div><dt>{% translate "Location" %}</dt><dd>{{ person.location }}</dd></div>{% endif %}
+            {% if contact %}<div><dt>{% translate "Contact" %}</dt><dd class="mono">{{ contact|cut:"mailto:" }}</dd></div>{% endif %}
+            <div><dt>{% translate "Profile" %}</dt><dd class="mono">{{ profile_url_absolute }}</dd></div>
+          </dl>
+        </header>
+
+        {# Підсумок доказів. #}
+        <dl class="portfolio-sheet__stats">
+          <div><dt>{% translate "Projects" %}</dt><dd class="numeric">{{ stats.projects }}</dd></div>
+          <div><dt>{% translate "Verified projects" %}</dt><dd class="numeric">{{ stats.verified }}</dd></div>
+          <div><dt>{% translate "Weeks shipping" %}</dt><dd class="numeric">{{ shipping_streak }}</dd></div>
+        </dl>
+
+        {# Проєкти: назва, опис, адреси, штампи з датами, частка комітів. #}
+        <section class="portfolio-sheet__projects" aria-labelledby="portfolio-projects">
+          <h2 id="portfolio-projects" class="label">{% translate "Projects" %}</h2>
+          {% for row in rows %}
+            <article class="portfolio-project">
+              <h3>{{ row.project.name }}</h3>
+              {% if row.project.tagline %}<p>{{ row.project.tagline }}</p>{% endif %}
+              <p class="portfolio-project__links mono">{% if row.project.safe_live_url %}{{ row.project.safe_live_url }}{% endif %}{% if row.project.repo_full_name %}{% if row.project.safe_live_url %} · {% endif %}github.com/{{ row.project.repo_full_name }}{% endif %}</p>
+              {% if row.marks %}<ul class="portfolio-project__stamps">{% for mark in row.marks %}<li>{% hallmark_stamp mark.kind "full" True mark.first mark.confirmed %}</li>{% endfor %}</ul>{% endif %}
+              {% if row.share %}<p class="muted">{{ row.share.label }} · {{ row.share.text }}</p>{% endif %}
+              {% if row.project.launched_at %}<p class="muted mono">{% blocktranslate with date=row.project.launched_at|date:"DATE_FORMAT" %}Launched {{ date }}{% endblocktranslate %}</p>{% endif %}
+            </article>
+          {% empty %}
+            <p class="muted">{% translate "No published projects yet." %}</p>
+          {% endfor %}
+        </section>
+
+        {% if links %}<p class="portfolio-sheet__links mono">{% for link in links %}{{ link.url|link_text }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+        <footer class="portfolio-sheet__foot mono">{% blocktranslate with site=brand.SITE_DOMAIN date=generated|date:"DATE_FORMAT" %}Hallmarks are checked facts, re-checked by {{ site }}. Printed {{ date }}.{% endblocktranslate %}</footer>
+      </article>
+    {% else %}
+      <section class="panel stack">
+        <h1>{% translate "Portfolio PDF" %}</h1>
+        <p>{% translate "A print-ready portfolio with your projects, hallmarks and their dates, ready to save as PDF." %}</p>
+        {% include "billing/_pro_hint.html" %}
+      </section>
+    {% endif %}
+  </div>
+{% endblock %}

@@ -38,6 +38,7 @@ _SVG_JUNK = re.compile(r"<\?xml.*?\?>|<!--.*?-->|<title\b.*?</title>|<style\b.*?
 _ROOT_ATTRS = re.compile(r'\s(?:role|aria-label|aria-hidden|class)="[^"]*"')
 
 
+# Читає статичний SVG без зайвого.
 def _read_svg(path):
     """Читає статичний SVG без зайвого."""
     full_path = finders.find(path)
@@ -50,6 +51,7 @@ def _read_svg(path):
 _read_svg_cached = lru_cache(maxsize=128)(_read_svg)
 
 
+# Вставляє SVG у сторінку, щоб CSS міг його фарбувати.
 @register.simple_tag
 def inline_svg(path, css_class="", label=""):
     """Вставляє SVG у сторінку, щоб CSS міг його фарбувати.
@@ -70,6 +72,7 @@ def inline_svg(path, css_class="", label=""):
     return mark_safe(head + sep + rest)
 
 
+# Іконка з static/icons.
 @register.simple_tag
 def icon(name, css_class="", label=""):
     """Іконка з static/icons; декоративна, якщо немає підпису.
@@ -81,6 +84,7 @@ def icon(name, css_class="", label=""):
 BADGE_SIZES = ("s", "m", "l")
 
 
+# Бейджі після імені людини.
 @register.inclusion_tag("includes/user_marks.html")
 def user_marks(person, size="m"):
     """Бейджі після імені людини.
@@ -103,6 +107,7 @@ def user_marks(person, size="m"):
     return {"marks": marks, "size": size if size in BADGE_SIZES else "m"}
 
 
+# Спільна панель бейджів, одна на сторінку.
 @register.inclusion_tag("includes/badge_popover.html", takes_context=True)
 def badge_popover(context):
     """Спільна панель бейджів, одна на сторінку.
@@ -111,6 +116,7 @@ def badge_popover(context):
     return {"brand": context.get("brand"), "how_url": _url("pages:how_proof_works")}
 
 
+# Меню «Модерувати» на сторінках і картках.
 @register.inclusion_tag("moderation/_menu.html", takes_context=True)
 def moderate_menu(context, project=None, person=None, entry=None, thread=None, reply=None):
     """Меню «Модерувати» на сторінках і картках.
@@ -141,6 +147,7 @@ def moderate_menu(context, project=None, person=None, entry=None, thread=None, r
 
 # ---------- Relative dates ----------
 
+# «3 дні тому»: відносний час однією одиницею.
 @register.filter
 def ago(value):
     """«3 дні тому»: відносний час однією одиницею.
@@ -156,6 +163,7 @@ def ago(value):
 
 # ---------- Avatar ----------
 
+# Дві перші літери імені для аватарки без картинки.
 def initials(name):
     """Дві перші літери імені для аватарки без картинки."""
     parts = [p for p in re.split(r"[\s_.-]+", str(name)) if p]
@@ -163,6 +171,7 @@ def initials(name):
     return letters.upper()
 
 
+# Кругла аватарка або ініціали.
 @register.simple_tag
 def avatar(name, size=32, src=""):
     """Кругла аватарка або ініціали.
@@ -183,6 +192,7 @@ def avatar(name, size=32, src=""):
     )
 
 
+# Аватарка людини або її ініціали.
 @register.simple_tag
 def user_avatar(user, size=32, name=""):
     """Аватарка людини або її ініціали.
@@ -199,6 +209,7 @@ def user_avatar(user, size=32, name=""):
     return avatar(label, size)
 
 
+# Текст журналу збірки як безпечний HTML.
 @register.filter
 def log_html(text):
     """Текст журналу збірки як безпечний HTML.
@@ -209,6 +220,7 @@ def log_html(text):
     return mark_safe(render_log_markdown(text))  # nh3-cleaned inside render_log_markdown
 
 
+# Іконка для типу посилання профілю.
 @register.filter
 def link_icon(kind):
     """Іконка для типу посилання профілю.
@@ -219,6 +231,7 @@ def link_icon(kind):
     return ICONS.get(kind, "link")
 
 
+# Коротка адреса посилання для показу.
 @register.filter
 def link_text(url):
     """Коротка адреса посилання для показу."""
@@ -227,6 +240,7 @@ def link_text(url):
     return display_url(url)
 
 
+# Назва статусу людини ("Open to work") або "".
 @register.filter
 def status_label(value):
     """Назва статусу людини ("Open to work") або ""."""
@@ -251,18 +265,21 @@ HALLMARK_HEIGHTS = {"s": 16, "m": 24, "l": 40}
 GLYPH_STROKE = {"s": 1.5, "m": 1.5, "l": 2}
 
 
+# Число для SVG-шляху без зайвих нулів.
 def _n(value):
     """Число для SVG-шляху без зайвих нулів."""
     text = f"{value:.2f}".rstrip("0").rstrip(".")
     return "0" if text in ("", "-0") else text
 
 
+# Точка на відстані dist від (x, y) у бік (tx, ty).
 def _toward(x, y, tx, ty, dist):
     """Точка на відстані dist від (x, y) у бік (tx, ty)."""
     length = math.hypot(tx - x, ty - y)
     return x + (tx - x) * dist / length, y + (ty - y) * dist / length
 
 
+# Контур марки з підрізаними кутами.
 def _cartouche(w, h, cut, soft, inset=0.0):
     """Контур марки з підрізаними кутами.
 
@@ -279,16 +296,19 @@ def _cartouche(w, h, cut, soft, inset=0.0):
     return "".join(out) + "Z"
 
 
+# Коло як SVG-шлях.
 def _circle(cx, cy, r):
     """Коло як SVG-шлях."""
     return f"M{_n(cx - r)} {_n(cy)}a{_n(r)} {_n(r)} 0 1 0 {_n(2 * r)} 0a{_n(r)} {_n(r)} 0 1 0 {_n(-2 * r)} 0Z"
 
 
+# Прямокутник як SVG-шлях.
 def _rect(x0, y0, x1, y1):
     """Прямокутник як SVG-шлях."""
     return f"M{_n(x0)} {_n(y0)}H{_n(x1)}V{_n(y1)}H{_n(x0)}Z"
 
 
+# Знак марки як заливка для вирізання.
 def _glyph(kind, cx, cy, g, sw):
     """Знак марки як заливка для вирізання.
 
@@ -308,6 +328,7 @@ def _glyph(kind, cx, cy, g, sw):
     return "".join(_rect(cx + dx - hs, cy - 4 * u, cx + dx + hs, cy + 4 * u) for dx in (-3.5 * u, 0, 3.5 * u))
 
 
+# Геометрія марки заданого розміру.
 @lru_cache(maxsize=16)
 def hallmark_geometry(kind, size):
     """Геометрія марки заданого розміру."""
@@ -329,6 +350,7 @@ def hallmark_geometry(kind, size):
     }
 
 
+# Марка (зароблена чи «ще ні») з фактом.
 @register.inclusion_tag("includes/hallmark.html")
 def hallmark(kind, size="m", earned=True, fact=""):
     """Марка (зароблена чи «ще ні») з фактом.
@@ -348,6 +370,7 @@ def hallmark(kind, size="m", earned=True, fact=""):
 STAMP_VARIANTS = ("compact", "full")
 
 
+# Знак марки для штампа (контур для fill-rule evenodd у полі 24×24).
 @lru_cache(maxsize=8)
 def stamp_glyph(kind):
     """Знак марки для штампа (контур для fill-rule evenodd у полі 24×24).
@@ -356,6 +379,7 @@ def stamp_glyph(kind):
     return _glyph(kind, 12, 12, 18, 1.75)
 
 
+# Штамп hallmark: compact, full (з датами) або «ще ні».
 @register.inclusion_tag("includes/hallmark_stamp.html")
 def hallmark_stamp(kind, variant="compact", earned=True, earned_at=None, confirmed_at=None):
     """Штамп hallmark: compact, full (з датами) або «ще ні».
@@ -378,6 +402,7 @@ def hallmark_stamp(kind, variant="compact", earned=True, earned_at=None, confirm
     }
 
 
+# Назва марки без самої марки.
 @register.simple_tag
 def hallmark_label(kind):
     """Назва марки без самої марки.
@@ -388,6 +413,7 @@ def hallmark_label(kind):
 
 # ---------- Site header and footer ----------
 
+# Адреса маршруту або "", якщо його немає.
 def _url(name, *args):
     """Адреса маршруту або "", якщо його немає.
 
@@ -398,6 +424,7 @@ def _url(name, *args):
         return ""
 
 
+# Повна адреса на SITE_URL для Open Graph.
 @register.simple_tag
 def absolute_url(url):
     """Повна адреса на SITE_URL для Open Graph.
@@ -406,6 +433,7 @@ def absolute_url(url):
     return site_absolute_url(url)
 
 
+# Повна адреса картинки для Open Graph або "".
 @register.simple_tag
 def og_media_url(file_field):
     """Повна адреса картинки для Open Graph або "".
@@ -421,6 +449,7 @@ def og_media_url(file_field):
     return site_absolute_url(url)
 
 
+# JSON-LD Organization і WebSite для головної.
 @register.simple_tag
 def home_ld():
     """JSON-LD Organization і WebSite для головної."""
@@ -428,6 +457,7 @@ def home_ld():
     return mark_safe('<script type="application/ld+json">' + seo.json_ld(seo.home_graph()) + "</script>")
 
 
+# JSON-LD BreadcrumbList: {% breadcrumbs_ld "Home" "/" "Name" url ... %} (назва, шлях, назва, шлях).
 @register.simple_tag
 def breadcrumbs_ld(*pairs):
     """JSON-LD BreadcrumbList: {% breadcrumbs_ld "Home" "/" "Name" url ... %} (назва, шлях, назва, шлях)."""
@@ -436,6 +466,7 @@ def breadcrumbs_ld(*pairs):
     return mark_safe('<script type="application/ld+json">' + seo.json_ld(seo.breadcrumb_ld(crumbs)) + "</script>")
 
 
+# Канонічна адреса поточної сторінки.
 @register.simple_tag(takes_context=True)
 def canonical_url(context):
     """Канонічна адреса поточної сторінки.
@@ -445,6 +476,7 @@ def canonical_url(context):
     return site_absolute_url(request.path if request else "/")
 
 
+# Статична адреса, що змінюється разом з файлом.
 @register.simple_tag
 def static_v(path):
     """Статична адреса, що змінюється разом з файлом.
@@ -465,6 +497,7 @@ def static_v(path):
     return f"{url}?v={version}"
 
 
+# Адреса маршруту або "".
 @register.simple_tag
 def maybe_url(name, *args):
     """Адреса маршруту або "".
@@ -480,7 +513,7 @@ NAV_LINKS = [("social:feed", (), _("For You")), ("pages:explore", (), _("Discove
 # community.flags.enabled() says it is on (like the header).
 FOOTER_COLUMNS = [
     (_("Product"), [("social:feed", (), _("For You")), ("pages:explore", (), _("Discover")), ("news:list", (), _("News")),
-                    ("community:home", (), _("Community"))]),
+                    ("community:home", (), _("Community")), ("billing:pricing", (), _("Pricing"))]),
     (_("Company"), [("pages:about", (), _("About")), ("pages:how_proof_works", (), _("How proof works")),
                     ("support:form", (), _("Support"))]),
     (_("Legal"), [("pages:legal", ("privacy",), _("Privacy")), ("pages:legal", ("terms",), _("Terms")),
@@ -490,6 +523,7 @@ FOOTER_COLUMNS = [
 DEMO_USER = {"name": "Olena Marchenko", "username": "olena"}
 
 
+# Хедер сайту (також демо для styleguide).
 @register.inclusion_tag("includes/site_header.html", takes_context=True)
 def site_header(context, demo="", compact=False):
     """Хедер сайту (також демо для styleguide).
@@ -558,6 +592,7 @@ def site_header(context, demo="", compact=False):
     }
 
 
+# Дані для перемикачів мови й теми (футер і меню телефону: includes/prefs.html).
 def _prefs_context(context, demo=False):
     """Дані для перемикачів мови й теми (футер і меню телефону: includes/prefs.html)."""
     request = context.get("request")
@@ -570,6 +605,7 @@ def _prefs_context(context, demo=False):
     }
 
 
+# Футер сайту: бренд, колонки посилань, «© рік Shipmark», мова й тема.
 @register.inclusion_tag("includes/site_footer.html", takes_context=True)
 def site_footer(context, demo=False, flush=False):
     """Футер сайту: бренд, колонки посилань, «© рік Shipmark», мова й тема.
@@ -582,6 +618,8 @@ def site_footer(context, demo=False, flush=False):
         links = []
         for name, args, label in items:
             if name.startswith("community:") and not community_on:
+                continue
+            if name == "billing:pricing" and not context.get("billing_enabled"):
                 continue
             url = "#" if demo else _url(name, *args)
             if url:

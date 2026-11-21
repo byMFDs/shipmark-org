@@ -127,6 +127,8 @@ Gdy wiadomość dotrze, nasz serwer wysyła na skrzynkę zespołu krótkie powia
 - Statystyki dla właściciela: tygodniowe sumy przez 104 tygodnie; skrót liczący jedną wizytę dziennie tylko do końca tego dnia.
 - Maile wysłane do Ciebie (rodzaj, adres, stan, treść): 90 dni. Zapis, które tygodniowe podsumowania wysłano: 1 rok.
 
+{{ billing_privacy }}
+
 ## Kto jeszcze otrzymuje dane {#recipients}
 
 - **Dostawcy hostingu i zarządzanej bazy danych** obsługują aplikację i przechowują jej rekordy w naszym imieniu.

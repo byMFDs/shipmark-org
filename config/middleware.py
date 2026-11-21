@@ -18,6 +18,7 @@ from .ratelimit import is_limited
 BADGE_PREFIX = "/badge/"
 
 
+# Короткий випадковий id кожного запиту (заголовок X-Request-ID, журнал, сторінки помилок).
 class RequestIdMiddleware:
     """Короткий випадковий id кожного запиту (заголовок X-Request-ID, журнал, сторінки помилок).
 
@@ -27,9 +28,11 @@ class RequestIdMiddleware:
     Always made here, never taken from the client: a visitor cannot plant an id in our logs.
     """
 
+    # Запам’ятовує наступний обробник запиту.
     def __init__(self, get_response):
         self.get_response = get_response
 
+    # Присвоює запиту ідентифікатор і повертає його в заголовку.
     def __call__(self, request):
         request.request_id = secrets.token_hex(4)
         token = current_request.set(request)
@@ -41,6 +44,7 @@ class RequestIdMiddleware:
         return response
 
 
+# У розробці перенаправляє 127.0.0.1 на localhost.
 class LocalhostRedirectMiddleware:
     """У розробці перенаправляє 127.0.0.1 на localhost.
 
@@ -52,9 +56,11 @@ class LocalhostRedirectMiddleware:
 
     HOST = re.compile(r"127\.0\.0\.1(:\d{1,5})?")
 
+    # Запам’ятовує наступний обробник запиту.
     def __init__(self, get_response):
         self.get_response = get_response
 
+    # Перенаправляє локальний GET на звичайну адресу розробки.
     def __call__(self, request):
         if settings.DEBUG:
             # Raw header, not get_host(): nothing here is trusted, it only has to match exactly.
@@ -65,6 +71,7 @@ class LocalhostRedirectMiddleware:
         return self.get_response(request)
 
 
+# Мова: збережена в акаунті, потім cookie, потім браузер, потім англійська.
 class UserLocaleMiddleware(LocaleMiddleware):
     """Мова: збережена в акаунті, потім cookie, потім браузер, потім англійська.
 
@@ -81,6 +88,7 @@ class UserLocaleMiddleware(LocaleMiddleware):
 
     async_capable = False  # __call__ below restores the language after a sync request; the site runs on WSGI
 
+    # Застосовує локаль і відкриває контекст налаштувань для запиту.
     def __call__(self, request):
         previous = translation.get_language()
         try:
@@ -91,6 +99,7 @@ class UserLocaleMiddleware(LocaleMiddleware):
             else:
                 translation.deactivate_all()
 
+    # Вмикає мову запиту.
     def process_request(self, request):
         """Вмикає мову запиту; бейджі завжди англійською."""
         if request.path_info.startswith(BADGE_PREFIX):
@@ -108,6 +117,7 @@ class UserLocaleMiddleware(LocaleMiddleware):
             return
         super().process_request(request)
 
+    # Тримає cookie мови рівним збереженій мові акаунта.
     def process_response(self, request, response):
         """Тримає cookie мови рівним збереженій мові акаунта."""
         if request.path_info.startswith(BADGE_PREFIX):
@@ -121,6 +131,7 @@ class UserLocaleMiddleware(LocaleMiddleware):
         return response
 
 
+# Пише cookie мови так само, як Django.
 def set_language_cookie(response, code):
     """Пише cookie мови так само, як Django.
 
@@ -133,6 +144,7 @@ def set_language_cookie(response, code):
     )
 
 
+# Відправляє людей зі старою згодою на сторінку нових умов.
 class TermsAcceptanceMiddleware:
     """Відправляє людей зі старою згодою на сторінку нових умов.
 
@@ -143,13 +155,16 @@ class TermsAcceptanceMiddleware:
     A few paths stay open so the user can still read the texts, sign out, export or delete the account.
     """
 
-    OPEN_URL_NAMES = ("accounts:accept_terms", "accounts:export", "accounts:delete", "account_logout", "set_language")
-    OPEN_PREFIXES = ("/legal/", "/static/", "/media/", BADGE_PREFIX, "/accounts/", "/support/")
+    OPEN_URL_NAMES = ("accounts:accept_terms", "accounts:export", "accounts:delete", "account_logout", "set_language",
+                      "billing:settings", "billing:portal", "billing:cancel")
+    OPEN_PREFIXES = ("/legal/", "/static/", "/media/", BADGE_PREFIX, "/accounts/", "/support/", "/billing/webhook/")
 
+    # Запам’ятовує наступний обробник запиту.
     def __init__(self, get_response):
         self.get_response = get_response
         self._open_paths = None
 
+    # Перевіряє версію прийнятих Умов перед показом сторінки.
     def __call__(self, request):
         # The path first: reading request.user touches the session and would add `Vary: Cookie` to badges.
         if self._is_open(request.path_info):
@@ -166,6 +181,7 @@ class TermsAcceptanceMiddleware:
             return redirect(url)
         return self.get_response(request)
 
+    # Адреси, відкриті без нової згоди.
     def _is_open(self, path):
         """Адреси, відкриті без нової згоди."""
         if self._open_paths is None:  # reversed on first use: URLconf is not loaded when middleware is built
@@ -177,6 +193,7 @@ class TermsAcceptanceMiddleware:
         )
 
 
+# Додає Content-Security-Policy і Permissions-Policy.
 class SecurityHeadersMiddleware:
     """Додає Content-Security-Policy і Permissions-Policy.
 
@@ -186,9 +203,11 @@ class SecurityHeadersMiddleware:
     needs inline scripts and styles. A header a view already set (the SVG badges) is left alone.
     """
 
+    # Запам’ятовує наступний обробник запиту.
     def __init__(self, get_response):
         self.get_response = get_response
 
+    # Встановлює політики браузера для відповіді сайту.
     def __call__(self, request):
         response = self.get_response(request)
         if not request.path_info.startswith("/" + settings.ADMIN_URL):
@@ -198,6 +217,7 @@ class SecurityHeadersMiddleware:
         return response
 
 
+# Обмежує спроби входу в адмінку: 10 на ім'я за 15 хвилин.
 class AdminLoginThrottleMiddleware:
     """Обмежує спроби входу в адмінку: 10 на ім'я за 15 хвилин.
 
@@ -209,9 +229,11 @@ class AdminLoginThrottleMiddleware:
 
     LIMIT, WINDOW = 10, 15 * 60
 
+    # Запам’ятовує наступний обробник запиту.
     def __init__(self, get_response):
         self.get_response = get_response
 
+    # Обмежує частоту повторних входів до адмінки.
     def __call__(self, request):
         if request.method == "POST" and request.path_info == f"/{settings.ADMIN_URL}login/":
             username = request.POST.get("username", "").strip().lower()

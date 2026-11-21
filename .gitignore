@@ -16,6 +16,8 @@ venv/
 # Django
 db.sqlite3
 db.sqlite3-journal
+db-upgrade.sqlite3
+db-upgrade.sqlite3-*
 media/
 private/
 staticfiles/

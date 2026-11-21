@@ -19,6 +19,10 @@ CATEGORY = {
     Kind.STEADY_LOST: "project_alerts",
     Kind.FOLLOWERS: "new_followers",
     Kind.CONFIRM: None,
+    # Shipmark Pro: transactional (about a payment the person made), sent whatever the digest settings say.
+    Kind.BILLING_ACTIVATED: None,
+    Kind.BILLING_PAYMENT_FAILED: None,
+    Kind.BILLING_ENDED: None,
 }
 CATEGORIES = {
     "digest": _("Weekly digest"),

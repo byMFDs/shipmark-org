@@ -127,6 +127,8 @@ Quando uma mensagem chega, nosso servidor envia para a caixa da equipe um aviso 
 - Estatísticas para o dono: totais semanais por 104 semanas; o hash que conta uma visita por dia, só até o fim daquele dia.
 - E-mails enviados a você (tipo, endereço, status, texto): 90 dias. O registro de quais resumos semanais foram enviados: 1 ano.
 
+{{ billing_privacy }}
+
 ## Quem mais recebe dados {#recipients}
 
 - **Os provedores de hospedagem web e banco de dados gerenciado** operam o aplicativo e armazenam seus registros para nós.

@@ -65,6 +65,8 @@ Cada decisão vem com um motivo que você vê. Sanções mais longas ou permanen
 
 Você pode nos escrever pelo [formulário de suporte](/support/). Lemos todas as mensagens, mas não podemos prometer responder a cada uma. Não envie senhas, chaves nem dados privados de outras pessoas. Spam, ameaças ou assédio pelo formulário são tratados como qualquer outro abuso do site. Como tratamos sua mensagem está descrito na [Política de privacidade](/legal/privacy/#support).
 
+{{ billing_terms }}
+
 ## Encerramento {#ending}
 
 Você pode excluir sua conta a qualquer momento em Configurações. Podemos encerrar uma conta que viole estes termos de forma grave ou repetida. O que acontece com seus dados está explicado na [Política de privacidade](/legal/privacy/).

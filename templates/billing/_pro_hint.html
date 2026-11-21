@@ -1,0 +1,1 @@
+{# Тиха підказка біля закритої Pro-можливості (лише коли Pro увімкнено); веде на Pricing. #}{% load i18n ui %}{% if billing_enabled %}<p class="pro-hint">{% icon "lock" %}<span>{% if text %}{{ text }} {% endif %}<a href="{% url 'billing:pricing' %}">{% translate "Available with Pro" %}</a></span></p>{% endif %}

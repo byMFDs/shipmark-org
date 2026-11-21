@@ -48,6 +48,9 @@ class EmailOutbox(models.Model):
         STEADY_LOST = "steady_lost", _("Steady lost")
         FOLLOWERS = "followers", _("New followers")
         CONFIRM = "confirm_email", _("Confirm email address")
+        BILLING_ACTIVATED = "billing_activated", _("Pro activated")
+        BILLING_PAYMENT_FAILED = "billing_failed", _("Pro payment failed")
+        BILLING_ENDED = "billing_ended", _("Pro ended")
 
     # Стани відправки.
     class Status(models.TextChoices):

@@ -47,6 +47,8 @@
               {% blocktranslate with name=category_label %}You get this email because “{{ name }}” is on in your email settings.{% endblocktranslate %}
               <a href="{{ unsubscribe_url }}" style="color:#20383A;">{% translate "Unsubscribe from these emails" %}</a> ·
               <a href="{{ settings_url }}" style="color:#20383A;">{% translate "Email settings" %}</a>
+            {% elif billing_mail %}
+              {% translate "You get this email because it is about your subscription. Receipts come from the payment provider." %}
             {% else %}
               {% translate "You get this email because you asked for it on the site." %}
             {% endif %}

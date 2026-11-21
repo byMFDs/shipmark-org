@@ -65,6 +65,8 @@ Każda decyzja ma powód, który widzisz. O dłuższych lub stałych sankcjach d
 
 Możesz do nas napisać przez [formularz wsparcia](/support/). Czytamy każdą wiadomość, ale nie możemy obiecać odpowiedzi na każdą. Nie wysyłaj haseł, kluczy ani cudzych prywatnych danych. Spam, groźby lub nękanie przez formularz traktujemy jak każde inne nadużycie serwisu. Jak postępujemy z Twoją wiadomością, opisuje [Polityka prywatności](/legal/privacy/#support).
 
+{{ billing_terms }}
+
 ## Zakończenie {#ending}
 
 Konto możesz w każdej chwili usunąć w Ustawieniach. Możemy zamknąć konto, które poważnie lub wielokrotnie łamie ten regulamin. Co dzieje się z Twoimi danymi, wyjaśnia [Polityka prywatności](/legal/privacy/).

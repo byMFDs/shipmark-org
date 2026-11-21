@@ -1,0 +1,9 @@
+{# Текст листа: платіж за Pro не пройшов. #}{% extends "emails/mail/base.txt" %}{% load i18n %}{% block content %}{{ subject }}
+
+{% translate "The payment provider could not charge your card. It will try again over the next days." %}
+{% if grace_until %}
+{% blocktranslate with date=grace_until|date:"DATE_FORMAT" %}Pro stays on until {{ date }}. To keep it, update your card in the billing portal.{% endblocktranslate %}
+{% endif %}
+{% translate "Nothing is deleted if Pro ends: your projects, hallmarks and settings stay." %}
+
+{% translate "Update payment method" %}: {{ billing_url }}{% endblock %}

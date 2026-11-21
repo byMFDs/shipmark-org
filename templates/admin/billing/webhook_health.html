@@ -1,0 +1,15 @@
+{# Адмінка: стан вебхуків Billing — остання успішна подія, помилки, події за 7 днів (лише числа). #}{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block content %}
+  <div class="flex flex-col gap-4 max-w-2xl">
+    <dl class="flex flex-col gap-2">
+      <div><dt class="font-semibold">{% translate "Provider" %}</dt><dd>{{ health.provider }}</dd></div>
+      <div><dt class="font-semibold">{% translate "Last event processed" %}</dt><dd>{% if health.last_success %}{{ health.last_success|date:"DATETIME_FORMAT" }}{% else %}{% translate "None yet" %}{% endif %}</dd></div>
+      <div><dt class="font-semibold">{% translate "Events, last 7 days" %}</dt><dd>{{ health.received_7d }}</dd></div>
+      <div><dt class="font-semibold">{% translate "Failed, last 7 days" %}</dt><dd>{{ health.failed_7d }}</dd></div>
+      <div><dt class="font-semibold">{% translate "Failed and not yet processed" %}</dt><dd><a class="underline" href="{{ events_url }}?status__exact=failed">{{ health.failed_open }}</a></dd></div>
+    </dl>
+    <p>{% translate "A failed event is answered with an error, so the provider sends it again (Stripe for 3 days, Paddle for about 3 days). It is processed once a retry succeeds. Many failures in a row usually mean a wrong webhook secret or a missing migration." %}</p>
+  </div>
+{% endblock %}

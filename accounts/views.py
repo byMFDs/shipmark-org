@@ -13,13 +13,15 @@ from django.utils.encoding import iri_to_uri
 from django.utils.html import strip_tags
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _, ngettext
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_GET, require_http_methods
 
 from community import flags as community_flags
 from insights import stats as insight_stats
 from insights.models import InsightCounter
 from insights.track import track
 from config.ratelimit import is_limited
+from accounts.features import BADGE_STYLES, PORTFOLIO_PDF, PRO_BADGE, PROFILE_ACCENTS, can_use, pinned_limit
+from billing import flags as billing_flags
 from accounts.roles import can_write
 from moderation.visibility import visible_users
 from projects.badges import embed_snippets
@@ -37,7 +39,7 @@ from .forms import POPULAR_SKILLS, SETTINGS_SECTIONS, AcceptTermsForm, DeleteAcc
 from .models import User
 from .links import safe_links
 from .shipweek import last_weeks, shipped_weeks, streak
-from .profile import (TABS, completion_steps, proof_wall, profile_built_with, profile_drafts, profile_log, profile_pinned, profile_projects,
+from .profile import (TABS, completion_steps, dated_marks, proof_wall, profile_built_with, profile_drafts, profile_log, profile_pinned, profile_projects,
                       profile_stats)
 
 
@@ -106,8 +108,16 @@ def settings_page(request):
             section = "all"
     else:
         form = SettingsForm(instance=user, can_edit_profile=editable, section=section)
+    pro_embeds, styles_locked = [], False
+    if section == "share" and billing_flags.enabled():
+        if can_use(user, BADGE_STYLES):
+            labels = {"compact": _("Compact badge"), "dark": _("Dark badge"), "streak": _("Streak badge")}
+            pro_embeds = [(style, labels[style], embed_snippets(user, style=style)) for style in labels]
+        else:
+            styles_locked = True
     return render(request, "accounts/settings.html", {
         "form": form, "can_edit_profile": editable, "section": section, "sections": SETTINGS_SECTIONS,
+        "pro_embeds": pro_embeds, "styles_locked": styles_locked,
         "popular_skills": POPULAR_SKILLS, "embed": embed_snippets(user, style="builder") if section == "share" else None,
         "classic_embed": embed_snippets(user) if section == "share" else None,
         "profile_url": absolute_url(reverse("accounts:profile", args=[user.username])),
@@ -170,10 +180,17 @@ def delete_account_page(request):
         if is_limited("account_delete", user.pk, limit=10, window=3600):
             form.add_error(None, _("Too many attempts. Try again later."))
         elif form.is_valid():
-            logout(request)
-            delete_account(user)
-            messages.success(request, _("Your account and everything in it were deleted."))
-            return redirect("pages:landing")
+            from billing.providers.base import ProviderError
+
+            try:
+                delete_account(user)
+            except ProviderError:
+                form.add_error(None, _("Your subscription could not be cancelled at the payment provider, so nothing "
+                                       "was deleted. Try again in a few minutes or write to support."))
+            else:
+                logout(request)
+                messages.success(request, _("Your account and everything in it were deleted."))
+                return redirect("pages:landing")
     return render(request, "accounts/delete_account.html", {"form": form, "community_enabled": community_flags.enabled()})
 
 
@@ -191,7 +208,7 @@ def profile(request, username):
     tab = request.GET.get("tab")
     tab = tab if tab in TABS else "projects"
     projects = profile_projects(person, history=tab == "proof", card_user=request.user if tab == "projects" else None)
-    pinned = profile_pinned(person, projects) if tab == "projects" else []
+    pinned = profile_pinned(person, projects, limit=pinned_limit(person)) if tab == "projects" else []
     pinned_ids = {p.pk for p in pinned}
     now = timezone.now()
     weeks = shipped_weeks(person.pk)
@@ -218,6 +235,10 @@ def profile(request, username):
         "shipping_streak": streak(weeks, now),
         "ship_weeks": last_weeks(weeks, now),
         "has_shipped": bool(weeks),
+        # Pro (accounts.features): the accent and the badge are shown only while the person has Pro; the saved choice
+        # stays, so both come back with Pro.
+        "accent": person.profile_accent if person.profile_accent and can_use(person, PROFILE_ACCENTS) else "",
+        "pro_badge": person.show_pro_badge and can_use(person, PRO_BADGE),
     }
     if is_me:
         context["insight_widget"] = insight_stats.week_widget(person, now)
@@ -275,3 +296,32 @@ def dismiss_completion(request):
         return HttpResponseForbidden()
     User.objects.filter(pk=request.user.pk).update(completion_dismissed=True)
     return redirect("accounts:profile", username=request.user.username)
+
+
+# Друкована сторінка портфоліо (Pro): лише власник; без Pro — пропозиція; без прапорця — 404.
+@login_required
+@require_GET
+def portfolio(request):
+    """A print view built from the signed-in member's public profile and projects."""
+    if not billing_flags.enabled():
+        raise Http404
+    person = public_person(request.user.username)
+    from projects.proof import commit_share
+
+    allowed = can_use(person, PORTFOLIO_PDF)
+    context = {"person": person, "allowed": allowed}
+    if allowed:
+        projects = profile_projects(person, history=True)
+        weeks = shipped_weeks(person.pk)
+        context.update({
+            "rows": [{"project": p, "marks": dated_marks(p), "share": commit_share(p)} for p in projects],
+            "stats": profile_stats(person, projects),
+            "shipping_streak": streak(weeks, timezone.now()),
+            "contact": public_contact(person),
+            "links": safe_links(person),
+            "profile_url_absolute": absolute_url(reverse("accounts:profile", args=[person.username])),
+            "generated": timezone.now(),
+        })
+    response = render(request, "accounts/portfolio.html", context)
+    response["Cache-Control"] = "private, no-store"
+    return response

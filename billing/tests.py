@@ -1,0 +1,374 @@
+"""Тести платіжного циклу, правил доступу, відповідності цін і підписів провайдера."""
+import hashlib
+import hmac
+import json
+import time
+from datetime import timedelta
+from unittest.mock import Mock, patch
+
+from django.contrib.auth.models import AnonymousUser
+from django.core.cache import cache
+from django.core.management import call_command
+from django.test import Client, TestCase, override_settings
+from django.urls import reverse
+from django.utils import timezone, translation
+
+from accounts.features import FREE_FEATURES, PRO_FEATURES, can_use, pinned_limit
+from accounts.models import PinnedProject
+from emails.models import EmailOutbox
+from moderation.models import AuditLog
+from pages.content import load_page
+from projects.tests import make_project, make_user
+
+from . import pricing, services
+from .models import BillingEvent, OpenCheckout, Plan, Subscription
+from .providers import fake
+from .providers.base import Price, ProviderError
+from .providers.paddle import PaddleProvider
+from .providers.stripe import StripeProvider
+
+
+# Перевіряє вимкнений режим навіть для акаунта зі збереженим Pro.
+@override_settings(BILLING_ENABLED=False, BILLING_PROVIDER="stripe")
+class BillingOffTests(TestCase):
+    # Усі нові URL повертають 404 до входу й перевірки CSRF.
+    def test_routes_are_404_for_get_and_post(self):
+        browser = Client(enforce_csrf_checks=True)
+        paths = ("/pricing/", "/billing/checkout/", "/billing/thanks/", "/billing/portal/", "/billing/cancel/",
+                 "/billing/webhook/stripe/", "/billing/fake/portal/", "/settings/billing/", "/settings/portfolio/")
+        for path in paths:
+            with self.subTest(path=path):
+                self.assertEqual(browser.get(path).status_code, 404)
+                self.assertEqual(browser.post(path).status_code, 404)
+        self.assertFalse(BillingEvent.objects.exists())
+
+    # Звичайні сторінки не показують посилань, значків, акцентів або правового тексту Pro.
+    def test_no_site_trace_even_with_existing_pro(self):
+        user = make_user("no-trace", profile_accent="lime")
+        services.grant_manual(user, None, timezone.now() + timedelta(days=3), "", None)
+        self.client.force_login(user)
+        for path in ("/settings/", "/settings/?section=pinned", "/settings/?section=share", "/settings/insights/",
+                     "/u/no-trace/", "/legal/terms/", "/legal/privacy/"):
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                for fragment in ('/pricing/', '/settings/billing/', 'Shipmark Pro', 'Available with Pro', 'data-accent='):
+                    self.assertNotContains(response, fragment)
+        with self.assertNumQueries(0):
+            self.assertFalse(any(can_use(user, feature) for feature in PRO_FEATURES))
+
+
+# Вправляє fake через ті самі URL, підписи, моделі та шаблони, що й реальна оплата.
+@override_settings(DEBUG=True, BILLING_ENABLED=True, BILLING_PROVIDER="fake", EMAIL_NOTIFICATIONS_ENABLED=True)
+class FakeBillingTests(TestCase):
+    # Створює підтверджені ціни й акаунт без підписки.
+    def setUp(self):
+        cache.clear()
+        self.owner = make_user("payer", email="payer@example.com")
+        self.client.force_login(self.owner)
+        self.plan = Plan.objects.create(code="pro", monthly_amount=900, yearly_amount=9000)
+        pricing.sync_plan(self.plan)
+        self.plan.refresh_from_db()
+
+    # Надсилає тестовий вебхук із вказаною датою, ідентифікатором і тілом події.
+    def send(self, event_id, kind, data, when=None, signature=None):
+        body = json.dumps({"id": event_id, "type": kind, "kind": kind, "data": data,
+                           "created": (when or timezone.now()).isoformat()}).encode()
+        return self.client.post(reverse("billing:webhook", args=["fake"]), data=body, content_type="application/json",
+                                headers={fake.HEADER: fake.sign(body) if signature is None else signature})
+
+    # Оформлює обраний період через підписану пропозицію зі сторінки.
+    def start(self, period="month"):
+        response = self.client.get(reverse("billing:pricing"), {"period": period})
+        self.assertContains(response, "/pricing/")
+        return self.client.post(reverse("billing:checkout"), {"offer": response.context["offer"]["token"]})
+
+    # Перевіряє ціну, повторний POST, відкладене підтвердження, поновлення, скасування й листи.
+    def test_fake_purchase_lifecycle_from_browser(self):
+        checkout = self.start()
+        self.assertEqual(checkout.status_code, 303)
+        self.assertEqual(self.start()["Location"], checkout["Location"])
+        self.assertEqual(OpenCheckout.objects.filter(user=self.owner).count(), 1)
+        self.assertContains(self.client.get(checkout["Location"]), "$9")
+        response = self.client.post(checkout["Location"], {"action": "pay_later"}, follow=True)
+        self.assertContains(response, "Activating…")
+        self.assertFalse(Subscription.objects.exists())
+        self.client.post(reverse("billing:fake_portal"), {"action": "deliver_pending"})
+        sub = Subscription.objects.get(user=self.owner)
+        self.assertEqual(sub.amount, 900)
+        self.assertEqual(sub.period, "month")
+        self.assertTrue(sub.grants_pro())
+        self.assertFalse(OpenCheckout.objects.filter(user=self.owner).exists())
+        self.assertContains(self.client.get(reverse("billing:thanks")), "Pro is on. Thank you.")
+        self.assertEqual(self.client.post(reverse("billing:portal"))["Location"], reverse("billing:fake_portal"))
+        portal = reverse("billing:fake_portal")
+        for action, status in (("fail", "past_due"), ("recover", "active"), ("renew", "active"), ("cancel", "active")):
+            self.client.post(portal, {"action": action})
+            sub.refresh_from_db()
+            self.assertEqual(sub.status, status)
+        self.assertTrue(sub.cancel_at_period_end)
+        self.assertGreater(sub.current_period_end, timezone.now() + timedelta(days=50))
+        self.client.post(portal, {"action": "end"})
+        self.assertEqual(set(EmailOutbox.objects.values_list("kind", flat=True)), {
+            EmailOutbox.Kind.BILLING_ACTIVATED, EmailOutbox.Kind.BILLING_PAYMENT_FAILED, EmailOutbox.Kind.BILLING_ENDED,
+        })
+
+    # Стару пропозицію, змінене тіло або чужу CSRF-форму неможливо оплатити.
+    def test_offer_and_csrf_bind_the_checkout(self):
+        path = reverse("billing:checkout")
+        token = pricing.offer_token(self.plan, "fake", "year")
+        self.plan.yearly_amount = 9600
+        self.plan.save(update_fields=["yearly_amount"])
+        pricing.sync_plan(self.plan)
+        for old in (token, token + "broken", ""):
+            self.assertRedirects(self.client.post(path, {"offer": old}), reverse("billing:pricing"))
+        self.assertFalse(OpenCheckout.objects.exists())
+        browser = Client(enforce_csrf_checks=True)
+        browser.force_login(self.owner)
+        self.assertEqual(browser.post(path, {"offer": token}).status_code, 403)
+        self.assertContains(self.client.get(reverse("billing:pricing")), "$96")
+
+    # Змінена в кабінеті ціна не відкриває checkout навіть із чинною підписаною пропозицією.
+    def test_live_provider_mismatch_blocks_checkout(self):
+        price_id = self.plan.price_id("fake", "month")
+        with patch.object(fake.FakeProvider, "read_price", return_value=Price(price_id, 950, "usd", "month")):
+            self.assertRedirects(self.start(), reverse("billing:pricing") + "?period=month")
+        self.assertFalse(OpenCheckout.objects.exists())
+
+    # Підпис перевіряється до журналу, повтор доставки не повторює аудит або лист.
+    def test_webhook_signature_and_single_delivery(self):
+        data = fake.new_subscription_data(self.owner, self.plan, "year", "cus_good")
+        self.assertEqual(self.send("evt_auth", "subscription", data, signature="t=1,v1=no").status_code, 400)
+        self.assertFalse(BillingEvent.objects.exists())
+        self.assertEqual(self.send("evt_auth", "subscription", data).json()["results"], ["processed"])
+        self.assertEqual(self.send("evt_auth", "subscription", data).json()["results"], ["duplicate"])
+        self.assertEqual(BillingEvent.objects.get().attempts, 1)
+        self.assertEqual(EmailOutbox.objects.filter(kind=EmailOutbox.Kind.BILLING_ACTIVATED).count(), 1)
+        self.assertEqual(AuditLog.objects.filter(action="billing.subscription.active").count(), 1)
+
+    # Подію, що випередила створення підписки, можна доставити знову, а старий стан не відкочує новий.
+    def test_out_of_order_and_retry(self):
+        now = timezone.now()
+        data = fake.new_subscription_data(self.owner, self.plan, "month", "cus_order")
+        early = now - timedelta(seconds=10)
+        self.assertEqual(self.send("evt_fail", "payment_failed", data, now).status_code, 500)
+        self.assertEqual(BillingEvent.objects.get(event_id="evt_fail").status, "failed")
+        self.assertEqual(self.send("evt_start", "subscription", data, early).status_code, 200)
+        self.assertEqual(self.send("evt_fail", "payment_failed", data, now).status_code, 200)
+        self.assertEqual(BillingEvent.objects.get(event_id="evt_fail").attempts, 2)
+        self.assertEqual(self.send("evt_stale", "subscription", data, early).json()["results"], ["stale"])
+        self.assertEqual(Subscription.objects.get().status, "past_due")
+        self.assertEqual(Subscription.objects.get().grace_until, now + timedelta(days=7))
+
+    # Помилка SQL відкочує застосування події та лишає її доступною для повтору.
+    def test_database_error_does_not_break_event_retry(self):
+        data = fake.new_subscription_data(self.owner, self.plan, "month", "cus_retry")
+
+        # Відтворює справжнє обмеження унікальності в savepoint обробника.
+        def conflict(*_args):
+            BillingEvent.objects.create(provider="fake", event_id="evt_sql")
+
+        with patch.object(services, "apply_event", side_effect=conflict):
+            self.assertEqual(self.send("evt_sql", "subscription", data).status_code, 500)
+        self.assertEqual(BillingEvent.objects.get().error, "IntegrityError")
+        self.assertEqual(self.send("evt_sql", "subscription", data).status_code, 200)
+        self.assertEqual(BillingEvent.objects.get().status, "processed")
+
+    # Стороння ціна не дає Pro, повернення за клієнтом без номера підписки її не зачіпає.
+    def test_refund_targets_the_exact_subscription(self):
+        data = fake.new_subscription_data(self.owner, self.plan, "month", "cus_refund")
+        self.assertEqual(self.send("evt_foreign", "subscription", {**data, "price": "other_price"}).json()["results"], ["ignored"])
+        self.send("evt_activate", "subscription", data)
+        blob = {"customer": "cus_refund", "refund_full": True}
+        self.assertEqual(self.send("evt_unknown", "refund", blob).json()["results"], ["ignored"])
+        self.assertTrue(Subscription.objects.get().grants_pro())
+        with self.captureOnCommitCallbacks(execute=True):
+            self.assertEqual(self.send("evt_refund", "refund", {**blob, "id": data["id"]}).status_code, 200)
+        self.assertEqual(self.send("evt_late", "subscription", data).json()["results"], ["stale"])
+        self.assertFalse(Subscription.objects.get().grants_pro())
+
+    # Помилка під час оновлення лишає старі ціни. Неактивну ціну після звірки ховаємо.
+    def test_price_push_failure_and_read_back(self):
+        original = self.plan.confirmed_for("fake")
+        self.plan.monthly_amount = 1100
+        self.plan.save(update_fields=["monthly_amount"])
+        with patch.object(fake.FakeProvider, "create_price", side_effect=ProviderError("declined")):
+            with self.assertRaises(ProviderError):
+                pricing.sync_plan(self.plan)
+        self.plan.refresh_from_db()
+        self.assertEqual(self.plan.confirmed_for("fake"), original)
+        with patch.object(fake.FakeProvider, "read_price", return_value=Price("wrong_id", 900, "usd", "year")):
+            self.assertFalse(pricing.read_back(self.plan)[0])
+        self.plan.refresh_from_db()
+        self.assertIsNone(self.plan.confirmed_for("fake"))
+
+    # Перевіряє всі безкоштовні можливості та повернення оформлення після ручного Pro.
+    def test_free_features_and_pro_downgrade(self):
+        self.assertEqual(FREE_FEATURES, {"verification", "hallmarks", "hallmark_history", "discover_listing",
+                         "builders_listing", "ranking", "contact", "insights_this_week", "pinned_projects_3",
+                         "badge_classic", "data_export"})
+        for viewer in (self.owner, AnonymousUser()):
+            with self.assertNumQueries(0):
+                self.assertTrue(all(can_use(viewer, feature) for feature in FREE_FEATURES))
+        self.assertEqual(pinned_limit(self.owner), 3)
+        profile_url = reverse("accounts:profile", args=[self.owner.username])
+        self.assertContains(self.client.get(reverse("accounts:portfolio")), "Available with Pro")
+        grant = services.grant_manual(self.owner, self.plan, timezone.now() + timedelta(days=10), "test", None)
+        for number in range(5):
+            project = make_project(self.owner, f"Example {number}")
+            PinnedProject.objects.create(user=self.owner, project=project, order=number)
+        self.assertEqual(len(self.client.get(profile_url).context["pinned"]), 5)
+        self.assertContains(self.client.get(reverse("accounts:portfolio")), "Save as PDF")
+        self.assertTrue(services.revoke_manual(grant, None))
+        self.assertEqual(len(self.client.get(profile_url).context["pinned"]), 3)
+        self.assertEqual(PinnedProject.objects.filter(user=self.owner).count(), 5)
+        self.assertEqual(AuditLog.objects.filter(action__startswith="billing.manual.").count(), 2)
+
+    # Публічний проєкт із slug portfolio лишається доступний, а PDF використовує поточного власника.
+    def test_pdf_never_conflicts_with_a_project_slug(self):
+        project = make_project(self.owner, "Portfolio")
+        self.assertEqual(self.client.get(project.get_absolute_url()).status_code, 200)
+        self.client.logout()
+        self.assertEqual(self.client.get(reverse("accounts:portfolio")).status_code, 302)
+
+    # Зміна версії Умов не блокує керування поточною підпискою чи її скасування.
+    def test_billing_management_stays_open_when_terms_change(self):
+        data = fake.new_subscription_data(self.owner, self.plan, "month", "cus_old_terms")
+        self.send("evt_old_terms", "subscription", data)
+        self.owner.terms_version_accepted = "2025-01-01"
+        self.owner.save(update_fields=["terms_version_accepted"])
+        self.assertEqual(self.client.get(reverse("billing:settings")).status_code, 200)
+        self.assertEqual(self.client.post(reverse("billing:portal")).status_code, 303)
+        with self.captureOnCommitCallbacks(execute=True):
+            self.assertRedirects(self.client.post(reverse("billing:cancel")), reverse("billing:settings"))
+        self.assertTrue(Subscription.objects.get(user=self.owner).cancel_at_period_end)
+
+    # Видалення вмикає захист і для ще не підтвердженої локально оплати.
+    def test_deletion_waits_for_provider_and_exports_metadata(self):
+        self.start()
+        from accounts.export import build_export
+
+        self.assertIsNotNone(build_export(self.owner)["billing"]["open_checkout"])
+        with patch.object(fake.FakeProvider, "expire_checkout", side_effect=ProviderError("unavailable")):
+            response = self.client.post(reverse("accounts:delete"), {"confirm": self.owner.username})
+        self.assertContains(response, "Your subscription could not be cancelled")
+        self.assertTrue(OpenCheckout.objects.filter(user=self.owner).exists())
+        self.client.post(reverse("accounts:delete"), {"confirm": self.owner.username})
+        self.assertFalse(OpenCheckout.objects.exists())
+
+    # Ручна видача доступна суперкористувачеві, а завершення працює від команди.
+    def test_admin_grant_and_expiry(self):
+        admin = make_user("billing-admin", is_superuser=True, is_staff=True)
+        staff = make_user("billing-staff", is_staff=True)
+        path = reverse("admin:billing_subscription_add")
+        self.client.force_login(staff)
+        self.assertEqual(self.client.get(path).status_code, 403)
+        self.client.force_login(admin)
+        response = self.client.post(path, {"user": self.owner.pk, "plan": self.plan.pk, "note": "test grant",
+                                           "current_period_end_0": "2099-01-01", "current_period_end_1": "12:00:00"})
+        self.assertEqual(response.status_code, 302)
+        sub = Subscription.objects.get()
+        self.assertEqual(sub.granted_by, admin)
+        self.assertContains(self.client.get(reverse("admin:billing_plan_change", args=[self.plan.pk])), "Confirmed by the provider")
+        Subscription.objects.filter(pk=sub.pk).update(current_period_end=timezone.now() - timedelta(days=1))
+        call_command("billing_maintenance")
+        sub.refresh_from_db()
+        self.assertEqual(sub.status, "expired")
+
+    # Усі правові фрагменти й якорі присутні в кожній мові без необроблених підстановок.
+    def test_billing_legal_snippets_are_localized(self):
+        for code in ("en", "uk", "pl", "de", "es", "fr", "pt-br"):
+            with self.subTest(code=code), translation.override(code):
+                terms = load_page("terms")["html"]
+                privacy = load_page("privacy")["html"]
+                self.assertIn('id="pro"', terms)
+                self.assertIn('id="refunds"', terms)
+                self.assertIn('id="billing-privacy"', privacy)
+                self.assertNotIn("{{", terms + privacy)
+                self.assertIn('href="/support/"', terms)
+
+
+# Перевіряє протокол адаптерів без реальних грошей та мережі.
+class ProviderTests(TestCase):
+    # Обидва провайдери приймають справжній формат HMAC і відхиляють змінене тіло до журналу.
+    @override_settings(STRIPE_WEBHOOK_SECRET="stripe-test-secret", PADDLE_WEBHOOK_SECRET="paddle-test-secret",
+                       BILLING_ENABLED=True)
+    def test_provider_signatures(self):
+        timestamp = int(time.time())
+        now = timezone.now().isoformat()
+        stripe_body = json.dumps({"id": "evt_stripe", "type": "invoice.created", "created": timestamp}).encode()
+        paddle_body = json.dumps({"event_id": "evt_paddle", "event_type": "transaction.created", "occurred_at": now}).encode()
+        for provider, header, secret, separator, prefix, body, adapter in (
+            ("stripe", "Stripe-Signature", b"stripe-test-secret", ".", "t={ts},v1={digest}", stripe_body, StripeProvider),
+            ("paddle", "Paddle-Signature", b"paddle-test-secret", ":", "ts={ts};h1={digest}", paddle_body, PaddleProvider),
+        ):
+            with self.subTest(provider=provider), override_settings(BILLING_PROVIDER=provider):
+                path = reverse("billing:webhook", args=[provider])
+                signed = hmac.new(secret, f"{timestamp}{separator}".encode() + body, hashlib.sha256).hexdigest()
+                headers = {header: prefix.format(ts=timestamp, digest=signed)}
+                self.assertEqual(self.client.post(path, body + b" ", content_type="application/json", headers=headers).status_code, 400)
+                self.assertFalse(BillingEvent.objects.filter(provider=provider).exists())
+                self.assertEqual(len(adapter().parse_webhook(body, headers)), 1)
+                self.assertEqual(self.client.post(path, body, content_type="application/json", headers=headers).status_code, 200)
+
+    # Fake ніколи не відкриває маршрути та сторінки оплати поза DEBUG.
+    @override_settings(BILLING_ENABLED=True, BILLING_PROVIDER="fake", DEBUG=False)
+    def test_fake_is_disabled_in_production(self):
+        self.assertEqual(self.client.get(reverse("billing:pricing")).status_code, 404)
+        self.assertEqual(self.client.post(reverse("billing:webhook", args=["fake"])).status_code, 404)
+
+    # Підготовлює підтверджений тариф для тесту запиту до провайдера.
+    def provider_plan(self, provider):
+        return Plan.objects.create(code="pro", monthly_amount=900, yearly_amount=9000,
+                                   provider_price_ids={provider: {"month": "pri_month", "year": "pri_year"}},
+                                   confirmed={provider: {"month": 900, "year": 9000, "currency": "usd"}})
+
+    # Stripe створює checkout за ціною й валютою форми, без локалізації та промокодів.
+    @override_settings(STRIPE_AUTOMATIC_TAX=True)
+    def test_stripe_checkout_checks_what_stripe_will_charge(self):
+        user, plan = make_user("stripe-buyer"), self.provider_plan("stripe")
+        provider = StripeProvider()
+        provider._client = Mock()
+        sessions = provider.client.v1.checkout.sessions
+        sessions.create.return_value = {"id": "cs_test", "url": "https://checkout.stripe.com/test",
+                                         "amount_total": 900, "currency": "usd"}
+        options = dict(user=user, plan=plan, period="month", customer_id="", success_url="https://shipmark.org/billing/thanks/",
+                       cancel_url="https://shipmark.org/pricing/")
+        self.assertEqual(provider.create_checkout(**options).id, "cs_test")
+        params, = sessions.create.call_args.args
+        self.assertEqual(params["line_items"], [{"price": "pri_month", "quantity": 1}])
+        self.assertFalse(params["adaptive_pricing"]["enabled"])
+        self.assertFalse(params["allow_promotion_codes"])
+        self.assertTrue(params["automatic_tax"]["enabled"])
+        sessions.create.return_value["amount_total"] = 999
+        with self.assertRaises(ProviderError):
+            provider.create_checkout(**options)
+        sessions.expire.assert_called_once_with("cs_test")
+
+    # Paddle перевіряє налаштування і підставляє зафіксовану транзакцію в Hosted Checkout.
+    @override_settings(PADDLE_CHECKOUT_URL="https://sandbox.pay.paddle.io/checkout/test")
+    def test_paddle_checkout_uses_the_verified_transaction_total(self):
+        user, plan = make_user("paddle-buyer"), self.provider_plan("paddle")
+        provider = PaddleProvider()
+        options = dict(user=user, plan=plan, period="year", customer_id="", success_url="", cancel_url="")
+        transaction = {"id": "txn_test", "currency_code": "USD", "details": {"totals": {"total": "9000"}},
+                       "checkout": {"url": "https://shipmark.org/embedded-payment"}}
+        with patch.object(provider, "_request", side_effect=[{"EUR": {"enabled": False}},
+                                                            {"discounts_enabled": False}, transaction]) as request:
+            session = provider.create_checkout(**options)
+        self.assertEqual(session.url, "https://sandbox.pay.paddle.io/checkout/test?transaction_id=txn_test")
+        self.assertEqual(request.call_args.args[2]["items"], [{"price_id": "pri_year", "quantity": 1}])
+        transaction["details"]["totals"]["total"] = "9120"
+        with patch.object(provider, "_request", side_effect=[{"EUR": {"enabled": False}},
+                                                            {"discounts_enabled": False}, transaction]):
+            with self.assertRaises(ProviderError):
+                provider.create_checkout(**options)
+
+    # Адмінська форма вимагає явного підтвердження різкої зміни суми.
+    def test_admin_price_change_requires_confirmation(self):
+        from .admin import PlanForm
+
+        plan = self.provider_plan("stripe")
+        fields = {"code": "pro", "name": plan.name, "currency": "usd", "monthly_amount": 90000,
+                  "yearly_amount": 9000, "order": 0}
+        self.assertIn("confirm_big_change", PlanForm(fields, instance=plan).errors)
+        self.assertTrue(PlanForm({**fields, "confirm_big_change": True}, instance=plan).is_valid())

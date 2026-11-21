@@ -43,6 +43,20 @@
             <summary>{% translate "Classic profile badge" %}</summary>
             {% include "projects/_embed_badge.html" with embed=classic_embed embed_id="classic" %}
           </details>
+          {# Стилі бейджа Pro (лише коли Pro увімкнено): compact, dark, streak; без Pro — тиха підказка. #}
+          {% for style, label, pro_embed in pro_embeds %}
+            <details class="panel stack">
+              <summary>{{ label }}</summary>
+              {% include "projects/_embed_badge.html" with embed=pro_embed embed_id=style %}
+            </details>
+          {% endfor %}
+          {% if styles_locked %}
+            <section class="panel stack" aria-labelledby="styles-title">
+              <h2 id="styles-title">{% translate "More badge styles" %}</h2>
+              <p class="field__hint">{% translate "Compact, dark and streak badges for READMEs and personal sites." %}</p>
+              {% include "billing/_pro_hint.html" %}
+            </section>
+          {% endif %}
         {% else %}
         {# Форма активного розділу з помилками під полями. #}
         <form method="post" enctype="multipart/form-data" class="settings-form" novalidate>
@@ -72,6 +86,18 @@
             {% include "includes/form_field.html" with field=form.location %}
             {% include "includes/form_field.html" with field=form.about %}
           </section>
+
+          {# Акцент профілю (Pro, лише коли Pro увімкнено): готові палітри; без Pro вибір недоступний, але збережений. #}
+          {% if form.profile_accent %}
+          <section class="panel stack" aria-labelledby="accent-title">
+            <h2 id="accent-title">{{ form.profile_accent.label }}</h2>
+            <p class="field__hint" id="{{ form.profile_accent.auto_id }}_hint">{{ form.profile_accent.help_text }}</p>
+            <div class="accent-picker" role="radiogroup" aria-labelledby="accent-title">
+              {% for radio in form.profile_accent %}<label class="check accent-option" for="{{ radio.id_for_label }}">{{ radio.tag }}<span class="accent-swatch"{% if radio.data.value %} data-swatch="{{ radio.data.value }}"{% endif %} aria-hidden="true"></span><span>{{ radio.choice_label }}</span></label>{% endfor %}
+            </div>
+            {% if not form.can_accent %}{% include "billing/_pro_hint.html" %}{% endif %}
+          </section>
+          {% endif %}
           {% endif %}
 
           {# Публічний статус, спеціалізація та контакт. #}
@@ -118,6 +144,7 @@
           <section class="panel stack" aria-labelledby="pins-title">
             <h2 id="pins-title">{{ form.pinned.label }}</h2>
             <p class="field__hint">{{ form.pinned.help_text }}</p>
+            {% if form.pin_limit < form.pro_pins %}{% translate "Pin up to 10 projects." as pro_pins %}{% include "billing/_pro_hint.html" with text=pro_pins %}{% endif %}
             {% if form.pinned.field.queryset.exists %}
               <div class="tool-grid">{% for box in form.pinned %}<label class="check" for="{{ box.id_for_label }}">{{ box.tag }}<span>{{ box.choice_label }}</span></label>{% endfor %}</div>
               {% for error in form.pinned.errors %}<p class="field__error">{% icon "alert" %}<span>{{ error }}</span></p>{% endfor %}

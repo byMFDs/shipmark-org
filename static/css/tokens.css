@@ -128,6 +128,17 @@
   --halo-lit: #071C1E;
   --halo-glow: #24877F;
   --halo-spark: #2E9C93;
+  /* Profile accents (Pro, upgrade part 7): band/ring fill and link colour per palette; links >= 4.5:1. */
+  --pa-lime: #C7F36B;
+  --pa-lime-link: #4A6316;
+  --pa-teal: #79D9D2;
+  --pa-teal-link: #1F6F69;
+  --pa-mist: #9AA4AE;
+  --pa-mist-link: #3D5557;
+  --pa-olive: #5B7A1A;
+  --pa-olive-link: #5B7A1A;
+  --pa-ink: #20383A;
+  --pa-ink-link: #20383A;
   --tint: rgb(7 28 30 / 0.05);
   --danger-tint: var(--tint);
   --scrim: rgb(7 28 30 / 0.4);
@@ -168,6 +179,16 @@
   --halo-lit: #6B7785;
   --halo-glow: #79D9D2;
   --halo-spark: #C7F36B;
+  --pa-lime: #C7F36B;
+  --pa-lime-link: #C7F36B;
+  --pa-teal: #79D9D2;
+  --pa-teal-link: #79D9D2;
+  --pa-mist: #C3CDD0;
+  --pa-mist-link: #C3CDD0;
+  --pa-olive: #9DC447;
+  --pa-olive-link: #9DC447;
+  --pa-ink: #9AA4AE;
+  --pa-ink-link: #B8C2CC;
   --tint: rgb(230 237 243 / 0.06);
   --danger-tint: var(--tint);
   --scrim: rgb(0 0 0 / 0.55);
@@ -207,6 +228,16 @@
     --halo-lit: #6B7785;
     --halo-glow: #79D9D2;
     --halo-spark: #C7F36B;
+    --pa-lime: #C7F36B;
+    --pa-lime-link: #C7F36B;
+    --pa-teal: #79D9D2;
+    --pa-teal-link: #79D9D2;
+    --pa-mist: #C3CDD0;
+    --pa-mist-link: #C3CDD0;
+    --pa-olive: #9DC447;
+    --pa-olive-link: #9DC447;
+    --pa-ink: #9AA4AE;
+    --pa-ink-link: #B8C2CC;
     --tint: rgb(230 237 243 / 0.06);
     --danger-tint: var(--tint);
     --scrim: rgb(0 0 0 / 0.55);
@@ -223,4 +254,23 @@
 [data-theme="dark"] { --band-bg: #0F1316; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) { --band-bg: #0F1316; }
+}
+
+/* ---------- Друк: завжди світлі кольори (портфоліо для PDF та будь-яка сторінка), незалежно від теми ---------- */
+@media print {
+  html:root:root {
+    color-scheme: light;
+    --paper: #FFFFFF;
+    --surface: #FFFFFF;
+    --raised: #FFFFFF;
+    --field: #F8FAFA;
+    --text: #071C1E;
+    --muted: #20383A;
+    --line: #D3DBDC;
+    --line-strong: #6A7A7C;
+    --accent-text: #20383A;
+    --proof-bg: #C7F36B;
+    --proof: #071C1E;
+    --proof-edge: #5B7A1A;
+  }
 }

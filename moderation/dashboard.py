@@ -77,6 +77,10 @@ def dashboard_callback(request, context):
         {"label": _("Undeliverable addresses"), "value": EmailPreferences.objects.exclude(undeliverable_email="").count(),
          "link": reverse("admin:emails_emailpreferences_changelist")},
     ]
+    from billing.admin import dashboard_stats, sidebar_permission  # superusers only, and only with Pro switched on
+
+    if sidebar_permission(request):
+        context["billing_stats"] = dashboard_stats()
     from support.admin import can_view_inbox, unread_count  # only people with the support permission see it
 
     if can_view_inbox(request):

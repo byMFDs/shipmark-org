@@ -125,6 +125,8 @@ When a message arrives, our server sends a short plain-text notice with your mes
 - Owner insights: weekly totals for 104 weeks; the hash that counts one visit a day only until the end of that day.
 - Emails sent to you (kind, address, status, text): 90 days. The record of which weekly digests were sent: 1 year.
 
+{{ billing_privacy }}
+
 ## Who else receives data {#recipients}
 
 - **Web hosting and managed database providers** operate the application and store its records for us.

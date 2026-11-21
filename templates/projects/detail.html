@@ -32,7 +32,7 @@
           {% else %}
           <a class="btn btn--secondary" href="{% url 'projects:edit' person.username project.slug %}">{% translate "Edit project" %}</a>
           {% endif %}
-          {% if project.status != "removed" %}<a class="btn btn--secondary" href="{% url 'insights:page' %}?project={{ project.slug }}">{% translate "Insights" %}</a>{% endif %}
+          {% if project.status != "removed" %}<a class="btn btn--secondary" href="{% url 'insights:page' %}{% if project_insights %}?project={{ project.slug }}{% endif %}">{% translate "Insights" %}</a>{% endif %}
           {% if project.status == "draft" %}
             <form method="post" action="{% url 'projects:publish' person.username project.slug %}">{% csrf_token %}<button class="btn btn--primary" type="submit">{% translate "Publish project" %}</button></form>
           {% elif project.status == "published" %}

@@ -1,0 +1,7 @@
+{# Текст листа: Pro активовано. #}{% extends "emails/mail/base.txt" %}{% load i18n %}{% block content %}{{ subject }}
+
+{% translate "Thank you. Pro is on for your account: 12 weeks of insights with every project, up to 10 pinned projects, profile accents, the portfolio PDF and more badge styles." %}
+{% if period_end %}
+{% blocktranslate with date=period_end|date:"DATE_FORMAT" %}Next payment: {{ date }}. You can cancel any time in Settings → Billing; Pro then stays until the end of the paid period.{% endblocktranslate %}
+{% endif %}
+{% translate "Open Billing settings" %}: {{ billing_url }}{% endblock %}

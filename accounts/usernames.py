@@ -18,6 +18,7 @@ RESERVED_USERNAMES = frozenset({
     "explore", "login", "logout", "signup", "u", "p", "help", "about", "support",
     "root", "system",
     "shipmark", "official", "moderator", "mod", "team", "staff", "news",
+    "pricing", "billing", "pro",
 })
 
 # Display names only official accounts may use: the site name alone or with one of these words.
@@ -30,6 +31,7 @@ MAX_LENGTH = 39  # same as GitHub
 _ALLOWED = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
 
 
+# Валідатор імені користувача (без перевірки зайнятості).
 def validate_username(value):
     """Валідатор імені користувача (без перевірки зайнятості).
 
@@ -48,6 +50,7 @@ def validate_username(value):
         raise ValidationError(_("This username is not available. Choose another one."), code="reserved")
 
 
+# Чи зайняте ім'я (без урахування регістру).
 def is_taken(username, exclude_pk=None):
     """Чи зайняте ім'я (без урахування регістру)."""
     from django.contrib.auth import get_user_model
@@ -58,6 +61,7 @@ def is_taken(username, exclude_pk=None):
     return qs.exists()
 
 
+# Чи ім'я коректне й вільне.
 def _is_free(candidate):
     """Чи ім'я коректне й вільне."""
     try:
@@ -67,6 +71,7 @@ def _is_free(candidate):
     return not is_taken(candidate)
 
 
+# Вільне ім'я на основі логіна GitHub: name, name-2, name-3.
 def generate_username(github_login):
     """Вільне ім'я на основі логіна GitHub: name, name-2, name-3...
 
@@ -80,11 +85,13 @@ def generate_username(github_login):
     return candidate
 
 
+# Зводить відображуване ім’я до форми для порівняння.
 def _name_key(value):
     folded = unicodedata.normalize("NFKC", value or "").casefold()
     return "".join(ch for ch in folded if ch.isalnum())
 
 
+# Чи схоже відображуване ім'я на офіційний акаунт.
 def looks_official(display_name):
     """Чи схоже відображуване ім'я на офіційний акаунт.
 
@@ -94,6 +101,7 @@ def looks_official(display_name):
     return bool(key) and any(key in (site + word, word + site) for word in OFFICIAL_NAME_WORDS)
 
 
+# Офіційні імена дозволено лише акаунтам з бейджем official.
 def validate_display_name(value, user=None):
     """Офіційні імена дозволено лише акаунтам з бейджем official.
 

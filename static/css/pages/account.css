@@ -109,3 +109,21 @@
 /* ---------- Перемикач із підказкою (Settings → Notifications): підказка одразу під своєю міткою ---------- */
 /* The hint lives inside the label, right under its text, so the whole block is one tap target. */
 .field--check .check__text { display: grid; gap: 2px; min-width: 0; }
+
+/* ---------- Вибір акценту профілю (Pro): радіокнопки зі зразком кольору, у рядки з переносом ---------- */
+.accent-picker { display: flex; flex-wrap: wrap; gap: 0 var(--s-4); }
+.accent-option { align-items: center; }
+.accent-swatch {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+}
+.accent-swatch[data-swatch="lime"] { background: var(--pa-lime); }
+.accent-swatch[data-swatch="teal"] { background: var(--pa-teal); }
+.accent-swatch[data-swatch="mist"] { background: var(--pa-mist); }
+.accent-swatch[data-swatch="olive"] { background: var(--pa-olive); }
+.accent-swatch[data-swatch="ink"] { background: var(--pa-ink); }
+.accent-picker .radio:disabled + .accent-swatch { opacity: 0.6; }

@@ -65,6 +65,8 @@ Jede Entscheidung kommt mit einem Grund, den du siehst. Über längere oder daue
 
 Du kannst uns über das [Support-Formular](/support/) schreiben. Wir lesen jede Nachricht, können aber nicht versprechen, auf jede zu antworten. Schick keine Passwörter, Schlüssel oder privaten Daten anderer. Spam, Drohungen oder Belästigung über das Formular behandeln wir wie jeden anderen Missbrauch der Seite. Wie wir mit deiner Nachricht umgehen, steht in der [Datenschutzerklärung](/legal/privacy/#support).
 
+{{ billing_terms }}
+
 ## Beendigung {#ending}
 
 Du kannst dein Konto jederzeit in den Einstellungen löschen. Wir können ein Konto schließen, das schwer oder wiederholt gegen diese Bedingungen verstößt. Was mit deinen Daten passiert, steht in der [Datenschutzerklärung](/legal/privacy/).

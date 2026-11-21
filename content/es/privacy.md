@@ -127,6 +127,8 @@ Cuando llega un mensaje, nuestro servidor envía al buzón del equipo un breve a
 - Estadísticas para el propietario: totales semanales durante 104 semanas; el hash que cuenta una visita al día, solo hasta el final de ese día.
 - Correos que te enviamos (tipo, dirección, estado, texto): 90 días. El registro de qué resúmenes semanales se enviaron: 1 año.
 
+{{ billing_privacy }}
+
 ## Quién más recibe datos {#recipients}
 
 - **Los proveedores de alojamiento web y base de datos gestionada** operan la aplicación y almacenan sus registros por nosotros.

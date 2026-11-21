@@ -55,6 +55,18 @@
       </div>
     {% endif %}
 
+    {# Shipmark Pro (лише коли ввімкнено, лише суперкористувачам): активні, нові, скасування, помилки подій. #}
+    {% if billing_stats %}
+      <div class="flex flex-col lg:flex-row gap-6">
+        {% for item in billing_stats %}
+          {% component "unfold/components/card.html" with href=item.link class="lg:w-1/4" %}
+            {% component "unfold/components/text.html" with class="text-subtle" %}{{ item.label }}{% endcomponent %}
+            {% component "unfold/components/title.html" %}{{ item.value }}{% endcomponent %}
+          {% endcomponent %}
+        {% endfor %}
+      </div>
+    {% endif %}
+
     {% if support_stat %}
       <div class="flex flex-col lg:flex-row gap-6">
         {% component "unfold/components/card.html" with href=support_stat.link class="lg:w-1/4" %}

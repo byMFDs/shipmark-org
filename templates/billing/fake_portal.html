@@ -1,0 +1,35 @@
+{# Уявний портал провайдера (лише локально): події підписки одним кліком, через справжній обробник вебхуків. #}{% extends "base.html" %}
+{% load i18n static %}
+
+{% block title %}{% translate "Test billing portal" %} · {{ brand.SITE_NAME }}{% endblock %}
+{% block canonical %}{% endblock %}
+{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/pages/billing.css' %}">{% endblock %}
+
+{% block content %}
+  <div class="container shell shell--card">
+    <section class="panel stack fake-provider">
+      <p class="eyebrow">{% translate "Fake provider · local only" %}</p>
+      <h1>{% translate "Test billing portal" %}</h1>
+      {# Доставляє відкладене підтвердження або змінює стан наявної підписки. #}
+      {% if pending %}
+        <form method="post">{% csrf_token %}<button class="btn btn--primary" type="submit" name="action" value="deliver_pending">{% translate "Deliver the delayed webhook" %}</button></form>
+      {% endif %}
+      {% if live %}
+        <p>{{ live.get_status_display }}{% if live.cancel_at_period_end %} · {% translate "Cancels at the end of the period" %}{% endif %} · {{ live.current_period_end|date:"DATE_FORMAT" }}</p>
+        <form method="post" class="fake-provider__actions">{% csrf_token %}
+          <button class="btn btn--secondary" type="submit" name="action" value="cancel">{% translate "Cancel at period end" %}</button>
+          <button class="btn btn--secondary" type="submit" name="action" value="resume">{% translate "Resume" %}</button>
+          <button class="btn btn--secondary" type="submit" name="action" value="renew">{% translate "Renew (next period paid)" %}</button>
+          <button class="btn btn--secondary" type="submit" name="action" value="fail">{% translate "Payment fails" %}</button>
+          <button class="btn btn--secondary" type="submit" name="action" value="recover">{% translate "Payment recovers" %}</button>
+          <button class="btn btn--secondary" type="submit" name="action" value="end">{% translate "Subscription ends now" %}</button>
+          <button class="btn btn--danger" type="submit" name="action" value="refund">{% translate "Full refund" %}</button>
+        </form>
+      {% elif not pending %}
+        <p class="muted">{% translate "No live test subscription. Start one on the Pricing page." %}</p>
+      {% endif %}
+      <p><a href="{% url 'billing:settings' %}">{% translate "Open Billing settings" %}</a></p>
+    </section>
+  </div>
+{% endblock %}

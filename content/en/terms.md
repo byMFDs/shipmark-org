@@ -63,6 +63,8 @@ Every decision comes with a reason that you see. Longer or permanent sanctions a
 
 You can write to us through the [support form](/support/). We read every message but cannot promise to reply to every one. Do not send passwords, keys or other people's private data. Using the form for spam, threats or harassment is treated like other abuse of the site. How we handle your message is described in the [Privacy policy](/legal/privacy/#support).
 
+{{ billing_terms }}
+
 ## Ending {#ending}
 
 You can delete your account at any time in Settings. We may close an account that seriously or repeatedly breaks these terms. What happens to your data is explained in the [Privacy policy](/legal/privacy/).

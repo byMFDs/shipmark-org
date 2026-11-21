@@ -127,6 +127,8 @@ Wenn eine Nachricht eingeht, schickt unser Server über unseren E-Mail-Anbieter 
 - Statistiken für Inhaber: Wochensummen 104 Wochen; der Hash, der einen Besuch pro Tag zählt, nur bis zum Ende dieses Tages.
 - An dich gesendete E-Mails (Art, Adresse, Status, Text): 90 Tage. Der Eintrag, welche Wochenrückblicke gesendet wurden: 1 Jahr.
 
+{{ billing_privacy }}
+
 ## Wer sonst Daten erhält {#recipients}
 
 - **Anbieter für Webhosting und verwaltete Datenbanken** betreiben die Anwendung und speichern ihre Datensätze für uns.

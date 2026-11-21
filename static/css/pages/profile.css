@@ -219,7 +219,8 @@
   .profile-stats { margin-bottom: var(--s-3); }
   .profile-stats dt { font: .6875rem/1.3 var(--font-sans); }
   .ship-week { gap: var(--s-2); margin-bottom: var(--s-3); }
-  .profile-head__actions .btn { padding-inline: var(--s-3); }
+  .profile-head__actions { flex-wrap: wrap; }
+  .profile-head__actions .btn { padding-inline: var(--s-3); white-space: normal; }
 }
 @media (min-width: 48em) {
   .profile-card__avatar .avatar--128 { --size: 6rem; }
@@ -234,3 +235,24 @@
   .profile-meta li.chip { font-family: var(--font-sans); padding-inline: var(--s-2); }
   .profile-tabs, .profile-projects__title { margin-bottom: var(--s-2); }
 }
+
+/* ---------- Акцент профілю (Pro): смуга згори картки, кільце аватарки й колір посилань у шапці ---------- */
+/* Only the profile card changes, never the rest of the site. Each palette's link colour is >= 4.5:1 on the card and the
+   page in both themes (tokens.css --pa-*, scripts/contrast.py). Without Pro the attribute is not rendered. */
+.profile-card[data-accent="lime"] { --pa: var(--pa-lime); --pa-link: var(--pa-lime-link); }
+.profile-card[data-accent="teal"] { --pa: var(--pa-teal); --pa-link: var(--pa-teal-link); }
+.profile-card[data-accent="mist"] { --pa: var(--pa-mist); --pa-link: var(--pa-mist-link); }
+.profile-card[data-accent="olive"] { --pa: var(--pa-olive); --pa-link: var(--pa-olive-link); }
+.profile-card[data-accent="ink"] { --pa: var(--pa-ink); --pa-link: var(--pa-ink-link); }
+.profile-card[data-accent] { position: relative; }
+.profile-card[data-accent]::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 4px;
+  background: var(--pa);
+  pointer-events: none;
+}
+.profile-card[data-accent] .profile-card__avatar .avatar { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--pa); }
+.profile-card[data-accent] .profile-head__links a { color: var(--pa-link); text-decoration-color: var(--pa); }

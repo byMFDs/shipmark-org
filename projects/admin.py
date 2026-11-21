@@ -1,5 +1,6 @@
 """Адмінка проєктів: приховати, повернути, відновити, видалити назавжди; теги й інструменти."""
 from django.contrib import admin, messages
+from django.contrib.admin.views.main import ORDER_VAR
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models import Count, Q
@@ -8,10 +9,14 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext
 from unfold.admin import ModelAdmin, TabularInline
 from unfold.decorators import action
+from unfold.views import ChangeList
 
 from moderation import actions, audit, decisions
 from moderation.models import OPEN_STATES
 from moderation.adminbase import AuditedModelAdmin
+
+from accounts.features import FEATURED_QUEUE, holders_expression
+from billing import flags as billing_flags
 
 from .models import BuildLogEntry, Project, Screenshot, Tag, Tool
 
@@ -30,6 +35,33 @@ class FeaturedFilter(admin.SimpleListFilter):
         if self.value() in ("yes", "no"):
             return queryset.filter(featured_at__isnull=self.value() == "no")
         return queryset
+
+
+# Фільтр черги Featured (лише коли Pro увімкнено): власники з Pro. Вибір усе одно робить команда.
+class ProOwnerFilter(admin.SimpleListFilter):
+    title = _("owner has Pro")
+    parameter_name = "pro_owner"
+
+    # Так / ні.
+    def lookups(self, request, model_admin):
+        return (("yes", _("Yes")), ("no", _("No")))
+
+    # Фільтрує за анотацією owner_pro (є лише з увімкненим Pro).
+    def queryset(self, request, queryset):
+        if self.value() in ("yes", "no") and "owner_pro" in queryset.query.annotations:
+            return queryset.filter(owner_pro=self.value() == "yes")
+        return queryset
+
+
+# Сортує кандидатів Featured за Pro, якщо персонал не обрав інше сортування.
+class ProjectChangeList(ChangeList):
+    # Зберігає звичайне сортування поза чергою кандидатів.
+    def get_ordering(self, request, queryset):
+        ordering = super().get_ordering(request, queryset)
+        if (request.GET.get("featured") == "no" and not request.GET.get(ORDER_VAR)
+                and "owner_pro" in queryset.query.annotations):
+            return ["-owner_pro", *ordering]
+        return ordering
 
 
 # Показує скриншоти в редакторі проєкту.
@@ -54,6 +86,10 @@ class ProjectAdmin(AuditedModelAdmin):
     actions = ["feature", "stop_featuring", "hide", "unhide", "restore", "purge"]
     inlines = [ScreenshotInline]
     readonly_fields = ("hallmark_summary", "created_at", "updated_at", "removed_reason", "removed_at", "removed_by")
+
+    # Підключає сортування черги Featured.
+    def get_changelist(self, request, **kwargs):
+        return ProjectChangeList
     fieldsets = (
         (None, {"fields": ("owner", "name", "slug", "tagline", "status")}),
         (_("Removed by a moderator"), {"fields": ("removed_reason", "removed_at", "removed_by")}),
@@ -100,13 +136,34 @@ class ProjectAdmin(AuditedModelAdmin):
     def stop_featuring(self, request, queryset):
         self._set_featured(request, queryset, False)
 
-    # Проєкти з кількістю скриншотів і записів журналу.
+    # Проєкти з кількістю скриншотів і записів журналу (і позначкою Pro власника, коли Pro увімкнено).
     def get_queryset(self, request):
         """Проєкти з кількістю скриншотів і записів журналу."""
-        return super().get_queryset(request).annotate(
+        queryset = super().get_queryset(request).annotate(
             _likes=Count("likes", distinct=True),
             _open_reports=Count("reports", filter=Q(reports__status__in=OPEN_STATES), distinct=True),
         )
+        pro = holders_expression(FEATURED_QUEUE, "owner")
+        return queryset.annotate(owner_pro=pro) if pro is not None else queryset
+
+    # Колонка й фільтр Pro у черзі Featured — лише з увімкненим Pro (інакше жодного сліду).
+    def get_list_display(self, request):
+        display = list(super().get_list_display(request))
+        if billing_flags.enabled():
+            display.insert(display.index("featured_date") + 1, "owner_pro_mark")
+        return display
+
+    # Фільтри списку: + «owner has Pro» з увімкненим Pro.
+    def get_list_filter(self, request):
+        filters = list(super().get_list_filter(request))
+        if billing_flags.enabled():
+            filters.insert(filters.index(FeaturedFilter) + 1, ProOwnerFilter)
+        return filters
+
+    # Позначка Pro власника для черги Featured (не впливає на штампи й ранжування).
+    @admin.display(description=_("Pro"), boolean=True, ordering="-owner_pro")
+    def owner_pro_mark(self, obj):
+        return bool(getattr(obj, "owner_pro", False))
 
     # Показує кількість вподобань.
     @admin.display(description=_("Likes"), ordering="_likes")

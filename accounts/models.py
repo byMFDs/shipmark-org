@@ -44,6 +44,14 @@ class User(AbstractUser):
         NO_CODE = "no_code", _("No-code & low-code")
         PRODUCT = "product_design", _("Product & design")
 
+    # Акцент сторінки профілю (Pro): готові палітри в межах бренду; порожньо — стандартний вигляд.
+    class Accent(models.TextChoices):
+        LIME = "lime", _("Lime")
+        TEAL = "teal", _("Teal")
+        MIST = "mist", _("Mist")
+        OLIVE = "olive", _("Olive")
+        INK = "ink", _("Ink")
+
     # Розрізняє джерела аватарки.
     class AvatarSource(models.TextChoices):
         NONE = "", _("Initials")
@@ -69,6 +77,9 @@ class User(AbstractUser):
     specialization = models.CharField(max_length=20, blank=True, choices=Specialization.choices)
     contact_url = models.CharField(max_length=CONTACT_MAX_LENGTH, blank=True, validators=[validate_contact])
     completion_dismissed = models.BooleanField(default=False)
+    # Shipmark Pro (upgrade part 7): kept when Pro ends, used again when it comes back (accounts.features.can_use).
+    profile_accent = models.CharField(max_length=10, blank=True, choices=Accent.choices)
+    show_pro_badge = models.BooleanField(default=True)
     skills = models.ManyToManyField("projects.Tag", blank=True, related_name="skilled_users")
     # Pictures are always files on our disk (re-encoded WebP, random names), never hotlinked.
     avatar = models.ImageField(upload_to=avatar_path, blank=True)

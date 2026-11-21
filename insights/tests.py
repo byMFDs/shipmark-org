@@ -7,7 +7,7 @@ from django.core.cache import cache
 from django.core.management import call_command
 from django.db import IntegrityError
 from django.db.models import QuerySet
-from django.test import Client, TestCase
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -34,6 +34,7 @@ def total(kind, **filters):
     return sum(InsightCounter.objects.filter(kind=kind, **filters).values_list("count", flat=True))
 
 
+# Хто рахується: люди так.
 class CountingRulesTests(TestCase):
     """Хто рахується: люди так; власник, staff, боти, HEAD і prefetch — ні; одна людина раз на добу."""
 
@@ -105,6 +106,7 @@ class CountingRulesTests(TestCase):
         self.assertEqual(visitor().post(reverse("insights:beacon", args=["x", 1])).status_code, 404)
 
 
+# Лічильник збільшується атомарно.
 class AtomicCounterTests(TestCase):
     """Лічильник збільшується атомарно; гонка вставки переходить на UPDATE."""
 
@@ -143,6 +145,7 @@ class AtomicCounterTests(TestCase):
                                           week_start=week_start(timezone.now().date()), count=1)
 
 
+# Ні IP, ні user agent, ні хешу не потрапляє в БД чи журнали.
 class PrivacyTests(TestCase):
     """Ні IP, ні user agent, ні хешу не потрапляє в БД чи журнали."""
 
@@ -171,6 +174,7 @@ class PrivacyTests(TestCase):
             self.assertNotIn(IP, record.getMessage())
 
 
+# Visit live і Contact ведуть лише на збережену адресу й рахують клік.
 class RedirectTests(TestCase):
     """Visit live і Contact ведуть лише на збережену адресу й рахують клік."""
 
@@ -206,6 +210,7 @@ class RedirectTests(TestCase):
         self.assertEqual(total(Kind.CONTACT_CLICK, owner=self.owner), 2)
 
 
+# Зміна до минулого тижня без ділення на нуль.
 class ChangeTests(TestCase):
     """Зміна до минулого тижня без ділення на нуль."""
 
@@ -218,6 +223,7 @@ class ChangeTests(TestCase):
         self.assertEqual(stats.change(7, 7), {"dir": "same", "pct": 0})
 
 
+# Сторінка статистики лише для власника.
 class InsightsPageTests(TestCase):
     """Сторінка статистики лише для власника; чужий проєкт — 404; порожній стан і дані."""
 
@@ -245,7 +251,11 @@ class InsightsPageTests(TestCase):
         self.assertEqual(response["Cache-Control"], "private, no-store")
 
     # Числа, графік і проєкти зі сталою кількістю запитів.
+    @override_settings(DEBUG=True, BILLING_ENABLED=True, BILLING_PROVIDER="fake")
     def test_numbers_history_and_projects(self):
+        from billing.services import grant_manual
+
+        grant_manual(self.owner, None, timezone.now() + timedelta(days=7), "", None)
         today = timezone.now().date()
         this, last = week_start(today), week_start(today) - timedelta(weeks=1)
         InsightCounter.objects.create(kind=Kind.PROFILE_VIEW, owner=self.owner, week_start=this, count=34)
@@ -255,8 +265,8 @@ class InsightsPageTests(TestCase):
             make_project(self.owner, name=f"Extra {n}")
         self.client.force_login(self.owner)
         # 6 for the page itself (history, summary, has_any, projects, their counters + the sanction check of the
-        # signed-in person) and 5 that every page with the header makes.
-        with self.assertNumQueries(11):
+        # signed-in person) and 5 from the header, plus one entitlement check shared by both Pro features.
+        with self.assertNumQueries(12):
             response = self.client.get(self.url)
         self.assertNotContains(response, "No views yet")
         self.assertContains(response, ">34<")
@@ -269,7 +279,7 @@ class InsightsPageTests(TestCase):
     def test_another_persons_project_is_404(self):
         self.client.force_login(self.owner)
         self.assertEqual(self.client.get(self.url + f"?project={self.other_project.slug}").status_code, 404)
-        self.assertEqual(self.client.get(self.url + f"?project={self.project.slug}").status_code, 200)
+        self.assertRedirects(self.client.get(self.url + f"?project={self.project.slug}"), self.url)
 
     # Віджет лише на своєму профілі й у For You; маячок лише на чужих сторінках.
     def test_widget_only_on_your_own_profile_and_for_you(self):
@@ -282,9 +292,10 @@ class InsightsPageTests(TestCase):
         self.assertContains(other, "data-insight-beacon")
         self.assertContains(self.client.get(reverse("social:feed")), "insights-widget")
         project_page = self.client.get(self.project.get_absolute_url())
-        self.assertContains(project_page, f"?project={self.project.slug}")
+        self.assertContains(project_page, f'href="{self.url}"')
 
 
+# Команда prune_insights видаляє лічильники, старші за 104 тижні.
 class PruneTests(TestCase):
     """Команда prune_insights видаляє лічильники, старші за 104 тижні."""
 

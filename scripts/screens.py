@@ -103,11 +103,28 @@ PAGES = {
     "insights-empty": ("newcomer", lambda s: "/settings/insights/"),
     "settings-notifications": ("builder", lambda s: "/settings/notifications/"),
     "unsubscribe": ("anon", lambda s: s["unsubscribe_url"]),
+    # Підписка: обидва періоди, стан оплати, сторінки власника й адмінка.
+    "pricing": ("anon", lambda s: "/pricing/"),
+    "pricing-month": ("newcomer", lambda s: "/pricing/?period=month"),
+    "settings-billing": ("builder", lambda s: "/settings/billing/"),
+    "settings-billing-free": ("newcomer", lambda s: "/settings/billing/"),
+    "billing-thanks": ("builder", lambda s: "/billing/thanks/"),
+    "billing-pending": ("newcomer", lambda s: "/billing/thanks/"),
+    "billing-fake-checkout": ("newcomer", lambda s: s["fake_checkout_url"]),
+    "billing-fake-portal": ("builder", lambda s: "/billing/fake/portal/"),
+    "portfolio-pdf": ("builder", lambda s: "/settings/portfolio/"),
+    "portfolio-locked": ("newcomer", lambda s: "/settings/portfolio/"),
+    "legal-terms": ("anon", lambda s: "/legal/terms/"),
+    "admin-billing-plans": ("admin", lambda s: "/" + s["admin_url"] + "billing/plan/"),
+    "admin-billing-subscriptions": ("admin", lambda s: "/" + s["admin_url"] + "billing/subscription/"),
+    "admin-billing-events": ("admin", lambda s: "/" + s["admin_url"] + "billing/billingevent/"),
 }
+PAGES_WITH_BILLING = {page for page in PAGES if page.startswith(("billing-", "settings-billing", "portfolio-",
+                                                                "pricing", "admin-billing-"))}
 ROLES = ("anon", "builder", "newcomer", "admin")
 # Pages that need no fixtures (a brand-new site, --empty).
 EMPTY_OK = {"landing", "discover", "news", "how-proof-works", "about", "legal-privacy", "support", "community",
-            "sign-in", "not-found", "styleguide", "foryou-empty"}
+            "sign-in", "not-found", "styleguide", "foryou-empty", "pricing", "legal-terms"}
 # Pages that answer with another status on purpose, and pages that need a step before the shot.
 EXPECTED_STATUS = {}
 # Console messages from vendor code that the project does not ship itself: Django admin's bundled jQuery adds an
@@ -132,6 +149,8 @@ def django_env(empty=False):
         # Part 6: the email settings and unsubscribe pages exist only with the flag (nothing is sent: console backend).
         "EMAIL_NOTIFICATIONS_ENABLED": "true",
         "EMAIL_PROVIDER": "console",
+        "BILLING_ENABLED": os.getenv("SHIPMARK_SCREEN_BILLING", "true"),
+        "BILLING_PROVIDER": "fake",
     })
     return env
 
@@ -352,6 +371,7 @@ def make_sessions():
         newcomer.headline, newcomer.about, newcomer.avatar, newcomer.location = "", "", "", ""
         newcomer.save(update_fields=["headline", "about", "avatar", "location"])
         state["newcomer"] = newcomer.username
+    prepare_billing(state)
     for role in ("builder", "newcomer", "admin"):
         user = User.objects.get(username=state[role])
         session = SessionStore()
@@ -445,6 +465,32 @@ def prepare_insights(state):
     InsightCounter.objects.bulk_create(rows)
     EmailPreferences.objects.update_or_create(user=builder, defaults={"digest": True, "new_followers": True})
     state["unsubscribe_url"] = reverse("emails:unsubscribe", args=[unsubscribe_token(builder.pk, "digest")])
+
+
+# Готує підтверджений fake-тариф, оплаченого власника й посилання на тестову оплату для вільного акаунта.
+def prepare_billing(state):
+    from django.contrib.auth import get_user_model
+    from django.core.management import call_command
+
+    from billing import flags, services
+    from billing.models import Plan
+    from billing.providers import fake
+
+    if not flags.enabled():
+        return
+    call_command("seed_fake_billing", stdout=sys.stdout)
+    users = get_user_model().objects
+    builder, newcomer = users.get(username=state["builder"]), users.get(username=state["newcomer"])
+    plan = Plan.objects.get(code="pro")
+    if not services.live_subscription(builder):
+        data = fake.new_subscription_data(builder, plan, "year", f"fake_cus_{builder.pk}")
+        fake.deliver("subscription", "subscription.created", data)
+    if not builder.profile_accent:
+        builder.profile_accent = builder.Accent.TEAL
+        builder.save(update_fields=["profile_accent"])
+    state["fake_checkout_url"] = services.begin_checkout(
+        newcomer, plan, "month", "fake", success_url="", cancel_url="",
+    )
 
 
 # Видаляє базу скриншотів і всі файли, які вона створила в media/.
@@ -566,6 +612,10 @@ def shoot_one(context, base, state, page_id, size, theme, out, lines, fold=False
     if fold:
         page.screenshot(path=str(out / name.replace(".png", "-fold.png")), full_page=False)
     status = response.status if response else 0
+    if PAGES[page_id][0] != "admin" and response:
+        csp = response.headers.get("content-security-policy", "")
+        if "script-src 'self'" not in csp or "'unsafe-inline'" in csp:
+            errors.append("Missing or permissive CSP on a site page")
     expected = EXPECTED_STATUS.get(page_id, 200)
     errors = [e for e in errors if not (expected != 200 and "status of 404" in e)]  # the expected 404 itself
     vendor = [e for e in errors if PAGES[page_id][0] == "admin" and any(note in e for note in VENDOR_NOTES)]
@@ -592,6 +642,7 @@ def main():
     parser.add_argument("--fold", action="store_true", help="Also save the first screen only (-fold.png)")
     parser.add_argument("--empty", action="store_true", help="Use a fresh empty database (no people, no projects)")
     parser.add_argument("--themes", help="light, dark or light,dark (default both)")
+    parser.add_argument("--billing-off", action="store_true", help="Capture the site with billing disabled")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--reseed", action="store_true", help="Rebuild the screenshot database first")
     parser.add_argument("--clean", action="store_true", help="Delete the screenshot database and its media files")
@@ -615,6 +666,9 @@ def main():
     unknown = [p for p in pages if p not in PAGES]
     if unknown:
         parser.error(f"unknown page id(s): {', '.join(unknown)}")
+    if args.billing_off:
+        os.environ["SHIPMARK_SCREEN_BILLING"] = "false"
+        pages = [page for page in pages if page not in PAGES_WITH_BILLING]
     sizes = [parse_size(w) for w in args.widths.split(",")] if args.widths else [(w, HEIGHTS[w]) for w in WIDTHS]
     themes = args.themes.split(",") if args.themes else list(THEMES)
     if args.empty:

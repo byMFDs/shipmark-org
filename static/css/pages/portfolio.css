@@ -1,0 +1,71 @@
+/* Портфоліо для друку (Pro): аркуш на екрані й чистий A4 у друці (без шапки, футера й панелі). */
+
+/* ---------- Панель над аркушем: кнопки в рядок, підказка під ними ---------- */
+.portfolio-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+  margin-bottom: var(--s-5);
+}
+.portfolio-toolbar .field__hint { flex-basis: 100%; margin: 0; }
+
+/* ---------- Аркуш: картка з рамкою на екрані ---------- */
+.portfolio-sheet {
+  display: grid;
+  gap: var(--s-5);
+  padding: var(--s-5);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+@media (min-width: 48em) {
+  .portfolio-sheet { padding: var(--s-7); }
+}
+.portfolio-sheet__head { display: grid; gap: var(--s-4); }
+@media (min-width: 48em) {
+  .portfolio-sheet__head { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+}
+.portfolio-sheet__name { margin: 0; font-size: var(--fs-h1-narrow); }
+.portfolio-sheet__handle { margin: 0; color: var(--muted); }
+.portfolio-sheet__headline { margin: var(--s-2) 0 0; }
+.portfolio-sheet__facts { display: grid; gap: var(--s-2); margin: 0; }
+.portfolio-sheet__facts div { display: grid; grid-template-columns: minmax(5rem, 28%) minmax(0, 1fr); gap: var(--s-2); }
+.portfolio-sheet__facts dt { color: var(--muted); font-size: var(--fs--1); }
+.portfolio-sheet__facts dd { margin: 0; overflow-wrap: anywhere; }
+.portfolio-sheet__facts dd.mono { font-size: var(--fs--1); }
+.portfolio-sheet__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-5);
+  margin: 0;
+  padding-block: var(--s-3);
+  border-block: 1px solid var(--line);
+}
+.portfolio-sheet__stats dt { color: var(--muted); font-size: var(--fs--1); }
+.portfolio-sheet__stats dd { margin: 0; font-family: var(--font-display); font-size: var(--fs-2); }
+.portfolio-sheet__projects { display: grid; gap: var(--s-5); }
+.portfolio-sheet__projects > h2 { margin: 0; }
+
+/* ---------- Один проєкт: назва, опис, адреси, штампи ---------- */
+.portfolio-project { display: grid; gap: var(--s-2); break-inside: avoid; }
+.portfolio-project h3 { margin: 0; }
+.portfolio-project p { margin: 0; }
+.portfolio-project__links { font-size: var(--fs--1); overflow-wrap: anywhere; color: var(--muted); }
+.portfolio-project__stamps { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: var(--s-1) 0 0; padding: 0; list-style: none; }
+.portfolio-sheet__links,
+.portfolio-sheet__foot { margin: 0; font-size: var(--fs--2); color: var(--muted); overflow-wrap: anywhere; }
+
+/* ---------- Друк: лише аркуш, світлі кольори (tokens.css, @media print), A4 ---------- */
+@media print {
+  @page { size: A4; margin: 14mm; }
+  .skip-link,
+  .site-header,
+  .site-footer,
+  .toasts,
+  .portfolio-toolbar { display: none !important; }
+  .site-main,
+  .shell { padding: 0 !important; margin: 0 !important; max-width: none !important; }
+  .portfolio-sheet { border: 0; padding: 0; border-radius: 0; }
+  .portfolio-page * { animation: none !important; transition: none !important; }
+}

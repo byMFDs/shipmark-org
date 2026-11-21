@@ -32,6 +32,9 @@ def subject_for(kind, context):
         Kind.STEADY_LOST: _("%(project)s lost Steady") % {"project": name},
         Kind.FOLLOWERS: _("New followers on %(site)s") % {"site": branding.SITE_NAME},
         Kind.CONFIRM: _("Confirm your email address for %(site)s") % {"site": branding.SITE_NAME},
+        Kind.BILLING_ACTIVATED: _("Your %(plan)s is active") % {"plan": context.get("plan_name", "")},
+        Kind.BILLING_PAYMENT_FAILED: _("Your %(plan)s payment did not go through") % {"plan": context.get("plan_name", "")},
+        Kind.BILLING_ENDED: _("Your %(plan)s has ended") % {"plan": context.get("plan_name", "")},
     }
     return subjects[kind]
 
@@ -64,6 +67,7 @@ def render_email(user, kind, context, language=None):
             "settings_url": absolute_url(reverse("emails:settings")),
             "unsubscribe_url": unsubscribe,
             "category": category,
+            "billing_mail": str(kind).startswith("billing_"),
             "category_label": str(mail_prefs.CATEGORIES[category]) if category else "",
             "year": timezone.now().year,
         }

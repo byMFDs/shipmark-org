@@ -17,6 +17,7 @@ from django.utils.translation import ngettext
 from django.views.decorators.http import require_http_methods, require_POST
 from django.views.decorators.http import require_safe
 
+from accounts.features import INSIGHTS_PROJECTS, can_use
 from accounts.github import github_id as github_user_id
 from accounts.profile import dated_marks
 from accounts.roles import can_write
@@ -602,6 +603,7 @@ def _render_detail(request, project, log_form=None, status=200):
         "project": project,
         "person": project.owner,
         "is_owner": is_owner,
+        "project_insights": is_owner and can_use(request.user, INSIGHTS_PROJECTS),
         "screenshots": screenshots,
         "hallmarks": hallmarks,
         "dated_marks": dated_marks(project, include_unearned=True),

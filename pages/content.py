@@ -27,6 +27,57 @@ ALLOWED_SCHEMES = {"http", "https", "mailto"}
 H1_RE = re.compile(r"^#\s+(.+?)\s*#*\s*$", re.MULTILINE)
 
 
+# Фрагменти, що вставляються лише з увімкненим Pro: {{ billing_terms }} у terms.md, {{ billing_privacy }} у privacy.md.
+SNIPPETS = {"{{ billing_terms }}": "_billing-terms", "{{ billing_privacy }}": "_billing-privacy"}
+PROVIDER_NAMES = {"stripe": "Stripe", "paddle": "Paddle", "fake": "Fake"}
+
+
+# Файл фрагмента мовою сторінки (з запасною англійською) або None.
+def _snippet_file(name, language):
+    """Файл фрагмента мовою сторінки (з запасною англійською) або None."""
+    for lang in dict.fromkeys([language.lower(), language.split("-")[0].lower(), settings.LANGUAGE_CODE]):
+        path = settings.CONTENT_DIR / lang / f"{name}.md"
+        if path.is_file():
+            return path
+    return None
+
+
+# Правила повернення коштів: LEGAL_REFUND_POLICY_TEXT з env або content/<lang>/_refund-policy.md.
+def refund_policy(language):
+    """Правила повернення коштів: LEGAL_REFUND_POLICY_TEXT з env або content/<lang>/_refund-policy.md."""
+    if settings.LEGAL_REFUND_POLICY_TEXT:
+        return settings.LEGAL_REFUND_POLICY_TEXT.strip()
+    path = _snippet_file("_refund-policy", language)
+    return " ".join(path.read_text(encoding="utf-8").split()) if path else ""
+
+
+# Підставляє розділи про Shipmark Pro, лише коли billing увімкнено.
+def insert_snippets(text, language):
+    """Підставляє розділи про Shipmark Pro, лише коли billing увімкнено; інакше прибирає плейсхолдери.
+
+    Plain text replacement before the other placeholders are filled, so a snippet may use them too."""
+    from billing import flags
+
+    on = flags.enabled()
+    for key, name in SNIPPETS.items():
+        if key not in text:
+            continue
+        path = _snippet_file(name, language) if on else None
+        text = text.replace(key, path.read_text(encoding="utf-8").strip() if path else "")
+    if "{{ refund_policy }}" in text:
+        text = text.replace("{{ refund_policy }}", refund_policy(language))
+    return text
+
+
+# Назва платіжного провайдера для юридичних текстів (лише через billing.flags).
+def _provider_name():
+    """Назва платіжного провайдера для юридичних текстів (лише через billing.flags)."""
+    from billing import flags
+
+    return PROVIDER_NAMES.get(flags.provider_name(), "the payment provider")
+
+
+# Значення підстановок для markdown-сторінок.
 def _placeholders():
     """Значення підстановок для markdown-сторінок.
 
@@ -40,9 +91,12 @@ def _placeholders():
         "{{ legal_operator_name }}": settings.LEGAL_OPERATOR_NAME or branding.SITE_NAME,
         "{{ legal_contact_email }}": settings.LEGAL_CONTACT_EMAIL or branding.CONTACT_EMAIL,
         "{{ terms_version }}": settings.TERMS_VERSION,
+        "{{ payment_provider }}": _provider_name(),
+        "{{ billing_grace_days }}": settings.BILLING_GRACE_DAYS,
     }
 
 
+# Підставляє значення простою заміною тексту.
 def fill_placeholders(text):
     """Підставляє значення простою заміною тексту.
 
@@ -52,6 +106,7 @@ def fill_placeholders(text):
     return text
 
 
+# Markdown у безпечний HTML.
 def render_markdown(text):
     """Markdown у безпечний HTML.
 
@@ -66,6 +121,7 @@ def render_markdown(text):
     )
 
 
+# Перший абзац сторінки як короткий опис для meta description (до 160 символів).
 def description_from(html):
     """Перший абзац сторінки як короткий опис для meta description (до 160 символів).
 
@@ -80,6 +136,7 @@ def description_from(html):
     return text[:157].rsplit(" ", 1)[0].rstrip(" ,;:.") + "…"
 
 
+# Заголовок і HTML сторінки або None.
 def load_page(slug, language=None):
     """Заголовок і HTML сторінки або None.
 
@@ -94,7 +151,7 @@ def load_page(slug, language=None):
     for lang in dict.fromkeys([language.lower(), language.split("-")[0].lower(), settings.LANGUAGE_CODE]):
         path = settings.CONTENT_DIR / lang / f"{slug}.md"
         if path.is_file():
-            text = fill_placeholders(path.read_text(encoding="utf-8"))
+            text = fill_placeholders(insert_snippets(path.read_text(encoding="utf-8"), lang))
             match = H1_RE.search(text)
             html = render_markdown(text)
             return {"title": match.group(1) if match else "", "html": html, "language": lang,
@@ -105,6 +162,7 @@ def load_page(slug, language=None):
 SECTION_RE = re.compile(r'<h2 id="([a-z0-9-]+)">(.*?)</h2>', re.S)
 
 
+# Ділить HTML сторінки на вступ і розділи за заголовками h2 з якорями.
 def split_sections(html):
     """Ділить HTML сторінки на вступ і розділи за заголовками h2 з якорями.
 

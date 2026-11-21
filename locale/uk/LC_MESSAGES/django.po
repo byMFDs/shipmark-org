@@ -7017,3 +7017,707 @@ msgstr "Цей репозиторій уже прив'язано до іншог
 
 #~ msgid "Registered accounts"
 #~ msgstr "Зареєстровані акаунти"
+
+#, python-format
+msgid "%(name)s · Portfolio"
+msgstr "%(name)s · Портфоліо"
+
+#, python-format
+msgid "%(plan)s: the provider charges exactly the prices set here."
+msgstr "%(plan)s: провайдер списує саме ці суми."
+
+#, python-format
+msgid "%(plan)s: the provider could not be read (%(error)s)."
+msgstr "%(plan)s: не вдалося отримати дані від провайдера (%(error)s)."
+
+#, python-format
+msgid "%(plan)s: the provider prices are unavailable. The plan is hidden from Pricing."
+msgstr "%(plan)s: ціни провайдера недоступні. Тариф приховано на сторінці цін."
+
+#, python-format
+msgid "%(plan)s: the provider's prices differ from the ones set here. Pricing now shows the provider's prices; use “Push prices to the provider” to apply yours."
+msgstr "%(plan)s: ціни провайдера відрізняються від заданих тут. Сторінка цін показує суми провайдера. Щоб застосувати свої, виберіть «Передати ціни провайдеру»."
+
+msgid "+ compact, dark, streak"
+msgstr "+ компактний, темний, серія"
+
+msgid "12 weeks of insights, by project"
+msgstr "Статистика за 12 тижнів за проєктами"
+
+msgid "12 weeks, by project"
+msgstr "12 тижнів за проєктами"
+
+msgid "3 pinned projects, SVG badges"
+msgstr "3 закріплені проєкти, значки SVG"
+
+msgid "5 palettes"
+msgstr "5 палітр"
+
+msgid "A failed event is answered with an error, so the provider sends it again (Stripe for 3 days, Paddle for about 3 days). It is processed once a retry succeeds. Many failures in a row usually mean a wrong webhook secret or a missing migration."
+msgstr "На невдалу подію надсилаємо помилку, тож провайдер повторює доставку (Stripe 3 дні, Paddle близько 3 днів). Після успішної спроби подію оброблено. За серії збоїв перевірте секрет вебхука й міграції."
+
+msgid "A print-ready portfolio with your projects, hallmarks and their dates, ready to save as PDF."
+msgstr "Портфоліо для друку з проєктами, штампами й датами, яке можна зберегти у PDF."
+
+msgid "A short internal name, e.g. pro. Not shown."
+msgstr "Короткий внутрішній код, наприклад pro. Прихований від користувачів."
+
+msgid "A small label on your profile. It does not change your hallmarks or your place in any list."
+msgstr "Невелика позначка профілю. Вона не змінює штампи чи місце у списках."
+
+#, python-format
+msgid "About %(price)s a month, billed once a year."
+msgstr "Приблизно %(price)s на місяць з оплатою раз на рік."
+
+msgid "Activating Pro"
+msgstr "Активація Pro"
+
+msgid "Activating…"
+msgstr "Активація…"
+
+msgid "Active Pro"
+msgstr "Активні Pro"
+
+msgid "After cancelling, Pro stays until the end of the paid period. Nothing is deleted when it ends."
+msgstr "Після скасування Pro діє до кінця оплаченого періоду. Після завершення дані зберігаються."
+
+msgid "Already paid and nothing happens? Do not pay again: the confirmation can take a minute."
+msgstr "Вже оплатили? Дочекайтеся підтвердження, яке може тривати хвилину."
+
+msgid "At the provider"
+msgstr "У провайдера"
+
+msgid "Available with Pro"
+msgstr "Доступно з Pro"
+
+msgid "Back to Pricing"
+msgstr "До тарифів"
+
+msgid "Back to profile"
+msgstr "До профілю"
+
+msgid "Badge styles"
+msgstr "Стилі значків"
+
+msgid "Billing"
+msgstr "Оплата"
+
+msgid "Billing events"
+msgstr "Платіжні події"
+
+msgid "Billing events with errors"
+msgstr "Платіжні події з помилками"
+
+msgid "Billing is off (BILLING_ENABLED)."
+msgstr "Оплату вимкнено (BILLING_ENABLED)."
+
+msgid "Billing period"
+msgstr "Період оплати"
+
+msgid "Can I get a refund?"
+msgstr "Чи можна повернути кошти?"
+
+msgid "Cancel at period end"
+msgstr "Скасувати наприкінці періоду"
+
+msgid "Canceled"
+msgstr "Скасовано"
+
+msgid "Cancellation sent. Pro stays until the end of the paid period; this page shows it once the payment provider confirms."
+msgstr "Запит на скасування надіслано. Pro діє до кінця оплаченого періоду. Стан оновиться після підтвердження провайдера."
+
+msgid "Cancellations, last 7 days"
+msgstr "Скасування за останні 7 днів"
+
+msgid "Cancels at the end of the period"
+msgstr "Скасується наприкінці періоду"
+
+msgid "Card, invoices and receipts are in the payment provider's portal. Your card details never reach Shipmark."
+msgstr "Картка, рахунки й квитанції доступні на порталі провайдера. Shipmark не отримує реквізитів картки."
+
+msgid "Check again"
+msgstr "Перевірити ще раз"
+
+msgid "Checks and hallmarks"
+msgstr "Перевірки й штампи"
+
+msgid "Checks, hallmarks and this week's insights stay free, as always."
+msgstr "Перевірки, штампи й статистика за цей тиждень залишаються безкоштовними."
+
+msgid "Checks, hallmarks, their dates, your place in Discover and Builders, ranking and the Contact button are the same for everyone. Pro never buys proof or attention."
+msgstr "Перевірки, штампи з датами, показ у Discover і Builders, ранжування та кнопка контакту однакові для всіх. Докази й позиції не продаються."
+
+msgid "Choose a date in the future."
+msgstr "Виберіть майбутню дату."
+
+msgid "Chosen by the team"
+msgstr "Обирає команда"
+
+msgid "Classic, builder"
+msgstr "Класичний, білдер"
+
+msgid "Colours the top of your profile card, your avatar ring and your links. Only on your profile."
+msgstr "Змінює колір верху картки, обідка аватарки й посилань у вашому профілі."
+
+msgid "Compact badge"
+msgstr "Компактний значок"
+
+msgid "Compact, dark and streak badges for READMEs and personal sites."
+msgstr "Компактний, темний і значок серії для README й особистих сайтів."
+
+msgid "Confirmed by the provider"
+msgstr "Підтверджено провайдером"
+
+msgid "Contact support"
+msgstr "Звернутися до підтримки"
+
+msgid "Dark badge"
+msgstr "Темний значок"
+
+msgid "Deliver the delayed webhook"
+msgstr "Доставити відкладений вебхук"
+
+msgid "Discover, Builders, ranking"
+msgstr "Discover, Builders і ранжування"
+
+msgid "Do I get an invoice or receipt?"
+msgstr "Чи отримаю рахунок або квитанцію?"
+
+msgid "Ended"
+msgstr "Завершено"
+
+msgid "Enter a price greater than zero."
+msgstr "Вкажіть ціну більше нуля."
+
+msgid "Events, last 7 days"
+msgstr "Події за останні 7 днів"
+
+msgid "Everything in Free"
+msgstr "Усе з безкоштовного тарифу"
+
+msgid "Everything you need to prove your work."
+msgstr "Усе потрібне, щоб показати докази роботи."
+
+msgid "Failed and not yet processed"
+msgstr "З помилкою, очікують обробки"
+
+msgid "Failed, last 7 days"
+msgstr "Помилки за останні 7 днів"
+
+msgid "Fake provider · local only"
+msgstr "Тестовий провайдер · лише локально"
+
+msgid "Find invoices and receipts in the billing portal (Settings → Billing → Manage subscription)."
+msgstr "Рахунки й квитанції є в порталі (Налаштування → Оплата → Керувати підпискою)."
+
+msgid "Free and Pro, side by side"
+msgstr "Порівняння безкоштовного тарифу і Pro"
+
+msgid "Free plan. Checks, hallmarks and your portfolio are free, always."
+msgstr "Безкоштовний тариф. Перевірки, штампи й портфоліо завжди безкоштовні."
+
+msgid "Full refund"
+msgstr "Повне повернення"
+
+msgid "Get Pro monthly"
+msgstr "Pro на місяць"
+
+msgid "Get Pro yearly"
+msgstr "Pro на рік"
+
+msgid "Granted by the team"
+msgstr "Видано командою"
+
+#, python-format
+msgid "Hallmarks are checked facts, re-checked by %(site)s. Printed %(date)s."
+msgstr "Штампи засвідчують факти, які повторно перевіряє %(site)s. Надруковано %(date)s"
+
+msgid "Hallmarks, stamps and their history"
+msgstr "Відмітки, штампи та їхня історія"
+
+msgid "History of 12 weeks and numbers for every project."
+msgstr "Історія за 12 тижнів і показники кожного проєкту."
+
+msgid "How do I cancel?"
+msgstr "Як скасувати підписку?"
+
+msgid "ISO code, e.g. usd or eur."
+msgstr "Код ISO, наприклад usd або eur."
+
+msgid "Ignored (not used)"
+msgstr "Пропущено"
+
+msgid "In Settings → Billing, any time. Pro stays until the end of the period you paid for, and nothing renews after it."
+msgstr "У будь-який момент у Налаштуваннях → Оплата. Pro діє до кінця оплаченого періоду, після якого підписка не поновиться."
+
+msgid "In cents: 900 = 9.00."
+msgstr "У центах: 900 = 9,00."
+
+msgid "In cents: 9000 = 90.00."
+msgstr "У центах: 9000 = 90,00."
+
+msgid "In the print dialog choose “Save as PDF”. Your account email is never on this page."
+msgstr "У вікні друку виберіть «Зберегти як PDF». Адреси вашого акаунта на цій сторінці немає."
+
+msgid "Inactive plans are not offered. Existing subscribers keep them."
+msgstr "Неактивні тарифи приховано від нових підписників. Чинні залишаються на своєму тарифі."
+
+msgid "Ink"
+msgstr "Чорнило"
+
+msgid "Insights for this week and the last"
+msgstr "Статистика за цей і минулий тиждень"
+
+msgid "Invoices for every payment are in Manage subscription."
+msgstr "Усі рахунки доступні в «Керувати підпискою»."
+
+msgid "Is paying safe?"
+msgstr "Чи безпечно платити?"
+
+msgid "Last event processed"
+msgstr "Остання оброблена подія"
+
+msgid "Lime"
+msgstr "Лайм"
+
+msgid "Live"
+msgstr "Чинна"
+
+msgid "Manage"
+msgstr "Керування"
+
+msgid "Manage in Settings"
+msgstr "Керувати в налаштуваннях"
+
+msgid "Manage subscription"
+msgstr "Керувати підпискою"
+
+msgid "Marked as Pro in the team's queue"
+msgstr "Позначка Pro в черзі команди"
+
+msgid "Mist"
+msgstr "Імла"
+
+msgid "Monthly"
+msgstr "Щомісяця"
+
+msgid "More badge styles"
+msgstr "Більше стилів значків"
+
+msgid "Needed when a price changes more than 3 times up or down (a typo in cents is the usual cause)."
+msgstr "Потрібно, якщо ціна зростає або зменшується понад утричі. Перевірте, чи не помилилися в центах."
+
+msgid "New Pro, last 7 days"
+msgstr "Нові Pro за останні 7 днів"
+
+msgid "New prices created at the provider. New subscriptions use them; current subscribers keep their price."
+msgstr "Нові ціни створено в провайдера. Вони діють для нових підписок. Чинні зберігають свою ціну."
+
+msgid "Next payment"
+msgstr "Наступна оплата"
+
+#, python-format
+msgid "Next payment: %(date)s. You can cancel any time in Settings → Billing; Pro then stays until the end of the paid period."
+msgstr "Наступна оплата %(date)s. Скасувати можна будь-коли в Налаштуваннях → Оплата. Pro діятиме до кінця оплаченого періоду."
+
+msgid "No live test subscription. Start one on the Pricing page."
+msgstr "Чинної тестової підписки немає. Оформіть її на сторінці тарифів."
+
+msgid "No money is charged. Pay sends a signed test webhook."
+msgstr "Гроші не списуються. Оплата надсилає підписаний тестовий вебхук."
+
+msgid "No published projects yet."
+msgstr "Опублікованих проєктів ще немає."
+
+msgid "Not synced yet: Pricing does not offer this plan."
+msgstr "Ціни ще не звірено. Тариф приховано на сторінці цін."
+
+msgid "Nothing is deleted if Pro ends: your projects, hallmarks and settings stay."
+msgstr "Після завершення Pro проєкти, штампи й налаштування зберігаються."
+
+#, python-format
+msgid "Nothing is deleted. Projects pinned beyond three are hidden from your profile and come back when you subscribe again; your accent returns to the standard one. If a payment fails, Pro stays for %(days)s days while the card is retried."
+msgstr "Дані залишаються. Закріплення понад три сховаються до поновлення підписки, а акцент профілю стане стандартним. Якщо платіж не пройшов, Pro діє ще %(days)s дн. під час повторних спроб."
+
+msgid "Older than the saved state"
+msgstr "Старіша за збережений стан"
+
+msgid "Olive"
+msgstr "Оливковий"
+
+msgid "One benefit per line, shown on the Pricing page. Leave empty to show the standard list."
+msgstr "Одна перевага в рядку на сторінці цін. Порожнє поле показує стандартний перелік."
+
+msgid "Open Billing settings"
+msgstr "Відкрити налаштування оплати"
+
+#, python-format
+msgid "Or %(price)s a year."
+msgstr "Або %(price)s на рік."
+
+msgid "Pay (webhook later)"
+msgstr "Оплатити (вебхук пізніше)"
+
+msgid "Pay (webhook now)"
+msgstr "Оплатити (вебхук зараз)"
+
+msgid "Payment failed"
+msgstr "Платіж не пройшов"
+
+msgid "Payment fails"
+msgstr "Імітувати невдалий платіж"
+
+msgid "Payment provider"
+msgstr "Платіжний провайдер"
+
+msgid "Payment recovers"
+msgstr "Імітувати успішну спробу оплати"
+
+#, python-format
+msgid "Pin at most %(n)s projects."
+msgstr "Закріпіть щонайбільше %(n)s проєктів."
+
+msgid "Pin up to 10 projects."
+msgstr "Закріпіть до 10 проєктів."
+
+msgid "Plan"
+msgstr "Тариф"
+
+msgid "Plans"
+msgstr "Тарифи"
+
+msgid "Portfolio PDF"
+msgstr "Портфоліо у PDF"
+
+msgid "Portfolio PDF for clients"
+msgstr "Портфоліо у PDF для клієнтів"
+
+msgid "Prices"
+msgstr "Ціни"
+
+msgid "Pricing"
+msgstr "Тарифи"
+
+msgid "Pro"
+msgstr "Pro"
+
+msgid "Pro activated"
+msgstr "Pro активовано"
+
+msgid "Pro badge"
+msgstr "Позначка Pro"
+
+msgid "Pro ended"
+msgstr "Pro завершився"
+
+msgid "Pro ends on"
+msgstr "Pro завершується"
+
+msgid "Pro is not on sale right now. Everything that proves your work stays free."
+msgstr "Pro зараз недоступний для покупок. Усе, що підтверджує вашу роботу, залишається безкоштовним."
+
+msgid "Pro is on"
+msgstr "Pro активний"
+
+msgid "Pro is on. Thank you."
+msgstr "Pro активний. Дякуємо."
+
+msgid "Pro payment failed"
+msgstr "Не вдалося оплатити Pro"
+
+#, python-format
+msgid "Pro stays on until %(date)s. To keep it, update your card in the billing portal."
+msgstr "Pro діє до %(date)s. Щоб зберегти доступ, оновіть картку на платіжному порталі."
+
+msgid "Pro stays until"
+msgstr "Pro діє до"
+
+msgid "Pro turns on after the payment provider confirms. If you already paid, wait for confirmation before trying again."
+msgstr "Pro ввімкнеться після підтвердження платіжного провайдера. Якщо ви вже оплатили, дочекайтеся підтвердження."
+
+msgid "Pro until"
+msgstr "Pro до"
+
+msgid "Pro was granted to you by the Shipmark team. Nothing is charged."
+msgstr "Команда Shipmark видала вам Pro. Оплати немає."
+
+msgid "Processed"
+msgstr "Оброблено"
+
+msgid "Profile accent"
+msgstr "Акцент профілю"
+
+msgid "Profile accent colours"
+msgstr "Кольорові акценти профілю"
+
+msgid "Proof is free and stays free. Pro adds tools for showing your work."
+msgstr "Докази залишаються безкоштовними. Pro додає інструменти для презентації роботи."
+
+msgid "Provider"
+msgstr "Провайдер"
+
+msgid "Provider price ids"
+msgstr "Ідентифікатори цін провайдера"
+
+msgid "Public portfolio, Discover and Builders"
+msgstr "Публічне портфоліо, Discover і Builders"
+
+msgid "Push prices to the provider"
+msgstr "Передати ціни провайдеру"
+
+msgid "Renew (next period paid)"
+msgstr "Поновити на наступний період"
+
+msgid "Repository and domain checks, uptime"
+msgstr "Перевірки репозиторію, домену й доступності"
+
+msgid "Resume"
+msgstr "Відновити"
+
+msgid "Revoke manually granted Pro"
+msgstr "Відкликати вручну виданий Pro"
+
+#, python-format
+msgid "Revoked: %(n)s."
+msgstr "Відкликано: %(n)s."
+
+msgid "Same as Free"
+msgstr "Як у безкоштовному"
+
+msgid "Save"
+msgstr "Зберегти"
+
+msgid "Save as PDF"
+msgstr "Зберегти як PDF"
+
+msgid "Saving new prices creates new prices at the payment provider. They apply to NEW subscriptions only: current subscribers keep the price they signed up with. The Pricing page shows a price only after the provider confirmed it."
+msgstr "Збереження створює нові ціни в платіжного провайдера. Вони діють для нових підписок. Чинні зберігають свою ціну. Сторінка тарифів показує ціну після підтвердження провайдером."
+
+msgid "See Pro"
+msgstr "Переглянути Pro"
+
+msgid "See Pro plans"
+msgstr "Переглянути тарифи Pro"
+
+msgid "Shipmark Pro"
+msgstr "Shipmark Pro"
+
+msgid "Shipmark Pro member"
+msgstr "Учасник Shipmark Pro"
+
+msgid "Shipmark is free: checks, hallmarks and your public portfolio. Pro adds longer insights, more pinned projects, profile accents and a portfolio PDF."
+msgstr "Shipmark безкоштовний: перевірки, штампи й публічне портфоліо. Pro додає довшу історію статистики, більше закріплень, акценти та портфоліо у PDF."
+
+msgid "Show “Pro” next to my name"
+msgstr "Показувати «Pro» біля мого імені"
+
+msgid "Sign in to get Pro"
+msgstr "Увійти для оформлення Pro"
+
+msgid "Standard"
+msgstr "Стандартний"
+
+msgid "Still waiting for the confirmation"
+msgstr "Ще чекаємо на підтвердження"
+
+msgid "Streak badge"
+msgstr "Значок серії"
+
+msgid "Subscription ends now"
+msgstr "Завершити підписку зараз"
+
+msgid "Subscriptions"
+msgstr "Підписки"
+
+msgid "Sync prices from provider"
+msgstr "Звірити ціни з провайдером"
+
+msgid "Teal"
+msgstr "Бірюзовий"
+
+msgid "Test billing portal"
+msgstr "Тестовий портал оплати"
+
+msgid "Test checkout"
+msgstr "Тестова оплата"
+
+msgid "Thank you. Pro is on for your account: 12 weeks of insights with every project, up to 10 pinned projects, profile accents, the portfolio PDF and more badge styles."
+msgstr "Дякуємо. У вашому акаунті вже діє Pro: 12 тижнів статистики за проєктами, до 10 закріплень, акценти профілю, портфоліо у PDF і додаткові значки."
+
+msgid "The billing portal could not be opened. Try again in a minute."
+msgstr "Не вдалося відкрити платіжний портал. Спробуйте за хвилину."
+
+msgid "The cancellation did not go through. Nothing changed. Try again, or use Manage subscription."
+msgstr "Не вдалося скасувати підписку. Стан залишився тим самим. Спробуйте ще раз або натисніть «Керувати підпискою»."
+
+msgid "The last payment did not go through. Update your card in the billing portal to keep Pro."
+msgstr "Останній платіж не пройшов. Оновіть картку на платіжному порталі, щоб зберегти Pro."
+
+msgid "The new price differs from the old one more than 3 times. Check it and tick the box to confirm."
+msgstr "Ціна відрізняється від попередньої понад утричі. Перевірте й поставте позначку для підтвердження."
+
+msgid "The payment page could not be opened. Nothing was charged. Try again in a minute."
+msgstr "Не вдалося відкрити сторінку оплати. Списання не було. Спробуйте за хвилину."
+
+msgid "The payment provider could not charge your card. It will try again over the next days."
+msgstr "Провайдер не зміг списати оплату з картки. Він спробує ще раз у найближчі дні."
+
+msgid "The payment provider returned an invalid link."
+msgstr "Платіжний провайдер повернув недійсне посилання."
+
+#, python-format
+msgid "The provider did not accept the new prices (%(error)s). Pricing keeps showing the old prices, which are still the ones charged."
+msgstr "Провайдер не прийняв нові ціни (%(error)s). На сторінці тарифів залишаються попередні ціни, за якими йде списання."
+
+msgid "This offer changed or expired. Review the current price before continuing."
+msgstr "Пропозиція змінилася або сплила. Перевірте актуальну ціну, перш ніж продовжити."
+
+msgid "This takes a few seconds: we wait for the payment provider to confirm. The page refreshes by itself."
+msgstr "Чекаємо на підтвердження платіжного провайдера. Сторінка оновлюється сама за кілька секунд."
+
+msgid "This week and last"
+msgstr "Цей і минулий тиждень"
+
+msgid "Trial"
+msgstr "Пробний період"
+
+#, python-format
+msgid "Up to %(n)s of your published projects, shown first on your profile."
+msgstr "До %(n)s ваших опублікованих проєктів, які відображаються першими в профілі."
+
+msgid "Up to 10 pinned projects"
+msgstr "До 10 закріплених проєктів"
+
+msgid "Update payment method"
+msgstr "Оновити спосіб оплати"
+
+msgid "Use a three-letter ISO code, e.g. usd."
+msgstr "Використайте трилітерний код ISO, наприклад usd."
+
+msgid "Verification is always free."
+msgstr "Перевірки завжди безкоштовні."
+
+msgid "View your profile"
+msgstr "Переглянути свій профіль"
+
+msgid "Webhook health"
+msgstr "Стан вебхуків"
+
+msgid "What happens to my data when Pro ends?"
+msgstr "Що буде з моїми даними після завершення Pro?"
+
+msgid "Write to us through the support form. Refund rules are in the Terms; a full refund ends Pro at once."
+msgstr "Напишіть через форму підтримки. Правила повернення є в Умовах. Повне повернення одразу завершує Pro."
+
+msgid "Yearly"
+msgstr "Щороку"
+
+msgid "Yes, I mean this price"
+msgstr "Так, ця ціна правильна"
+
+msgid "You already have Pro."
+msgstr "У вас уже є Pro."
+
+msgid "You get this email because it is about your subscription. Receipts come from the payment provider."
+msgstr "Цей лист стосується вашої підписки. Квитанції надсилає платіжний провайдер."
+
+msgid "You pay"
+msgstr "Ви сплачуєте"
+
+msgid "You pay on the payment provider's own page. Your card details never reach Shipmark; we only learn that the subscription is active."
+msgstr "Ви сплачуєте на сторінці платіжного провайдера. Shipmark не отримує реквізитів картки, лише інформацію про підписку."
+
+#, python-format
+msgid "Your %(plan)s has ended"
+msgstr "Ваша підписка %(plan)s завершилася"
+
+#, python-format
+msgid "Your %(plan)s is active"
+msgstr "Ваша підписка %(plan)s активна"
+
+#, python-format
+msgid "Your %(plan)s payment did not go through"
+msgstr "Оплата за %(plan)s не пройшла"
+
+msgid "Your Pro features are ready: longer insights, more pinned projects, profile accents, the portfolio PDF and more badge styles."
+msgstr "Ваші можливості Pro готові: довша історія статистики, більше закріплень, акценти профілю, портфоліо у PDF і додаткові значки."
+
+msgid "Your account is back on the free plan. Nothing was deleted: projects pinned beyond three are only hidden from your profile, and your accent and badge styles come back if you subscribe again."
+msgstr "Акаунт повернувся на безкоштовний тариф. Дані збережено: закріплення понад три сховано, а акцент і додаткові значки повернуться після поновлення підписки."
+
+msgid "Your plan"
+msgstr "Ваш тариф"
+
+msgid "Your subscription could not be cancelled at the payment provider, so nothing was deleted. Try again in a few minutes or write to support."
+msgstr "Провайдер не зміг скасувати підписку, тому акаунт збережено. Спробуйте за кілька хвилин або напишіть у підтримку."
+
+msgid "active"
+msgstr "активний"
+
+msgid "benefits"
+msgstr "переваги"
+
+msgid "billing customer"
+msgstr "клієнт платіжного провайдера"
+
+msgid "billing customers"
+msgstr "клієнти платіжного провайдера"
+
+msgid "billing event"
+msgstr "платіжна подія"
+
+msgid "billing events"
+msgstr "платіжні події"
+
+msgid "currency"
+msgstr "валюта"
+
+msgid "live"
+msgstr "стан дії"
+
+msgid "monthly price"
+msgstr "ціна за місяць"
+
+msgid "name"
+msgstr "назва"
+
+msgid "note"
+msgstr "примітка"
+
+msgid "owner has Pro"
+msgstr "власник має Pro"
+
+msgid "paid until"
+msgstr "оплачено до"
+
+msgid "per month"
+msgstr "на місяць"
+
+msgid "per year"
+msgstr "на рік"
+
+msgid "plan"
+msgstr "тариф"
+
+msgid "plans"
+msgstr "тарифи"
+
+msgctxt "price"
+msgid "Free"
+msgstr "Безкоштовно"
+
+msgid "provider price ids"
+msgstr "ідентифікатори цін провайдера"
+
+#, python-format
+msgid "save %(n)s%%"
+msgstr "економія %(n)s%%"
+
+msgid "subscription"
+msgstr "підписка"
+
+msgid "subscriptions"
+msgstr "підписки"
+
+msgid "yearly price"
+msgstr "ціна за рік"

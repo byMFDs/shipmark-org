@@ -248,6 +248,58 @@ def profile_badge(username, hallmark_count, *, builder=None):
     return badge.finish()
 
 
+# Додаткові стилі бейджа профілю (Pro): compact, dark, streak. Базові бейджі лишаються безкоштовними.
+PRO_STYLES = ("compact", "dark", "streak")
+
+
+# Бейдж профілю в одному зі стилів Pro; текст екранується так само, як у класичних.
+def styled_profile_badge(username, style, *, verified, weeks):
+    """compact: the mark and "N verified" only; dark: the builder badge on a dark plate (for dark READMEs);
+    streak: @username and the shipping streak. Same escaping, sizes and fixed colours as the classic badges."""
+    username = clean_text(username)
+    site = clean_text(branding.SITE_NAME)
+    verified_text = _plural(verified, "verified project", "verified projects")
+    weeks_text = _plural(weeks, "week shipping", "weeks shipping")
+    if style == "compact":
+        badge = _Badge(f"{site}: @{username}, {verified_text}")
+        size, path = _site_mark()
+        badge.parts.append(f'<path transform="translate({PAD} {_n((HEIGHT - MARK_SIZE) / 2)}) scale({_n(MARK_SIZE / size)})" '
+                           f'fill="{PLATE}" fill-rule="evenodd" d="{escape(path)}"/>')
+        badge.background(PAD + MARK_SIZE + PAD, GRAPHITE)
+        x = PAD + MARK_SIZE + PAD
+        text = f"{verified} verified"
+        width = text_width(text, bold=True)
+        badge.halves.append((x, width + 2 * PAD, INK))
+        badge.text(x + PAD, text, PLATE, bold=True)
+        badge.x = x + width + 2 * PAD
+        return badge.finish()
+    if style == "dark":
+        badge = _Badge(f"{site}: @{username}, {verified_text}, {weeks_text}")
+        size, path = _site_mark()
+        name = clean_text(branding.SITE_NAME)
+        badge.parts.append(f'<path transform="translate({PAD} {_n((HEIGHT - MARK_SIZE) / 2)}) scale({_n(MARK_SIZE / size)})" '
+                           f'fill="{INK}" fill-rule="evenodd" d="{escape(path)}"/>')
+        text_x = PAD + MARK_SIZE + 6
+        width = text_width(name, bold=True)
+        badge.text(text_x, name, GRAPHITE, bold=True)
+        x = text_x + width + PAD + PAD
+        x += badge.text(x, fit_text(f"@{username}", MAX_NAME_WIDTH, bold=True), STEEL, bold=True) + PAD
+        text = f"{verified} verified · {weeks} wk"
+        width = text_width(text, bold=True)
+        badge.text(x, text, INK, bold=True)
+        badge.x = x + width + PAD
+        return badge.finish()
+    badge = _Badge(f"{site}: @{username}, {weeks_text}")
+    badge.site_half()
+    x = badge.x + PAD
+    x += badge.text(x, fit_text(f"@{username}", MAX_NAME_WIDTH, bold=True), GRAPHITE, bold=True) + PAD
+    width = text_width(weeks_text, bold=True)
+    badge.halves.append((x, width + 2 * PAD, STEEL))
+    badge.text(x + PAD, weeks_text, PLATE, bold=True)
+    badge.x = x + width + 2 * PAD
+    return badge.finish()
+
+
 # Нейтральний бейдж, який не каже, чому проєкту не видно.
 def not_found_badge():
     """Нейтральний бейдж, який не каже, чому проєкту не видно.
@@ -278,7 +330,9 @@ def embed_snippets(person, project=None, *, style=""):
     site = clean_text(branding.SITE_NAME)
     if project is None:
         badge_path = reverse("projects:badge_profile", args=[person.username])
-        if style == "builder":
+        if style in PRO_STYLES:
+            badge_path += f"?style={style}"
+        elif style == "builder":
             badge_path += "?style=builder"
             language = get_language()
             if language in dict(settings.LANGUAGES) and language != "en":

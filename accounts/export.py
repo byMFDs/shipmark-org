@@ -11,6 +11,7 @@ from allauth.socialaccount.models import SocialAccount
 from django.db.models import Prefetch
 from django.utils import timezone
 
+from billing.models import BillingCustomer, OpenCheckout, Subscription
 from community.models import CommunityImage, Reply, ReplyNotification, Thread, Vote
 from config import branding
 from emails.models import DigestLog, EmailOutbox, EmailPreferences
@@ -56,6 +57,8 @@ def _profile(user, absolute):
         "terms_version_accepted": user.terms_version_accepted,
         "terms_accepted_at": _dt(user.terms_accepted_at),
         "is_suspended": user.is_suspended,
+        "profile_accent": user.profile_accent,
+        "show_pro_badge": user.show_pro_badge,
     }
 
 
@@ -210,6 +213,25 @@ def _email(user):
     }
 
 
+# Тариф Pro і його історія (без платіжних даних: їх зберігає лише провайдер).
+def _billing(user):
+    pending = OpenCheckout.objects.filter(user=user).first()
+    return {
+        "customers": [{"provider": c.provider, "id": c.external_id} for c in BillingCustomer.objects.filter(user=user)],
+        "open_checkout": ({"provider": pending.provider, "id": pending.external_id, "price_id": pending.price_id,
+                           "expires_at": _dt(pending.expires_at)} if pending else None),
+        "subscriptions": [
+            {"plan": s.plan.name if s.plan else None, "period": s.period or None, "status": s.status, "source": s.source,
+             "provider": s.provider or None, "subscription_id": s.external_id or None, "price_id": s.price_id or None,
+             "amount": s.amount, "currency": s.currency or None,
+             "started_at": _dt(s.started_at), "paid_until": _dt(s.current_period_end),
+             "cancel_at_period_end": s.cancel_at_period_end, "grace_until": _dt(s.grace_until), "ended_at": _dt(s.ended_at)}
+            for s in Subscription.objects.filter(user=user).select_related("plan").order_by("started_at", "id")
+        ],
+    }
+
+
+# Збирає повний словник експорту для однієї людини.
 def build_export(user, absolute=lambda url: url):
     """Збирає повний словник експорту для однієї людини.
 
@@ -275,4 +297,6 @@ def build_export(user, absolute=lambda url: url):
             for c in InsightCounter.objects.filter(owner=user).select_related("project").order_by("week_start", "kind", "id")
         ],
         "email": _email(user),
+        # Shipmark Pro: plan, state and dates. Card details never reach this site.
+        "billing": _billing(user),
     }
