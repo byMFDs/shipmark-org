@@ -586,7 +586,7 @@ def stop_server(process):
 
 
 # Робить усі скриншоти й пише звіт; повертає кількість проблем.
-def shoot(folder, state, port, pages, sizes, themes, fold=False):
+def shoot(folder, state, port, pages, sizes, themes, fold=False, language="en"):
     from playwright.sync_api import sync_playwright
 
     out = OUT_ROOT / folder
@@ -605,18 +605,19 @@ def shoot(folder, state, port, pages, sizes, themes, fold=False):
                             continue
                         context = browser.new_context(
                             viewport={"width": width, "height": height},
-                            color_scheme=theme, reduced_motion="reduce", locale="en-US",
+                            color_scheme=theme, reduced_motion="reduce", locale=language,
                         )
                         # The site keeps the theme choice in localStorage; unfold (admin) follows its own key.
                         context.add_init_script(
                             f"try {{ localStorage.setItem('theme', '{theme}'); "
                             f"localStorage.setItem('adminTheme', JSON.stringify('{theme}')); }} catch (e) {{}}")
+                        context.add_cookies([{"name": "django_language", "value": language, "url": base}])
                         if role != "anon":
                             context.add_cookies([{"name": "sessionid", "value": state[f"{role}_session"],
                                                   "url": base}])
                         size = f"{width}x{height}" if height != HEIGHTS.get(width, 900) else str(width)
                         for page_id in todo:
-                            problems += shoot_one(context, base, state, page_id, size, theme, out, lines, fold)
+                            problems += shoot_one(context, base, state, page_id, size, theme, out, lines, fold, language)
                         context.close()
         finally:
             browser.close()
@@ -626,13 +627,16 @@ def shoot(folder, state, port, pages, sizes, themes, fold=False):
 
 
 # Відкриває одну сторінку, зберігає PNG (і перший екран з --fold), записує статус, помилки, скрол і висоту.
-def shoot_one(context, base, state, page_id, size, theme, out, lines, fold=False):
+def shoot_one(context, base, state, page_id, size, theme, out, lines, fold=False, language="en"):
     page = context.new_page()
     errors = []
     page.on("console", lambda msg: errors.append(msg.text) if msg.type in {"error", "warning"} else None)
     page.on("pageerror", lambda exc: errors.append(str(exc)))
     url = base + PAGES[page_id][1](state)
     response = page.goto(url, wait_until="load")
+    shown = page.locator("html").get_attribute("lang")
+    if (shown or "").lower() != language.lower():
+        errors.append(f"Expected {language} but page declares {shown}")
     # Lazy images would stay empty in a full-page shot: load them all, then wait for them and the fonts.
     page.evaluate("""async () => {
         document.querySelectorAll('img[loading="lazy"]').forEach((img) => { img.loading = "eager"; });
@@ -678,6 +682,7 @@ def main():
     parser.add_argument("folder", nargs="?", help="Folder under .upgrade-screens/, e.g. before or after-part-3")
     parser.add_argument("--only", help="Comma-separated page ids: " + ", ".join(PAGES))
     parser.add_argument("--widths", help="Comma-separated widths or WIDTHxHEIGHT sizes (default 360,390,768,1024,1280,1440)")
+    parser.add_argument("--languages", help="Comma-separated language codes, or all for every content language")
     parser.add_argument("--fold", action="store_true", help="Also save the first screen only (-fold.png)")
     parser.add_argument("--empty", action="store_true", help="Use a fresh empty database (no people, no projects)")
     parser.add_argument("--themes", help="light, dark or light,dark (default both)")
@@ -712,6 +717,8 @@ def main():
     if args.email_off:
         os.environ["SHIPMARK_SCREEN_EMAIL"] = "false"
         pages = [page for page in pages if page not in PAGES_WITH_EMAIL]
+    if args.folder == "audit-final" and not args.widths:
+        args.widths = "360,390,768,1440"
     sizes = [parse_size(w) for w in args.widths.split(",")] if args.widths else [(w, HEIGHTS[w]) for w in WIDTHS]
     themes = args.themes.split(",") if args.themes else list(THEMES)
     if args.empty:
@@ -720,10 +727,20 @@ def main():
         if skipped:
             print(f"--empty: skipped pages that need the fixtures: {', '.join(skipped)}")
 
+    available = sorted(path.name for path in (ROOT / "content").iterdir() if (path / "terms.md").is_file())
+    requested = args.languages or ("all" if args.folder == "audit-final" else "en")
+    languages = available if requested == "all" else requested.split(",")
+    if set(languages) - set(available):
+        parser.error("unknown language")
+
     state = prepare_empty_database() if args.empty else prepare_database(reseed=args.reseed)
     server = start_server(args.port, empty=args.empty)
     try:
-        return int(bool(shoot(args.folder, state, args.port, pages, sizes, themes, fold=args.fold)))
+        problems = 0
+        for language in languages:
+            folder = f"{args.folder}/{language}" if args.languages or args.folder == "audit-final" else args.folder
+            problems += shoot(folder, state, args.port, pages, sizes, themes, fold=args.fold, language=language)
+        return int(bool(problems))
     finally:
         stop_server(server)
         print("runserver stopped.")
