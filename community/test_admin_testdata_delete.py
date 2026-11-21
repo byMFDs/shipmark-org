@@ -156,7 +156,7 @@ class ProductionAdminTests(MediaMixin, TestCase):
         self.real.avatar = ""
         self.real.save(update_fields=["avatar"])
         services.set_vote(self.real, thread, True)
-        self.assertContains(self.remove("testthread", thread.pk), "Нетестова залежність")
+        self.assertContains(self.remove("testthread", thread.pk), "Real data depends on")
         self.assertTrue(Thread.objects.filter(pk=thread.pk).exists())
 
     # Confirmation requires a CSRF token and a signed selection.

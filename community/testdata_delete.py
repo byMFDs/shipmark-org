@@ -7,6 +7,7 @@ from django.core.exceptions import PermissionDenied
 from django.core.files.storage import default_storage
 from django.core.management.base import CommandError
 from django.db import models, transaction
+from django.utils.translation import gettext
 
 from accounts.models import User
 from moderation import audit
@@ -21,7 +22,7 @@ def _plan(selection):
     known = set(TestDataObject.objects.values_list("model_label", "object_id"))
     selected = known.copy() if selection is None else set(selection)
     if selected - known:
-        raise CommandError("Вибір містить незареєстровані об’єкти; видалення заборонено.")
+        raise CommandError(gettext("The selection contains objects that are not registered test data; nothing can be deleted."))
     objects = {}
     frontier = selected
     while frontier:
@@ -41,7 +42,8 @@ def _plan(selection):
                 for pk in model._base_manager.filter(**{f"{field.attname}__in": ids}).values_list("pk", flat=True):
                     item = (model._meta.label_lower, pk)
                     if item not in known:
-                        raise CommandError(f"Нетестова залежність: {item[0]} #{pk} через {field.name}. Нічого не видалено.")
+                        raise CommandError(gettext("Real data depends on %(model)s #%(pk)s through %(field)s. Nothing was deleted.")
+                                           % {"model": item[0], "pk": pk, "field": field.name})
                     found.add(item)
         frontier = found - selected
         selected |= found

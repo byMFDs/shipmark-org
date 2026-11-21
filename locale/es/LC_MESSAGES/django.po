@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shipmark\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-21 20:11+0000\n"
+"POT-Creation-Date: 2026-11-21 20:44+0000\n"
 "PO-Revision-Date: 2026-11-10 21:30+0000\n"
 "Last-Translator: \n"
 "Language-Team: Spanish\n"
@@ -14,12 +14,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: accounts/adapters.py:61 pages/test_languages.py:248
+#: accounts/adapters.py:63 pages/test_languages.py:248
 #, python-format
 msgid "Signed in as %(name)s."
 msgstr "Sesión iniciada como %(name)s."
 
-#: accounts/adapters.py:63 accounts/views.py:76 pages/test_languages.py:293
+#: accounts/adapters.py:65 accounts/views.py:76 pages/test_languages.py:293
 msgid "You are signed out."
 msgstr "Has cerrado sesión."
 
@@ -58,7 +58,7 @@ msgstr ""
 msgid "Remove the cover image"
 msgstr "Quitar la imagen de portada"
 
-#: accounts/admin.py:186 accounts/forms.py:28 moderation/admin.py:37
+#: accounts/admin.py:186 accounts/forms.py:28 moderation/admin.py:39
 #: templates/accounts/portfolio.html:33 templates/moderation/mod/act.html:11
 #: templates/moderation/mod/queue.html:32
 #: templates/moderation/mod/queue.html:51
@@ -71,7 +71,7 @@ msgstr "Perfil"
 msgid "Proof"
 msgstr "Prueba"
 
-#: accounts/admin.py:188 community/admin_testdata.py:221
+#: accounts/admin.py:188 community/admin_testdata.py:239
 msgid "Pictures"
 msgstr "Imágenes"
 
@@ -169,7 +169,7 @@ msgstr "No hay imagen de GitHub disponible para esta cuenta."
 msgid "Could not download your GitHub picture right now. Try again later."
 msgstr "No se pudo descargar tu imagen de GitHub ahora. Inténtalo más tarde."
 
-#: accounts/contact.py:18 accounts/links.py:55
+#: accounts/contact.py:18 accounts/links.py:56
 msgid "The address is too long (200 characters at most)."
 msgstr "La dirección es demasiado larga (200 caracteres como máximo)."
 
@@ -193,7 +193,7 @@ msgstr "Proyectos fijados"
 msgid "Share & badge"
 msgstr "Compartir e insignia"
 
-#: accounts/forms.py:33 support/admin.py:76
+#: accounts/forms.py:33 support/admin.py:82
 #: templates/accounts/settings.html:184
 msgid "Account"
 msgstr "Cuenta"
@@ -368,12 +368,12 @@ msgstr "Escribe tu nombre de usuario para confirmar"
 msgid "This is not your username. Type it exactly as shown."
 msgstr "Ese no es tu nombre de usuario. Escríbelo exactamente como se muestra."
 
-#: accounts/links.py:47
+#: accounts/links.py:48
 msgid "Enter a public web address that starts with http:// or https://."
 msgstr ""
 "Introduce una dirección web pública que empiece por http:// o https://."
 
-#: accounts/links.py:51
+#: accounts/links.py:52
 #, python-format
 msgid ""
 "This does not look like a %(kind)s address. Use the kind “Other” for any "
@@ -466,7 +466,7 @@ msgstr "Este nombre de usuario ya está en uso."
 msgid "Official"
 msgstr "Oficial"
 
-#: accounts/models.py:133 moderation/models.py:85 pages/templatetags/ui.py:102
+#: accounts/models.py:133 moderation/models.py:90 pages/templatetags/ui.py:102
 #: templates/includes/badge_popover.html:24
 msgid "Moderator"
 msgstr "Moderador"
@@ -495,7 +495,7 @@ msgstr "LinkedIn"
 msgid "Telegram"
 msgstr "Telegram"
 
-#: accounts/models.py:169 support/models.py:26 templates/support/form.html:35
+#: accounts/models.py:169 support/models.py:27 templates/support/form.html:35
 msgid "Other"
 msgstr "Otro"
 
@@ -548,7 +548,7 @@ msgstr "Este nombre de usuario no está disponible. Elige otro."
 msgid "This name is reserved for official %(site)s accounts."
 msgstr "Este nombre está reservado para las cuentas oficiales de %(site)s."
 
-#: accounts/views.py:95 moderation/pages.py:30
+#: accounts/views.py:95 moderation/pages.py:31
 msgid "Your account is suspended."
 msgstr "Tu cuenta está suspendida."
 
@@ -937,7 +937,7 @@ msgstr "planes"
 msgid "Trial"
 msgstr "Período de prueba"
 
-#: billing/models.py:93 moderation/admin.py:109 moderation/admin.py:172
+#: billing/models.py:93 moderation/admin.py:114 moderation/admin.py:185
 #: templates/emails/notifications.html:26
 msgid "Active"
 msgstr "Activa"
@@ -1051,86 +1051,89 @@ msgstr ""
 "Se envió la cancelación. Pro sigue activo hasta el fin del período pagado. "
 "El estado se actualiza cuando el proveedor confirma."
 
-#: community/admin.py:55
+#: community/admin.py:60
 msgid "Restore selected threads (superusers)"
 msgstr "Restaurar los hilos seleccionados (solo superusuarios)"
 
-#: community/admin.py:58 community/admin.py:73
+#: community/admin.py:63 community/admin.py:79
 #, python-format
 msgid "Restored: %(count)s."
 msgstr "Restaurados: %(count)s."
 
-#: community/admin.py:70
+#: community/admin.py:76
 msgid "Restore selected replies (superusers)"
 msgstr "Restaurar las respuestas seleccionadas (solo superusuarios)"
 
-#: community/admin_testdata.py:86
+#: community/admin_testdata.py:95
 msgid "Delete selected test objects…"
 msgstr "Eliminar los objetos de prueba seleccionados…"
 
-#: community/admin_testdata.py:120
+#: community/admin_testdata.py:131
 msgid ""
 "Records deleted. Some files are still waiting in the queue; clean up the "
 "whole test set again."
-msgstr "Registros eliminados. Algunos archivos siguen en la cola; vuelve a limpiar todo el conjunto de prueba."
+msgstr ""
+"Registros eliminados. Algunos archivos siguen en la cola; vuelve a limpiar "
+"todo el conjunto de prueba."
 
-#: community/admin_testdata.py:122
+#: community/admin_testdata.py:133
 msgid "Test objects deleted. Counters updated."
 msgstr "Objetos de prueba eliminados. Contadores actualizados."
 
-#: community/admin_testdata.py:126
+#: community/admin_testdata.py:137
 msgid "Delete test data"
 msgstr "Eliminar datos de prueba"
 
-#: community/admin_testdata.py:172 templates/accounts/settings.html:186
+#: community/admin_testdata.py:188 templates/accounts/settings.html:186
 msgid "Username"
 msgstr "Nombre de usuario"
 
-#: community/admin_testdata.py:173
+#: community/admin_testdata.py:189
 msgid ""
 "The profile will be at /u/username/. Use small letters, numbers, - and _."
 msgstr "El perfil estará en /u/username/. Minúsculas, números, - y _."
 
-#: community/admin_testdata.py:222
+#: community/admin_testdata.py:240
 msgid "Skills and links"
 msgstr "Habilidades y enlaces"
 
-#: community/admin_testdata.py:229
+#: community/admin_testdata.py:249
 msgid "Public profile"
 msgstr "Perfil público"
 
-#: community/admin_testdata.py:264 community/admin_testdata.py:350
+#: community/admin_testdata.py:285 community/admin_testdata.py:376
 msgid "Author (test account)"
 msgstr "Autor (cuenta de prueba)"
 
-#: community/admin_testdata.py:265 community/forms.py:94
+#: community/admin_testdata.py:286 community/forms.py:97
 #: templates/community/thread.html:103
 msgid "Board"
 msgstr "Sección"
 
-#: community/admin_testdata.py:266 community/forms.py:97 community/forms.py:120
+#: community/admin_testdata.py:287 community/forms.py:100
+#: community/forms.py:124
 msgid "Title"
 msgstr "Título"
 
-#: community/admin_testdata.py:299 community/admin_testdata.py:394
+#: community/admin_testdata.py:322 community/admin_testdata.py:422
 msgid "Too many images."
 msgstr "Demasiadas imágenes."
 
-#: community/admin_testdata.py:307 community/admin_testdata.py:401
-#: community/admin_testdata.py:403 community/forms.py:110
-#: community/forms.py:134 community/forms.py:150 community/forms.py:167
+#: community/admin_testdata.py:330 community/admin_testdata.py:429
+#: community/admin_testdata.py:431 community/forms.py:114
+#: community/forms.py:139 community/forms.py:155 community/forms.py:173
 msgid "Write something or add an image."
 msgstr "Escribe algo o añade una imagen."
 
-#: community/admin_testdata.py:351
+#: community/admin_testdata.py:377
 msgid "Thread (test thread)"
 msgstr "Hilo (hilo de prueba)"
 
-#: community/admin_testdata.py:353
+#: community/admin_testdata.py:379
 msgid "Answer to (test reply, optional)"
 msgstr "Respuesta a (respuesta de prueba, opcional)"
 
-#: community/admin_testdata.py:354
+#: community/admin_testdata.py:380
 msgid ""
 "Leave empty to answer the thread. Replies nest up to three levels; deeper "
 "answers attach one level up."
@@ -1138,7 +1141,7 @@ msgstr ""
 "Déjalo vacío para responder al hilo. Las respuestas se anidan hasta tres "
 "niveles; las más profundas se colocan un nivel arriba."
 
-#: community/admin_testdata.py:406
+#: community/admin_testdata.py:434
 msgid "Choose a reply from the same thread."
 msgstr "Elige una respuesta del mismo hilo."
 
@@ -1191,113 +1194,113 @@ msgstr "Fuera de tema"
 msgid "Everything else."
 msgstr "Todo lo demás."
 
-#: community/forms.py:44
+#: community/forms.py:46
 msgid "New accounts can add images 24 hours after signing up."
 msgstr ""
 "Las cuentas nuevas pueden añadir imágenes 24 horas después de registrarse."
 
-#: community/forms.py:47
+#: community/forms.py:49
 #, python-format
 msgid "You can add at most %(max)d image."
 msgid_plural "You can add at most %(max)d images."
 msgstr[0] "Puedes añadir como máximo %(max)d imagen."
 msgstr[1] "Puedes añadir como máximo %(max)d imágenes."
 
-#: community/forms.py:52
+#: community/forms.py:54
 msgid "Too many images in one hour. Try again later."
 msgstr "Demasiadas imágenes en una hora. Inténtalo de nuevo más tarde."
 
-#: community/forms.py:68
+#: community/forms.py:71
 msgid "New accounts can put one link in a post during the first 24 hours."
 msgstr ""
 "Durante las primeras 24 horas, las cuentas nuevas solo pueden poner un "
 "enlace por publicación."
 
-#: community/forms.py:74 projects/admin.py:249 support/models.py:71
+#: community/forms.py:77 projects/admin.py:249 support/models.py:76
 msgid "Text"
 msgstr "Texto"
 
-#: community/forms.py:75
+#: community/forms.py:78
 msgid "Write a message..."
 msgstr "Escribe un mensaje..."
 
-#: community/forms.py:76
+#: community/forms.py:79
 msgid "Markdown works. Links, lists, bold and code are allowed; HTML is not."
 msgstr ""
 "Funciona Markdown. Se permiten enlaces, listas, negrita y código; HTML no."
 
-#: community/forms.py:83 config/settings/base.py:484
+#: community/forms.py:86 config/settings/base.py:484
 #: templates/community/notifications.html:23
 msgid "Images"
 msgstr "Imágenes"
 
-#: community/forms.py:85
+#: community/forms.py:88
 #, python-format
 msgid "Up to %(max)d image, PNG, JPEG or WebP, 5 MB each."
 msgid_plural "Up to %(max)d images, PNG, JPEG or WebP, 5 MB each."
 msgstr[0] "Hasta %(max)d imagen, PNG, JPEG o WebP, de 5 MB cada una."
 msgstr[1] "Hasta %(max)d imágenes, PNG, JPEG o WebP, de 5 MB cada una."
 
-#: community/forms.py:94
+#: community/forms.py:97
 msgid "Choose a board"
 msgstr "Elige una sección"
 
-#: community/forms.py:95 community/forms.py:96 community/testdata_tools.py:207
+#: community/forms.py:98 community/forms.py:99 community/testdata_tools.py:213
 msgid "Choose a board."
 msgstr "Elige una sección."
 
-#: community/models.py:75
+#: community/models.py:76
 msgid "Inactive boards and their threads are hidden."
 msgstr "Las secciones inactivas y sus hilos están ocultos."
 
-#: community/models.py:109 community/models.py:181 news/admin.py:32
+#: community/models.py:116 community/models.py:197 news/admin.py:33
 #: projects/models.py:56 templates/projects/detail.html:23
 #: templates/projects/form.html:15
 msgid "Published"
 msgstr "Publicado"
 
-#: community/models.py:110 templates/community/_thread_card.html:9
+#: community/models.py:117 templates/community/_thread_card.html:9
 #: templates/community/thread.html:31
 msgid "Locked"
 msgstr "Cerrado"
 
-#: community/models.py:111 community/models.py:182 projects/models.py:58
+#: community/models.py:118 community/models.py:198 projects/models.py:58
 msgid "Removed"
 msgstr "Retirado"
 
-#: community/models.py:337
+#: community/models.py:367
 msgid "Reply to your thread"
 msgstr "Respuesta en tu hilo"
 
-#: community/models.py:338
+#: community/models.py:368
 msgid "Reply to your reply"
 msgstr "Respuesta a tu respuesta"
 
-#: community/models.py:369
+#: community/models.py:402
 msgid "test user"
 msgstr "usuario de prueba"
 
-#: community/models.py:370
+#: community/models.py:403
 msgid "test users"
 msgstr "usuarios de prueba"
 
-#: community/models.py:377
+#: community/models.py:411
 msgid "test thread"
 msgstr "hilo de prueba"
 
-#: community/models.py:378
+#: community/models.py:412
 msgid "test threads"
 msgstr "hilos de prueba"
 
-#: community/models.py:385
+#: community/models.py:420
 msgid "test reply"
 msgstr "respuesta de prueba"
 
-#: community/models.py:386
+#: community/models.py:421
 msgid "test replies"
 msgstr "respuestas de prueba"
 
-#: community/permissions.py:43
+#: community/permissions.py:44
 msgid ""
 "Your account is a few minutes old. You can post and vote 10 minutes after "
 "signing up."
@@ -1305,78 +1308,91 @@ msgstr ""
 "Tu cuenta tiene pocos minutos. Puedes publicar y votar 10 minutos después de "
 "registrarte."
 
-#: community/testdata_tools.py:127
+#: community/testdata_delete.py:25
+msgid ""
+"The selection contains objects that are not registered test data; nothing "
+"can be deleted."
+msgstr "La selección contiene objetos que no son datos de prueba registrados; no se puede eliminar nada."
+
+#: community/testdata_delete.py:45
+#, python-format
+msgid ""
+"Real data depends on %(model)s #%(pk)s through %(field)s. Nothing was "
+"deleted."
+msgstr "Hay datos reales que dependen de %(model)s #%(pk)s a través de %(field)s. No se eliminó nada."
+
+#: community/testdata_tools.py:131
 msgid "Only registered test accounts can be used here."
 msgstr "Aquí solo se pueden usar cuentas de prueba registradas."
 
-#: community/testdata_tools.py:131
+#: community/testdata_tools.py:135
 msgid "This account is protected and cannot be used as a test account."
 msgstr "Esta cuenta está protegida y no puede ser una cuenta de prueba."
 
-#: community/testdata_tools.py:148
+#: community/testdata_tools.py:154
 msgid "Only test posts can be changed here."
 msgstr "Aquí solo se pueden cambiar publicaciones de prueba."
 
-#: community/testdata_tools.py:151
+#: community/testdata_tools.py:157
 msgid "Pinned threads are protected."
 msgstr "Los hilos fijados están protegidos."
 
-#: community/testdata_tools.py:205 community/testdata_tools.py:226
+#: community/testdata_tools.py:211 community/testdata_tools.py:232
 msgid "This test account cannot write (suspended, muted or banned)."
 msgstr ""
 "Esta cuenta de prueba no puede escribir (suspendida, silenciada o bloqueada)."
 
-#: community/testdata_tools.py:228
+#: community/testdata_tools.py:234
 msgid "This thread does not accept replies."
 msgstr "Este hilo no acepta respuestas."
 
-#: community/testdata_tools.py:233 community/views.py:338
+#: community/testdata_tools.py:239 community/views.py:343
 msgid "The reply you are answering is gone."
 msgstr "La respuesta que estás contestando ya no existe."
 
-#: community/views.py:246
+#: community/views.py:250
 msgid "You started several threads in the last hour. Try again later."
 msgstr ""
 "Has abierto varios hilos en la última hora. Inténtalo de nuevo más tarde."
 
-#: community/views.py:248 community/views.py:370
+#: community/views.py:252 community/views.py:375
 msgid "You already posted this."
 msgstr "Ya publicaste esto."
 
-#: community/views.py:278
+#: community/views.py:283
 msgid "This thread is locked or removed. It cannot be changed."
 msgstr "Este hilo está cerrado o retirado. No se puede cambiar."
 
-#: community/views.py:323
+#: community/views.py:328
 msgid "Thread deleted."
 msgstr "Hilo eliminado."
 
-#: community/views.py:360 templates/community/thread.html:20
+#: community/views.py:365 templates/community/thread.html:20
 msgid "This thread is locked. Only moderators can reply."
 msgstr "Este hilo está cerrado. Solo los moderadores pueden responder."
 
-#: community/views.py:368
+#: community/views.py:373
 msgid "You replied many times in the last hour. Try again later."
 msgstr ""
 "Has respondido muchas veces en la última hora. Inténtalo de nuevo más tarde."
 
-#: community/views.py:392
+#: community/views.py:397
 msgid "This reply cannot be changed."
 msgstr "Esta respuesta no se puede cambiar."
 
-#: community/views.py:422
+#: community/views.py:427
 msgid "Reply deleted."
 msgstr "Respuesta eliminada."
 
-#: community/views.py:469
+#: community/views.py:475
 msgid "Something went wrong. Reload the page and try again."
 msgstr "Algo salió mal. Recarga la página y vuelve a intentarlo."
 
-#: community/views.py:471
+#: community/views.py:477
 msgid "You cannot vote for your own post."
 msgstr "No puedes votar tu propia publicación."
 
-#: community/views.py:485 social/views.py:83
+#: community/views.py:491 social/views.py:83
 msgid "Sign in to do this."
 msgstr "Inicia sesión para hacer esto."
 
@@ -1847,72 +1863,72 @@ msgstr "contador de estadísticas"
 msgid "insight counters"
 msgstr "contadores de estadísticas"
 
-#: moderation/admin.py:35 templates/moderation/mod/queue.html:28
+#: moderation/admin.py:37 templates/moderation/mod/queue.html:28
 msgid "Type"
 msgstr "Tipo"
 
-#: moderation/admin.py:37 templates/moderation/mod/act.html:11
+#: moderation/admin.py:39 templates/moderation/mod/act.html:11
 #: templates/moderation/mod/queue.html:31
 #: templates/moderation/mod/queue.html:51
 msgid "Project"
 msgstr "Proyecto"
 
-#: moderation/admin.py:37 templates/moderation/mod/act.html:11
+#: moderation/admin.py:39 templates/moderation/mod/act.html:11
 #: templates/moderation/mod/queue.html:33
 #: templates/moderation/mod/queue.html:51
 msgid "Build-log entry"
 msgstr "Entrada del registro de cambios"
 
-#: moderation/admin.py:39
+#: moderation/admin.py:41
 msgid "Target"
 msgstr "Objetivo"
 
-#: moderation/admin.py:49
+#: moderation/admin.py:51
 #, python-format
 msgid "%(name)s (deleted)"
 msgstr "%(name)s (eliminado)"
 
-#: moderation/admin.py:52
+#: moderation/admin.py:54
 msgid "Resolve selected reports"
 msgstr "Resolver las denuncias seleccionadas"
 
-#: moderation/admin.py:56
+#: moderation/admin.py:58
 #, python-format
 msgid "Resolved %(count)s report."
 msgid_plural "Resolved %(count)s reports."
 msgstr[0] "%(count)s denuncia resuelta."
 msgstr[1] "%(count)s denuncias resueltas."
 
-#: moderation/admin.py:99
+#: moderation/admin.py:103
 msgid "The end must be after the start."
 msgstr "El final debe ser posterior al inicio."
 
-#: moderation/admin.py:105
+#: moderation/admin.py:109
 msgid "state"
 msgstr "estado"
 
-#: moderation/admin.py:109 moderation/admin.py:172 news/admin.py:32
+#: moderation/admin.py:114 moderation/admin.py:185 news/admin.py:33
 msgid "Scheduled"
 msgstr "Programada"
 
-#: moderation/admin.py:109 moderation/admin.py:172
+#: moderation/admin.py:114 moderation/admin.py:185
 msgid "Expired"
 msgstr "Vencida"
 
-#: moderation/admin.py:110 moderation/admin.py:173
+#: moderation/admin.py:115 moderation/admin.py:186
 msgid "Revoked"
 msgstr "Revocada"
 
-#: moderation/admin.py:170 news/admin.py:28 templates/billing/settings.html:22
+#: moderation/admin.py:183 news/admin.py:29 templates/billing/settings.html:22
 #: templates/emails/notifications.html:25
 msgid "State"
 msgstr "Estado"
 
-#: moderation/admin.py:186
+#: moderation/admin.py:199
 msgid "Revoke selected sanctions"
 msgstr "Revocar las sanciones seleccionadas"
 
-#: moderation/admin.py:190
+#: moderation/admin.py:203
 #, python-format
 msgid "Revoked %(count)s sanction."
 msgid_plural "Revoked %(count)s sanctions."
@@ -1961,19 +1977,19 @@ msgstr "Direcciones que no reciben correo"
 msgid "Unread support messages"
 msgstr "Mensajes de soporte sin leer"
 
-#: moderation/decisions.py:150
+#: moderation/decisions.py:152
 msgid "picture and cover"
 msgstr "imagen y portada"
 
-#: moderation/decisions.py:150
+#: moderation/decisions.py:152
 msgid "headline and About"
 msgstr "descripción breve y «Acerca de»"
 
-#: moderation/decisions.py:150
+#: moderation/decisions.py:152
 msgid "links"
 msgstr "enlaces"
 
-#: moderation/decisions.py:182 moderation/decisions.py:275
+#: moderation/decisions.py:184 moderation/decisions.py:277
 #: moderation/sanctions.py:29
 msgid "You cannot moderate."
 msgstr "No puedes moderar."
@@ -2042,11 +2058,11 @@ msgstr "Fijar el hilo"
 msgid "Unpin the thread"
 msgstr "Desfijar el hilo"
 
-#: moderation/forms.py:45 moderation/models.py:195
+#: moderation/forms.py:45 moderation/models.py:205
 msgid "Mute"
 msgstr "Silencio"
 
-#: moderation/forms.py:46 moderation/models.py:196
+#: moderation/forms.py:46 moderation/models.py:206
 msgid "Ban"
 msgstr "Bloqueo"
 
@@ -2070,7 +2086,7 @@ msgstr ""
 msgid "Write the reason. The person will see it."
 msgstr "Escribe el motivo. La persona lo verá."
 
-#: moderation/forms.py:65 support/forms.py:91
+#: moderation/forms.py:65 support/forms.py:92
 msgid "Write at least a short sentence (10 characters)."
 msgstr "Escribe al menos una frase corta (10 caracteres)."
 
@@ -2116,174 +2132,174 @@ msgstr "días"
 msgid "Permanent (superusers only)"
 msgstr "Permanente (solo superusuarios)"
 
-#: moderation/forms.py:108
+#: moderation/forms.py:109
 msgid "Say how long."
 msgstr "Indica cuánto tiempo."
 
-#: moderation/forms.py:118
+#: moderation/forms.py:119
 msgid "Choose at least one field."
 msgstr "Elige al menos un campo."
 
-#: moderation/mod_views.py:48
+#: moderation/mod_views.py:49
 msgid "A muted account cannot moderate."
 msgstr "Una cuenta silenciada no puede moderar."
 
-#: moderation/mod_views.py:165
+#: moderation/mod_views.py:166
 msgid "Too many moderation actions in a short time. Try again later."
 msgstr "Demasiadas acciones de moderación en poco tiempo. Inténtalo más tarde."
 
-#: moderation/mod_views.py:170
+#: moderation/mod_views.py:171
 msgid "Report dismissed."
 msgstr "Denuncia descartada."
 
-#: moderation/mod_views.py:173
+#: moderation/mod_views.py:174
 msgid "Project removed. The owner sees the reason."
 msgstr "Proyecto retirado. Su dueño ve el motivo."
 
-#: moderation/mod_views.py:176
+#: moderation/mod_views.py:177
 msgid "Profile fields cleared."
 msgstr "Campos del perfil vaciados."
 
-#: moderation/mod_views.py:179
+#: moderation/mod_views.py:180
 msgid "Decision applied."
 msgstr "Decisión aplicada."
 
-#: moderation/mod_views.py:182
+#: moderation/mod_views.py:183
 msgid "Muted."
 msgstr "Silenciada."
 
-#: moderation/mod_views.py:182
+#: moderation/mod_views.py:183
 msgid "Banned."
 msgstr "Bloqueada."
 
-#: moderation/mod_views.py:184
+#: moderation/mod_views.py:185
 msgid "You cannot do this."
 msgstr "No puedes hacer esto."
 
-#: moderation/mod_views.py:220
+#: moderation/mod_views.py:221
 msgid "This report is closed."
 msgstr "Esta denuncia está cerrada."
 
-#: moderation/mod_views.py:257
+#: moderation/mod_views.py:258
 msgid "There is nothing to decide here."
 msgstr "Aquí no hay nada que decidir."
 
-#: moderation/models.py:70
+#: moderation/models.py:73
 msgid "Spam or advertising"
 msgstr "Spam o publicidad"
 
-#: moderation/models.py:71
+#: moderation/models.py:74
 msgid "Fake or misleading proof"
 msgstr "Prueba falsa o engañosa"
 
-#: moderation/models.py:72
+#: moderation/models.py:75
 msgid "Impersonation"
 msgstr "Suplantación de identidad"
 
-#: moderation/models.py:73
+#: moderation/models.py:76
 msgid "Offensive or illegal content"
 msgstr "Contenido ofensivo o ilegal"
 
-#: moderation/models.py:74
+#: moderation/models.py:77
 msgid "Copyright or stolen work"
 msgstr "Derechos de autor u obra robada"
 
-#: moderation/models.py:75
+#: moderation/models.py:78
 msgid "Something else"
 msgstr "Otra cosa"
 
-#: moderation/models.py:78 templates/emails/mail/digest.html:29
+#: moderation/models.py:82 templates/emails/mail/digest.html:29
 #: templates/emails/mail/digest.html:30 templates/moderation/mod/queue.html:17
 msgid "Open"
 msgstr "Abierta"
 
-#: moderation/models.py:79
+#: moderation/models.py:83
 msgid "In review"
 msgstr "En revisión"
 
-#: moderation/models.py:80 templates/moderation/mod/queue.html:18
+#: moderation/models.py:84 templates/moderation/mod/queue.html:18
 msgid "Resolved"
 msgstr "Resuelta"
 
-#: moderation/models.py:81 templates/moderation/mod/queue.html:19
+#: moderation/models.py:85 templates/moderation/mod/queue.html:19
 msgid "Dismissed"
 msgstr "Descartada"
 
-#: moderation/models.py:84
+#: moderation/models.py:89
 msgid "User report"
 msgstr "Denuncia de usuario"
 
-#: moderation/models.py:200
+#: moderation/models.py:210
 msgid "Shown to the user."
 msgstr "Se muestra al usuario."
 
-#: moderation/models.py:202
+#: moderation/models.py:212
 msgid "Empty: permanent (superusers only)."
 msgstr "Vacío: permanente (solo superusuarios)."
 
-#: moderation/models.py:224
+#: moderation/models.py:235
 msgid "sanction"
 msgstr "sanción"
 
-#: moderation/models.py:225
+#: moderation/models.py:236
 msgid "sanctions"
 msgstr "sanciones"
 
-#: moderation/models.py:279
+#: moderation/models.py:295
 msgid "banned identity"
 msgstr "identidad bloqueada"
 
-#: moderation/models.py:280
+#: moderation/models.py:296
 msgid "banned identities"
 msgstr "identidades bloqueadas"
 
-#: moderation/models.py:296
+#: moderation/models.py:314
 msgid "Project removed"
 msgstr "Proyecto retirado"
 
-#: moderation/models.py:297
+#: moderation/models.py:315
 msgid "Project restored"
 msgstr "Proyecto restaurado"
 
-#: moderation/models.py:298
+#: moderation/models.py:316
 msgid "Profile fields cleared"
 msgstr "Campos del perfil vaciados"
 
-#: moderation/models.py:299
+#: moderation/models.py:317
 msgid "Report reviewed, no action"
 msgstr "Denuncia revisada, sin medidas"
 
-#: moderation/models.py:300
+#: moderation/models.py:318
 msgid "Report reviewed, action taken"
 msgstr "Denuncia revisada, se tomaron medidas"
 
-#: moderation/models.py:301
+#: moderation/models.py:319
 msgid "Thread removed"
 msgstr "Hilo retirado"
 
-#: moderation/models.py:302
+#: moderation/models.py:320
 msgid "Reply removed"
 msgstr "Respuesta retirada"
 
-#: moderation/models.py:303
+#: moderation/models.py:321
 msgid "Thread locked"
 msgstr "Hilo cerrado"
 
-#: moderation/models.py:304
+#: moderation/models.py:322
 msgid "Thread pinned"
 msgstr "Hilo fijado"
 
-#: moderation/models.py:305
+#: moderation/models.py:323
 msgid "Post restored"
 msgstr "Publicación restaurada"
 
-#: moderation/pages.py:27
+#: moderation/pages.py:28
 msgid ""
 "Your account is muted. You can read and use your settings, but not post."
 msgstr ""
 "Tu cuenta está silenciada. Puedes leer y usar tus ajustes, pero no publicar."
 
-#: moderation/pages.py:28
+#: moderation/pages.py:29
 #, python-format
 msgid ""
 "Your account is muted until %(date)s. You can read and use your settings, "
@@ -2376,15 +2392,15 @@ msgstr "Denunciar el hilo «%(name)s»"
 msgid "Report a reply in “%(name)s”"
 msgstr "Denunciar una respuesta en «%(name)s»"
 
-#: news/admin.py:31 projects/models.py:55
+#: news/admin.py:32 projects/models.py:55
 msgid "Draft"
 msgstr "Borrador"
 
-#: news/admin.py:34 templates/projects/form.html:66
+#: news/admin.py:36 templates/projects/form.html:66
 msgid "Preview"
 msgstr "Vista previa"
 
-#: news/admin.py:37
+#: news/admin.py:39
 msgid "Save to see the preview."
 msgstr "Guarda para ver la vista previa."
 
@@ -2430,11 +2446,11 @@ msgstr "Se muestra primero en la lista de noticias."
 msgid "created by"
 msgstr "creado por"
 
-#: news/models.py:46
+#: news/models.py:47
 msgid "news post"
 msgstr "noticia"
 
-#: news/models.py:47
+#: news/models.py:48
 msgid "news posts"
 msgstr "noticias"
 
@@ -2616,7 +2632,7 @@ msgstr "Términos"
 msgid "Cookies"
 msgstr "Cookies"
 
-#: pages/test_languages.py:51 pages/tests.py:154
+#: pages/test_languages.py:51 pages/tests.py:155
 #: templates/pages/_project_filters.html:50
 msgid "Show projects"
 msgstr "Mostrar proyectos"
@@ -3362,11 +3378,11 @@ msgstr "Te gusta."
 msgid "Like removed."
 msgstr "Me gusta retirado."
 
-#: support/admin.py:52
+#: support/admin.py:55
 msgid "Handling"
 msgstr "Gestión"
 
-#: support/admin.py:65
+#: support/admin.py:69
 msgid ""
 "New messages do not reach the support mailbox. Run “python manage.py "
 "send_test_email” on the server for details."
@@ -3374,107 +3390,107 @@ msgstr ""
 "Los mensajes nuevos no llegan al buzón de soporte. Para más detalles, "
 "ejecuta «python manage.py send_test_email» en el servidor."
 
-#: support/admin.py:72
+#: support/admin.py:78
 msgid "Subject"
 msgstr "Asunto"
 
-#: support/admin.py:80
+#: support/admin.py:86
 msgid "Not signed in"
 msgstr "Sin sesión"
 
-#: support/admin.py:84
+#: support/admin.py:91
 msgid "Files"
 msgstr "Archivos"
 
-#: support/admin.py:88
+#: support/admin.py:95
 msgid "Attachments"
 msgstr "Adjuntos"
 
-#: support/admin.py:100 templates/moderation/mod/act.html:11
+#: support/admin.py:108 templates/moderation/mod/act.html:11
 #: templates/moderation/mod/queue.html:35
 #: templates/moderation/mod/queue.html:51
 msgid "Reply"
 msgstr "Respuesta"
 
-#: support/admin.py:103
+#: support/admin.py:111
 msgid "Reply by email"
 msgstr "Responder por correo"
 
-#: support/admin.py:142
+#: support/admin.py:153
 #, python-format
 msgid "Updated %(count)d message."
 msgid_plural "Updated %(count)d messages."
 msgstr[0] "Se actualizó %(count)d mensaje."
 msgstr[1] "Se actualizaron %(count)d mensajes."
 
-#: support/admin.py:145
+#: support/admin.py:157
 msgid "Mark as read"
 msgstr "Marcar como leído"
 
-#: support/admin.py:149
+#: support/admin.py:162
 msgid "Mark as answered"
 msgstr "Marcar como respondido"
 
-#: support/admin.py:153 templates/includes/_lightbox.html:7
+#: support/admin.py:167 templates/includes/_lightbox.html:7
 #: templates/includes/badge_popover.html:7
 #: templates/includes/site_header.html:20 templates/includes/toast.html:1
 msgid "Close"
 msgstr "Cerrar"
 
-#: support/forms.py:53 support/forms.py:56
+#: support/forms.py:54 support/forms.py:57
 msgid "A text file can be at most 200 KB."
 msgstr "Un archivo de texto puede tener como máximo 200 KB."
 
-#: support/forms.py:59
+#: support/forms.py:60
 msgid "This does not look like a text file."
 msgstr "Esto no parece un archivo de texto."
 
-#: support/forms.py:73
+#: support/forms.py:74
 msgid "Attach PNG, JPEG or WebP images, or .txt and .log files."
 msgstr "Adjunta imágenes PNG, JPEG o WebP, o archivos .txt y .log."
 
-#: support/forms.py:79
+#: support/forms.py:80
 msgid "What is it about?"
 msgstr "¿De qué se trata?"
 
-#: support/forms.py:79
+#: support/forms.py:80
 msgid "Choose a topic"
 msgstr "Elige un tema"
 
-#: support/forms.py:80
+#: support/forms.py:81
 msgid "Choose a topic."
 msgstr "Elige un tema."
 
-#: support/forms.py:83
+#: support/forms.py:84
 msgid "Subject (optional)"
 msgstr "Asunto (opcional)"
 
-#: support/forms.py:87
+#: support/forms.py:88
 msgid "Message"
 msgstr "Mensaje"
 
-#: support/forms.py:89
+#: support/forms.py:90
 msgid ""
 "What happened, where, and what you expected. Never send passwords or keys."
 msgstr "Qué pasó, dónde y qué esperabas. Nunca envíes contraseñas ni claves."
 
-#: support/forms.py:90
+#: support/forms.py:91
 msgid "Write your message."
 msgstr "Escribe tu mensaje."
 
-#: support/forms.py:94
+#: support/forms.py:95
 msgid "Your email"
 msgstr "Tu correo"
 
-#: support/forms.py:96
+#: support/forms.py:97
 msgid "Used only to reply to this message."
 msgstr "Solo para responder a este mensaje."
 
-#: support/forms.py:99
+#: support/forms.py:100
 msgid "Attachments (optional)"
 msgstr "Adjuntos (opcional)"
 
-#: support/forms.py:101
+#: support/forms.py:102
 msgid ""
 "Up to 3 files: PNG, JPEG or WebP images up to 5 MB, or .txt and .log files "
 "up to 200 KB."
@@ -3482,130 +3498,130 @@ msgstr ""
 "Hasta 3 archivos: imágenes PNG, JPEG o WebP de hasta 5 MB, o archivos .txt "
 "y .log de hasta 200 KB."
 
-#: support/forms.py:106
+#: support/forms.py:107
 msgid "Leave this empty"
 msgstr "Déjalo vacío"
 
-#: support/forms.py:114
+#: support/forms.py:116
 msgid "From your account; used only to reply. You can change it here."
 msgstr "De tu cuenta; solo para responderte. Puedes cambiarlo aquí."
 
-#: support/forms.py:117 support/forms.py:131
+#: support/forms.py:119 support/forms.py:134
 msgid "Add your email, so we can reply."
 msgstr "Añade tu correo para que podamos responder."
 
-#: support/forms.py:143
+#: support/forms.py:147
 #, python-format
 msgid "Attach at most %(count)d file."
 msgid_plural "Attach at most %(count)d files."
 msgstr[0] "Adjunta como máximo %(count)d archivo."
 msgstr[1] "Adjunta como máximo %(count)d archivos."
 
-#: support/forms.py:162
+#: support/forms.py:166
 msgid "That was quick. Check your message and send it again."
 msgstr "Ha sido muy rápido. Revisa tu mensaje y envíalo de nuevo."
 
-#: support/forms.py:166
+#: support/forms.py:170
 msgid "The form was open too long. Send it again."
 msgstr "El formulario estuvo abierto demasiado tiempo. Envíalo de nuevo."
 
-#: support/models.py:22 templates/support/form.html:31
+#: support/models.py:23 templates/support/form.html:31
 msgid "Bug"
 msgstr "Bug"
 
-#: support/models.py:23 templates/support/form.html:32
+#: support/models.py:24 templates/support/form.html:32
 msgid "Idea or feedback"
 msgstr "Idea o comentario"
 
-#: support/models.py:24 templates/support/form.html:33
+#: support/models.py:25 templates/support/form.html:33
 msgid "Praise"
 msgstr "Elogio"
 
-#: support/models.py:25 templates/support/form.html:34
+#: support/models.py:26 templates/support/form.html:34
 msgid "Account or privacy"
 msgstr "Cuenta o privacidad"
 
-#: support/models.py:29 templates/community/notifications.html:21
+#: support/models.py:31 templates/community/notifications.html:21
 msgid "New"
 msgstr "Nuevo"
 
-#: support/models.py:30
+#: support/models.py:32
 msgid "Read"
 msgstr "Leído"
 
-#: support/models.py:31
+#: support/models.py:33
 msgid "Answered"
 msgstr "Respondido"
 
-#: support/models.py:32
+#: support/models.py:34
 msgid "Closed"
 msgstr "Cerrado"
 
-#: support/models.py:38
+#: support/models.py:40
 msgid "email"
 msgstr "correo"
 
-#: support/models.py:38
+#: support/models.py:40
 msgid "Used only to reply."
 msgstr "Solo para responder."
 
-#: support/models.py:39
+#: support/models.py:41
 msgid "category"
 msgstr "categoría"
 
-#: support/models.py:40
+#: support/models.py:42
 msgid "subject"
 msgstr "asunto"
 
-#: support/models.py:41
+#: support/models.py:43
 msgid "message"
 msgstr "mensaje"
 
-#: support/models.py:43
+#: support/models.py:45
 msgid "reference"
 msgstr "referencia"
 
-#: support/models.py:44
+#: support/models.py:46
 msgid "status"
 msgstr "estado"
 
-#: support/models.py:45
+#: support/models.py:47
 msgid "internal note"
 msgstr "nota interna"
 
-#: support/models.py:45
+#: support/models.py:47
 msgid "Only staff see this."
 msgstr "Solo lo ve el personal."
 
-#: support/models.py:46
+#: support/models.py:48
 msgid "sent"
 msgstr "enviado"
 
-#: support/models.py:51
+#: support/models.py:54
 msgid "support message"
 msgstr "mensaje de soporte"
 
-#: support/models.py:52
+#: support/models.py:55
 msgid "support messages"
 msgstr "mensajes de soporte"
 
-#: support/models.py:70
+#: support/models.py:75
 msgid "Image"
 msgstr "Imagen"
 
-#: support/models.py:76
+#: support/models.py:81
 msgid "original name"
 msgstr "nombre original"
 
-#: support/models.py:82
+#: support/models.py:88
 msgid "attachment"
 msgstr "adjunto"
 
-#: support/models.py:83
+#: support/models.py:89
 msgid "attachments"
 msgstr "adjuntos"
 
-#: support/views.py:34
+#: support/views.py:35
 msgid ""
 "You have sent several messages already. Please wait an hour and try again."
 msgstr "Ya has enviado varios mensajes. Espera una hora e inténtalo de nuevo."
@@ -4290,6 +4306,8 @@ msgstr "Limpieza de todos los conjuntos de prueba registrados."
 #: templates/admin/community/testdata_confirm_delete.html:5
 msgid "Deleting the selected objects and the records registered with them."
 msgstr "Eliminación de los objetos seleccionados y de los registros asociados a ellos."
+"Eliminación de los objetos seleccionados y de los registros asociados a "
+"ellos."
 
 #: templates/admin/community/testdata_confirm_delete.html:6
 #, python-format
@@ -4300,7 +4318,9 @@ msgstr "Limpieza bloqueada: %(error)s"
 msgid ""
 "After you confirm, these records and their files will be deleted. The links "
 "between records are checked again first."
-msgstr "Al confirmar, se eliminarán estos registros y sus archivos. Antes se vuelven a comprobar los vínculos entre registros."
+msgstr ""
+"Al confirmar, se eliminarán estos registros y sus archivos. Antes se vuelven "
+"a comprobar los vínculos entre registros."
 
 #: templates/admin/community/testdata_confirm_delete.html:8
 msgid "Nothing to delete."
@@ -7923,38 +7943,38 @@ msgstr "Si respondemos, la respuesta irá al correo que indicaste."
 msgid "Write another message"
 msgstr "Escribir otro mensaje"
 
-#: verification/admin.py:38
+#: verification/admin.py:40
 msgid "Approve (the review reasons are fine)"
 msgstr "Aprobar (los motivos de revisión están bien)"
 
-#: verification/admin.py:41
+#: verification/admin.py:43
 #, python-format
 msgid "Approved %(count)s."
 msgstr "Aprobados: %(count)s."
 
-#: verification/admin.py:43
+#: verification/admin.py:46
 msgid "Revoke Repo owner"
 msgstr "Retirar Repo owner"
 
-#: verification/admin.py:46 verification/admin.py:116
+#: verification/admin.py:49 verification/admin.py:123
 #, python-format
 msgid "Revoked %(count)s."
 msgstr "Retirados: %(count)s."
 
-#: verification/admin.py:48
+#: verification/admin.py:51
 msgid "Block the repository and revoke Repo owner"
 msgstr "Bloquear el repositorio y retirar Repo owner"
 
-#: verification/admin.py:54 verification/admin.py:124
+#: verification/admin.py:57 verification/admin.py:131
 #, python-format
 msgid "Blocked %(count)s."
 msgstr "Bloqueados: %(count)s."
 
-#: verification/admin.py:56
+#: verification/admin.py:59
 msgid "Re-check on GitHub now"
 msgstr "Volver a comprobar en GitHub ahora"
 
-#: verification/admin.py:67
+#: verification/admin.py:70
 #, python-format
 msgid ""
 "Confirmed %(confirmed)s, needs review %(review)s, removed %(removed)s, retry "
@@ -7963,26 +7983,26 @@ msgstr ""
 "Confirmados %(confirmed)s, a revisión %(review)s, retirados %(removed)s, "
 "reintentar más tarde %(kept)s."
 
-#: verification/admin.py:113
+#: verification/admin.py:120
 msgid "Revoke Domain verified"
 msgstr "Retirar Domain verified"
 
-#: verification/admin.py:118
+#: verification/admin.py:125
 msgid "Block the domain and revoke Domain verified"
 msgstr "Bloquear el dominio y retirar Domain verified"
 
-#: verification/admin.py:126
+#: verification/admin.py:133
 msgid "Re-run verification now"
 msgstr "Volver a ejecutar la verificación"
 
-#: verification/admin.py:138
+#: verification/admin.py:145
 #, python-format
 msgid "Confirmed %(confirmed)s, retry later %(kept)s, removed %(removed)s."
 msgstr ""
 "Confirmados %(confirmed)s, reintento más tarde %(kept)s, retirados "
 "%(removed)s."
 
-#: verification/admin.py:140
+#: verification/admin.py:147
 #, python-format
 msgid "%(count)s row skipped: not verified, or over the limit of %(limit)s."
 msgid_plural ""
