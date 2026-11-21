@@ -556,3 +556,6 @@ UNFOLD = {
 
 # Explicit opt-in for superuser-only synthetic data administration, including production.
 TEST_DATA_ADMIN_ENABLED = env.bool("TEST_DATA_ADMIN_ENABLED", default=False)
+
+# Our test runner reports failures as text, so `manage.py test --parallel` never stops on an unpicklable traceback.
+TEST_RUNNER = "config.test_runner.ShipmarkTestRunner"
