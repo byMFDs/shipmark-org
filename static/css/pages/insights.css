@@ -33,7 +33,7 @@
 .insights-note { margin: 0; padding: 0 var(--s-4) var(--s-4); font-size: var(--fs--1); max-width: var(--measure); }
 
 /* ---------- Change from last week: an arrow and a percentage, no new colours ---------- */
-.delta { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.delta { color: var(--muted); font-variant-numeric: tabular-nums; }
 .delta--up, .delta--down { color: var(--text); }
 
 /* ---------- 12-week chart: SVG without text, week labels in a separate HTML row ---------- */

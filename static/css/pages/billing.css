@@ -25,6 +25,10 @@
   text-decoration: none;
   white-space: nowrap;
 }
+/* Narrow phones: a long label and its saving may share two lines inside the segment. */
+@media (max-width: 29.99em) {
+  .period-switch a { flex-wrap: wrap; justify-content: center; gap: 0 var(--s-2); white-space: normal; text-align: center; }
+}
 .period-switch a[aria-current="page"] { background: var(--text); color: var(--paper); }
 .period-switch a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .period-switch__save {

@@ -52,9 +52,9 @@
   gap: var(--s-2);
 }
 
-.settings__facts div { display: flex; gap: var(--s-4); }
+.settings__facts div { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); }
 .settings__facts dt { min-width: 6rem; color: var(--muted); }
-.settings__facts dd { margin: 0; overflow-wrap: anywhere; }
+.settings__facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 
 .settings__list {
   display: grid;
@@ -68,7 +68,7 @@
 /* ---------- Settings: groups, links, live preview ---------- */
 
 .settings-form { display: grid; gap: var(--s-5); min-width: 0; }
-.settings-form__actions { display: flex; }
+.settings-form__actions { display: flex; flex-wrap: wrap; gap: var(--s-2); min-width: 0; }
 
 .settings-cover { max-width: 24rem; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-field); }
 .settings-cover img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 1; object-fit: cover; }
@@ -91,7 +91,7 @@
 
 /* The settings side navigation becomes a horizontal row on a phone. */
 .settings-layout { display: grid; gap: var(--s-5); align-items: start; min-width: 0; }
-.settings-content { min-width: 0; display: grid; gap: var(--s-4); overflow-wrap: anywhere; }
+.settings-content { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); overflow-wrap: anywhere; }
 .settings-nav {
   display: flex; gap: var(--s-2); overflow-x: auto; padding: var(--s-1);
   border-bottom: 1px solid var(--line);

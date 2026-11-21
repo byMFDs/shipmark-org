@@ -670,6 +670,14 @@ def shoot_one(context, base, state, page_id, size, theme, out, lines, fold=False
     return 1 if bad else 0
 
 
+# A signed-in person sees their saved language before the cookie, so the screenshot accounts keep none: every page then
+# follows the language cookie of the run (only in the separate screenshot database).
+def clear_account_languages(state):
+    names = [state[role] for role in ("builder", "newcomer", "admin") if state.get(role)]
+    code = f"from accounts.models import User; User.objects.filter(username__in={names!r}).update(preferred_language='')"
+    manage("shell", "-c", code)
+
+
 # Parse a size "390" or "390x844" into (width, height).
 def parse_size(text):
     width, _x, height = text.lower().partition("x")
@@ -734,6 +742,8 @@ def main():
         parser.error("unknown language")
 
     state = prepare_empty_database() if args.empty else prepare_database(reseed=args.reseed)
+    if not args.empty:
+        clear_account_languages(state)
     server = start_server(args.port, empty=args.empty)
     try:
         problems = 0

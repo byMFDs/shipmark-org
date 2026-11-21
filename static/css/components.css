@@ -61,6 +61,11 @@
 
 .btn:active { transform: scale(0.98); }
 
+/* Narrow phones: a long translated label wraps inside the button instead of pushing the page sideways. */
+@media (max-width: 29.99em) {
+  .btn { max-width: 100%; white-space: normal; padding-block: var(--s-2); }
+}
+
 .btn--lg {
   min-height: var(--control-h-lg);
   padding-inline: var(--btn-pad-lg);
