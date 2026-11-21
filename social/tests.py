@@ -277,7 +277,7 @@ class FeedTests(SocialTestCase):
         self.assertContains(response, "?tab=following")
         response = self.feed("following")
         self.assertEqual(response.context["tab"], "following")
-        self.assertContains(response, "Nothing here yet")
+        self.assertContains(response, "No updates from people you follow yet")
 
     # Ховає чернетки, приховані проєкти й призупинених авторів.
     def test_latest_hides_drafts_hidden_and_suspended(self):

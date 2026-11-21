@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shipmark\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-21 18:52+0000\n"
+"POT-Creation-Date: 2026-11-21 19:56+0000\n"
 "PO-Revision-Date: 2026-11-10 21:30+0000\n"
 "Last-Translator: \n"
 "Language-Team: German\n"
@@ -14,12 +14,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: accounts/adapters.py:61 pages/test_languages.py:244
+#: accounts/adapters.py:61 pages/test_languages.py:248
 #, python-format
 msgid "Signed in as %(name)s."
 msgstr "Angemeldet als %(name)s."
 
-#: accounts/adapters.py:63 accounts/views.py:76 pages/test_languages.py:265
+#: accounts/adapters.py:63 accounts/views.py:76 pages/test_languages.py:293
 msgid "You are signed out."
 msgstr "Du bist abgemeldet."
 
@@ -77,7 +77,7 @@ msgid "Pictures"
 msgstr "Bilder"
 
 #: accounts/admin.py:189 community/test_testdata.py:432
-#: config/settings/base.py:465 templates/includes/site_nav.html:23
+#: config/settings/base.py:466 templates/includes/site_nav.html:23
 #: templates/includes/site_nav.html:37 templates/moderation/banned.html:10
 #: templates/moderation/mod/queue.html:3 templates/moderation/mod/queue.html:10
 #: templates/moderation/mod/report.html:3
@@ -756,11 +756,11 @@ msgstr ""
 "Preise noch nicht synchronisiert. Der Tarif ist auf der Preisseite "
 "ausgeblendet."
 
-#: billing/admin.py:233
+#: billing/admin.py:234
 msgid "Provider price ids"
 msgstr "Preis-IDs beim Anbieter"
 
-#: billing/admin.py:280
+#: billing/admin.py:281
 #, python-format
 msgid ""
 "The provider did not accept the new prices (%(error)s). Pricing keeps "
@@ -769,7 +769,7 @@ msgstr ""
 "Der Anbieter hat die neuen Preise abgelehnt (%(error)s). Auf der Preisseite "
 "stehen weiterhin die bisherigen Preise, die abgebucht werden."
 
-#: billing/admin.py:284
+#: billing/admin.py:285
 msgid ""
 "New prices created at the provider. New subscriptions use them; current "
 "subscribers keep their price."
@@ -777,29 +777,29 @@ msgstr ""
 "Neue Preise wurden beim Anbieter angelegt. Sie gelten für neue Abos. "
 "Laufende Abos behalten ihren Preis."
 
-#: billing/admin.py:288
+#: billing/admin.py:289
 msgid "Push prices to the provider"
 msgstr "Preise an Anbieter übertragen"
 
-#: billing/admin.py:291 billing/admin.py:300
+#: billing/admin.py:292 billing/admin.py:301
 msgid "Billing is off (BILLING_ENABLED)."
 msgstr "Abrechnung ist deaktiviert (BILLING_ENABLED)."
 
-#: billing/admin.py:297
+#: billing/admin.py:298
 msgid "Sync prices from provider"
 msgstr "Preise vom Anbieter abrufen"
 
-#: billing/admin.py:306
+#: billing/admin.py:307
 #, python-format
 msgid "%(plan)s: the provider could not be read (%(error)s)."
 msgstr "%(plan)s: Die Anbieterdaten waren nicht abrufbar (%(error)s)."
 
-#: billing/admin.py:311
+#: billing/admin.py:312
 #, python-format
 msgid "%(plan)s: the provider charges exactly the prices set here."
 msgstr "%(plan)s: Der Anbieter berechnet genau die hier eingestellten Preise."
 
-#: billing/admin.py:313
+#: billing/admin.py:314
 #, python-format
 msgid ""
 "%(plan)s: the provider prices are unavailable. The plan is hidden from "
@@ -808,7 +808,7 @@ msgstr ""
 "%(plan)s: Die Anbieterpreise sind nicht verfügbar. Der Tarif ist auf der "
 "Preisseite ausgeblendet."
 
-#: billing/admin.py:315
+#: billing/admin.py:316
 #, python-format
 msgid ""
 "%(plan)s: the provider's prices differ from the ones set here. Pricing now "
@@ -819,60 +819,60 @@ msgstr ""
 "Preisseite zeigt die Anbieterpreise. Wähle „Preise an Anbieter übertragen“, "
 "um eigene Preise anzuwenden."
 
-#: billing/admin.py:326 templates/billing/settings.html:25
+#: billing/admin.py:327 templates/billing/settings.html:25
 msgid "Pro until"
 msgstr "Pro bis"
 
-#: billing/admin.py:332
+#: billing/admin.py:333
 msgid "Choose a date in the future."
 msgstr "Wähle ein Datum in der Zukunft."
 
-#: billing/admin.py:338
+#: billing/admin.py:339
 msgid "live"
 msgstr "Laufzeitstatus"
 
-#: billing/admin.py:343
+#: billing/admin.py:344
 msgid "Live"
 msgstr "Laufend"
 
-#: billing/admin.py:343 billing/models.py:96
+#: billing/admin.py:344 billing/models.py:96
 msgid "Ended"
 msgstr "Beendet"
 
-#: billing/admin.py:397
+#: billing/admin.py:398
 msgid "Revoke manually granted Pro"
 msgstr "Manuell gewährtes Pro widerrufen"
 
-#: billing/admin.py:400
+#: billing/admin.py:401
 #, python-format
 msgid "Revoked: %(n)s."
 msgstr "Widerrufen: %(n)s."
 
-#: billing/admin.py:423 templates/errors/_body.html:6
+#: billing/admin.py:424 templates/errors/_body.html:6
 msgid "Error"
 msgstr "Fehler"
 
-#: billing/admin.py:428 billing/admin.py:431 config/settings/base.py:533
+#: billing/admin.py:429 billing/admin.py:432 config/settings/base.py:534
 msgid "Webhook health"
 msgstr "Webhook-Status"
 
-#: billing/admin.py:462
+#: billing/admin.py:463
 msgid "Active Pro"
 msgstr "Aktive Pro-Mitglieder"
 
-#: billing/admin.py:463
+#: billing/admin.py:464
 msgid "New Pro, last 7 days"
 msgstr "Neue Pro-Abos, letzte 7 Tage"
 
-#: billing/admin.py:465
+#: billing/admin.py:466
 msgid "Cancellations, last 7 days"
 msgstr "Kündigungen, letzte 7 Tage"
 
-#: billing/admin.py:470
+#: billing/admin.py:471
 msgid "Billing events with errors"
 msgstr "Fehlerhafte Abrechnungsereignisse"
 
-#: billing/apps.py:10 config/settings/base.py:523
+#: billing/apps.py:10 config/settings/base.py:524
 #: templates/accounts/_settings_nav.html:6 templates/billing/settings.html:4
 msgid "Billing"
 msgstr "Abrechnung"
@@ -1138,8 +1138,8 @@ msgstr ""
 msgid "Choose a reply from the same thread."
 msgstr "Wähle eine Antwort aus demselben Thread."
 
-#: community/apps.py:10 config/settings/base.py:478 pages/models.py:52
-#: pages/templatetags/ui.py:511 pages/templatetags/ui.py:516
+#: community/apps.py:10 config/settings/base.py:479 pages/models.py:52
+#: pages/templatetags/ui.py:516 pages/templatetags/ui.py:521
 #: templates/community/home.html:4 templates/community/home.html:5
 #: templates/community/home.html:12 templates/community/home.html:13
 #: templates/community/notifications.html:10 templates/community/thread.html:4
@@ -1222,7 +1222,7 @@ msgstr ""
 "Markdown funktioniert. Links, Listen, Fettdruck und Code sind erlaubt, HTML "
 "nicht."
 
-#: community/forms.py:83 config/settings/base.py:483
+#: community/forms.py:83 config/settings/base.py:484
 #: templates/community/notifications.html:23
 msgid "Images"
 msgstr "Bilder"
@@ -1385,184 +1385,184 @@ msgstr "Melde dich an, um das zu tun."
 msgid "Proof, not promises."
 msgstr "Beweise statt Versprechen."
 
-#: config/settings/base.py:385
+#: config/settings/base.py:386
 msgid "Admin"
 msgstr "Verwaltung"
 
-#: config/settings/base.py:438 config/settings/base.py:440
+#: config/settings/base.py:439 config/settings/base.py:441
 #: moderation/dashboard.py:56
 msgid "Users"
 msgstr "Nutzer"
 
-#: config/settings/base.py:441
+#: config/settings/base.py:442
 msgid "Badges"
 msgstr "Abzeichen"
 
-#: config/settings/base.py:445 config/settings/base.py:447
+#: config/settings/base.py:446 config/settings/base.py:448
 #: templates/accounts/portfolio.html:39 templates/accounts/portfolio.html:46
 #: templates/accounts/profile.html:64 templates/accounts/profile.html:78
 #: templates/accounts/profile.html:94 templates/pages/explore.html:28
 msgid "Projects"
 msgstr "Projekte"
 
-#: config/settings/base.py:448 templates/accounts/profile.html:80
+#: config/settings/base.py:449 templates/accounts/profile.html:80
 #: templates/accounts/profile.html:128 templates/projects/_build_log.html:4
 msgid "Build log"
 msgstr "Build-Log"
 
-#: config/settings/base.py:449 projects/forms.py:58
+#: config/settings/base.py:450 projects/forms.py:58
 #: templates/projects/detail.html:94
 msgid "Tags"
 msgstr "Tags"
 
-#: config/settings/base.py:450
+#: config/settings/base.py:451
 msgid "Tools"
 msgstr "Tools"
 
-#: config/settings/base.py:454
+#: config/settings/base.py:455
 msgid "Verification"
 msgstr "Verifizierung"
 
-#: config/settings/base.py:456
+#: config/settings/base.py:457
 msgid "Review queue"
 msgstr "Prüfwarteschlange"
 
-#: config/settings/base.py:458
+#: config/settings/base.py:459
 msgid "Repositories"
 msgstr "Repositories"
 
-#: config/settings/base.py:459
+#: config/settings/base.py:460
 msgid "Domains"
 msgstr "Domains"
 
-#: config/settings/base.py:460
+#: config/settings/base.py:461
 msgid "Uptime checks"
 msgstr "Uptime-Prüfungen"
 
-#: config/settings/base.py:461
+#: config/settings/base.py:462
 msgid "Blocked repos and domains"
 msgstr "Gesperrte Repositorys und Domains"
 
-#: config/settings/base.py:467 templates/moderation/mod/queue.html:11
+#: config/settings/base.py:468 templates/moderation/mod/queue.html:11
 msgid "Reports"
 msgstr "Meldungen"
 
-#: config/settings/base.py:469 templates/moderation/mod/_history.html:7
+#: config/settings/base.py:470 templates/moderation/mod/_history.html:7
 msgid "Sanctions"
 msgstr "Sanktionen"
 
-#: config/settings/base.py:470 templates/moderation/mod/_history.html:15
+#: config/settings/base.py:471 templates/moderation/mod/_history.html:15
 msgid "Removed projects"
 msgstr "Entfernte Projekte"
 
-#: config/settings/base.py:472
+#: config/settings/base.py:473
 msgid "Notices"
 msgstr "Hinweise"
 
-#: config/settings/base.py:473
+#: config/settings/base.py:474
 msgid "Follows"
 msgstr "Follows"
 
-#: config/settings/base.py:474 projects/admin.py:169
+#: config/settings/base.py:475 projects/admin.py:169
 msgid "Likes"
 msgstr "Likes"
 
-#: config/settings/base.py:480 templates/community/_boards.html:3
+#: config/settings/base.py:481 templates/community/_boards.html:3
 #: templates/community/_layout.html:11 templates/community/_layout.html:16
 msgid "Boards"
 msgstr "Bereiche"
 
-#: config/settings/base.py:481 templates/community/home.html:53
+#: config/settings/base.py:482 templates/community/home.html:53
 msgid "Threads"
 msgstr "Threads"
 
-#: config/settings/base.py:482
+#: config/settings/base.py:483
 msgid "Replies"
 msgstr "Antworten"
 
-#: config/settings/base.py:488
+#: config/settings/base.py:489
 msgid "Test data"
 msgstr "Testdaten"
 
-#: config/settings/base.py:490
+#: config/settings/base.py:491
 msgid "Test users"
 msgstr "Testnutzer"
 
-#: config/settings/base.py:492
+#: config/settings/base.py:493
 msgid "Test threads"
 msgstr "Test-Threads"
 
-#: config/settings/base.py:494
+#: config/settings/base.py:495
 msgid "Test replies"
 msgstr "Test-Antworten"
 
-#: config/settings/base.py:499 pages/templatetags/ui.py:518 support/apps.py:10
+#: config/settings/base.py:500 pages/templatetags/ui.py:523 support/apps.py:10
 #: templates/support/form.html:4 templates/support/form.html:13
 #: templates/support/sent.html:13
 msgid "Support"
 msgstr "Support"
 
-#: config/settings/base.py:501
+#: config/settings/base.py:502
 msgid "Inbox"
 msgstr "Posteingang"
 
-#: config/settings/base.py:506 news/apps.py:10 pages/templatetags/ui.py:510
-#: pages/templatetags/ui.py:515 templates/news/list.html:4
+#: config/settings/base.py:507 news/apps.py:10 pages/templatetags/ui.py:515
+#: pages/templatetags/ui.py:520 templates/news/list.html:4
 #: templates/news/list.html:5 templates/news/list.html:15
 #: templates/social/feed.html:19 templates/social/feed.html:36
 msgid "News"
 msgstr "Neuigkeiten"
 
-#: config/settings/base.py:508
+#: config/settings/base.py:509
 msgid "News posts"
 msgstr "Neuigkeiten-Beiträge"
 
-#: config/settings/base.py:513
+#: config/settings/base.py:514
 msgid "Email & insights"
 msgstr "E-Mail und Statistiken"
 
 #
-#: config/settings/base.py:515
+#: config/settings/base.py:516
 msgid "Email queue"
 msgstr "E-Mail-Warteschlange"
 
 #
-#: config/settings/base.py:516
+#: config/settings/base.py:517
 msgid "Digest log"
 msgstr "Rückblick-Protokoll"
 
 #
-#: config/settings/base.py:517 templates/emails/confirm.html:15
+#: config/settings/base.py:518 templates/emails/confirm.html:15
 #: templates/emails/mail/base.html:49 templates/emails/mail/base.txt:6
 #: templates/emails/unsubscribe.html:4 templates/emails/unsubscribe.html:28
 msgid "Email settings"
 msgstr "E-Mail-Einstellungen"
 
-#: config/settings/base.py:518
+#: config/settings/base.py:519
 msgid "Insight counters"
 msgstr "Statistikzähler"
 
-#: config/settings/base.py:525
+#: config/settings/base.py:526
 msgid "Plans"
 msgstr "Tarife"
 
-#: config/settings/base.py:527
+#: config/settings/base.py:528
 msgid "Subscriptions"
 msgstr "Abonnements"
 
-#: config/settings/base.py:530
+#: config/settings/base.py:531
 msgid "Billing events"
 msgstr "Abrechnungsereignisse"
 
-#: config/settings/base.py:540
+#: config/settings/base.py:541
 msgid "Site"
 msgstr "Website"
 
-#: config/settings/base.py:542 pages/models.py:67
+#: config/settings/base.py:543 pages/models.py:67
 msgid "Site settings"
 msgstr "Website-Einstellungen"
 
-#: config/settings/base.py:547 config/settings/base.py:549
+#: config/settings/base.py:548 config/settings/base.py:550
 msgid "Audit log"
 msgstr "Audit-Log"
 
@@ -2568,54 +2568,54 @@ msgstr "gerade eben"
 msgid "%(time)s ago"
 msgstr "vor %(time)s"
 
-#: pages/templatetags/ui.py:510 pages/templatetags/ui.py:515
+#: pages/templatetags/ui.py:515 pages/templatetags/ui.py:520
 #: templates/social/feed.html:4 templates/social/feed.html:5
 #: templates/social/feed.html:12
 msgid "For You"
 msgstr "Für dich"
 
-#: pages/templatetags/ui.py:510 pages/templatetags/ui.py:515
+#: pages/templatetags/ui.py:515 pages/templatetags/ui.py:520
 #: templates/pages/explore.html:4 templates/pages/explore.html:5
 #: templates/pages/explore.html:17 templates/social/feed.html:21
 msgid "Discover"
 msgstr "Entdecken"
 
-#: pages/templatetags/ui.py:515
+#: pages/templatetags/ui.py:520
 msgid "Product"
 msgstr "Produkt"
 
-#: pages/templatetags/ui.py:516 templates/billing/pricing.html:4
+#: pages/templatetags/ui.py:521 templates/billing/pricing.html:4
 #: templates/billing/pricing.html:11
 msgid "Pricing"
 msgstr "Preise"
 
-#: pages/templatetags/ui.py:517
+#: pages/templatetags/ui.py:522
 msgid "Company"
 msgstr "Unternehmen"
 
-#: pages/templatetags/ui.py:517
+#: pages/templatetags/ui.py:522
 msgid "About"
 msgstr "Über uns"
 
-#: pages/templatetags/ui.py:517 templates/accounts/_proof_wall.html:14
+#: pages/templatetags/ui.py:522 templates/accounts/_proof_wall.html:14
 #: templates/pages/landing.html:89 templates/social/feed.html:139
 msgid "How proof works"
 msgstr "So funktioniert der Nachweis"
 
-#: pages/templatetags/ui.py:519
+#: pages/templatetags/ui.py:524
 msgid "Legal"
 msgstr "Rechtliches"
 
-#: pages/templatetags/ui.py:519 templates/accounts/login.html:28
+#: pages/templatetags/ui.py:524 templates/accounts/login.html:28
 msgid "Privacy"
 msgstr "Datenschutz"
 
-#: pages/templatetags/ui.py:519 templates/accounts/login.html:28
+#: pages/templatetags/ui.py:524 templates/accounts/login.html:28
 #: templates/billing/pricing.html:106
 msgid "Terms"
 msgstr "Nutzungsbedingungen"
 
-#: pages/templatetags/ui.py:520
+#: pages/templatetags/ui.py:525
 msgid "Cookies"
 msgstr "Cookies"
 
@@ -3910,8 +3910,9 @@ msgstr "Mein Konto löschen"
 msgid "Cancel"
 msgstr "Abbrechen"
 
-#: templates/accounts/login.html:4 templates/accounts/login.html:14
-#: templates/socialaccount/login.html:4
+#: templates/accounts/demo_login.html:3 templates/accounts/demo_login.html:6
+#: templates/accounts/demo_login.html:10 templates/accounts/login.html:4
+#: templates/accounts/login.html:14 templates/socialaccount/login.html:4
 msgid "Sign in"
 msgstr "Anmelden"
 
@@ -4100,9 +4101,9 @@ msgstr ""
 msgid "%(name)s has not posted a build-log update yet."
 msgstr "%(name)s hat noch kein Build-Log-Update veröffentlicht."
 
-#: templates/accounts/profile.html:158 templates/social/feed.html:82
-msgid "Nothing here yet"
-msgstr "Noch nichts hier"
+#: templates/accounts/profile.html:158
+msgid "No introduction yet"
+msgstr "Noch keine Vorstellung"
 
 #: templates/accounts/profile.html:159
 msgid "Tell people what you build and what you are looking for."
@@ -4341,7 +4342,7 @@ msgstr ""
 "auf Basis geprüfter Fakten: Wem das Repository gehört, wer die Domain "
 "kontrolliert und ob die Seite erreichbar bleibt."
 
-#: templates/base.html:53
+#: templates/base.html:54
 msgid "Skip to content"
 msgstr "Zum Inhalt springen"
 
@@ -5925,8 +5926,8 @@ msgid "We reviewed your report about %(name)s and took action. Thank you."
 msgstr "Wir haben deine Meldung zu %(name)s geprüft und gehandelt. Danke."
 
 #: templates/includes/account_notices.html:32
-msgid "Got it"
-msgstr "Verstanden"
+msgid "Dismiss notice"
+msgstr "Hinweis ausblenden"
 
 #: templates/includes/badge_popover.html:14
 #, python-format
@@ -7674,6 +7675,10 @@ msgstr ""
 "Eine Kurzbeschreibung und ein paar Worte über dich helfen anderen, sich bei "
 "dir zu melden."
 
+#: templates/social/feed.html:82
+msgid "No updates from people you follow yet"
+msgstr "Noch keine Neuigkeiten von Personen, denen du folgst"
+
 #: templates/social/feed.html:83
 msgid ""
 "Projects and updates from people you follow show up here. Follow someone "
@@ -8151,228 +8156,3 @@ msgstr ""
 #: verification/repo.py:365 verification/repo.py:626
 msgid "This repository is already linked to another project."
 msgstr "Dieses Repository ist bereits mit einem anderen Projekt verknüpft."
-
-#~ msgid "Up to 3 of your published projects, shown first on your profile."
-#~ msgstr ""
-#~ "Bis zu 3 deiner veröffentlichten Projekte, die zuerst in deinem Profil "
-#~ "stehen."
-
-#~ msgid "Submit your project"
-#~ msgstr "Projekt einreichen"
-
-#~ msgid "For builders who ship with AI"
-#~ msgstr "Für alle, die mit KI bauen und veröffentlichen"
-
-#~ msgid "Built with AI. Backed by evidence."
-#~ msgstr "Mit KI gebaut. Mit Belegen untermauert."
-
-#~ msgid "GitHub shows the code. LinkedIn tells the story."
-#~ msgstr "GitHub zeigt den Code. LinkedIn erzählt die Geschichte."
-
-#~ msgid "your team, in sync"
-#~ msgstr "dein Team im Gleichtakt"
-
-#~ msgid "Workspace"
-#~ msgstr "Arbeitsbereich"
-
-#~ msgid "Overview"
-#~ msgstr "Übersicht"
-
-#~ msgid "Activity"
-#~ msgstr "Aktivität"
-
-#~ msgid "A little less chaos."
-#~ msgstr "Weniger Chaos."
-
-#~ msgid "In progress"
-#~ msgstr "In Arbeit"
-
-#~ msgid "New onboarding"
-#~ msgstr "Neues Onboarding"
-
-#~ msgid "API handoff"
-#~ msgstr "API-Übergabe"
-
-#~ msgid "Up next"
-#~ msgstr "Als Nächstes"
-
-#~ msgid "Design review"
-#~ msgstr "Design-Review"
-
-#~ msgid "Invite the team"
-#~ msgstr "Team einladen"
-
-#~ msgid "Shipped"
-#~ msgstr "Veröffentlicht"
-
-#~ msgid "Workspace v2"
-#~ msgstr "Arbeitsbereich v2"
-
-#~ msgid "Billing fixes"
-#~ msgstr "Abrechnungs-Fixes"
-
-#~ msgid "Repo ownership"
-#~ msgstr "Repo-Besitz"
-
-#~ msgid "confirmed"
-#~ msgstr "bestätigt"
-
-#~ msgid "Domain control"
-#~ msgstr "Domain-Kontrolle"
-
-#~ msgid "How the marks behave"
-#~ msgstr "Wie sich die Zeichen verhalten"
-
-#~ msgid "No self-awarded marks."
-#~ msgstr "Keine selbst verliehenen Zeichen."
-
-#~ msgid "Checks keep running."
-#~ msgstr "Die Prüfungen laufen weiter."
-
-#~ msgid "Proof can expire."
-#~ msgstr "Nachweise können ablaufen."
-
-#~ msgid "Three marks. Zero shortcuts."
-#~ msgstr "Drei Zeichen. Keine Abkürzungen."
-
-#~ msgid "A mark is earned by a check, not a checkbox."
-#~ msgstr ""
-#~ "Ein Zeichen verdient man durch eine Prüfung, nicht durch ein Häkchen."
-
-#~ msgid "Linked to your GitHub account."
-#~ msgstr "Mit deinem GitHub-Konto verknüpft."
-
-#~ msgid "Not a demo. A destination."
-#~ msgstr "Keine Demo. Eine echte Adresse."
-
-#~ msgid "Shipping is just day one."
-#~ msgstr "Der Launch ist erst Tag eins."
-
-#~ msgid ""
-#~ "Marks are never permanent. If checks start failing, the marks come off."
-#~ msgstr ""
-#~ "Zeichen sind nie dauerhaft. Schlagen die Prüfungen fehl, verschwinden die "
-#~ "Zeichen."
-
-#~ msgid ""
-#~ "The AI tools a project was built with are declared by its author and "
-#~ "labeled as self-declared."
-#~ msgstr ""
-#~ "Die KI-Tools, mit denen ein Projekt gebaut wurde, gibt der Autor selbst "
-#~ "an; sie sind als selbst angegeben gekennzeichnet."
-
-#~ msgid "Less pitch. More product."
-#~ msgstr "Weniger Pitch. Mehr Produkt."
-
-#~ msgid "A few things people actually put on the internet."
-#~ msgstr "Ein paar Dinge, die Menschen wirklich ins Netz gestellt haben."
-
-#~ msgid "Your project here"
-#~ msgstr "Hier könnte dein Projekt stehen"
-
-#~ msgid ""
-#~ "Shipped something with AI? Link the repository and the domain, and it "
-#~ "shows up on this page."
-#~ msgstr ""
-#~ "Etwas mit KI veröffentlicht? Verknüpfe Repository und Domain, dann "
-#~ "erscheint es auf dieser Seite."
-
-#~ msgid "Steady is earned over time, not on launch day."
-#~ msgstr "Steady verdient man mit der Zeit, nicht am Launch-Tag."
-
-#~ msgid "workspace"
-#~ msgstr "Arbeitsbereich"
-
-#~ msgid "Make room for good work."
-#~ msgstr "Schaff Platz für gute Arbeit."
-
-#~ msgid "Today"
-#~ msgstr "Heute"
-
-#~ msgid "Website refresh"
-#~ msgstr "Website-Relaunch"
-
-#~ msgid "Product updates"
-#~ msgstr "Produkt-Updates"
-
-#~ msgid "your reading room"
-#~ msgstr "dein Lesezimmer"
-
-#~ msgid "One more chapter."
-#~ msgstr "Noch ein Kapitel."
-
-#~ msgid "Slow mornings"
-#~ msgstr "Langsame Morgen"
-
-#~ msgid "Small rooms"
-#~ msgstr "Kleine Räume"
-
-#~ msgid "Field notes"
-#~ msgstr "Feldnotizen"
-
-#~ msgid "Turn your reading habit into a little ritual."
-#~ msgstr "Mach aus deiner Lesegewohnheit ein kleines Ritual."
-
-#~ msgid "form studio"
-#~ msgstr "Formular-Studio"
-
-#~ msgid "Get on the list."
-#~ msgstr "Trag dich in die Liste ein."
-
-#~ msgid "Count me in"
-#~ msgstr "Ich bin dabei"
-
-#~ msgid "A tiny form builder. No big subscription."
-#~ msgstr "Ein kleiner Formular-Baukasten. Kein teures Abo."
-
-#~ msgid "Illustrative projects"
-#~ msgstr "Beispielprojekte"
-
-#~ msgid "Show your work."
-#~ msgstr "Zeig deine Arbeit."
-
-#~ msgid "Small updates. A visible track record."
-#~ msgstr "Kleine Updates. Eine sichtbare Bilanz."
-
-#~ msgid "Nov 08"
-#~ msgstr "08. Nov."
-
-#~ msgid "Shipped team invites. Finally."
-#~ msgstr "Team-Einladungen veröffentlicht. Endlich."
-
-#~ msgid "Nov 06"
-#~ msgstr "06. Nov."
-
-#~ msgid "Fixed sync. Cut load time in half."
-#~ msgstr "Sync repariert. Ladezeit halbiert."
-
-#~ msgid "In your README"
-#~ msgstr "In deinem README"
-
-#~ msgid "Illustrative project"
-#~ msgstr "Beispielprojekt"
-
-#~ msgid "Less talk. More receipts."
-#~ msgstr "Weniger Gerede. Mehr Belege."
-
-#~ msgid "You shipped it."
-#~ msgstr "Du hast es veröffentlicht."
-
-#~ msgid "Now put your mark on it."
-#~ msgstr "Jetzt setz dein Zeichen darauf."
-
-#~ msgid "Your tools don't define you. What you ship does."
-#~ msgstr ""
-#~ "Deine Werkzeuge definieren dich nicht. Was du veröffentlichst, schon."
-
-#~ msgid "For You Page"
-#~ msgstr "Für-dich-Seite"
-
-#~ msgid "Official account"
-#~ msgstr "Offizielles Konto"
-
-#~ msgid "Registered accounts"
-#~ msgstr "Registrierte Konten"
-
-#~ msgid "Shipmark Pro"
-#~ msgstr "Shipmark Pro"

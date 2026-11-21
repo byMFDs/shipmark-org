@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shipmark\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-21 18:52+0000\n"
+"POT-Creation-Date: 2026-11-21 19:56+0000\n"
 "PO-Revision-Date: 2026-11-10 18:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: Ukrainian\n"
@@ -17,12 +17,12 @@ msgstr ""
 "100 > 14) ? 1 : n % 1 == 0 && (n % 10 ==0 || (n % 10 >=5 && n % 10 <=9) || "
 "(n % 100 >=11 && n % 100 <=14 )) ? 2: 3);\n"
 
-#: accounts/adapters.py:61 pages/test_languages.py:244
+#: accounts/adapters.py:61 pages/test_languages.py:248
 #, python-format
 msgid "Signed in as %(name)s."
 msgstr "Ви увійшли як %(name)s."
 
-#: accounts/adapters.py:63 accounts/views.py:76 pages/test_languages.py:265
+#: accounts/adapters.py:63 accounts/views.py:76 pages/test_languages.py:293
 msgid "You are signed out."
 msgstr "Ви вийшли з акаунта."
 
@@ -80,7 +80,7 @@ msgid "Pictures"
 msgstr "Зображення"
 
 #: accounts/admin.py:189 community/test_testdata.py:432
-#: config/settings/base.py:465 templates/includes/site_nav.html:23
+#: config/settings/base.py:466 templates/includes/site_nav.html:23
 #: templates/includes/site_nav.html:37 templates/moderation/banned.html:10
 #: templates/moderation/mod/queue.html:3 templates/moderation/mod/queue.html:10
 #: templates/moderation/mod/report.html:3
@@ -750,11 +750,11 @@ msgstr "Підтверджено провайдером"
 msgid "Not synced yet: Pricing does not offer this plan."
 msgstr "Ціни ще не звірено. Тариф приховано на сторінці цін."
 
-#: billing/admin.py:233
+#: billing/admin.py:234
 msgid "Provider price ids"
 msgstr "Ідентифікатори цін провайдера"
 
-#: billing/admin.py:280
+#: billing/admin.py:281
 #, python-format
 msgid ""
 "The provider did not accept the new prices (%(error)s). Pricing keeps "
@@ -763,7 +763,7 @@ msgstr ""
 "Провайдер не прийняв нові ціни (%(error)s). На сторінці тарифів залишаються "
 "попередні ціни, за якими йде списання."
 
-#: billing/admin.py:284
+#: billing/admin.py:285
 msgid ""
 "New prices created at the provider. New subscriptions use them; current "
 "subscribers keep their price."
@@ -771,36 +771,36 @@ msgstr ""
 "Нові ціни створено в провайдера. Вони діють для нових підписок. Чинні "
 "зберігають свою ціну."
 
-#: billing/admin.py:288
+#: billing/admin.py:289
 msgid "Push prices to the provider"
 msgstr "Передати ціни провайдеру"
 
-#: billing/admin.py:291 billing/admin.py:300
+#: billing/admin.py:292 billing/admin.py:301
 msgid "Billing is off (BILLING_ENABLED)."
 msgstr "Оплату вимкнено (BILLING_ENABLED)."
 
-#: billing/admin.py:297
+#: billing/admin.py:298
 msgid "Sync prices from provider"
 msgstr "Звірити ціни з провайдером"
 
-#: billing/admin.py:306
+#: billing/admin.py:307
 #, python-format
 msgid "%(plan)s: the provider could not be read (%(error)s)."
 msgstr "%(plan)s: не вдалося отримати дані від провайдера (%(error)s)."
 
-#: billing/admin.py:311
+#: billing/admin.py:312
 #, python-format
 msgid "%(plan)s: the provider charges exactly the prices set here."
 msgstr "%(plan)s: провайдер списує саме ці суми."
 
-#: billing/admin.py:313
+#: billing/admin.py:314
 #, python-format
 msgid ""
 "%(plan)s: the provider prices are unavailable. The plan is hidden from "
 "Pricing."
 msgstr "%(plan)s: ціни провайдера недоступні. Тариф приховано на сторінці цін."
 
-#: billing/admin.py:315
+#: billing/admin.py:316
 #, python-format
 msgid ""
 "%(plan)s: the provider's prices differ from the ones set here. Pricing now "
@@ -811,60 +811,60 @@ msgstr ""
 "показує суми провайдера. Щоб застосувати свої, виберіть «Передати ціни "
 "провайдеру»."
 
-#: billing/admin.py:326 templates/billing/settings.html:25
+#: billing/admin.py:327 templates/billing/settings.html:25
 msgid "Pro until"
 msgstr "Pro до"
 
-#: billing/admin.py:332
+#: billing/admin.py:333
 msgid "Choose a date in the future."
 msgstr "Виберіть майбутню дату."
 
-#: billing/admin.py:338
+#: billing/admin.py:339
 msgid "live"
 msgstr "стан дії"
 
-#: billing/admin.py:343
+#: billing/admin.py:344
 msgid "Live"
 msgstr "Чинна"
 
-#: billing/admin.py:343 billing/models.py:96
+#: billing/admin.py:344 billing/models.py:96
 msgid "Ended"
 msgstr "Завершено"
 
-#: billing/admin.py:397
+#: billing/admin.py:398
 msgid "Revoke manually granted Pro"
 msgstr "Відкликати вручну виданий Pro"
 
-#: billing/admin.py:400
+#: billing/admin.py:401
 #, python-format
 msgid "Revoked: %(n)s."
 msgstr "Відкликано: %(n)s."
 
-#: billing/admin.py:423 templates/errors/_body.html:6
+#: billing/admin.py:424 templates/errors/_body.html:6
 msgid "Error"
 msgstr "Помилка"
 
-#: billing/admin.py:428 billing/admin.py:431 config/settings/base.py:533
+#: billing/admin.py:429 billing/admin.py:432 config/settings/base.py:534
 msgid "Webhook health"
 msgstr "Стан вебхуків"
 
-#: billing/admin.py:462
+#: billing/admin.py:463
 msgid "Active Pro"
 msgstr "Активні Pro"
 
-#: billing/admin.py:463
+#: billing/admin.py:464
 msgid "New Pro, last 7 days"
 msgstr "Нові Pro за останні 7 днів"
 
-#: billing/admin.py:465
+#: billing/admin.py:466
 msgid "Cancellations, last 7 days"
 msgstr "Скасування за останні 7 днів"
 
-#: billing/admin.py:470
+#: billing/admin.py:471
 msgid "Billing events with errors"
 msgstr "Платіжні події з помилками"
 
-#: billing/apps.py:10 config/settings/base.py:523
+#: billing/apps.py:10 config/settings/base.py:524
 #: templates/accounts/_settings_nav.html:6 templates/billing/settings.html:4
 msgid "Billing"
 msgstr "Оплата"
@@ -1127,8 +1127,8 @@ msgstr ""
 msgid "Choose a reply from the same thread."
 msgstr "Виберіть відповідь із цієї ж теми."
 
-#: community/apps.py:10 config/settings/base.py:478 pages/models.py:52
-#: pages/templatetags/ui.py:511 pages/templatetags/ui.py:516
+#: community/apps.py:10 config/settings/base.py:479 pages/models.py:52
+#: pages/templatetags/ui.py:516 pages/templatetags/ui.py:521
 #: templates/community/home.html:4 templates/community/home.html:5
 #: templates/community/home.html:12 templates/community/home.html:13
 #: templates/community/notifications.html:10 templates/community/thread.html:4
@@ -1211,7 +1211,7 @@ msgid "Markdown works. Links, lists, bold and code are allowed; HTML is not."
 msgstr ""
 "Працює Markdown. Можна посилання, списки, жирний текст і код; HTML не можна."
 
-#: community/forms.py:83 config/settings/base.py:483
+#: community/forms.py:83 config/settings/base.py:484
 #: templates/community/notifications.html:23
 msgid "Images"
 msgstr "Зображення"
@@ -1370,184 +1370,184 @@ msgstr "Увійдіть, щоб це зробити."
 msgid "Proof, not promises."
 msgstr "Докази, а не обіцянки."
 
-#: config/settings/base.py:385
+#: config/settings/base.py:386
 msgid "Admin"
 msgstr "Адмінка"
 
-#: config/settings/base.py:438 config/settings/base.py:440
+#: config/settings/base.py:439 config/settings/base.py:441
 #: moderation/dashboard.py:56
 msgid "Users"
 msgstr "Користувачі"
 
-#: config/settings/base.py:441
+#: config/settings/base.py:442
 msgid "Badges"
 msgstr "Бейджі"
 
-#: config/settings/base.py:445 config/settings/base.py:447
+#: config/settings/base.py:446 config/settings/base.py:448
 #: templates/accounts/portfolio.html:39 templates/accounts/portfolio.html:46
 #: templates/accounts/profile.html:64 templates/accounts/profile.html:78
 #: templates/accounts/profile.html:94 templates/pages/explore.html:28
 msgid "Projects"
 msgstr "Проєкти"
 
-#: config/settings/base.py:448 templates/accounts/profile.html:80
+#: config/settings/base.py:449 templates/accounts/profile.html:80
 #: templates/accounts/profile.html:128 templates/projects/_build_log.html:4
 msgid "Build log"
 msgstr "Журнал розробки"
 
-#: config/settings/base.py:449 projects/forms.py:58
+#: config/settings/base.py:450 projects/forms.py:58
 #: templates/projects/detail.html:94
 msgid "Tags"
 msgstr "Теги"
 
-#: config/settings/base.py:450
+#: config/settings/base.py:451
 msgid "Tools"
 msgstr "Інструменти"
 
-#: config/settings/base.py:454
+#: config/settings/base.py:455
 msgid "Verification"
 msgstr "Підтвердження"
 
-#: config/settings/base.py:456
+#: config/settings/base.py:457
 msgid "Review queue"
 msgstr "Черга перевірки"
 
-#: config/settings/base.py:458
+#: config/settings/base.py:459
 msgid "Repositories"
 msgstr "Репозиторії"
 
-#: config/settings/base.py:459
+#: config/settings/base.py:460
 msgid "Domains"
 msgstr "Домени"
 
-#: config/settings/base.py:460
+#: config/settings/base.py:461
 msgid "Uptime checks"
 msgstr "Перевірки доступності"
 
-#: config/settings/base.py:461
+#: config/settings/base.py:462
 msgid "Blocked repos and domains"
 msgstr "Заблоковані репозиторії й домени"
 
-#: config/settings/base.py:467 templates/moderation/mod/queue.html:11
+#: config/settings/base.py:468 templates/moderation/mod/queue.html:11
 msgid "Reports"
 msgstr "Скарги"
 
-#: config/settings/base.py:469 templates/moderation/mod/_history.html:7
+#: config/settings/base.py:470 templates/moderation/mod/_history.html:7
 msgid "Sanctions"
 msgstr "Санкції"
 
-#: config/settings/base.py:470 templates/moderation/mod/_history.html:15
+#: config/settings/base.py:471 templates/moderation/mod/_history.html:15
 msgid "Removed projects"
 msgstr "Вилучені проєкти"
 
-#: config/settings/base.py:472
+#: config/settings/base.py:473
 msgid "Notices"
 msgstr "Повідомлення"
 
-#: config/settings/base.py:473
+#: config/settings/base.py:474
 msgid "Follows"
 msgstr "Підписки"
 
-#: config/settings/base.py:474 projects/admin.py:169
+#: config/settings/base.py:475 projects/admin.py:169
 msgid "Likes"
 msgstr "Вподобання"
 
-#: config/settings/base.py:480 templates/community/_boards.html:3
+#: config/settings/base.py:481 templates/community/_boards.html:3
 #: templates/community/_layout.html:11 templates/community/_layout.html:16
 msgid "Boards"
 msgstr "Розділи"
 
-#: config/settings/base.py:481 templates/community/home.html:53
+#: config/settings/base.py:482 templates/community/home.html:53
 msgid "Threads"
 msgstr "Треди"
 
-#: config/settings/base.py:482
+#: config/settings/base.py:483
 msgid "Replies"
 msgstr "Відповіді"
 
-#: config/settings/base.py:488
+#: config/settings/base.py:489
 msgid "Test data"
 msgstr "Тестові дані"
 
-#: config/settings/base.py:490
+#: config/settings/base.py:491
 msgid "Test users"
 msgstr "Тестові користувачі"
 
-#: config/settings/base.py:492
+#: config/settings/base.py:493
 msgid "Test threads"
 msgstr "Тестові теми"
 
-#: config/settings/base.py:494
+#: config/settings/base.py:495
 msgid "Test replies"
 msgstr "Тестові відповіді"
 
-#: config/settings/base.py:499 pages/templatetags/ui.py:518 support/apps.py:10
+#: config/settings/base.py:500 pages/templatetags/ui.py:523 support/apps.py:10
 #: templates/support/form.html:4 templates/support/form.html:13
 #: templates/support/sent.html:13
 msgid "Support"
 msgstr "Підтримка"
 
-#: config/settings/base.py:501
+#: config/settings/base.py:502
 msgid "Inbox"
 msgstr "Вхідні"
 
-#: config/settings/base.py:506 news/apps.py:10 pages/templatetags/ui.py:510
-#: pages/templatetags/ui.py:515 templates/news/list.html:4
+#: config/settings/base.py:507 news/apps.py:10 pages/templatetags/ui.py:515
+#: pages/templatetags/ui.py:520 templates/news/list.html:4
 #: templates/news/list.html:5 templates/news/list.html:15
 #: templates/social/feed.html:19 templates/social/feed.html:36
 msgid "News"
 msgstr "Новини"
 
-#: config/settings/base.py:508
+#: config/settings/base.py:509
 msgid "News posts"
 msgstr "Новини"
 
-#: config/settings/base.py:513
+#: config/settings/base.py:514
 msgid "Email & insights"
 msgstr "Пошта й статистика"
 
 #
-#: config/settings/base.py:515
+#: config/settings/base.py:516
 msgid "Email queue"
 msgstr "Черга листів"
 
 #
-#: config/settings/base.py:516
+#: config/settings/base.py:517
 msgid "Digest log"
 msgstr "Журнал дайджестів"
 
 #
-#: config/settings/base.py:517 templates/emails/confirm.html:15
+#: config/settings/base.py:518 templates/emails/confirm.html:15
 #: templates/emails/mail/base.html:49 templates/emails/mail/base.txt:6
 #: templates/emails/unsubscribe.html:4 templates/emails/unsubscribe.html:28
 msgid "Email settings"
 msgstr "Налаштування листів"
 
-#: config/settings/base.py:518
+#: config/settings/base.py:519
 msgid "Insight counters"
 msgstr "Лічильники статистики"
 
-#: config/settings/base.py:525
+#: config/settings/base.py:526
 msgid "Plans"
 msgstr "Тарифи"
 
-#: config/settings/base.py:527
+#: config/settings/base.py:528
 msgid "Subscriptions"
 msgstr "Підписки"
 
-#: config/settings/base.py:530
+#: config/settings/base.py:531
 msgid "Billing events"
 msgstr "Платіжні події"
 
-#: config/settings/base.py:540
+#: config/settings/base.py:541
 msgid "Site"
 msgstr "Сайт"
 
-#: config/settings/base.py:542 pages/models.py:67
+#: config/settings/base.py:543 pages/models.py:67
 msgid "Site settings"
 msgstr "Налаштування сайту"
 
-#: config/settings/base.py:547 config/settings/base.py:549
+#: config/settings/base.py:548 config/settings/base.py:550
 msgid "Audit log"
 msgstr "Журнал аудиту"
 
@@ -2555,54 +2555,54 @@ msgstr "щойно"
 msgid "%(time)s ago"
 msgstr "%(time)s тому"
 
-#: pages/templatetags/ui.py:510 pages/templatetags/ui.py:515
+#: pages/templatetags/ui.py:515 pages/templatetags/ui.py:520
 #: templates/social/feed.html:4 templates/social/feed.html:5
 #: templates/social/feed.html:12
 msgid "For You"
 msgstr "Для вас"
 
-#: pages/templatetags/ui.py:510 pages/templatetags/ui.py:515
+#: pages/templatetags/ui.py:515 pages/templatetags/ui.py:520
 #: templates/pages/explore.html:4 templates/pages/explore.html:5
 #: templates/pages/explore.html:17 templates/social/feed.html:21
 msgid "Discover"
 msgstr "Пошук"
 
-#: pages/templatetags/ui.py:515
+#: pages/templatetags/ui.py:520
 msgid "Product"
 msgstr "Продукт"
 
-#: pages/templatetags/ui.py:516 templates/billing/pricing.html:4
+#: pages/templatetags/ui.py:521 templates/billing/pricing.html:4
 #: templates/billing/pricing.html:11
 msgid "Pricing"
 msgstr "Тарифи"
 
-#: pages/templatetags/ui.py:517
+#: pages/templatetags/ui.py:522
 msgid "Company"
 msgstr "Компанія"
 
-#: pages/templatetags/ui.py:517
+#: pages/templatetags/ui.py:522
 msgid "About"
 msgstr "Про проєкт"
 
-#: pages/templatetags/ui.py:517 templates/accounts/_proof_wall.html:14
+#: pages/templatetags/ui.py:522 templates/accounts/_proof_wall.html:14
 #: templates/pages/landing.html:89 templates/social/feed.html:139
 msgid "How proof works"
 msgstr "Як працюють підтвердження"
 
-#: pages/templatetags/ui.py:519
+#: pages/templatetags/ui.py:524
 msgid "Legal"
 msgstr "Правове"
 
-#: pages/templatetags/ui.py:519 templates/accounts/login.html:28
+#: pages/templatetags/ui.py:524 templates/accounts/login.html:28
 msgid "Privacy"
 msgstr "Приватність"
 
-#: pages/templatetags/ui.py:519 templates/accounts/login.html:28
+#: pages/templatetags/ui.py:524 templates/accounts/login.html:28
 #: templates/billing/pricing.html:106
 msgid "Terms"
 msgstr "Умови"
 
-#: pages/templatetags/ui.py:520
+#: pages/templatetags/ui.py:525
 msgid "Cookies"
 msgstr "Файли cookie"
 
@@ -3906,8 +3906,9 @@ msgstr "Видалити мій акаунт"
 msgid "Cancel"
 msgstr "Скасувати"
 
-#: templates/accounts/login.html:4 templates/accounts/login.html:14
-#: templates/socialaccount/login.html:4
+#: templates/accounts/demo_login.html:3 templates/accounts/demo_login.html:6
+#: templates/accounts/demo_login.html:10 templates/accounts/login.html:4
+#: templates/accounts/login.html:14 templates/socialaccount/login.html:4
 msgid "Sign in"
 msgstr "Вхід"
 
@@ -4093,9 +4094,9 @@ msgstr ""
 msgid "%(name)s has not posted a build-log update yet."
 msgstr "%(name)s ще не публікує оновлень у build log."
 
-#: templates/accounts/profile.html:158 templates/social/feed.html:82
-msgid "Nothing here yet"
-msgstr "Тут поки порожньо"
+#: templates/accounts/profile.html:158
+msgid "No introduction yet"
+msgstr "Автор ще не розповів про себе"
 
 #: templates/accounts/profile.html:159
 msgid "Tell people what you build and what you are looking for."
@@ -4326,7 +4327,7 @@ msgstr ""
 "запущених. Кожен проєкт отримує позначки за фактами, які ми перевіряємо: "
 "кому належить репозиторій, хто контролює домен і чи сайт стабільно працює."
 
-#: templates/base.html:53
+#: templates/base.html:54
 msgid "Skip to content"
 msgstr "Перейти до вмісту"
 
@@ -5903,8 +5904,8 @@ msgid "We reviewed your report about %(name)s and took action. Thank you."
 msgstr "Ми розглянули вашу скаргу на %(name)s і вжили заходів. Дякуємо."
 
 #: templates/includes/account_notices.html:32
-msgid "Got it"
-msgstr "Зрозуміло"
+msgid "Dismiss notice"
+msgstr "Приховати повідомлення"
 
 #: templates/includes/badge_popover.html:14
 #, python-format
@@ -7655,6 +7656,10 @@ msgstr ""
 "Короткий заголовок і кілька слів про себе допоможуть людям вирішити, чи "
 "писати вам."
 
+#: templates/social/feed.html:82
+msgid "No updates from people you follow yet"
+msgstr "Поки немає оновлень від авторів, на яких ви підписані"
+
 #: templates/social/feed.html:83
 msgid ""
 "Projects and updates from people you follow show up here. Follow someone "
@@ -8112,225 +8117,3 @@ msgstr "Цей репозиторій приватний. Перевіряти �
 #: verification/repo.py:365 verification/repo.py:626
 msgid "This repository is already linked to another project."
 msgstr "Цей репозиторій уже прив'язано до іншого проєкту."
-
-#~ msgid "Up to 3 of your published projects, shown first on your profile."
-#~ msgstr ""
-#~ "До 3 ваших опублікованих проєктів, вони показуються першими в профілі."
-
-#~ msgid "Submit your project"
-#~ msgstr "Додати свій проєкт"
-
-#~ msgid "For builders who ship with AI"
-#~ msgstr "Для тих, хто запускає продукти з ШІ"
-
-#~ msgid "Built with AI. Backed by evidence."
-#~ msgstr "Зроблено з ШІ. Підкріплено доказами."
-
-#~ msgid "GitHub shows the code. LinkedIn tells the story."
-#~ msgstr "GitHub показує код. LinkedIn розповідає історію."
-
-#~ msgid "your team, in sync"
-#~ msgstr "команда в одному ритмі"
-
-#~ msgid "Workspace"
-#~ msgstr "Простір"
-
-#~ msgid "Overview"
-#~ msgstr "Огляд"
-
-#~ msgid "Activity"
-#~ msgstr "Активність"
-
-#~ msgid "A little less chaos."
-#~ msgstr "Трохи менше хаосу."
-
-#~ msgid "In progress"
-#~ msgstr "У роботі"
-
-#~ msgid "New onboarding"
-#~ msgstr "Новий онбординг"
-
-#~ msgid "API handoff"
-#~ msgstr "Передача API"
-
-#~ msgid "Up next"
-#~ msgstr "Далі"
-
-#~ msgid "Design review"
-#~ msgstr "Рев’ю дизайну"
-
-#~ msgid "Invite the team"
-#~ msgstr "Запросити команду"
-
-#~ msgid "Shipped"
-#~ msgstr "Запущено"
-
-#~ msgid "Workspace v2"
-#~ msgstr "Простір v2"
-
-#~ msgid "Billing fixes"
-#~ msgstr "Виправлення оплат"
-
-#~ msgid "Repo ownership"
-#~ msgstr "Власність репозиторію"
-
-#~ msgid "confirmed"
-#~ msgstr "підтверджено"
-
-#~ msgid "Domain control"
-#~ msgstr "Контроль домену"
-
-#~ msgid "How the marks behave"
-#~ msgstr "Як поводяться позначки"
-
-#~ msgid "No self-awarded marks."
-#~ msgstr "Позначку не можна поставити собі самому."
-
-#~ msgid "Checks keep running."
-#~ msgstr "Перевірки не зупиняються."
-
-#~ msgid "Proof can expire."
-#~ msgstr "Докази мають термін дії."
-
-#~ msgid "Three marks. Zero shortcuts."
-#~ msgstr "Три позначки. Без поблажок."
-
-#~ msgid "A mark is earned by a check, not a checkbox."
-#~ msgstr "Позначку дає перевірка, а не галочка."
-
-#~ msgid "Linked to your GitHub account."
-#~ msgstr "Прив’язано до вашого акаунта GitHub."
-
-#~ msgid "Not a demo. A destination."
-#~ msgstr "Не демо, а справжня адреса."
-
-#~ msgid "Shipping is just day one."
-#~ msgstr "Запуск — лише перший день."
-
-#~ msgid ""
-#~ "Marks are never permanent. If checks start failing, the marks come off."
-#~ msgstr ""
-#~ "Позначки не вічні. Якщо перевірки починають провалюватися, позначки "
-#~ "знімаються."
-
-#~ msgid ""
-#~ "The AI tools a project was built with are declared by its author and "
-#~ "labeled as self-declared."
-#~ msgstr ""
-#~ "ШІ-інструменти, з якими створено проєкт, вказує сам автор, і вони "
-#~ "позначені як «зазначено автором»."
-
-#~ msgid "Less pitch. More product."
-#~ msgstr "Менше пітчів. Більше продукту."
-
-#~ msgid "A few things people actually put on the internet."
-#~ msgstr "Кілька речей, які люди справді випустили в мережу."
-
-#~ msgid "Your project here"
-#~ msgstr "Тут може бути ваш проєкт"
-
-#~ msgid ""
-#~ "Shipped something with AI? Link the repository and the domain, and it "
-#~ "shows up on this page."
-#~ msgstr ""
-#~ "Запустили щось із ШІ? Додайте репозиторій і домен, і проєкт з’явиться на "
-#~ "цій сторінці."
-
-#~ msgid "Steady is earned over time, not on launch day."
-#~ msgstr "«Стабільний» заробляють з часом, а не в день запуску."
-
-#~ msgid "workspace"
-#~ msgstr "простір"
-
-#~ msgid "Make room for good work."
-#~ msgstr "Звільніть місце для гарної роботи."
-
-#~ msgid "Today"
-#~ msgstr "Сьогодні"
-
-#~ msgid "Website refresh"
-#~ msgstr "Оновлення сайту"
-
-#~ msgid "Product updates"
-#~ msgstr "Новини продукту"
-
-#~ msgid "your reading room"
-#~ msgstr "ваша читальня"
-
-#~ msgid "One more chapter."
-#~ msgstr "Ще один розділ."
-
-#~ msgid "Slow mornings"
-#~ msgstr "Повільні ранки"
-
-#~ msgid "Small rooms"
-#~ msgstr "Малі кімнати"
-
-#~ msgid "Field notes"
-#~ msgstr "Польові нотатки"
-
-#~ msgid "Turn your reading habit into a little ritual."
-#~ msgstr "Перетворіть читання на маленький ритуал."
-
-#~ msgid "form studio"
-#~ msgstr "студія форм"
-
-#~ msgid "Get on the list."
-#~ msgstr "Запишіться в список."
-
-#~ msgid "Count me in"
-#~ msgstr "Я з вами"
-
-#~ msgid "A tiny form builder. No big subscription."
-#~ msgstr "Маленький конструктор форм. Без великої підписки."
-
-#~ msgid "Illustrative projects"
-#~ msgstr "Вигадані проєкти"
-
-#~ msgid "Show your work."
-#~ msgstr "Покажіть роботу."
-
-#~ msgid "Small updates. A visible track record."
-#~ msgstr "Невеликі оновлення. Видима історія."
-
-#~ msgid "Nov 08"
-#~ msgstr "08 лист."
-
-#~ msgid "Shipped team invites. Finally."
-#~ msgstr "Запустили запрошення в команду. Нарешті."
-
-#~ msgid "Nov 06"
-#~ msgstr "06 лист."
-
-#~ msgid "Fixed sync. Cut load time in half."
-#~ msgstr "Полагодили синхронізацію. Завантаження вдвічі швидше."
-
-#~ msgid "In your README"
-#~ msgstr "У вашому README"
-
-#~ msgid "Illustrative project"
-#~ msgstr "Вигаданий проєкт"
-
-#~ msgid "Less talk. More receipts."
-#~ msgstr "Менше слів. Більше доказів."
-
-#~ msgid "You shipped it."
-#~ msgstr "Ви це запустили."
-
-#~ msgid "Now put your mark on it."
-#~ msgstr "Тепер поставте на це свою позначку."
-
-#~ msgid "Your tools don't define you. What you ship does."
-#~ msgstr "Вас визначають не інструменти, а те, що ви запускаєте."
-
-#~ msgid "For You Page"
-#~ msgstr "Сторінка «Для вас»"
-
-#~ msgid "Official account"
-#~ msgstr "Офіційний акаунт"
-
-#~ msgid "Registered accounts"
-#~ msgstr "Зареєстровані акаунти"
-
-#~ msgid "Shipmark Pro"
-#~ msgstr "Shipmark Pro"

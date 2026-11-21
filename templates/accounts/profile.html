@@ -155,7 +155,7 @@
           <div class="prose profile-about__text">{{ about_html|safe }}</div>
         {% else %}
           <div class="empty">
-            <h3>{% translate "Nothing here yet" %}</h3>
+            <h3>{% translate "No introduction yet" %}</h3>
             <p class="empty__text">{% if is_me %}{% translate "Tell people what you build and what you are looking for." %}{% else %}{% blocktranslate with name=person.display_name|default:person.username %}{{ name }} has not written anything here yet.{% endblocktranslate %}{% endif %}</p>
             {% if is_me %}<a class="btn btn--secondary" href="{% url 'accounts:settings' %}">{% translate "Edit profile" %}</a>{% endif %}
           </div>

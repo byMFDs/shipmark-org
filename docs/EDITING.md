@@ -109,7 +109,7 @@ python manage.py make_icons
 1. Витягни нові рядки в файли перекладів **усіх мов одразу** (інакше в інших мовах нові рядки
    просто не зʼявляться і сайт тихо покаже англійську; так сталося під час редизайну):
    ```bash
-   python manage.py makemessages -l uk -l pl -l de -l es -l fr -l pt_BR --ignore=.venv --ignore=staticfiles
+   python manage.py makemessages -l uk -l pl -l de -l es -l fr -l pt_BR -l ru --ignore=.venv --ignore=staticfiles
    ```
 2. Відкрий `locale/uk/LC_MESSAGES/django.po`. Кожен рядок виглядає так:
    ```
@@ -218,8 +218,7 @@ content/<мова>/community-rules.md — Правила спільноти (/co
 
 Додати нову мову: у `config/settings/base.py` допиши її в `LANGUAGES`, потім
 `makemessages -l <код>` (для pt-br: `-l pt_BR`), переклади, `compilemessages`.
-У `.po` вистав `Plural-Forms` для мови. Створи `content/<код>/` з усіма п'ятьма .md файлами
-(about, how-proof-works, privacy, terms, cookies). Для польської потрібен шрифт latin-ext (вже підключений в `base.css`);
+У `.po` вистав `Plural-Forms` для мови. Створи `content/<код>/` з перекладами кожного файла з `content/en/`, включно з правилами спільноти та умовами оплати. Для польської потрібен шрифт latin-ext (вже підключений в `base.css`);
 для інших алфавітів (грецька, турецька тощо) перевір, чи є потрібні гліфи.
 
 Юридичні сторінки в нових мовах починаються з примітки «Translation for convenience;
