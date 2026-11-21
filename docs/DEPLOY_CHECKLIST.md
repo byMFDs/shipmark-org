@@ -113,6 +113,7 @@ Scheduler має лише кожні 10 хвилин, щогодини та що
 | `python manage.py clearsessions` | щодня | Фізично прибирає прострочені sign-in sessions |
 | `python manage.py community_daily` | щодня | Прибирає reply notifications після 90 днів і перераховує community counters; безпечно з flag off |
 | `python manage.py send_email_queue` | кожні 10 хвилин | Надсилає листи з черги з повторними спробами; без `EMAIL_NOTIFICATIONS_ENABLED` нічого не робить (крім уже поставлених) |
+| `python manage.py billing_maintenance` | щодня, коли Billing увімкнено | Завершує прострочений доступ і звіряє стан оплати з провайдером |
 | `python manage.py send_weekly_digest` | щодня | Дайджест за минулий тиждень (пн–ср, один на людину на тиждень) і щоденне зведення нових підписників; з прапорцем off — нічого |
 | `python manage.py prune_insights` | щодня | Видаляє лічильники статистики власника, старші за 104 тижні |
 

@@ -29,6 +29,13 @@ Set them in the real environment or in `/srv/shipmark/.env` (gitignored; real va
 | `DEFAULT_FROM_EMAIL` | yes when sending | Sender with a name, e.g. `Shipmark <hello@shipmark.org>`, on a domain the provider verified |
 | `EMAIL_NOTIFICATIONS_ENABLED` | no | `true` turns on emails to members (project status, new followers, weekly digest) and the Notifications settings. Default **false**: nothing is queued or sent to members, no email settings on the site. The support notice does not depend on it |
 | `ANYMAIL_WEBHOOK_SECRET` | no | `user:password` for the bounce/complaint webhook (`/email/webhooks/<provider>/tracking/`). Empty: no webhook route |
+| `BILLING_ENABLED`, `BILLING_PROVIDER` | no | Default `false`, `stripe`. Select `stripe` or `paddle` in production. `fake` works in local `DEBUG` only. See Billing below |
+| `BILLING_CURRENCY`, `BILLING_GRACE_DAYS` | no | Defaults `usd`, `7`. Starting currency for new plans and days of access after a failed payment |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | with Stripe | API key and signing secret for the correct environment |
+| `STRIPE_AUTOMATIC_TAX` | when using Stripe Tax | Default `false`. Set `true` after configuring tax registrations. Synchronized prices use inclusive tax behavior |
+| `PADDLE_API_KEY`, `PADDLE_WEBHOOK_SECRET` | with Paddle | Billing API key and signing secret for the correct environment |
+| `PADDLE_ENVIRONMENT`, `PADDLE_CHECKOUT_URL` | with Paddle | `sandbox` (default) or `production`, plus the Paddle Hosted Checkout launch URL |
+| `LEGAL_REFUND_POLICY_TEXT` | no | Markdown override for the refund paragraph. Empty uses `content/<lang>/_refund-policy.md` |
 | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS` | with `EMAIL_PROVIDER=smtp` (or empty in prod) | SMTP (Gmail: see "Support inbox"). Prod uses the SMTP backend when `EMAIL_PROVIDER` is empty; dev prints emails in the terminal |
 | `SUPPORT_ROOT` | dev only | Private local attachments, outside MEDIA_ROOT; production uses the private S3 `support/` prefix |
 | `CLIENT_IP_HEADER` | **yes on Heroku** | `HTTP_X_FORWARDED_FOR`. The router appends the real address, so the rightmost entry is trusted and a value a client writes on the left is ignored (`support/antispam.client_ip`). Empty: `REMOTE_ADDR` only (safe, but behind the router every visitor shares one rate limit; `check --deploy` warns `config.W001`). Historical nginx: overwritten `HTTP_X_REAL_IP` |
@@ -446,6 +453,52 @@ https://<user>:<пароль>@shipmark.org/email/webhooks/resend/tracking/     #
    `python manage.py send_weekly_digest --force`, потім `send_email_queue`. Відкрий лист: посилання «Unsubscribe»
    працює без входу, у Gmail є кнопка «Відписатися» (заголовок `List-Unsubscribe`).
 4. На головній адмінки рядок «Emails sent, last 7 days / Email errors / Undeliverable addresses».
+
+## Billing (Shipmark Pro)
+
+### 1. Прогнати локально з fake
+
+1. Активуй `.venv`, встанови `requirements/dev.txt` і вибери окрему локальну SQLite.
+
+   ```bash
+   export DATABASE_URL=sqlite:///db-upgrade.sqlite3
+   export DEBUG=true BILLING_ENABLED=true BILLING_PROVIDER=fake
+   export SITE_URL=http://localhost:8000
+   python manage.py migrate
+   python manage.py seed_fake_billing
+   python manage.py runserver localhost:8000
+   ```
+
+2. Увійди тестовим акаунтом і відкрий **Pricing** у футері. Перемкни місяць і рік, звір суму й натисни Get Pro. `seed_fake_billing` створює демонстраційні ціни USD 9 і USD 90. Існуючі суми можна редагувати в адмінці.
+3. Вибери **Pay (webhook later)**. Сторінка подяки чекає. Відкрий **Settings → Billing → Manage subscription**, достав відкладений вебхук і перевір активний Pro. Тестовий портал також імітує збій, успішний повтор, поновлення, скасування й повне повернення.
+4. У **Billing → Billing events → Webhook health** перевір доставку. Для перевірки листів додай `EMAIL_NOTIFICATIONS_ENABLED=true` і `EMAIL_PROVIDER=console`, після зміни стану запусти `python manage.py send_email_queue`. Зупини локальний сервер після перевірки.
+
+### 2. Підготувати Stripe у тестовому середовищі
+
+1. У Stripe Sandbox створи або вибери окремий акаунт для перевірки. Задай `STRIPE_SECRET_KEY` із цього середовища. Налаштуй Customer Portal, де клієнти можуть бачити рахунки, оновлювати спосіб оплати і скасовувати наприкінці періоду. Вимкни в порталі зміну плану й кількості. Увімкни потрібні квитанції в Stripe. [Налаштування Customer Portal](https://docs.stripe.com/customer-management/configure-portal)
+2. Додай webhook destination на `https://<host>/billing/webhook/stripe/`. Скопіюй його signing secret у `STRIPE_WEBHOOK_SECRET`. Події: `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `customer.subscription.paused`, `customer.subscription.resumed`, `invoice.payment_failed`, `charge.refunded`. [Вебхуки Stripe](https://docs.stripe.com/webhooks)
+3. Shipmark створює ціни з включеним податком і вимикає Adaptive Pricing та промокоди для сесії. Якщо завдання збирати податки підтверджено для твого акаунта, налаштуй Stripe Tax та реєстрації, потім увімкни `STRIPE_AUTOMATIC_TAX=true`. [Stripe Tax у Checkout](https://docs.stripe.com/tax/checkout)
+
+### 3. Або підготувати Paddle Billing у sandbox
+
+1. Створи API-ключ у sandbox з доступом читати/створювати/оновлювати ціни й продукти, створювати/читати/скасовувати транзакції, читати/скасовувати підписки, створювати сесію клієнтського порталу і читати Checkout settings та Currency conversions. Задай `PADDLE_API_KEY` і `PADDLE_ENVIRONMENT=sandbox`. [Ключі й дозволи Paddle](https://developer.paddle.com/api-reference/about/permissions/)
+2. У Paddle налаштуй обов’язковий Default payment link для API транзакцій. Для кнопки Shipmark створи окремий **Hosted Checkout**. У ньому вкажи Redirect URL `https://<host>/billing/thanks/` і скопіюй Paddle URL `/checkout/...` у `PADDLE_CHECKOUT_URL`. У live доступ до Hosted Checkout потребує окремого погодження Paddle. [Default payment link](https://developer.paddle.com/build/transactions/default-payment-link/) · [Hosted Checkout і параметр transaction_id](https://developer.paddle.com/paddle-js/about/hosted-checkout/)
+3. Вимкни конвертацію в інші валюти, введення промокодів і автоматичні знижки повторного залучення для цього checkout. Shipmark задає ціну з включеним податком, фіксованою кількістю 1, без регіональних цін і пробного періоду. Checkout звіряє валюту й суму транзакції з Pricing. [Налаштування Paddle](https://developer.paddle.com/api-reference/settings/)
+4. Створи Notification destination на `https://<host>/billing/webhook/paddle/`. Скопіюй секрет у `PADDLE_WEBHOOK_SECRET`. Події: `transaction.completed`, `transaction.payment_failed`, усі `subscription.created`, `subscription.activated`, `subscription.updated`, `subscription.canceled`, `subscription.past_due`, `subscription.paused`, `subscription.resumed`, `subscription.trialing` і `adjustment.created`, `adjustment.updated`.
+
+### 4. Додати ціни й перевірити до ввімкнення продажів
+
+1. У тестовому середовищі застосуй міграції, заповни Config Vars обраного провайдера і вистав `BILLING_ENABLED=true`. Провайдер, його ключі, вебхук, база та checkout мають належати одному середовищу. На бойовому сайті тримай `BILLING_ENABLED=false` до завершення цієї перевірки.
+2. Як суперкористувач відкрий **Billing → Plans → Add plan**. Введи code `pro`, назву, ISO-валюту, місячну й річну ціну в мінімальних одиницях, наприклад 900 = USD 9,00. Почни з вимкненого **Active**. Збереження створює ціни й читає їх назад. `*_PRICE_ID` в env не потрібні. Підтверджені місячний і річний ID зберігаються в Plan.
+3. Звір поля **Confirmed by the provider** і **Provider price ids**. Дія **Sync prices from provider** читає чинні ціни. Дія **Push prices to the provider** повторює створення після збою. Зміна понад утричі потребує позначки-підтвердження. Активуй тариф після звірки. Нова ціна діє для нових оплат. Підписки продовжуються на своїх цінах.
+4. Для обох періодів порівняй валюту та повну суму на Pricing, екрані провайдера й квитанції. Перевір кілька країн, якщо продажі міжнародні. Кредит на рахунку клієнта може зменшувати залишок до оплати в провайдера. Перевір тестову оплату, доставку вебхука, Billing, портал, скасування, повтор доставки, повернення й видалення тестового акаунта. У **Billing events** переглянь останній час і помилки. Тіло вебхука і реквізити картки Shipmark не зберігає.
+5. Для live повтори налаштування з live-ключами і live-вебхуком. Визнач комерційні ціни, перевір податки й затвердь юридичні тексти та строки повернення. Після цього ввімкни Billing і активуй контрольований тариф. `fake` і тестові ключі використовуй лише в окремому середовищі.
+
+### 5. Супровід
+
+- У Heroku Scheduler додай `python manage.py billing_maintenance` **щодня**. Команда завершує прострочені доступи й звіряє прострочені стани з API. Нормальний шлях оновлення підписки — підписаний вебхук. Для помилок обробки переглянь `Billing events` і повтори доставку з панелі провайдера.
+- Для тимчасової зупинки **нових продажів** вимкни Active на тарифі. Вебхуки, наявні клієнти і портал тоді продовжують працювати. `BILLING_ENABLED=false` приховує Billing навіть для наявних клієнтів і повертає 404 на вебхуки. Самі поновлення в Stripe чи Paddle контролюються там. Якщо вимикаєш Billing, спершу закрий незавершені оплати й визнач, що має статися з поновленнями провайдера.
+- Перевір перед релізом `manage.py check`, `makemigrations --check --dry-run` і повні тести. `python scripts/screens.py after-part-7 --widths 360,390,768,1440` використовує fake та окрему SQLite. Для перевірки прихованого Billing додай `--billing-off` і вибери іншу папку результатів.
 
 ## Support inbox (форма підтримки і пошта)
 

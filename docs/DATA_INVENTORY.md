@@ -136,6 +136,18 @@ client address comes from `CLIENT_IP_HEADER` (set by the reverse proxy) or `REMO
 | `DigestLog` (account, ISO week, queued / nothing to say) | `send_weekly_digest` | One digest per person per week | 1 year; with the account | Staff | yes |
 | `UptimeAlertState` (project, down since, announced, last "down" email) | `check_uptime` | At most one "site down" email a day, a "back up" email after an announced outage | With the project | Staff (no admin page) | no (project facts, no personal data) |
 
+## 6d. Billing (`billing`, enabled with `BILLING_ENABLED`)
+
+| Record | Source and purpose | Retention | Access and export |
+|---|---|---|---|
+| `BillingCustomer` (provider and customer ID) | Authenticated provider events. Links the account to its billing portal | With the account | Member and superusers. In export |
+| `Subscription` (provider/subscription/price IDs, plan, source, status, dates, grace, amount/currency and manual-grant actor/note) | Signed provider webhooks, reconciliation and manual grants. Controls Pro and shows billing history | With the account | Member and superusers. Member export contains billing state, dates, amounts and identifiers |
+| `OpenCheckout` (provider, session and price ID, hosted URL and local reuse deadline) | Checkout request. Reuses one pending payment and closes or settles it before account deletion | Until replaced, associated subscription activation or account deletion | Server only. Export includes identifiers and deadline |
+| `BillingEvent` (unique provider and event ID, type, times, result, short error class, optional subscription) | Signed provider notifications. Deduplicates deliveries and helps diagnose retries | Event row retained after unlinking on account deletion | Superusers. Provider payload and card details are never stored |
+| `User.profile_accent`, `User.show_pro_badge` | Settings → profile and Billing | With the account. Retained when Pro ends | Member, public presentation while eligible and in export |
+
+Stripe or Paddle handles payment data, taxes, invoices, and receipts. Hosted checkout and the customer portal run on the provider. Subscription emails enter the existing outbox when member emails are enabled. Account deletion asks a provider to close any open checkout and cancel renewals before removing linked data. Provider invoices are subject to the provider’s retention rules and obligations.
+
 ## 7. Cookies and browser storage
 
 Only strictly necessary ones. No analytics, no ads, no third-party scripts or fonts.
