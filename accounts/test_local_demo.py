@@ -51,6 +51,7 @@ class DemoSeedTests(TestCase):
     def seed(self, **options):
         from django.core.management import call_command as real_call
 
+        # Pass every command through except migrate.
         def without_migrate(name, *args, **kwargs):
             if name != "migrate":
                 return real_call(name, *args, **kwargs)
