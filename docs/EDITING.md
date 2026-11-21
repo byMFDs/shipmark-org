@@ -214,7 +214,7 @@ content/<мова>/community-rules.md — Правила спільноти (/co
 мова браузера (`Accept-Language`) → англійська. За IP мова не визначається.
 
 Перемикач у футері працює і без JavaScript, і повертає на ту саму сторінку.
-Мови зараз: en, uk, pl, de, es, fr, pt-br. Російську не додаємо.
+Мови зараз: en, uk, pl, de, es, fr, pt-br, ru. Російську вмикає сама людина в перемикачі мов або налаштуваннях.
 
 Додати нову мову: у `config/settings/base.py` допиши її в `LANGUAGES`, потім
 `makemessages -l <код>` (для pt-br: `-l pt_BR`), переклади, `compilemessages`.

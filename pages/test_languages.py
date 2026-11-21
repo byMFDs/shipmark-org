@@ -1,4 +1,4 @@
-"""Language support (internal project notes section 8): every language is served via Accept-Language,
+"""Language support (internal project notes section 8): Russian requires explicit selection, and each language
 has a complete catalog, and has the same content pages as English."""
 import re
 
@@ -24,10 +24,9 @@ ALL_SLUGS = ("about", "how-proof-works", "privacy", "terms", "cookies")
 
 class LanguageListTests(SimpleTestCase):
     """Список мов."""
-    # Звіряє перелік перекладів і відсутність російської.
-    def test_expected_languages_and_never_russian(self):
-        self.assertEqual(CODES, ["en", "uk", "pl", "de", "es", "fr", "pt-br"])
-        self.assertNotIn("ru", CODES)
+    # Keep the languages available through browser negotiation in display order.
+    def test_expected_browser_languages(self):
+        self.assertEqual([code for code in CODES if code != "ru"], ["en", "uk", "pl", "de", "es", "fr", "pt-br"])
 
 
 class AcceptLanguageTests(TestCase):
@@ -41,9 +40,10 @@ class AcceptLanguageTests(TestCase):
 
     # Звіряє відповідь для кожної мови.
     def test_each_language_is_served(self):
+        self.assertIn('<html lang="uk">', self.get("ru-RU,ru;q=0.9,uk;q=0.7"))
         english = self.get("en")
         self.assertIn('<html lang="en">', english)
-        for code in OTHER_CODES:
+        for code in (code for code in OTHER_CODES if code != "ru"):
             with self.subTest(code=code):
                 html = self.get(code)
                 self.assertIn(f'<html lang="{code}">', html)

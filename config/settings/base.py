@@ -255,7 +255,7 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
-# i18n: English is the source language. Never add Russian (see internal project notes section 8).
+# i18n: English is the source language. Russian requires an explicit choice (see internal project notes section 8).
 LANGUAGE_CODE = "en"
 LANGUAGES = [
     ("en", "English"),

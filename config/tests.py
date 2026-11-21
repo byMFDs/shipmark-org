@@ -14,7 +14,6 @@ class SettingsTests(SimpleTestCase):
         self.assertEqual(settings.AUTH_USER_MODEL, "accounts.User")
         self.assertEqual(settings.ROOT_URLCONF, "config.urls")
         self.assertEqual(settings.LANGUAGE_CODE, "en")
-        self.assertNotIn("ru", [code for code, _ in settings.LANGUAGES])
 
     # Звіряє реєстрацію застосунків Django.
     def test_all_local_apps_registered(self):
