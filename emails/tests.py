@@ -45,6 +45,7 @@ def live_project(owner, name="Tally"):
     return project
 
 
+@override_settings(EMAIL_NOTIFICATIONS_ENABLED=False)
 class FlagOffTests(TestCase):
     """Прапорець вимкнено: нічого не ставиться в чергу, сторінок налаштувань немає."""
 

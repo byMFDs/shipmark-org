@@ -160,7 +160,13 @@ class ProductionSettingsTests(SimpleTestCase):
                     "DATABASE_URL": "sqlite:////tmp/unused.sqlite3", "ADMIN_URL": "staff-4f8k2/",
                     "ALLOWED_HOSTS": "example.com", "LOG_DIR": str(settings.LOG_DIR), **S3_ENV, **extra})
         env = {k: v for k, v in env.items() if v is not None}  # a None value removes the variable
-        return subprocess.run([sys.executable, "manage.py", *args], cwd=Path(settings.BASE_DIR), env=env,
+        # Keep the checkout's private .env out of a test that deliberately removes environment variables.
+        bootstrap = (
+            "import runpy; from unittest.mock import patch; "
+            "guard = patch('environ.Env.read_env'); guard.start(); "
+            "runpy.run_path('manage.py', run_name='__main__')"
+        )
+        return subprocess.run([sys.executable, "-c", bootstrap, *args], cwd=Path(settings.BASE_DIR), env=env,
                               capture_output=True, text=True)
 
     # Перевіряє відсутність попереджень у повній конфігурації.
