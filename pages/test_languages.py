@@ -17,9 +17,9 @@ from projects.tests import make_user
 CODES = [code for code, _name in settings.LANGUAGES]
 OTHER_CODES = [code for code in CODES if code != "en"]
 # Languages that got their legal pages after the English one and say so ("Translation for convenience").
-CONVENIENCE_CODES = ["pl", "de", "es", "fr", "pt-br"]
+CONVENIENCE_CODES = ["pl", "de", "es", "fr", "pt-br", "ru"]
 LEGAL_SLUGS = ("privacy", "terms", "cookies")
-ALL_SLUGS = ("about", "how-proof-works", "privacy", "terms", "cookies")
+ALL_SLUGS = tuple(sorted(path.stem for path in (settings.CONTENT_DIR / "en").glob("*.md")))
 
 
 class LanguageListTests(SimpleTestCase):
@@ -149,6 +149,7 @@ class ContentPagesTests(SimpleTestCase):
                 with self.subTest(code=code, slug=slug):
                     html = self.client_html(code, slug)
                     note = {
+                        "ru": "Перевод для удобства. При расхождениях применяется английская версия.",
                         "pl": "Tłumaczenie dla wygody; obowiązuje wersja angielska.",
                         "de": "Übersetzung zur Orientierung; maßgeblich ist die englische Fassung.",
                         "es": "Traducción de cortesía; prevalece la versión en inglés.",
@@ -179,7 +180,8 @@ class NewLanguagePagesTests(TestCase):
     def test_how_proof_works_is_translated_and_keeps_section_ids(self):
         for code in OTHER_CODES:
             with self.subTest(code=code):
-                html = self.client.get("/how-proof-works/", headers={"Accept-Language": code}).content.decode()
+                self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = code
+                html = self.client.get("/how-proof-works/").content.decode()
                 for anchor in ("authored", "live", "steady", "self-declared"):
                     self.assertIn(f'id="{anchor}"', html)
                 self.assertIn('<article class="prose doc', html)
@@ -190,7 +192,8 @@ class NewLanguagePagesTests(TestCase):
     def test_legal_page_is_served_in_each_language(self):
         for code in CONVENIENCE_CODES:
             with self.subTest(code=code):
-                response = self.client.get("/legal/privacy/", headers={"Accept-Language": code})
+                self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = code
+                response = self.client.get("/legal/privacy/")
                 self.assertEqual(response.status_code, 200)
                 self.assertContains(response, f'<html lang="{code}">')
                 self.assertNotContains(response, "Privacy policy")
@@ -204,7 +207,8 @@ class AboutPageTests(TestCase):
 
         for code in CODES:
             with self.subTest(code=code):
-                html = self.client.get("/about/", headers={"Accept-Language": code}).content.decode()
+                self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = code
+                html = self.client.get("/about/").content.decode()
                 self.assertIn(f'href="mailto:{branding.CONTACT_EMAIL}"', html)  # contact comes from branding.py
                 self.assertIn('href="/how-proof-works/"', html)
                 main = re.search(r"<main\b.*?</main>", html, re.S).group()
@@ -245,6 +249,30 @@ class SignInLanguageTests(TestCase):
         self.assertEqual(texts, [expected])
         self.assertNotEqual(expected, "Signed in as olena.")
         self.assertEqual(request.saved_language, "uk")  # the middleware writes it to the language cookie
+
+    # Respect the explicit switcher choice for visitors and accounts across later requests.
+    def test_russian_can_be_selected_and_saved(self):
+        self.assertIn("ru", CODES)
+        for logged_in in (False, True):
+            if logged_in:
+                self.client.force_login(self.user)
+            self.client.post(reverse("set_language"), {"language": "ru", "next": "/explore/"})
+            response = self.client.get("/explore/", headers={"Accept-Language": "uk"})
+            self.assertContains(response, '<html lang="ru">')
+            self.assertEqual(self.client.cookies[settings.LANGUAGE_COOKIE_NAME].value, "ru")
+            if logged_in:
+                self.user.refresh_from_db()
+                self.assertEqual(self.user.preferred_language, "ru")
+
+    # Search links open one translation without saving a language or replacing a personal choice.
+    def test_localized_document_links(self):
+        page = self.client.get("/legal/terms/?lang=ru")
+        self.assertContains(page, '<html lang="ru">')
+        self.assertNotIn(settings.LANGUAGE_COOKIE_NAME, page.cookies)
+        self.assertContains(page, 'hreflang="ru"')
+        self.assertContains(self.client.get("/sitemap.xml"), 'hreflang="ru"')
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "uk"
+        self.assertContains(self.client.get("/legal/terms/?lang=ru"), '<html lang="uk">')
 
     # Звіряє відповідність cookie вибраній мові.
     def test_language_cookie_follows_the_saved_preference(self):

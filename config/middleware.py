@@ -9,10 +9,12 @@ from django.middleware.locale import LocaleMiddleware
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils import translation
+from django.utils.translation.trans_real import parse_accept_lang_header
 from django.utils.http import urlencode
 from support.antispam import client_ip, ip_key
 
 from .errorlog import current_request
+from .languages import DOCUMENT_PATHS
 from .ratelimit import is_limited
 
 
@@ -116,7 +118,28 @@ class UserLocaleMiddleware(LocaleMiddleware):
             request.LANGUAGE_CODE = translation.get_language()
             request.saved_language = saved
             return
+        document = request.GET.get("lang") if request.method in ("GET", "HEAD") and request.path_info in DOCUMENT_PATHS else None
+        cookie = request.COOKIES.get(settings.LANGUAGE_COOKIE_NAME, "")
+        if document in dict(settings.LANGUAGES) and cookie not in dict(settings.LANGUAGES):
+            translation.activate(document)
+            request.LANGUAGE_CODE = translation.get_language()
+            return
         super().process_request(request)
+        if request.LANGUAGE_CODE == "ru" and cookie.lower().split("-")[0] != "ru":
+            # Skip Russian in the browser list and retain the other languages in preference order.
+            selected = settings.LANGUAGE_CODE
+            for code, weight in parse_accept_lang_header(request.META.get("HTTP_ACCEPT_LANGUAGE", "")):
+                if code == "*":
+                    break
+                if not weight or code.split("-")[0] == "ru":
+                    continue
+                try:
+                    selected = translation.get_supported_language_variant(code)
+                    break
+                except LookupError:
+                    continue
+            translation.activate(selected)
+            request.LANGUAGE_CODE = translation.get_language()
 
     # Тримає cookie мови рівним збереженій мові акаунта.
     def process_response(self, request, response):

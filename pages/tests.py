@@ -192,7 +192,7 @@ class LanguageDetectionTests(TestCase):
 
     # Відхиляє відкритий редирект і невідому мову.
     def test_switcher_ignores_unsafe_redirect_and_unknown_language(self):
-        response = self.client.post("/i18n/set-language/", {"language": "ru", "next": "https://evil.example/"})
+        response = self.client.post("/i18n/set-language/", {"language": "zz", "next": "https://evil.example/"})
         self.assertEqual(response["Location"], "/")
         self.assertNotIn(settings.LANGUAGE_COOKIE_NAME, response.cookies)
 

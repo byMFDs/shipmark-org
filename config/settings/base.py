@@ -265,6 +265,7 @@ LANGUAGES = [
     ("es", "Español"),
     ("fr", "Français"),
     ("pt-br", "Português (Brasil)"),
+    ("ru", "Русский"),
 ]
 LOCALE_PATHS = [BASE_DIR / "locale"]
 LANGUAGE_COOKIE_AGE = 60 * 60 * 24 * 365

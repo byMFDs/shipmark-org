@@ -6,14 +6,15 @@
   <title>{% block title %}{{ brand.SITE_NAME }}{% endblock %}</title>
   <meta name="description" content="{% block meta_description %}{% blocktranslate with name=brand.SITE_NAME trimmed %}{{ name }} is a public record of projects built with AI tools and actually shipped. Each project earns marks from facts we check: who owns the repository, who controls the domain, and whether the site stays up.{% endblocktranslate %}{% endblock %}">
   {# Canonical address on SITE_URL, without the query string. Pages that must not be indexed also say noindex. #}
-  {% block canonical %}<link rel="canonical" href="{% canonical_url %}">{% endblock %}
+  {% block canonical %}<link rel="canonical" href="{% canonical_url %}">{% for version in document_languages %}
+  <link rel="alternate" hreflang="{{ version.lang_code }}" href="{{ version.location }}">{% endfor %}{% endblock %}
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#F3F6F7" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0F1316" media="(prefers-color-scheme: dark)">
   {# Blocking on purpose: applies the saved theme before the first paint (no flash). A file, not inline, for the CSP. #}
   <script src="{% static 'js/theme-init.js' %}"></script>
   {# Body (Inter) and headline (Manrope) fonts for the page language, so the swap from the fallback is short. #}
-  {% if LANGUAGE_CODE == "uk" %}<link rel="preload" href="{% static 'fonts/inter-cyrillic-wght.woff2' %}" as="font" type="font/woff2" crossorigin>
+  {% if LANGUAGE_CODE == "uk" or LANGUAGE_CODE == "ru" %}<link rel="preload" href="{% static 'fonts/inter-cyrillic-wght.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{% static 'fonts/manrope-cyrillic-wght.woff2' %}" as="font" type="font/woff2" crossorigin>
   {% endif %}<link rel="preload" href="{% static 'fonts/inter-latin-wght.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{% static 'fonts/manrope-latin-wght.woff2' %}" as="font" type="font/woff2" crossorigin>

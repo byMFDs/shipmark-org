@@ -18,6 +18,7 @@ from django.db.models import Max, Q
 from django.urls import reverse
 
 from accounts.models import User
+from config.languages import document_alternates
 from community import flags as community_flags
 from accounts.people import DEMO_DOMAIN, DEMO_PREFIX
 from moderation.visibility import visible_users
@@ -43,7 +44,10 @@ class CanonicalSitemap(Sitemap):
     # Будує абсолютні адреси з канонічного домену.
     def get_urls(self, page=1, site=None, protocol=None):
         parts = urlsplit(settings.SITE_URL)
-        return super().get_urls(page=page, site=SimpleNamespace(domain=parts.netloc), protocol=parts.scheme)
+        urls = super().get_urls(page=page, site=SimpleNamespace(domain=parts.netloc), protocol=parts.scheme)
+        for entry in urls:
+            entry["alternates"] = document_alternates(urlsplit(entry["location"]).path)
+        return urls
 
 
 class StaticSitemap(CanonicalSitemap):

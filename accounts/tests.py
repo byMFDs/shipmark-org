@@ -348,7 +348,7 @@ class SettingsTests(TestCase):
     # Відхиляє невідому мову.
     def test_unknown_language_rejected(self):
         self.client.force_login(self.alice)
-        self.client.post(self.url, {"display_name": "A", "preferred_language": "ru"})
+        self.client.post(self.url, {"display_name": "A", "preferred_language": "zz"})
         self.alice.refresh_from_db()
         self.assertEqual(self.alice.preferred_language, "")
 

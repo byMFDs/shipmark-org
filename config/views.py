@@ -38,7 +38,7 @@ def set_language(request):
 
     Without the account part a signed-in user's saved preference would override the cookie,
     and the switcher would appear to do nothing.
-    Django accepts any language it has files for (e.g. "ru"); we accept only settings.LANGUAGES.
+    Django accepts any language it has files for; we accept only settings.LANGUAGES.
     """
     code = request.POST.get("language", "")
     if code not in dict(settings.LANGUAGES):

@@ -217,7 +217,8 @@ class RenderedPagesTests(TestCase):
                         self.client.force_login(user)
                     else:
                         self.client.logout()
-                    response = self.client.get(url, headers={"Accept-Language": code})
+                    self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = code
+                    response = self.client.get(url)
                     self.assertIn(response.status_code, (200, 404), url)
                     html = response.content.decode()
                     self.assertIn(f'<html lang="{code}"', html)

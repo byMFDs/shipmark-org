@@ -473,7 +473,12 @@ def canonical_url(context):
 
     {% canonical_url %}: this page on SITE_URL, without the query string (og:url, rel=canonical)."""
     request = context.get("request")
-    return site_absolute_url(request.path if request else "/")
+    from config.languages import DOCUMENT_PATHS
+
+    path = request.path if request else "/"
+    if request and path in DOCUMENT_PATHS and request.GET.get("lang") in dict(settings.LANGUAGES):
+        return site_absolute_url(f"{path}?lang={request.LANGUAGE_CODE}")
+    return site_absolute_url(path)
 
 
 # Статична адреса, що змінюється разом з файлом.
