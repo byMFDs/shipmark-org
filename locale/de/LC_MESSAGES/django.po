@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shipmark\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-21 20:44+0000\n"
+"POT-Creation-Date: 2026-11-21 22:45+0000\n"
 "PO-Revision-Date: 2026-11-10 21:30+0000\n"
 "Last-Translator: \n"
 "Language-Team: German\n"
@@ -1326,14 +1326,18 @@ msgstr ""
 msgid ""
 "The selection contains objects that are not registered test data; nothing "
 "can be deleted."
-msgstr "Die Auswahl enthält Objekte, die keine registrierten Testdaten sind; es kann nichts gelöscht werden."
+msgstr ""
+"Die Auswahl enthält Objekte, die keine registrierten Testdaten sind; es kann "
+"nichts gelöscht werden."
 
 #: community/testdata_delete.py:45
 #, python-format
 msgid ""
 "Real data depends on %(model)s #%(pk)s through %(field)s. Nothing was "
 "deleted."
-msgstr "Echte Daten hängen über %(field)s von %(model)s #%(pk)s ab. Es wurde nichts gelöscht."
+msgstr ""
+"Echte Daten hängen über %(field)s von %(model)s #%(pk)s ab. Es wurde nichts "
+"gelöscht."
 
 #: community/testdata_tools.py:131
 msgid "Only registered test accounts can be used here."
@@ -2696,7 +2700,7 @@ msgstr "Inhalt"
 msgid "Dates"
 msgstr "Daten"
 
-#: projects/admin.py:130 templates/billing/pricing.html:82
+#: projects/admin.py:130
 msgid "Feature"
 msgstr "Empfehlen"
 
@@ -4338,9 +4342,10 @@ msgstr "Alle registrierten Testsätze werden bereinigt."
 
 #: templates/admin/community/testdata_confirm_delete.html:5
 msgid "Deleting the selected objects and the records registered with them."
-msgstr "Die ausgewählten Objekte und die mit ihnen registrierten Einträge werden gelöscht."
+msgstr ""
 "Die ausgewählten Objekte und die mit ihnen registrierten Einträge werden "
-"gelöscht."
+"gelöscht.Die ausgewählten Objekte und die mit ihnen registrierten Einträge "
+"werden gelöscht."
 
 #: templates/admin/community/testdata_confirm_delete.html:6
 #, python-format
@@ -4635,6 +4640,11 @@ msgstr ""
 #: templates/billing/pricing.html:80
 msgid "Free and Pro, side by side"
 msgstr "Kostenloser Tarif und Pro im Vergleich"
+
+#: templates/billing/pricing.html:82
+msgctxt "plan feature"
+msgid "Feature"
+msgstr "Funktion"
 
 #: templates/billing/pricing.html:82 templates/pages/landing.html:28
 msgid "Free"

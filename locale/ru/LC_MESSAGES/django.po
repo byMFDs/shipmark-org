@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shipmark\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-21 20:44+0000\n"
+"POT-Creation-Date: 2026-11-21 22:45+0000\n"
 "PO-Revision-Date: 2026-11-10 18:00+0000\n"
 "Last-Translator: Shipmark\n"
 "Language-Team: Russian\n"
@@ -51,7 +51,9 @@ msgstr "Обложка профиля"
 msgid ""
 "Optional. PNG, JPEG or WebP, up to 5 MB. It is cropped to a wide banner "
 "(3:1)."
-msgstr "Необязательно. PNG, JPEG или WebP, до 5 МБ. Обрезается до широкого баннера (3:1)."
+msgstr ""
+"Необязательно. PNG, JPEG или WebP, до 5 МБ. Обрезается до широкого баннера "
+"(3:1)."
 
 #: accounts/admin.py:139 accounts/forms.py:137
 msgid "Remove the cover image"
@@ -136,7 +138,9 @@ msgstr "Приостановить выбранных пользователей
 #: accounts/admin.py:379
 #, python-format
 msgid "Skipped %(name)s: staff cannot suspend themselves or a superuser."
-msgstr "Пропущено %(name)s: сотрудник не может приостановить себя или суперпользователя."
+msgstr ""
+"Пропущено %(name)s: сотрудник не может приостановить себя или "
+"суперпользователя."
 
 #: accounts/admin.py:382
 #, python-format
@@ -164,7 +168,8 @@ msgstr "Для этого аккаунта нет изображения с GitH
 
 #: accounts/avatars.py:48 accounts/avatars.py:50
 msgid "Could not download your GitHub picture right now. Try again later."
-msgstr "Сейчас не удалось загрузить ваше изображение с GitHub. Попробуйте позже."
+msgstr ""
+"Сейчас не удалось загрузить ваше изображение с GitHub. Попробуйте позже."
 
 #: accounts/contact.py:18 accounts/links.py:56
 msgid "The address is too long (200 characters at most)."
@@ -202,7 +207,9 @@ msgstr "Чтобы создать аккаунт, нужно принять Ус
 #: accounts/forms.py:93
 msgid ""
 "Your profile will be at /u/username/. Use small letters, numbers, - and _."
-msgstr "Ваш профиль будет по адресу /u/username/. Строчные латинские буквы, цифры, - и _."
+msgstr ""
+"Ваш профиль будет по адресу /u/username/. Строчные латинские буквы, цифры, - "
+"и _."
 
 #: accounts/forms.py:130
 msgid "Use my GitHub picture instead"
@@ -221,7 +228,9 @@ msgstr "Навыки и инструменты"
 msgid ""
 "Languages, frameworks and AI tools you use, e.g. python, django, cursor, "
 "claude code"
-msgstr "Языки, фреймворки и ИИ-инструменты, которыми вы пользуетесь, например python, django, cursor, claude code"
+msgstr ""
+"Языки, фреймворки и ИИ-инструменты, которыми вы пользуетесь, например "
+"python, django, cursor, claude code"
 
 #: accounts/forms.py:143 accounts/profile.py:141
 msgid "Contact address"
@@ -231,7 +240,9 @@ msgstr "Контактный адрес"
 msgid ""
 "Public on your profile. Use mailto: for email or http:// or https:// for a "
 "link."
-msgstr "Публичный адрес в вашем профиле. Используйте mailto: для почты или http:// или https:// для ссылки."
+msgstr ""
+"Публичный адрес в вашем профиле. Используйте mailto: для почты или http:// "
+"или https:// для ссылки."
 
 #: accounts/forms.py:152 templates/billing/pricing.html:88
 msgid "Profile accent"
@@ -288,7 +299,9 @@ msgstr "Показывается вместо имени пользовател�
 msgid ""
 "One line under your name, up to 80 characters. For example: Building small "
 "tools with AI."
-msgstr "Одна строка под именем, до 80 символов. Например: делаю небольшие инструменты с ИИ."
+msgstr ""
+"Одна строка под именем, до 80 символов. Например: делаю небольшие "
+"инструменты с ИИ."
 
 #: accounts/forms.py:173
 msgid "City or country. Optional."
@@ -302,7 +315,9 @@ msgstr "Небольшая метка в профиле. Необязатель�
 msgid ""
 "Markdown works: links, lists, bold and code. Up to 1000 characters. HTML and "
 "images are not allowed."
-msgstr "Работает Markdown: ссылки, списки, жирный текст и код. До 1000 символов. HTML и изображения запрещены."
+msgstr ""
+"Работает Markdown: ссылки, списки, жирный текст и код. До 1000 символов. "
+"HTML и изображения запрещены."
 
 #: accounts/forms.py:188
 msgid "No status"
@@ -341,7 +356,8 @@ msgstr "Закрепите не больше %(n)s проектов."
 #: community/views.py:37 emails/views.py:51 projects/views.py:47
 #: social/views.py:89
 msgid "Too many changes in a short time. Try again in a few minutes."
-msgstr "Слишком много изменений за короткое время. Попробуйте через несколько минут."
+msgstr ""
+"Слишком много изменений за короткое время. Попробуйте через несколько минут."
 
 #: accounts/forms.py:405
 msgid "Accept the updated Terms to keep using your account."
@@ -357,14 +373,17 @@ msgstr "Это не ваше имя пользователя. Введите е�
 
 #: accounts/links.py:48
 msgid "Enter a public web address that starts with http:// or https://."
-msgstr "Введите публичный веб-адрес, который начинается с http:// или https://."
+msgstr ""
+"Введите публичный веб-адрес, который начинается с http:// или https://."
 
 #: accounts/links.py:52
 #, python-format
 msgid ""
 "This does not look like a %(kind)s address. Use the kind “Other” for any "
 "other site."
-msgstr "Это не похоже на адрес %(kind)s. Для любого другого сайта выберите тип «Другое»."
+msgstr ""
+"Это не похоже на адрес %(kind)s. Для любого другого сайта выберите тип "
+"«Другое»."
 
 #: accounts/models.py:32
 msgid "Open to work"
@@ -520,7 +539,9 @@ msgstr "Используйте от %(min)d до %(max)d символов."
 msgid ""
 "Use only small letters, numbers, - and _, and start with a letter or a "
 "number."
-msgstr "Только строчные латинские буквы, цифры, - и _; первый символ — буква или цифра."
+msgstr ""
+"Только строчные латинские буквы, цифры, - и _; первый символ — буква или "
+"цифра."
 
 #: accounts/usernames.py:50
 msgid "This username is not available. Choose another one."
@@ -564,7 +585,9 @@ msgstr "Слишком много попыток. Попробуйте позж�
 msgid ""
 "Your subscription could not be cancelled at the payment provider, so nothing "
 "was deleted. Try again in a few minutes or write to support."
-msgstr "Провайдер не смог отменить подписку, поэтому аккаунт сохранён. Попробуйте через несколько минут или напишите в поддержку."
+msgstr ""
+"Провайдер не смог отменить подписку, поэтому аккаунт сохранён. Попробуйте "
+"через несколько минут или напишите в поддержку."
 
 #: accounts/views.py:192
 msgid "Your account and everything in it were deleted."
@@ -610,7 +633,9 @@ msgstr "Да, эта цена верна"
 msgid ""
 "Needed when a price changes more than 3 times up or down (a misplaced "
 "decimal point is the usual cause)."
-msgstr "Нужно, когда цена растёт или падает больше чем втрое (чаще всего причина — запятая не на своём месте)."
+msgstr ""
+"Нужно, когда цена растёт или падает больше чем втрое (чаще всего причина — "
+"запятая не на своём месте)."
 
 #: billing/admin.py:126
 msgid "Use a three-letter ISO code, e.g. usd."
@@ -622,7 +647,10 @@ msgid ""
 "%(code)s is not in the list of known currencies, so the price cannot be "
 "converted safely. Use a common currency such as usd, eur, gbp or uah, or add "
 "the code to billing/pricing.py."
-msgstr "Валюты %(code)s нет в списке известных, поэтому цену нельзя безопасно пересчитать. Используйте распространённую валюту, например usd, eur, gbp или uah, или добавьте код в billing/pricing.py."
+msgstr ""
+"Валюты %(code)s нет в списке известных, поэтому цену нельзя безопасно "
+"пересчитать. Используйте распространённую валюту, например usd, eur, gbp или "
+"uah, или добавьте код в billing/pricing.py."
 
 #: billing/admin.py:138
 msgid "Fix the currency first: without it the price cannot be converted."
@@ -647,7 +675,9 @@ msgstr "Слишком много: самая высокая цена — %(max)
 msgid ""
 "The new price differs from the old one more than 3 times. Check it and tick "
 "the box to confirm."
-msgstr "Цена отличается от прежней больше чем втрое. Проверьте и поставьте отметку для подтверждения."
+msgstr ""
+"Цена отличается от прежней больше чем втрое. Проверьте и поставьте отметку "
+"для подтверждения."
 
 #: billing/admin.py:170
 msgid "Prices"
@@ -658,7 +688,10 @@ msgid ""
 "Saving new prices creates new prices at the payment provider. They apply to "
 "NEW subscriptions only: current subscribers keep the price they signed up "
 "with. The Pricing page shows a price only after the provider confirmed it."
-msgstr "Сохранение создаёт новые цены у платёжного провайдера. Они действуют для новых подписок. Текущие сохраняют свою цену. Страница тарифов показывает цену после подтверждения провайдером."
+msgstr ""
+"Сохранение создаёт новые цены у платёжного провайдера. Они действуют для "
+"новых подписок. Текущие сохраняют свою цену. Страница тарифов показывает "
+"цену после подтверждения провайдером."
 
 #: billing/admin.py:176
 msgid "At the provider"
@@ -669,7 +702,10 @@ msgid ""
 "Local fake provider (DEBUG): saving creates test prices and their ids "
 "automatically, there is nothing to copy. An active plan then appears on /"
 "pricing/ with checkout buttons."
-msgstr "Локальный fake-провайдер (DEBUG): сохранение само создаёт тестовые цены и их ID, ничего копировать не нужно. После этого активный тариф появляется на /pricing/ с кнопками оформления."
+msgstr ""
+"Локальный fake-провайдер (DEBUG): сохранение само создаёт тестовые цены и их "
+"ID, ничего копировать не нужно. После этого активный тариф появляется на /"
+"pricing/ с кнопками оформления."
 
 #: billing/admin.py:209
 #, python-format
@@ -677,7 +713,10 @@ msgid ""
 "Saving creates the prices at %(provider)s and fills in their ids "
 "automatically; never copy ids by hand. If the provider refused, the error is "
 "shown here: fix the cause and use “Push prices to the provider”."
-msgstr "Сохранение создаёт цены у провайдера %(provider)s и само заполняет их ID; никогда не копируйте ID вручную. Если провайдер отказал, ошибка видна здесь: устраните причину и воспользуйтесь действием «Передать цены провайдеру»."
+msgstr ""
+"Сохранение создаёт цены у провайдера %(provider)s и само заполняет их ID; "
+"никогда не копируйте ID вручную. Если провайдер отказал, ошибка видна здесь: "
+"устраните причину и воспользуйтесь действием «Передать цены провайдеру»."
 
 #: billing/admin.py:214 billing/models.py:31
 #: templates/billing/fake_checkout.html:15 templates/billing/pricing.html:18
@@ -716,13 +755,17 @@ msgstr "Идентификаторы цен провайдера"
 msgid ""
 "The provider did not accept the new prices (%(error)s). Pricing keeps "
 "showing the old prices, which are still the ones charged."
-msgstr "Провайдер не принял новые цены (%(error)s). На странице тарифов остаются прежние цены, по которым идёт списание."
+msgstr ""
+"Провайдер не принял новые цены (%(error)s). На странице тарифов остаются "
+"прежние цены, по которым идёт списание."
 
 #: billing/admin.py:285
 msgid ""
 "New prices created at the provider. New subscriptions use them; current "
 "subscribers keep their price."
-msgstr "Новые цены созданы у провайдера. Они действуют для новых подписок. Текущие сохраняют свою цену."
+msgstr ""
+"Новые цены созданы у провайдера. Они действуют для новых подписок. Текущие "
+"сохраняют свою цену."
 
 #: billing/admin.py:289
 msgid "Push prices to the provider"
@@ -759,7 +802,10 @@ msgid ""
 "%(plan)s: the provider's prices differ from the ones set here. Pricing now "
 "shows the provider's prices; use “Push prices to the provider” to apply "
 "yours."
-msgstr "%(plan)s: цены провайдера отличаются от заданных здесь. Страница цен показывает суммы провайдера. Чтобы применить свои, выберите «Передать цены провайдеру»."
+msgstr ""
+"%(plan)s: цены провайдера отличаются от заданных здесь. Страница цен "
+"показывает суммы провайдера. Чтобы применить свои, выберите «Передать цены "
+"провайдеру»."
 
 #: billing/admin.py:327 templates/billing/settings.html:25
 msgid "Pro until"
@@ -835,7 +881,9 @@ msgstr "преимущества"
 msgid ""
 "One benefit per line, shown on the Pricing page. Leave empty to show the "
 "standard list."
-msgstr "По одному преимуществу в строке на странице цен. Пустое поле показывает стандартный список."
+msgstr ""
+"По одному преимуществу в строке на странице цен. Пустое поле показывает "
+"стандартный список."
 
 #: billing/models.py:40
 msgid "currency"
@@ -871,7 +919,9 @@ msgstr "активный"
 
 #: billing/models.py:52
 msgid "Inactive plans are not offered. Existing subscribers keep them."
-msgstr "Неактивные тарифы скрыты от новых подписчиков. Действующие остаются на своём тарифе."
+msgstr ""
+"Неактивные тарифы скрыты от новых подписчиков. Действующие остаются на своём "
+"тарифе."
 
 #: billing/models.py:60
 msgid "plan"
@@ -961,7 +1011,9 @@ msgstr "платёжные события"
 #: billing/views.py:112
 msgid ""
 "This offer changed or expired. Review the current price before continuing."
-msgstr "Предложение изменилось или истекло. Проверьте актуальную цену, прежде чем продолжить."
+msgstr ""
+"Предложение изменилось или истекло. Проверьте актуальную цену, прежде чем "
+"продолжить."
 
 #: billing/views.py:116
 msgid "You already have Pro."
@@ -971,7 +1023,9 @@ msgstr "У вас уже есть Pro."
 msgid ""
 "The payment page could not be opened. Nothing was charged. Try again in a "
 "minute."
-msgstr "Не удалось открыть страницу оплаты. Списания не было. Попробуйте через минуту."
+msgstr ""
+"Не удалось открыть страницу оплаты. Списания не было. Попробуйте через "
+"минуту."
 
 #: billing/views.py:153
 msgid "The payment provider returned an invalid link."
@@ -985,13 +1039,17 @@ msgstr "Не удалось открыть платёжный портал. По
 msgid ""
 "The cancellation did not go through. Nothing changed. Try again, or use "
 "Manage subscription."
-msgstr "Не удалось отменить подписку. Состояние осталось прежним. Попробуйте ещё раз или нажмите «Управлять подпиской»."
+msgstr ""
+"Не удалось отменить подписку. Состояние осталось прежним. Попробуйте ещё раз "
+"или нажмите «Управлять подпиской»."
 
 #: billing/views.py:250
 msgid ""
 "Cancellation sent. Pro stays until the end of the paid period; this page "
 "shows it once the payment provider confirms."
-msgstr "Запрос на отмену отправлен. Pro действует до конца оплаченного периода. Статус обновится после подтверждения провайдера."
+msgstr ""
+"Запрос на отмену отправлен. Pro действует до конца оплаченного периода. "
+"Статус обновится после подтверждения провайдера."
 
 #: community/admin.py:60
 msgid "Restore selected threads (superusers)"
@@ -1014,7 +1072,9 @@ msgstr "Удалить выбранные тестовые объекты…"
 msgid ""
 "Records deleted. Some files are still waiting in the queue; clean up the "
 "whole test set again."
-msgstr "Записи удалены. Часть файлов ещё ждёт в очереди — очистите весь тестовый набор ещё раз."
+msgstr ""
+"Записи удалены. Часть файлов ещё ждёт в очереди — очистите весь тестовый "
+"набор ещё раз."
 
 #: community/admin_testdata.py:133
 msgid "Test objects deleted. Counters updated."
@@ -1077,7 +1137,9 @@ msgstr "Ответ на (тестовый ответ, необязательно
 msgid ""
 "Leave empty to answer the thread. Replies nest up to three levels; deeper "
 "answers attach one level up."
-msgstr "Оставьте пустым, чтобы ответить на тему. Вложенность до трёх уровней; более глубокий ответ прикрепляется на уровень выше."
+msgstr ""
+"Оставьте пустым, чтобы ответить на тему. Вложенность до трёх уровней; более "
+"глубокий ответ прикрепляется на уровень выше."
 
 #: community/admin_testdata.py:434
 msgid "Choose a reply from the same thread."
@@ -1134,7 +1196,8 @@ msgstr "Всё остальное."
 
 #: community/forms.py:46
 msgid "New accounts can add images 24 hours after signing up."
-msgstr "Новые аккаунты могут добавлять изображения через 24 часа после регистрации."
+msgstr ""
+"Новые аккаунты могут добавлять изображения через 24 часа после регистрации."
 
 #: community/forms.py:49
 #, python-format
@@ -1150,7 +1213,9 @@ msgstr "Слишком много изображений за час. Попро
 
 #: community/forms.py:71
 msgid "New accounts can put one link in a post during the first 24 hours."
-msgstr "В первые 24 часа новые аккаунты могут добавить в сообщение только одну ссылку."
+msgstr ""
+"В первые 24 часа новые аккаунты могут добавить в сообщение только одну "
+"ссылку."
 
 #: community/forms.py:77 projects/admin.py:249 support/models.py:76
 msgid "Text"
@@ -1162,7 +1227,8 @@ msgstr "Напишите сообщение..."
 
 #: community/forms.py:79
 msgid "Markdown works. Links, lists, bold and code are allowed; HTML is not."
-msgstr "Работает Markdown. Можно ссылки, списки, жирный текст и код; HTML нельзя."
+msgstr ""
+"Работает Markdown. Можно ссылки, списки, жирный текст и код; HTML нельзя."
 
 #: community/forms.py:86 config/settings/base.py:484
 #: templates/community/notifications.html:23
@@ -1240,20 +1306,26 @@ msgstr "тестовые ответы"
 msgid ""
 "Your account is a few minutes old. You can post and vote 10 minutes after "
 "signing up."
-msgstr "Вашему аккаунту всего несколько минут. Писать и голосовать можно через 10 минут после регистрации."
+msgstr ""
+"Вашему аккаунту всего несколько минут. Писать и голосовать можно через 10 "
+"минут после регистрации."
 
 #: community/testdata_delete.py:25
 msgid ""
 "The selection contains objects that are not registered test data; nothing "
 "can be deleted."
-msgstr "В выборе есть объекты, которых нет среди зарегистрированных тестовых данных; удалять ничего нельзя."
+msgstr ""
+"В выборе есть объекты, которых нет среди зарегистрированных тестовых данных; "
+"удалять ничего нельзя."
 
 #: community/testdata_delete.py:45
 #, python-format
 msgid ""
 "Real data depends on %(model)s #%(pk)s through %(field)s. Nothing was "
 "deleted."
-msgstr "От %(model)s #%(pk)s через %(field)s зависят настоящие данные. Ничего не удалено."
+msgstr ""
+"От %(model)s #%(pk)s через %(field)s зависят настоящие данные. Ничего не "
+"удалено."
 
 #: community/testdata_tools.py:131
 msgid "Only registered test accounts can be used here."
@@ -1273,7 +1345,9 @@ msgstr "Закреплённые темы защищены."
 
 #: community/testdata_tools.py:211 community/testdata_tools.py:232
 msgid "This test account cannot write (suspended, muted or banned)."
-msgstr "Этот тестовый аккаунт не может писать (приостановлен, ограничен или заблокирован)."
+msgstr ""
+"Этот тестовый аккаунт не может писать (приостановлен, ограничен или "
+"заблокирован)."
 
 #: community/testdata_tools.py:234
 msgid "This thread does not accept replies."
@@ -1528,7 +1602,9 @@ msgstr "Отправить тестовое письмо"
 
 #: emails/admin.py:75 templates/admin/emails/send_test.html:8
 msgid "Your admin account has no email address. Add one to your user first."
-msgstr "У вашего админ-аккаунта нет адреса почты. Сначала добавьте его своему пользователю."
+msgstr ""
+"У вашего админ-аккаунта нет адреса почты. Сначала добавьте его своему "
+"пользователю."
 
 #: emails/admin.py:86
 #, python-format
@@ -1570,13 +1646,17 @@ msgstr "Отправлять на другой адрес"
 msgid ""
 "On Mondays: your views, streak, marks and what people you follow shipped. "
 "Only when there is something to say."
-msgstr "По понедельникам: ваши просмотры, серия, отметки и то, что выпустили люди, на которых вы подписаны. Только когда есть что сказать."
+msgstr ""
+"По понедельникам: ваши просмотры, серия, отметки и то, что выпустили люди, "
+"на которых вы подписаны. Только когда есть что сказать."
 
 #: emails/forms.py:25
 msgid ""
 "When a domain stops verifying, a site stops answering or comes back, or "
 "Steady changes."
-msgstr "Когда домен перестаёт подтверждаться, сайт перестаёт отвечать или снова работает, либо меняется «Стабильная работа»."
+msgstr ""
+"Когда домен перестаёт подтверждаться, сайт перестаёт отвечать или снова "
+"работает, либо меняется «Стабильная работа»."
 
 #: emails/forms.py:26
 msgid "At most one email a day."
@@ -1590,7 +1670,9 @@ msgstr "Редкие новости о продукте."
 msgid ""
 "Leave empty to use the email of your GitHub account. We send a link to "
 "confirm a new address."
-msgstr "Оставьте пустым, чтобы письма шли на почту вашего аккаунта GitHub. На новый адрес мы отправим ссылку для подтверждения."
+msgstr ""
+"Оставьте пустым, чтобы письма шли на почту вашего аккаунта GitHub. На новый "
+"адрес мы отправим ссылку для подтверждения."
 
 #: emails/models.py:29 emails/models.py:30
 msgid "email preferences"
@@ -1729,7 +1811,9 @@ msgstr "Ваша подписка %(plan)s закончилась"
 
 #: emails/views.py:63
 msgid "Saved. Open the link we sent to the new address to start using it."
-msgstr "Сохранено. Откройте ссылку, которую мы отправили на новый адрес, чтобы начать им пользоваться."
+msgstr ""
+"Сохранено. Откройте ссылку, которую мы отправили на новый адрес, чтобы "
+"начать им пользоваться."
 
 #: insights/apps.py:11 templates/accounts/_settings_nav.html:4
 #: templates/billing/pricing.html:86 templates/insights/_widget.html:5
@@ -1976,7 +2060,9 @@ msgstr "Причина (человек её увидит)"
 msgid ""
 "Plain and specific: what was wrong and which rule it breaks. Never name the "
 "reporter."
-msgstr "Просто и конкретно: что не так и какое правило нарушено. Никогда не называйте того, кто пожаловался."
+msgstr ""
+"Просто и конкретно: что не так и какое правило нарушено. Никогда не "
+"называйте того, кто пожаловался."
 
 #: moderation/forms.py:64
 msgid "Write the reason. The person will see it."
@@ -2192,14 +2278,18 @@ msgstr "Сообщение восстановлено"
 #: moderation/pages.py:28
 msgid ""
 "Your account is muted. You can read and use your settings, but not post."
-msgstr "Ваш аккаунт ограничен. Вы можете читать и пользоваться настройками, но не публиковать."
+msgstr ""
+"Ваш аккаунт ограничен. Вы можете читать и пользоваться настройками, но не "
+"публиковать."
 
 #: moderation/pages.py:29
 #, python-format
 msgid ""
 "Your account is muted until %(date)s. You can read and use your settings, "
 "but not post."
-msgstr "Ваш аккаунт ограничен до %(date)s. Вы можете читать и пользоваться настройками, но не публиковать."
+msgstr ""
+"Ваш аккаунт ограничен до %(date)s. Вы можете читать и пользоваться "
+"настройками, но не публиковать."
 
 #: moderation/sanctions.py:31
 msgid "You cannot sanction yourself."
@@ -2215,7 +2305,9 @@ msgstr "Санкцию к суперпользователю может прим
 
 #: moderation/sanctions.py:39
 msgid "Only a superuser can act on an official account or a moderator."
-msgstr "Действовать в отношении официального аккаунта или модератора может только суперпользователь."
+msgstr ""
+"Действовать в отношении официального аккаунта или модератора может только "
+"суперпользователь."
 
 #: moderation/sanctions.py:48
 msgid "Only a superuser can issue a permanent sanction."
@@ -2314,7 +2406,8 @@ msgstr "текст"
 
 #: news/models.py:31
 msgid "Markdown. Rendered and sanitized like project descriptions; no HTML."
-msgstr "Markdown. Обрабатывается и очищается так же, как описания проектов; без HTML."
+msgstr ""
+"Markdown. Обрабатывается и очищается так же, как описания проектов; без HTML."
 
 #: news/models.py:32
 msgid "published at"
@@ -2405,7 +2498,10 @@ msgstr "Выключено: каждая страница сообщества �
 msgid ""
 "Off hides every community page and link. Existing threads and replies stay "
 "in the database, and data export and account deletion still cover them."
-msgstr "«Выключено» скрывает все страницы и ссылки сообщества. Существующие темы и ответы остаются в базе, а экспорт данных и удаление аккаунта их тоже охватывают."
+msgstr ""
+"«Выключено» скрывает все страницы и ссылки сообщества. Существующие темы и "
+"ответы остаются в базе, а экспорт данных и удаление аккаунта их тоже "
+"охватывают."
 
 #: pages/models.py:56
 msgid "updated"
@@ -2563,7 +2659,7 @@ msgstr "Содержимое"
 msgid "Dates"
 msgstr "Даты"
 
-#: projects/admin.py:130 templates/billing/pricing.html:82
+#: projects/admin.py:130
 msgid "Feature"
 msgstr "Рекомендовать"
 
@@ -2652,7 +2748,9 @@ msgstr "Добавить скриншоты"
 msgid ""
 "Up to 4 images in total, PNG, JPEG or WebP, 5 MB each. You can choose "
 "several at once. The first one is the cover."
-msgstr "Всего до 4 изображений, PNG, JPEG или WebP, до 5 МБ каждое. Можно выбрать сразу несколько. Первое становится обложкой."
+msgstr ""
+"Всего до 4 изображений, PNG, JPEG или WebP, до 5 МБ каждое. Можно выбрать "
+"сразу несколько. Первое становится обложкой."
 
 #: projects/forms.py:79
 msgid "Name"
@@ -2695,7 +2793,9 @@ msgstr "Одна строка, до 120 символов."
 msgid ""
 "Markdown works. Links, lists, bold and code are allowed; HTML and images are "
 "not."
-msgstr "Работает Markdown. Разрешены ссылки, списки, жирный текст и код; HTML и изображения — нет."
+msgstr ""
+"Работает Markdown. Разрешены ссылки, списки, жирный текст и код; HTML и "
+"изображения — нет."
 
 #: projects/forms.py:87
 msgid "The address where people can use it."
@@ -2703,7 +2803,8 @@ msgstr "Адрес, по которому люди могут этим поль�
 
 #: projects/forms.py:88
 msgid "Like owner/name, or paste the GitHub link. It is checked later."
-msgstr "В виде владелец/название или вставьте ссылку на GitHub. Проверка будет позже."
+msgstr ""
+"В виде владелец/название или вставьте ссылку на GitHub. Проверка будет позже."
 
 #: projects/forms.py:89
 msgid "Self-declared: we do not check this."
@@ -2738,13 +2839,16 @@ msgstr "У проекта может быть не больше 4 скриншо
 msgid ""
 "A project can have at most 4 screenshots. You chose %(chosen)d; you can add "
 "%(left)d more."
-msgstr "У проекта может быть не больше 4 скриншотов. Вы выбрали %(chosen)d, можно добавить ещё %(left)d."
+msgstr ""
+"У проекта может быть не больше 4 скриншотов. Вы выбрали %(chosen)d, можно "
+"добавить ещё %(left)d."
 
 #: projects/forms.py:189
 msgid ""
 "Your images were not saved because of the problems above. Choose them again, "
 "then save."
-msgstr "Изображения не сохранены из-за ошибок выше. Выберите их ещё раз и сохраните."
+msgstr ""
+"Изображения не сохранены из-за ошибок выше. Выберите их ещё раз и сохраните."
 
 #: projects/forms.py:195
 msgid "Use at most 5 tags."
@@ -2757,7 +2861,8 @@ msgstr "Что изменилось?"
 #: projects/forms.py:236
 msgid ""
 "Up to 500 characters. **Bold**, *italic*, [links](https://…) and `code` work."
-msgstr "До 500 символов. Работают **жирный**, *курсив*, [ссылки](https://…) и `код`."
+msgstr ""
+"До 500 символов. Работают **жирный**, *курсив*, [ссылки](https://…) и `код`."
 
 #: projects/forms.py:238
 msgid "Write a few words about the update first."
@@ -2771,12 +2876,16 @@ msgstr "Это запуск"
 msgid ""
 "Marks this entry as Launched and sets the project's launch date to today. "
 "Only one per project."
-msgstr "Отмечает запись как «Запуск» и ставит сегодняшнюю дату запуска проекта. Только одна на проект."
+msgstr ""
+"Отмечает запись как «Запуск» и ставит сегодняшнюю дату запуска проекта. "
+"Только одна на проект."
 
 #: projects/forms.py:255 projects/forms.py:271
 msgid ""
 "This project already has a launch entry. Delete it first to mark another one."
-msgstr "У этого проекта уже есть запись о запуске. Сначала удалите её, чтобы отметить другую."
+msgstr ""
+"У этого проекта уже есть запись о запуске. Сначала удалите её, чтобы "
+"отметить другую."
 
 #: projects/images.py:30 templates/community/_composer.html:7
 msgid "The image is larger than 5 MB."
@@ -2820,21 +2929,28 @@ msgid ""
 "The linked public GitHub repository is owned by the project owner's personal "
 "GitHub account, or holds this project's verification file, which needs write "
 "access to the repository. Forks never count."
-msgstr "Привязанный публичный репозиторий принадлежит личному аккаунту владельца проекта на GitHub или содержит файл подтверждения. Чтобы добавить файл, нужен доступ на запись. Форки не засчитываются."
+msgstr ""
+"Привязанный публичный репозиторий принадлежит личному аккаунту владельца "
+"проекта на GitHub или содержит файл подтверждения. Чтобы добавить файл, "
+"нужен доступ на запись. Форки не засчитываются."
 
 #: projects/proof.py:33
 msgid ""
 "The project owner proved control of the project's domain with a DNS record "
 "or a meta tag. It is checked again every 30 days and must be confirmed "
 "within 35."
-msgstr "Владелец проекта подтвердил управление доменом записью DNS или метатегом. Проверку мы повторяем каждые 30 дней, а подтверждение действует 35 дней."
+msgstr ""
+"Владелец проекта подтвердил управление доменом записью DNS или метатегом. "
+"Проверку мы повторяем каждые 30 дней, а подтверждение действует 35 дней."
 
 #: projects/proof.py:38
 #, no-python-format
 msgid ""
 "Domain verified, and at least 95% of uptime checks succeeded over the last "
 "30 days, with at least 40 checks."
-msgstr "Есть отметка «Домен подтверждён», и не меньше 95% проверок доступности за последние 30 дней успешны, при не менее чем 40 проверках."
+msgstr ""
+"Есть отметка «Домен подтверждён», и не меньше 95% проверок доступности за "
+"последние 30 дней успешны, при не менее чем 40 проверках."
 
 #: projects/proof.py:90
 msgid "No repository linked."
@@ -2868,7 +2984,8 @@ msgstr "Нет адреса сайта."
 
 #: projects/proof.py:114
 msgid "The live URL is not a public domain name, so it cannot be verified."
-msgstr "Адрес сайта не является публичным доменом, поэтому его нельзя подтвердить."
+msgstr ""
+"Адрес сайта не является публичным доменом, поэтому его нельзя подтвердить."
 
 #: projects/proof.py:117
 #, python-format
@@ -2936,21 +3053,26 @@ msgstr "История"
 msgid ""
 "%(repo)s passed the ownership check on %(date)s and is waiting for a routine "
 "manual review."
-msgstr "%(repo)s прошёл проверку владельца %(date)s и ждёт обычной ручной проверки."
+msgstr ""
+"%(repo)s прошёл проверку владельца %(date)s и ждёт обычной ручной проверки."
 
 #: projects/proof.py:215
 #, python-format
 msgid ""
 "%(repo)s is owned by the project owner's GitHub account, matched by account "
 "id. Checked %(date)s."
-msgstr "Репозиторий %(repo)s принадлежит аккаунту владельца проекта на GitHub. Сверено по идентификатору аккаунта %(date)s."
+msgstr ""
+"Репозиторий %(repo)s принадлежит аккаунту владельца проекта на GitHub. "
+"Сверено по идентификатору аккаунта %(date)s."
 
 #: projects/proof.py:218
 #, python-format
 msgid ""
 "%(repo)s holds this project's verification file, which needs write access. "
 "Checked %(date)s."
-msgstr "%(repo)s содержит файл подтверждения этого проекта, для которого нужен доступ на запись. Проверено %(date)s."
+msgstr ""
+"%(repo)s содержит файл подтверждения этого проекта, для которого нужен "
+"доступ на запись. Проверено %(date)s."
 
 #: projects/proof.py:219
 msgid "Not a fork."
@@ -2990,14 +3112,18 @@ msgstr "Репозиторий %(repo)s не проверен. Ссылку до
 msgid ""
 "Control of %(domain)s proven with a meta tag on %(first)s, last confirmed "
 "%(last)s."
-msgstr "Управление доменом %(domain)s доказано метатегом %(first)s, последнее подтверждение %(last)s."
+msgstr ""
+"Управление доменом %(domain)s доказано метатегом %(first)s, последнее "
+"подтверждение %(last)s."
 
 #: projects/proof.py:245
 #, python-format
 msgid ""
 "Control of %(domain)s proven with a DNS record on %(first)s, last confirmed "
 "%(last)s."
-msgstr "Управление доменом %(domain)s доказано DNS-записью %(first)s, последнее подтверждение %(last)s."
+msgstr ""
+"Управление доменом %(domain)s доказано DNS-записью %(first)s, последнее "
+"подтверждение %(last)s."
 
 #: projects/proof.py:246 projects/proof.py:249 projects/proof.py:252
 #: templates/pages/_hero_card.html:27 templates/projects/_card.html:47
@@ -3014,7 +3140,9 @@ msgstr "Поле Website репозитория на GitHub ведёт на %(do
 msgid ""
 "The repository holds this project's verification file, and %(domain)s is "
 "verified for the same project."
-msgstr "Репозиторий содержит файл подтверждения этого проекта, и %(domain)s подтверждён для того же проекта."
+msgstr ""
+"Репозиторий содержит файл подтверждения этого проекта, и %(domain)s "
+"подтверждён для того же проекта."
 
 #: projects/proof.py:257 templates/projects/_proof.html:14
 msgid "Uptime"
@@ -3024,12 +3152,15 @@ msgstr "Доступность"
 #, python-format
 msgid ""
 "%(ok)s of %(total)s checks in the last 30 days got an answer from %(domain)s."
-msgstr "%(ok)s из %(total)s проверок за последние 30 дней получили ответ от %(domain)s."
+msgstr ""
+"%(ok)s из %(total)s проверок за последние 30 дней получили ответ от "
+"%(domain)s."
 
 #: projects/tags.py:23
 msgid ""
 "Tags can use letters, numbers, spaces and + # . - (up to 30 characters)."
-msgstr "В тегах можно использовать буквы, цифры, пробелы и + # . - (до 30 символов)."
+msgstr ""
+"В тегах можно использовать буквы, цифры, пробелы и + # . - (до 30 символов)."
 
 #: projects/views.py:84
 msgid "Moderators removed this project. It cannot be changed."
@@ -3071,9 +3202,12 @@ msgid ""
 msgid_plural ""
 "%(repo)s was checked a moment ago. You can check it again in %(count)d "
 "minutes."
-msgstr[0] "%(repo)s только что проверяли. Проверить снова можно через %(count)d минуту."
-msgstr[1] "%(repo)s только что проверяли. Проверить снова можно через %(count)d минуты."
-msgstr[2] "%(repo)s только что проверяли. Проверить снова можно через %(count)d минут."
+msgstr[0] ""
+"%(repo)s только что проверяли. Проверить снова можно через %(count)d минуту."
+msgstr[1] ""
+"%(repo)s только что проверяли. Проверить снова можно через %(count)d минуты."
+msgstr[2] ""
+"%(repo)s только что проверяли. Проверить снова можно через %(count)d минут."
 
 #: projects/views.py:263
 msgid "Add a GitHub repository and save the project first."
@@ -3090,9 +3224,14 @@ msgid ""
 msgid_plural ""
 "That is enough checks for this hour. You can check again in %(count)d "
 "minutes."
-msgstr[0] "На этот час проверок достаточно. Проверить снова можно через %(count)d минуту."
-msgstr[1] "На этот час проверок достаточно. Проверить снова можно через %(count)d минуты."
-msgstr[2] "На этот час проверок достаточно. Проверить снова можно через %(count)d минут."
+msgstr[0] ""
+"На этот час проверок достаточно. Проверить снова можно через %(count)d "
+"минуту."
+msgstr[1] ""
+"На этот час проверок достаточно. Проверить снова можно через %(count)d "
+"минуты."
+msgstr[2] ""
+"На этот час проверок достаточно. Проверить снова можно через %(count)d минут."
 
 #: projects/views.py:285
 msgid "Repository checked. You earned Repo owner."
@@ -3100,19 +3239,25 @@ msgstr "Репозиторий проверен. Вы получили отме�
 
 #: projects/views.py:287
 msgid "Repository checked. Repo owner will appear after a short manual review."
-msgstr "Репозиторий проверен. «Владелец репозитория» появится после короткой ручной проверки."
+msgstr ""
+"Репозиторий проверен. «Владелец репозитория» появится после короткой ручной "
+"проверки."
 
 #: projects/views.py:289
 msgid ""
 "This repository is a fork. Forks cannot earn Repo owner; link the original "
 "repository."
-msgstr "Этот репозиторий — форк. Форки не могут получить «Владелец репозитория»; укажите оригинальный репозиторий."
+msgstr ""
+"Этот репозиторий — форк. Форки не могут получить «Владелец репозитория»; "
+"укажите оригинальный репозиторий."
 
 #: projects/views.py:291
 msgid ""
 "This repository is not owned by your personal GitHub account, and its "
 "verification file was not found."
-msgstr "Этот репозиторий не принадлежит вашему личному аккаунту на GitHub, и файл подтверждения в нём не найден."
+msgstr ""
+"Этот репозиторий не принадлежит вашему личному аккаунту на GitHub, и файл "
+"подтверждения в нём не найден."
 
 #: projects/views.py:335
 msgid "Too many checks. Wait a few minutes, then verify again."
@@ -3150,7 +3295,9 @@ msgstr "Скриншот удалён."
 #, python-format
 msgid ""
 "A project can get at most %(n)s build log entries a day. Try again tomorrow."
-msgstr "У проекта может быть не больше %(n)s записей в дневнике за сутки. Попробуйте завтра."
+msgstr ""
+"У проекта может быть не больше %(n)s записей в дневнике за сутки. Попробуйте "
+"завтра."
 
 #: projects/views.py:509
 msgid "Posted. Launch date set to today."
@@ -3214,7 +3361,9 @@ msgstr "Обработка"
 msgid ""
 "New messages do not reach the support mailbox. Run “python manage.py "
 "send_test_email” on the server for details."
-msgstr "Новые сообщения не доходят до ящика поддержки. Подробности: запустите «python manage.py send_test_email» на сервере."
+msgstr ""
+"Новые сообщения не доходят до ящика поддержки. Подробности: запустите "
+"«python manage.py send_test_email» на сервере."
 
 #: support/admin.py:78
 msgid "Subject"
@@ -3299,7 +3448,9 @@ msgstr "Сообщение"
 #: support/forms.py:90
 msgid ""
 "What happened, where, and what you expected. Never send passwords or keys."
-msgstr "Что случилось, где и чего вы ожидали. Никогда не отправляйте пароли или ключи."
+msgstr ""
+"Что случилось, где и чего вы ожидали. Никогда не отправляйте пароли или "
+"ключи."
 
 #: support/forms.py:91
 msgid "Write your message."
@@ -3321,7 +3472,9 @@ msgstr "Вложения (необязательно)"
 msgid ""
 "Up to 3 files: PNG, JPEG or WebP images up to 5 MB, or .txt and .log files "
 "up to 200 KB."
-msgstr "До 3 файлов: изображения PNG, JPEG или WebP до 5 МБ либо файлы .txt и .log до 200 КБ."
+msgstr ""
+"До 3 файлов: изображения PNG, JPEG или WebP до 5 МБ либо файлы .txt и .log "
+"до 200 КБ."
 
 #: support/forms.py:107
 msgid "Leave this empty"
@@ -3450,7 +3603,8 @@ msgstr "вложения"
 #: support/views.py:35
 msgid ""
 "You have sent several messages already. Please wait an hour and try again."
-msgstr "Вы уже отправили несколько сообщений. Подождите час и попробуйте ещё раз."
+msgstr ""
+"Вы уже отправили несколько сообщений. Подождите час и попробуйте ещё раз."
 
 #: templates/400.html:3 templates/400.html:5
 msgid "Something was wrong with that request"
@@ -3458,7 +3612,9 @@ msgstr "С этим запросом что-то не так"
 
 #: templates/400.html:6
 msgid "Part of it was missing or broken. Go back and try again."
-msgstr "Что-то в нём отсутствовало или повреждено. Вернитесь назад и попробуйте ещё раз."
+msgstr ""
+"Что-то в нём отсутствовало или повреждено. Вернитесь назад и попробуйте ещё "
+"раз."
 
 #: templates/403.html:3 templates/403.html:8
 msgid "You cannot open this page"
@@ -3468,7 +3624,9 @@ msgstr "Вы не можете открыть эту страницу"
 msgid ""
 "Your account is not allowed to open this page. If you have another account, "
 "sign in with that one."
-msgstr "Вашему аккаунту не разрешено открывать эту страницу. Если у вас есть другой аккаунт, войдите с ним."
+msgstr ""
+"Вашему аккаунту не разрешено открывать эту страницу. Если у вас есть другой "
+"аккаунт, войдите с ним."
 
 #: templates/403_csrf.html:3 templates/403_csrf.html:5
 msgid "This form has expired"
@@ -3478,7 +3636,9 @@ msgstr "Эта форма устарела"
 msgid ""
 "It was opened too long ago, or in another tab before you signed in or out. "
 "Go back, reload the page and send it again."
-msgstr "Её открыли слишком давно или в другой вкладке до входа или выхода. Вернитесь назад, обновите страницу и отправьте снова."
+msgstr ""
+"Её открыли слишком давно или в другой вкладке до входа или выхода. Вернитесь "
+"назад, обновите страницу и отправьте снова."
 
 #: templates/404.html:3 templates/404.html:8
 msgid "Page not found"
@@ -3488,7 +3648,9 @@ msgstr "Страница не найдена"
 msgid ""
 "We looked, and there is nothing at this address. The link may be mistyped, "
 "the page may have moved, or it is not public."
-msgstr "Мы проверили: по этому адресу ничего нет. Возможно, в ссылке ошибка, страницу перенесли или она не публичная."
+msgstr ""
+"Мы проверили: по этому адресу ничего нет. Возможно, в ссылке ошибка, "
+"страницу перенесли или она не публичная."
 
 #: templates/500.html:3 templates/500.html:5
 msgid "Something broke on our side"
@@ -3497,7 +3659,9 @@ msgstr "У нас что-то сломалось"
 #: templates/500.html:6
 msgid ""
 "It is not your fault. We keep a note of the error. Try again in a minute."
-msgstr "Вы тут ни при чём. Мы сохранили запись об ошибке. Попробуйте ещё раз через минуту."
+msgstr ""
+"Вы тут ни при чём. Мы сохранили запись об ошибке. Попробуйте ещё раз через "
+"минуту."
 
 #: templates/accounts/_completion.html:4 templates/accounts/_completion.html:5
 #: templates/pages/_people.html:80 templates/social/feed.html:57
@@ -3528,7 +3692,9 @@ msgstr "Стена доказательств"
 msgid ""
 "No hallmarks earned yet. Verify a repository or a live domain to earn the "
 "first stamp."
-msgstr "Отметок пока нет. Подтвердите репозиторий или домен рабочего сайта, чтобы получить первую отметку."
+msgstr ""
+"Отметок пока нет. Подтвердите репозиторий или домен рабочего сайта, чтобы "
+"получить первую отметку."
 
 #: templates/accounts/_settings_nav.html:2 templates/accounts/settings.html:4
 #: templates/accounts/settings.html:12 templates/billing/settings.html:11
@@ -3562,7 +3728,9 @@ msgstr "Недель с релизами пока нет"
 
 #: templates/accounts/_ship_week.html:18
 msgid "Publish a project or post an update in its build log to mark a week."
-msgstr "Опубликуйте проект или добавьте обновление в его дневник, чтобы отметить неделю."
+msgstr ""
+"Опубликуйте проект или добавьте обновление в его дневник, чтобы отметить "
+"неделю."
 
 #: templates/accounts/accept_terms.html:4
 msgid "Updated Terms"
@@ -3574,7 +3742,8 @@ msgstr "Мы обновили Условия"
 
 #: templates/accounts/accept_terms.html:13
 msgid "To keep using your account, read the new version and accept it."
-msgstr "Чтобы и дальше пользоваться аккаунтом, прочитайте новую версию и примите её."
+msgstr ""
+"Чтобы и дальше пользоваться аккаунтом, прочитайте новую версию и примите её."
 
 #: templates/accounts/accept_terms.html:16
 #: templates/socialaccount/signup.html:24
@@ -3598,7 +3767,9 @@ msgstr "Принять и продолжить"
 msgid ""
 "If you do not accept, you can sign out, or download your data and delete "
 "your account."
-msgstr "Если вы не согласны, можно выйти из аккаунта или скачать свои данные и удалить аккаунт."
+msgstr ""
+"Если вы не согласны, можно выйти из аккаунта или скачать свои данные и "
+"удалить аккаунт."
 
 #: templates/accounts/accept_terms.html:28
 #: templates/accounts/delete_account.html:43
@@ -3636,13 +3807,19 @@ msgid ""
 "Your profile: username, display name, headline, About, links, picture, "
 "cover, language, and the email address and GitHub details we received at "
 "sign-in."
-msgstr "Ваш профиль: имя пользователя, отображаемое имя, подзаголовок, «О себе», ссылки, фото, обложка, язык, а также адрес email и данные GitHub, которые мы получили при входе."
+msgstr ""
+"Ваш профиль: имя пользователя, отображаемое имя, подзаголовок, «О себе», "
+"ссылки, фото, обложка, язык, а также адрес email и данные GitHub, которые мы "
+"получили при входе."
 
 #: templates/accounts/delete_account.html:22
 msgid ""
 "All your projects, drafts included, with their screenshots, build log, "
 "hallmarks, domain and repository checks, uptime history and likes."
-msgstr "Все ваши проекты, включая черновики, с их скриншотами, дневником проекта, отметками, проверками домена и репозитория, историей доступности и отметками «Нравится»."
+msgstr ""
+"Все ваши проекты, включая черновики, с их скриншотами, дневником проекта, "
+"отметками, проверками домена и репозитория, историей доступности и отметками "
+"«Нравится»."
 
 #: templates/accounts/delete_account.html:23
 msgid "Your likes and follows."
@@ -3656,13 +3833,17 @@ msgstr "Ваши обращения в поддержку и вложенные 
 msgid ""
 "In the community: your images, your upvotes, and threads nobody else replied "
 "to."
-msgstr "В сообществе: ваши изображения, голоса и темы, на которые никто другой не ответил."
+msgstr ""
+"В сообществе: ваши изображения, голоса и темы, на которые никто другой не "
+"ответил."
 
 #: templates/accounts/delete_account.html:26
 msgid ""
 "Your badges stop showing hallmarks, and links to your profile and projects "
 "stop working."
-msgstr "Ваши значки перестанут показывать отметки, а ссылки на профиль и проекты перестанут работать."
+msgstr ""
+"Ваши значки перестанут показывать отметки, а ссылки на профиль и проекты "
+"перестанут работать."
 
 #: templates/accounts/delete_account.html:31
 msgid "What is kept"
@@ -3676,13 +3857,17 @@ msgstr "Ваши жалобы остаются для модерации, но �
 msgid ""
 "Your community replies, and threads other people replied to, stay without "
 "your name. They show as “[deleted]”."
-msgstr "Ваши ответы в сообществе и темы, на которые ответили другие, остаются без вашего имени. Они показываются как «[удалено]»."
+msgstr ""
+"Ваши ответы в сообществе и темы, на которые ответили другие, остаются без "
+"вашего имени. Они показываются как «[удалено]»."
 
 #: templates/accounts/delete_account.html:35
 msgid ""
 "Our audit log records that an account was deleted, without your username or "
 "email."
-msgstr "Наш журнал действий записывает, что аккаунт удалён, без вашего имени пользователя или почты."
+msgstr ""
+"Наш журнал действий записывает, что аккаунт удалён, без вашего имени "
+"пользователя или почты."
 
 #: templates/accounts/delete_account.html:36
 msgid "Your username becomes free, and someone else can take it."
@@ -3696,7 +3881,9 @@ msgstr "Сначала нужна копия?"
 #, python-format
 msgid ""
 "To confirm, type your username: <strong class=\"mono\">%(username)s</strong>"
-msgstr "Для подтверждения введите своё имя пользователя: <strong class=\"mono\">%(username)s</strong>"
+msgstr ""
+"Для подтверждения введите своё имя пользователя: <strong "
+"class=\"mono\">%(username)s</strong>"
 
 #: templates/accounts/delete_account.html:52
 msgid "Delete my account"
@@ -3721,7 +3908,8 @@ msgstr "Вход"
 msgid ""
 "%(name)s uses your GitHub account to sign in. There are no passwords to "
 "remember."
-msgstr "%(name)s использует ваш аккаунт GitHub для входа. Запоминать пароли не нужно."
+msgstr ""
+"%(name)s использует ваш аккаунт GitHub для входа. Запоминать пароли не нужно."
 
 #: templates/accounts/login.html:19
 msgid "Your public GitHub profile: name, username, avatar."
@@ -3769,7 +3957,9 @@ msgstr "К профилю"
 msgid ""
 "In the print dialog choose “Save as PDF”. Your account email is never on "
 "this page."
-msgstr "В окне печати выберите «Сохранить как PDF». Адреса вашего аккаунта на этой странице нет."
+msgstr ""
+"В окне печати выберите «Сохранить как PDF». Адреса вашего аккаунта на этой "
+"странице нет."
 
 #: templates/accounts/portfolio.html:32 templates/accounts/profile.html:53
 #: templates/pages/_person_row.html:37
@@ -3788,7 +3978,9 @@ msgstr "Опубликованных проектов пока нет."
 #: templates/accounts/portfolio.html:62
 #, python-format
 msgid "Hallmarks are checked facts, re-checked by %(site)s. Printed %(date)s."
-msgstr "Отметки подтверждают факты, которые %(site)s регулярно перепроверяет. Напечатано %(date)s"
+msgstr ""
+"Отметки подтверждают факты, которые %(site)s регулярно перепроверяет. "
+"Напечатано %(date)s"
 
 #: templates/accounts/portfolio.html:66 templates/accounts/profile.html:50
 #: templates/billing/pricing.html:89
@@ -3799,7 +3991,9 @@ msgstr "Портфолио в PDF"
 msgid ""
 "A print-ready portfolio with your projects, hallmarks and their dates, ready "
 "to save as PDF."
-msgstr "Портфолио для печати с проектами, отметками и датами, которое можно сохранить в PDF."
+msgstr ""
+"Портфолио для печати с проектами, отметками и датами, которое можно "
+"сохранить в PDF."
 
 #: templates/accounts/profile.html:27
 msgid "Shipmark Pro member"
@@ -3855,7 +4049,9 @@ msgstr "Проектов пока нет"
 msgid ""
 "Add something you shipped. It gets its first hallmark when you link the "
 "repository."
-msgstr "Добавьте то, что вы выпустили. Первая отметка появится, когда вы привяжете репозиторий."
+msgstr ""
+"Добавьте то, что вы выпустили. Первая отметка появится, когда вы привяжете "
+"репозиторий."
 
 #: templates/accounts/profile.html:104 templates/social/feed.html:48
 msgid "Add your first project"
@@ -3880,7 +4076,9 @@ msgstr "Обновлений пока нет"
 
 #: templates/accounts/profile.html:145
 msgid "Write short updates on a project page. They collect here, newest first."
-msgstr "Пишите короткие обновления на странице проекта. Они собираются здесь, самые новые сверху."
+msgstr ""
+"Пишите короткие обновления на странице проекта. Они собираются здесь, самые "
+"новые сверху."
 
 #: templates/accounts/profile.html:145
 #, python-format
@@ -3920,7 +4118,9 @@ msgstr "Предпросмотр профиля"
 msgid ""
 "This is how your profile card looks. It updates as you type; nothing is "
 "saved until you press Save settings."
-msgstr "Так выглядит карточка вашего профиля. Она обновляется по мере ввода; ничего не сохраняется, пока вы не нажмёте «Сохранить настройки»."
+msgstr ""
+"Так выглядит карточка вашего профиля. Она обновляется по мере ввода; ничего "
+"не сохраняется, пока вы не нажмёте «Сохранить настройки»."
 
 #: templates/accounts/settings.html:43
 msgid "Classic profile badge"
@@ -3938,7 +4138,9 @@ msgstr "Компактный, тёмный значок и значок сери
 msgid ""
 "Your account is muted, so your public profile cannot be changed right now. "
 "You can still change the language."
-msgstr "Ваш аккаунт ограничен, поэтому публичный профиль сейчас изменить нельзя. Язык изменить можно."
+msgstr ""
+"Ваш аккаунт ограничен, поэтому публичный профиль сейчас изменить нельзя. "
+"Язык изменить можно."
 
 #: templates/accounts/settings.html:77
 msgid "Your current cover image"
@@ -3960,7 +4162,9 @@ msgstr "До 10, через запятую."
 msgid ""
 "Up to 6. Addresses must start with http:// or https://. GitHub, X, LinkedIn "
 "and Telegram links must point to those sites."
-msgstr "До 6. Адреса должны начинаться с http:// или https://. Ссылки GitHub, X, LinkedIn и Telegram должны вести на эти сайты."
+msgstr ""
+"До 6. Адреса должны начинаться с http:// или https://. Ссылки GitHub, X, "
+"LinkedIn и Telegram должны вести на эти сайты."
 
 #: templates/accounts/settings.html:132
 #, python-format
@@ -3975,7 +4179,9 @@ msgstr "Ссылка %(n)s: адрес"
 #: templates/accounts/settings.html:146
 #, python-format
 msgid "Up to %(n)s of your published projects, shown first on your profile."
-msgstr "До %(n)s ваших опубликованных проектов, которые показываются первыми в профиле."
+msgstr ""
+"До %(n)s ваших опубликованных проектов, которые показываются первыми в "
+"профиле."
 
 #: templates/accounts/settings.html:147
 msgid "Pin up to 10 projects."
@@ -4021,7 +4227,9 @@ msgstr "Ваши данные"
 #: templates/accounts/settings.html:194
 msgid ""
 "One file (JSON) with your profile, projects, build log, likes and follows."
-msgstr "Один файл (JSON) с вашим профилем, проектами, дневником проекта, отметками «Нравится» и подписками."
+msgstr ""
+"Один файл (JSON) с вашим профилем, проектами, дневником проекта, отметками "
+"«Нравится» и подписками."
 
 #: templates/accounts/settings.html:203
 msgid "Removes your profile and all your projects. This cannot be undone."
@@ -4058,7 +4266,10 @@ msgid ""
 "(Stripe for 3 days, Paddle for about 3 days). It is processed once a retry "
 "succeeds. Many failures in a row usually mean a wrong webhook secret or a "
 "missing migration."
-msgstr "На неудачное событие мы отвечаем ошибкой, и провайдер повторяет доставку (Stripe 3 дня, Paddle около 3 дней). После успешной попытки событие обработано. Если сбои идут подряд, проверьте секрет вебхука и миграции."
+msgstr ""
+"На неудачное событие мы отвечаем ошибкой, и провайдер повторяет доставку "
+"(Stripe 3 дня, Paddle около 3 дней). После успешной попытки событие "
+"обработано. Если сбои идут подряд, проверьте секрет вебхука и миграции."
 
 #: templates/admin/community/testdata_change_list.html:6
 msgid "Clean up the whole test set…"
@@ -4070,7 +4281,8 @@ msgstr "Очистка всех зарегистрированных тесто�
 
 #: templates/admin/community/testdata_confirm_delete.html:5
 msgid "Deleting the selected objects and the records registered with them."
-msgstr "Удаление выбранных объектов и записей, зарегистрированных вместе с ними."
+msgstr ""
+"Удаление выбранных объектов и записей, зарегистрированных вместе с ними."
 
 #: templates/admin/community/testdata_confirm_delete.html:6
 #, python-format
@@ -4081,7 +4293,9 @@ msgstr "Очистка заблокирована: %(error)s"
 msgid ""
 "After you confirm, these records and their files will be deleted. The links "
 "between records are checked again first."
-msgstr "После подтверждения эти записи и их файлы будут удалены. Перед этим связи между записями проверятся ещё раз."
+msgstr ""
+"После подтверждения эти записи и их файлы будут удалены. Перед этим связи "
+"между записями проверятся ещё раз."
 
 #: templates/admin/community/testdata_confirm_delete.html:8
 msgid "Nothing to delete."
@@ -4103,7 +4317,9 @@ msgstr "Назад"
 
 #: templates/admin/emails/send_test.html:6
 msgid "One plain test email is sent right away with the site's email settings."
-msgstr "Сразу отправляется одно простое тестовое письмо с почтовыми настройками сайта."
+msgstr ""
+"Сразу отправляется одно простое тестовое письмо с почтовыми настройками "
+"сайта."
 
 #: templates/admin/emails/send_test.html:8
 msgid "To"
@@ -4140,7 +4356,11 @@ msgid ""
 "%(name)s is a public record of projects built with AI tools and actually "
 "shipped. Each project earns marks from facts we check: who owns the "
 "repository, who controls the domain, and whether the site stays up."
-msgstr "%(name)s — публичный реестр проектов, созданных с помощью ИИ и действительно запущенных. Каждый проект получает отметки за факты, которые мы проверяем: кому принадлежит репозиторий, кто управляет доменом и стабильно ли работает сайт."
+msgstr ""
+"%(name)s — публичный реестр проектов, созданных с помощью ИИ и действительно "
+"запущенных. Каждый проект получает отметки за факты, которые мы проверяем: "
+"кому принадлежит репозиторий, кто управляет доменом и стабильно ли работает "
+"сайт."
 
 #: templates/base.html:54
 msgid "Skip to content"
@@ -4230,11 +4450,16 @@ msgstr "Открыть настройки оплаты"
 msgid ""
 "Shipmark is free: checks, hallmarks and your public portfolio. Pro adds "
 "longer insights, more pinned projects, profile accents and a portfolio PDF."
-msgstr "Shipmark бесплатный: проверки, отметки и публичное портфолио. Pro добавляет более длинную историю статистики, больше закреплений, акценты и портфолио в PDF."
+msgstr ""
+"Shipmark бесплатный: проверки, отметки и публичное портфолио. Pro добавляет "
+"более длинную историю статистики, больше закреплений, акценты и портфолио в "
+"PDF."
 
 #: templates/billing/pricing.html:12
 msgid "Proof is free and stays free. Pro adds tools for showing your work."
-msgstr "Доказательства остаются бесплатными. Pro добавляет инструменты, чтобы лучше показать свою работу."
+msgstr ""
+"Доказательства остаются бесплатными. Pro добавляет инструменты, чтобы лучше "
+"показать свою работу."
 
 #: templates/billing/pricing.html:17
 msgid "Billing period"
@@ -4341,11 +4566,19 @@ msgid ""
 "Checks, hallmarks, their dates, your place in Discover and Builders, ranking "
 "and the Contact button are the same for everyone. Pro never buys proof or "
 "attention."
-msgstr "Проверки, отметки с датами, показ в разделах «Обзор» и «Авторы», ранжирование и кнопка связи одинаковы для всех. Доказательства и позиции не продаются."
+msgstr ""
+"Проверки, отметки с датами, показ в разделах «Обзор» и «Авторы», "
+"ранжирование и кнопка связи одинаковы для всех. Доказательства и позиции не "
+"продаются."
 
 #: templates/billing/pricing.html:80
 msgid "Free and Pro, side by side"
 msgstr "Сравнение бесплатного тарифа и Pro"
+
+#: templates/billing/pricing.html:82
+msgctxt "plan feature"
+msgid "Feature"
+msgstr "Возможность"
 
 #: templates/billing/pricing.html:82 templates/pages/landing.html:28
 msgid "Free"
@@ -4398,7 +4631,9 @@ msgstr "Отметка Pro в очереди команды"
 #: templates/billing/pricing.html:97
 msgid ""
 "Pro is not on sale right now. Everything that proves your work stays free."
-msgstr "Pro сейчас недоступен для покупки. Всё, что подтверждает вашу работу, остаётся бесплатным."
+msgstr ""
+"Pro сейчас недоступен для покупки. Всё, что подтверждает вашу работу, "
+"остаётся бесплатным."
 
 #: templates/billing/pricing.html:102 templates/community/rules.html:16
 #: templates/pages/landing.html:157
@@ -4413,7 +4648,9 @@ msgstr "Как отменить подписку?"
 msgid ""
 "In Settings → Billing, any time. Pro stays until the end of the period you "
 "paid for, and nothing renews after it."
-msgstr "В любой момент в разделе Настройки → Оплата. Pro действует до конца оплаченного периода, после чего подписка не продлится."
+msgstr ""
+"В любой момент в разделе Настройки → Оплата. Pro действует до конца "
+"оплаченного периода, после чего подписка не продлится."
 
 #: templates/billing/pricing.html:105
 msgid "Can I get a refund?"
@@ -4423,7 +4660,9 @@ msgstr "Можно ли вернуть деньги?"
 msgid ""
 "Write to us through the support form. Refund rules are in the Terms; a full "
 "refund ends Pro at once."
-msgstr "Напишите через форму поддержки. Правила возврата есть в Условиях. Полный возврат сразу завершает Pro."
+msgstr ""
+"Напишите через форму поддержки. Правила возврата есть в Условиях. Полный "
+"возврат сразу завершает Pro."
 
 #: templates/billing/pricing.html:107
 msgid "What happens to my data when Pro ends?"
@@ -4436,7 +4675,10 @@ msgid ""
 "profile and come back when you subscribe again; your accent returns to the "
 "standard one. If a payment fails, Pro stays for %(days)s days while the card "
 "is retried."
-msgstr "Данные остаются. Закрепления сверх трёх скроются до возобновления подписки, а акцент профиля станет стандартным. Если платёж не прошёл, Pro действует ещё %(days)s дн. во время повторных попыток."
+msgstr ""
+"Данные остаются. Закрепления сверх трёх скроются до возобновления подписки, "
+"а акцент профиля станет стандартным. Если платёж не прошёл, Pro действует "
+"ещё %(days)s дн. во время повторных попыток."
 
 #: templates/billing/pricing.html:109
 msgid "Is paying safe?"
@@ -4446,7 +4688,9 @@ msgstr "Безопасно ли платить?"
 msgid ""
 "You pay on the payment provider's own page. Your card details never reach "
 "Shipmark; we only learn that the subscription is active."
-msgstr "Вы платите на странице платёжного провайдера. Shipmark не получает реквизиты карты, только информацию о подписке."
+msgstr ""
+"Вы платите на странице платёжного провайдера. Shipmark не получает реквизиты "
+"карты, только информацию о подписке."
 
 #: templates/billing/pricing.html:111
 msgid "Do I get an invoice or receipt?"
@@ -4456,7 +4700,8 @@ msgstr "Получу ли я счёт или квитанцию?"
 msgid ""
 "Find invoices and receipts in the billing portal (Settings → Billing → "
 "Manage subscription)."
-msgstr "Счета и квитанции — на портале (Настройки → Оплата → Управлять подпиской)."
+msgstr ""
+"Счета и квитанции — на портале (Настройки → Оплата → Управлять подпиской)."
 
 #: templates/billing/settings.html:21
 msgid "Plan"
@@ -4486,7 +4731,9 @@ msgstr "Команда Shipmark выдала вам Pro. Оплаты нет."
 msgid ""
 "The last payment did not go through. Update your card in the billing portal "
 "to keep Pro."
-msgstr "Последний платёж не прошёл. Обновите карту на платёжном портале, чтобы сохранить Pro."
+msgstr ""
+"Последний платёж не прошёл. Обновите карту на платёжном портале, чтобы "
+"сохранить Pro."
 
 #: templates/billing/settings.html:37
 msgid "Free plan. Checks, hallmarks and your portfolio are free, always."
@@ -4504,7 +4751,9 @@ msgstr "Управление"
 msgid ""
 "Card, invoices and receipts are in the payment provider's portal. Your card "
 "details never reach Shipmark."
-msgstr "Карта, счета и квитанции доступны на портале провайдера. Shipmark не получает реквизиты карты."
+msgstr ""
+"Карта, счета и квитанции доступны на портале провайдера. Shipmark не "
+"получает реквизиты карты."
 
 #: templates/billing/settings.html:49
 msgid "Manage subscription"
@@ -4514,7 +4763,9 @@ msgstr "Управлять подпиской"
 msgid ""
 "After cancelling, Pro stays until the end of the paid period. Nothing is "
 "deleted when it ends."
-msgstr "После отмены Pro действует до конца оплаченного периода. После окончания данные сохраняются."
+msgstr ""
+"После отмены Pro действует до конца оплаченного периода. После окончания "
+"данные сохраняются."
 
 #: templates/billing/settings.html:59
 msgid "Pro badge"
@@ -4554,7 +4805,9 @@ msgstr "Pro активен. Спасибо."
 msgid ""
 "Your Pro features are ready: longer insights, more pinned projects, profile "
 "accents, the portfolio PDF and more badge styles."
-msgstr "Ваши возможности Pro готовы: более длинная история статистики, больше закреплений, акценты профиля, портфолио в PDF и дополнительные значки."
+msgstr ""
+"Ваши возможности Pro готовы: более длинная история статистики, больше "
+"закреплений, акценты профиля, портфолио в PDF и дополнительные значки."
 
 #: templates/billing/thanks.html:17
 msgid "View your profile"
@@ -4568,7 +4821,9 @@ msgstr "Активация…"
 msgid ""
 "This takes a few seconds: we wait for the payment provider to confirm. The "
 "page refreshes by itself."
-msgstr "Ждём подтверждения платёжного провайдера. Страница обновится сама через несколько секунд."
+msgstr ""
+"Ждём подтверждения платёжного провайдера. Страница обновится сама через "
+"несколько секунд."
 
 #: templates/billing/thanks.html:22
 msgid ""
@@ -4588,7 +4843,9 @@ msgstr "Всё ещё ждём подтверждения"
 msgid ""
 "Pro turns on after the payment provider confirms. If you already paid, wait "
 "for confirmation before trying again."
-msgstr "Pro включится после подтверждения платёжного провайдера. Если вы уже оплатили, дождитесь подтверждения."
+msgstr ""
+"Pro включится после подтверждения платёжного провайдера. Если вы уже "
+"оплатили, дождитесь подтверждения."
 
 #: templates/billing/thanks.html:29
 msgid "Contact support"
@@ -4747,7 +5004,9 @@ msgstr "У ответов до трёх уровней."
 
 #: templates/community/_rules_panel.html:17
 msgid "Every post has a Report link. Moderators always give a reason."
-msgstr "В каждом сообщении есть ссылка «Пожаловаться». Модераторы всегда указывают причину."
+msgstr ""
+"В каждом сообщении есть ссылка «Пожаловаться». Модераторы всегда указывают "
+"причину."
 
 #: templates/community/_thread_card.html:16 templates/community/thread.html:40
 #: templates/community/thread.html:53
@@ -4799,11 +5058,15 @@ msgstr "Удалить эту тему?"
 msgid ""
 "The text and the images are deleted for good. If other people already "
 "replied, their replies stay and yours shows as “[deleted]”."
-msgstr "Текст и изображения будут удалены навсегда. Если вам уже ответили, эти ответы останутся, а ваше сообщение будет показываться как «[удалено]»."
+msgstr ""
+"Текст и изображения будут удалены навсегда. Если вам уже ответили, эти "
+"ответы останутся, а ваше сообщение будет показываться как «[удалено]»."
 
 #: templates/community/home.html:6 templates/community/home.html:14
 msgid "Ask for help, show what you shipped, find people to build with."
-msgstr "Просите помощи, показывайте, что выпустили, ищите людей для совместной работы."
+msgstr ""
+"Просите помощи, показывайте, что выпустили, ищите людей для совместной "
+"работы."
 
 #: templates/community/home.html:19
 msgid "Sort threads"
@@ -4894,7 +5157,9 @@ msgstr "Создайте первую."
 msgid ""
 "When someone answers your thread or your reply, it shows up here. We never "
 "send these by email."
-msgstr "Когда кто-то отвечает в вашей теме или на ваш ответ, это появляется здесь. Писем на почту мы не отправляем."
+msgstr ""
+"Когда кто-то отвечает в вашей теме или на ваш ответ, это появляется здесь. "
+"Писем на почту мы не отправляем."
 
 #: templates/community/notifications.html:22
 #, python-format
@@ -5031,12 +5296,16 @@ msgstr "Изменить тему"
 msgid ""
 "The title can be changed during the first 15 minutes. After that, edits show "
 "an “edited” mark."
-msgstr "Заголовок можно изменить только в первые 15 минут. Более поздние правки помечаются как «изменено»."
+msgstr ""
+"Заголовок можно изменить только в первые 15 минут. Более поздние правки "
+"помечаются как «изменено»."
 
 #: templates/community/thread_form.html:13
 msgid ""
 "A clear title gets better answers: say what you tried and what you need."
-msgstr "Понятный заголовок — лучшие ответы: напишите, что вы пробовали и что вам нужно."
+msgstr ""
+"Понятный заголовок — лучшие ответы: напишите, что вы пробовали и что вам "
+"нужно."
 
 #: templates/community/thread_form.html:28
 msgid "Post thread"
@@ -5056,7 +5325,9 @@ msgstr "Выберите подходящий раздел. Для всего о
 
 #: templates/community/thread_form.html:40
 msgid "Images: PNG, JPEG or WebP. We remove their metadata, such as location."
-msgstr "Изображения: PNG, JPEG или WebP. Мы удаляем их метаданные, например местоположение."
+msgstr ""
+"Изображения: PNG, JPEG или WebP. Мы удаляем их метаданные, например "
+"местоположение."
 
 #: templates/community/thread_form.html:41
 msgid "Accounts younger than 24 hours: one link per post, no images."
@@ -5087,7 +5358,9 @@ msgstr "Эта ссылка не работает"
 msgid ""
 "It may be incomplete or out of date. Copy the whole link from the email, or "
 "change your email settings after you sign in."
-msgstr "Возможно, она неполная или устарела. Скопируйте ссылку из письма целиком или измените настройки писем после входа."
+msgstr ""
+"Возможно, она неполная или устарела. Скопируйте ссылку из письма целиком или "
+"измените настройки писем после входа."
 
 #: templates/emails/mail/_change.html:1
 #, python-format
@@ -5110,7 +5383,8 @@ msgstr "Новое на этой неделе"
 #: templates/emails/mail/base.html:47 templates/emails/mail/base.txt:4
 #, python-format
 msgid "You get this email because “%(name)s” is on in your email settings."
-msgstr "Вы получаете это письмо, потому что в настройках писем включено «%(name)s»."
+msgstr ""
+"Вы получаете это письмо, потому что в настройках писем включено «%(name)s»."
 
 #: templates/emails/mail/base.html:48 templates/emails/mail/base.txt:5
 msgid "Unsubscribe from these emails"
@@ -5120,7 +5394,8 @@ msgstr "Отписаться от этих писем"
 msgid ""
 "You get this email because it is about your subscription. Receipts come from "
 "the payment provider."
-msgstr "Это письмо касается вашей подписки. Квитанции отправляет платёжный провайдер."
+msgstr ""
+"Это письмо касается вашей подписки. Квитанции отправляет платёжный провайдер."
 
 #: templates/emails/mail/base.html:53 templates/emails/mail/base.txt:6
 msgid "You get this email because you asked for it on the site."
@@ -5132,7 +5407,10 @@ msgid ""
 "Thank you. Pro is on for your account: 12 weeks of insights with every "
 "project, up to 10 pinned projects, profile accents, the portfolio PDF and "
 "more badge styles."
-msgstr "Спасибо. В вашем аккаунте уже действует Pro: 12 недель статистики по проектам, до 10 закреплений, акценты профиля, портфолио в PDF и дополнительные значки."
+msgstr ""
+"Спасибо. В вашем аккаунте уже действует Pro: 12 недель статистики по "
+"проектам, до 10 закреплений, акценты профиля, портфолио в PDF и "
+"дополнительные значки."
 
 #: templates/emails/mail/billing_activated.html:5
 #: templates/emails/mail/billing_activated.txt:5
@@ -5140,7 +5418,9 @@ msgstr "Спасибо. В вашем аккаунте уже действует
 msgid ""
 "Next payment: %(date)s. You can cancel any time in Settings → Billing; Pro "
 "then stays until the end of the paid period."
-msgstr "Следующая оплата %(date)s. Отменить можно в любой момент в Настройки → Оплата. Pro будет действовать до конца оплаченного периода."
+msgstr ""
+"Следующая оплата %(date)s. Отменить можно в любой момент в Настройки → "
+"Оплата. Pro будет действовать до конца оплаченного периода."
 
 #: templates/emails/mail/billing_ended.html:4
 #: templates/emails/mail/billing_ended.txt:3
@@ -5148,7 +5428,10 @@ msgid ""
 "Your account is back on the free plan. Nothing was deleted: projects pinned "
 "beyond three are only hidden from your profile, and your accent and badge "
 "styles come back if you subscribe again."
-msgstr "Аккаунт вернулся на бесплатный тариф. Данные сохранены: закрепления сверх трёх скрыты, а акцент и дополнительные значки вернутся после возобновления подписки."
+msgstr ""
+"Аккаунт вернулся на бесплатный тариф. Данные сохранены: закрепления сверх "
+"трёх скрыты, а акцент и дополнительные значки вернутся после возобновления "
+"подписки."
 
 #: templates/emails/mail/billing_ended.html:5
 #: templates/emails/mail/billing_ended.txt:5
@@ -5165,7 +5448,9 @@ msgstr "Посмотреть тарифы Pro"
 msgid ""
 "The payment provider could not charge your card. It will try again over the "
 "next days."
-msgstr "Провайдер не смог списать оплату с карты. Он попробует ещё раз в ближайшие дни."
+msgstr ""
+"Провайдер не смог списать оплату с карты. Он попробует ещё раз в ближайшие "
+"дни."
 
 #: templates/emails/mail/billing_failed.html:5
 #: templates/emails/mail/billing_failed.txt:5
@@ -5173,7 +5458,9 @@ msgstr "Провайдер не смог списать оплату с карт
 msgid ""
 "Pro stays on until %(date)s. To keep it, update your card in the billing "
 "portal."
-msgstr "Pro действует до %(date)s. Чтобы сохранить доступ, обновите карту на платёжном портале."
+msgstr ""
+"Pro действует до %(date)s. Чтобы сохранить доступ, обновите карту на "
+"платёжном портале."
 
 #: templates/emails/mail/billing_failed.html:6
 #: templates/emails/mail/billing_failed.txt:7
@@ -5192,14 +5479,18 @@ msgstr "Обновить способ оплаты"
 msgid ""
 "Someone, probably you, asked %(name)s to send emails to this address. Open "
 "the link to confirm it. It works for 3 days."
-msgstr "Кто-то, вероятно вы, попросил %(name)s отправлять письма на этот адрес. Откройте ссылку, чтобы подтвердить. Она действует 3 дня."
+msgstr ""
+"Кто-то, вероятно вы, попросил %(name)s отправлять письма на этот адрес. "
+"Откройте ссылку, чтобы подтвердить. Она действует 3 дня."
 
 #: templates/emails/mail/confirm_email.html:6
 #: templates/emails/mail/confirm_email.txt:7
 msgid ""
 "If it was not you, ignore this email: nothing is sent here until the address "
 "is confirmed."
-msgstr "Если это были не вы, просто проигнорируйте письмо: сюда ничего не будет приходить, пока адрес не подтверждён."
+msgstr ""
+"Если это были не вы, просто проигнорируйте письмо: сюда ничего не будет "
+"приходить, пока адрес не подтверждён."
 
 #: templates/emails/mail/digest.html:3 templates/emails/mail/digest.txt:2
 #, python-format
@@ -5212,7 +5503,9 @@ msgstr "Ваши числа"
 
 #: templates/emails/mail/digest.html:17 templates/emails/mail/digest.txt:6
 msgid "No views or clicks this week. Share your profile link to change that."
-msgstr "На этой неделе ни просмотров, ни кликов. Поделитесь ссылкой на профиль, чтобы это изменить."
+msgstr ""
+"На этой неделе ни просмотров, ни кликов. Поделитесь ссылкой на профиль, "
+"чтобы это изменить."
 
 #: templates/emails/mail/digest.html:22 templates/emails/mail/digest.txt:8
 #, python-format
@@ -5226,9 +5519,15 @@ msgstr[2] "Ваша серия: %(n)s недель. На этой неделе �
 #, python-format
 msgid "Your streak: %(n)s week. Ship something this week to keep it."
 msgid_plural "Your streak: %(n)s weeks. Ship something this week to keep it."
-msgstr[0] "Ваша серия: %(n)s неделя. Выпустите что-нибудь на этой неделе, чтобы её сохранить."
-msgstr[1] "Ваша серия: %(n)s недели. Выпустите что-нибудь на этой неделе, чтобы её сохранить."
-msgstr[2] "Ваша серия: %(n)s недель. Выпустите что-нибудь на этой неделе, чтобы её сохранить."
+msgstr[0] ""
+"Ваша серия: %(n)s неделя. Выпустите что-нибудь на этой неделе, чтобы её "
+"сохранить."
+msgstr[1] ""
+"Ваша серия: %(n)s недели. Выпустите что-нибудь на этой неделе, чтобы её "
+"сохранить."
+msgstr[2] ""
+"Ваша серия: %(n)s недель. Выпустите что-нибудь на этой неделе, чтобы её "
+"сохранить."
 
 #: templates/emails/mail/digest.html:27 templates/emails/mail/digest.txt:10
 msgid "Marks"
@@ -5276,19 +5575,24 @@ msgid ""
 "The latest check could not find the verification record for %(domain)s. The "
 "DNS TXT record or the meta tag may have been removed, or the site did not "
 "answer."
-msgstr "Последняя проверка не нашла запись подтверждения для %(domain)s. Возможно, DNS TXT-запись или метатег удалены либо сайт не ответил."
+msgstr ""
+"Последняя проверка не нашла запись подтверждения для %(domain)s. Возможно, "
+"DNS TXT-запись или метатег удалены либо сайт не ответил."
 
 #: templates/emails/mail/domain_lost.html:6
 #: templates/emails/mail/domain_lost.txt:4
 msgid "Steady needs Domain verified, so it came off too."
-msgstr "«Стабильная работа» требует «Домен подтверждён», поэтому её тоже сняли."
+msgstr ""
+"«Стабильная работа» требует «Домен подтверждён», поэтому её тоже сняли."
 
 #: templates/emails/mail/domain_lost.html:7
 #: templates/emails/mail/domain_lost.txt:6
 msgid ""
 "Put the record back and press Verify domain on the project page. The mark "
 "returns as soon as the check passes."
-msgstr "Верните запись и нажмите «Подтвердить домен» на странице проекта. Отметка вернётся, как только проверка пройдёт."
+msgstr ""
+"Верните запись и нажмите «Подтвердить домен» на странице проекта. Отметка "
+"вернётся, как только проверка пройдёт."
 
 #: templates/emails/mail/domain_lost.html:8
 #: templates/emails/mail/domain_lost.txt:8
@@ -5344,14 +5648,17 @@ msgstr "Последний ответ: HTTP %(code)s."
 msgid ""
 "Long downtime lowers your %(days)s-day uptime and can cost the Steady mark. "
 "We will write again when the site answers."
-msgstr "Долгий простой снижает доступность за %(days)s дней и может стоить отметки «Стабильная работа». Мы напишем снова, когда сайт ответит."
+msgstr ""
+"Долгий простой снижает доступность за %(days)s дней и может стоить отметки "
+"«Стабильная работа». Мы напишем снова, когда сайт ответит."
 
 #: templates/emails/mail/site_up.html:4 templates/emails/mail/site_up.txt:3
 #, python-format
 msgid ""
 "%(domain)s answered the latest check. It had been failing since %(since)s "
 "UTC."
-msgstr "%(domain)s ответил на последнюю проверку. Сбои длились с %(since)s UTC."
+msgstr ""
+"%(domain)s ответил на последнюю проверку. Сбои длились с %(since)s UTC."
 
 #: templates/emails/mail/steady_earned.html:5
 #: templates/emails/mail/steady_earned.txt:3
@@ -5360,7 +5667,10 @@ msgid ""
 "At least %(percent)s%% of uptime checks succeeded over the last %(days)s "
 "days. The mark now shows on the project page, your profile and your badges, "
 "and it stays while the site keeps answering."
-msgstr "Не меньше %(percent)s%% проверок доступности за последние %(days)s дней прошли успешно. Отметка теперь видна на странице проекта, в профиле и на значках и остаётся, пока сайт отвечает."
+msgstr ""
+"Не меньше %(percent)s%% проверок доступности за последние %(days)s дней "
+"прошли успешно. Отметка теперь видна на странице проекта, в профиле и на "
+"значках и остаётся, пока сайт отвечает."
 
 #: templates/emails/mail/steady_lost.html:4
 #: templates/emails/mail/steady_lost.txt:3
@@ -5369,7 +5679,10 @@ msgid ""
 "Fewer than %(percent)s%% of uptime checks succeeded over the last %(days)s "
 "days, so the mark came off. It returns by itself once the site has answered "
 "steadily again."
-msgstr "Меньше %(percent)s%% проверок доступности за последние %(days)s дней прошли успешно, поэтому отметка снята. Она вернётся сама, когда сайт снова будет стабильно отвечать."
+msgstr ""
+"Меньше %(percent)s%% проверок доступности за последние %(days)s дней прошли "
+"успешно, поэтому отметка снята. Она вернётся сама, когда сайт снова будет "
+"стабильно отвечать."
 
 #: templates/emails/notifications.html:21
 msgid "Email address"
@@ -5404,19 +5717,26 @@ msgstr "Нет адреса"
 msgid ""
 "We sent a link to %(email)s. Until it is opened, emails go to the address of "
 "your GitHub account."
-msgstr "Мы отправили ссылку на %(email)s. Пока её не открыли, письма идут на адрес вашего аккаунта GitHub."
+msgstr ""
+"Мы отправили ссылку на %(email)s. Пока её не открыли, письма идут на адрес "
+"вашего аккаунта GitHub."
 
 #: templates/emails/notifications.html:33
 msgid ""
 "The mail provider reported that this address bounced or marked our email as "
 "spam, so we stopped sending. Enter another address below to start again."
-msgstr "Почтовый сервис сообщил, что этот адрес не принимает письма или отметил наше письмо как спам, поэтому мы прекратили отправку. Укажите ниже другой адрес, чтобы начать снова."
+msgstr ""
+"Почтовый сервис сообщил, что этот адрес не принимает письма или отметил наше "
+"письмо как спам, поэтому мы прекратили отправку. Укажите ниже другой адрес, "
+"чтобы начать снова."
 
 #: templates/emails/notifications.html:34
 msgid ""
 "Your GitHub account did not share an email address. Enter one below to get "
 "emails."
-msgstr "Ваш аккаунт GitHub не передал адрес почты. Укажите его ниже, чтобы получать письма."
+msgstr ""
+"Ваш аккаунт GitHub не передал адрес почты. Укажите его ниже, чтобы получать "
+"письма."
 
 #: templates/emails/notifications.html:40
 msgid "What we send"
@@ -5426,7 +5746,9 @@ msgstr "Что мы отправляем"
 msgid ""
 "Every email has a link to switch its kind off, no sign-in needed. We never "
 "put tracking pixels or redirecting links in emails."
-msgstr "В каждом письме есть ссылка, чтобы отключить этот вид писем без входа. Пикселей отслеживания и ссылок-переадресаций в письмах никогда нет."
+msgstr ""
+"В каждом письме есть ссылка, чтобы отключить этот вид писем без входа. "
+"Пикселей отслеживания и ссылок-переадресаций в письмах никогда нет."
 
 #: templates/emails/unsubscribe.html:12
 msgid "Unsubscribe from these emails?"
@@ -5441,14 +5763,18 @@ msgstr "Вы отписались"
 msgid ""
 "You will stop getting “%(name)s” emails. Other kinds you chose stay as they "
 "are."
-msgstr "Письма «%(name)s» больше не будут приходить. Другие выбранные вами виды остаются как есть."
+msgstr ""
+"Письма «%(name)s» больше не будут приходить. Другие выбранные вами виды "
+"остаются как есть."
 
 #: templates/emails/unsubscribe.html:13
 #, python-format
 msgid ""
 "No more “%(name)s” emails will be sent. Changed your mind? Subscribe again "
 "below."
-msgstr "Письма «%(name)s» больше не будут отправляться. Передумали? Подпишитесь снова ниже."
+msgstr ""
+"Письма «%(name)s» больше не будут отправляться. Передумали? Подпишитесь "
+"снова ниже."
 
 #: templates/emails/unsubscribe.html:16
 msgid "Subscribed again."
@@ -5493,7 +5819,9 @@ msgstr "Код ошибки:"
 msgid ""
 "If it keeps happening, write to <a href=\"mailto:"
 "%(contact_email)s\">%(contact_email)s</a> and include the reference."
-msgstr "Если это повторяется, напишите на <a href=\"mailto:%(contact_email)s\">%(contact_email)s</a> и укажите код ошибки."
+msgstr ""
+"Если это повторяется, напишите на <a href=\"mailto:"
+"%(contact_email)s\">%(contact_email)s</a> и укажите код ошибки."
 
 #: templates/errors/standalone.html:24
 msgid "Start page"
@@ -5524,7 +5852,10 @@ msgstr "Ваш аккаунт ограничен без даты окончан�
 msgid ""
 "You can read everything, change your settings, download your data and delete "
 "your account, but not create, edit, publish, like, follow or report."
-msgstr "Вы можете всё читать, менять настройки, скачать данные и удалить аккаунт, но не создавать, редактировать, публиковать, ставить отметки «Нравится», подписываться или жаловаться."
+msgstr ""
+"Вы можете всё читать, менять настройки, скачать данные и удалить аккаунт, но "
+"не создавать, редактировать, публиковать, ставить отметки «Нравится», "
+"подписываться или жаловаться."
 
 #: templates/includes/account_notices.html:9
 #: templates/includes/account_notices.html:28 templates/projects/detail.html:31
@@ -5562,7 +5893,9 @@ msgstr "Модераторы убрали ваш ответ в «%(name)s»."
 msgid ""
 "Moderators locked your thread “%(name)s”. It stays readable; only moderators "
 "can reply."
-msgstr "Модераторы закрыли вашу тему «%(name)s». Её можно читать, но отвечать могут только модераторы."
+msgstr ""
+"Модераторы закрыли вашу тему «%(name)s». Её можно читать, но отвечать могут "
+"только модераторы."
 
 #: templates/includes/account_notices.html:21
 #, python-format
@@ -5711,7 +6044,9 @@ msgstr "Статистика · %(name)s"
 msgid ""
 "Only you see this. Weekly totals of views and clicks; nothing about who "
 "visited is kept."
-msgstr "Это видите только вы. Суммы просмотров и кликов за неделю; о том, кто заходил, ничего не хранится."
+msgstr ""
+"Это видите только вы. Суммы просмотров и кликов за неделю; о том, кто "
+"заходил, ничего не хранится."
 
 #: templates/insights/insights.html:19
 msgid "All insights"
@@ -5725,7 +6060,9 @@ msgstr "Просмотров пока нет. Поделитесь ссылко�
 msgid ""
 "Views of your profile and projects, Visit live and Contact clicks appear "
 "here, week by week."
-msgstr "Здесь неделя за неделей будут появляться просмотры профиля и проектов, клики «Посетить сайт» и «Связаться»."
+msgstr ""
+"Здесь неделя за неделей будут появляться просмотры профиля и проектов, клики "
+"«Посетить сайт» и «Связаться»."
 
 #: templates/insights/insights.html:33
 #, python-format
@@ -5736,7 +6073,9 @@ msgstr "Эта неделя · Неделя %(n)s"
 msgid ""
 "Weeks start on Monday, 00:00 UTC. The owner, staff, bots and link previews "
 "are not counted; one person counts once a day."
-msgstr "Неделя начинается в понедельник в 00:00 UTC. Владелец, команда, боты и предпросмотры ссылок не учитываются; один человек — раз в день."
+msgstr ""
+"Неделя начинается в понедельник в 00:00 UTC. Владелец, команда, боты и "
+"предпросмотры ссылок не учитываются; один человек — раз в день."
 
 #: templates/insights/insights.html:47
 msgid "History of 12 weeks and numbers for every project."
@@ -5775,7 +6114,9 @@ msgstr "Просмотры профиля и проектов по неделя�
 msgid ""
 "Weeks %(first)s to %(last)s. The busiest week had %(peak)s views. The table "
 "below has every number."
-msgstr "Недели с %(first)s по %(last)s. Больше всего просмотров за неделю: %(peak)s. Все числа — в таблице ниже."
+msgstr ""
+"Недели с %(first)s по %(last)s. Больше всего просмотров за неделю: %(peak)s. "
+"Все числа — в таблице ниже."
 
 #: templates/insights/insights.html:61
 #, python-format
@@ -5828,7 +6169,8 @@ msgstr "Этот аккаунт заблокирован"
 
 #: templates/moderation/banned.html:12
 msgid "You have been signed out and cannot sign in while the ban lasts."
-msgstr "Вас вывели из аккаунта, и вы не можете войти, пока действует блокировка."
+msgstr ""
+"Вас вывели из аккаунта, и вы не можете войти, пока действует блокировка."
 
 #: templates/moderation/banned.html:15
 msgid "Ends"
@@ -5843,7 +6185,9 @@ msgstr "Без даты окончания."
 msgid ""
 "Questions, an appeal, or a copy or deletion of your data: write to <a "
 "href=\"mailto:%(email)s\">%(email)s</a>."
-msgstr "Вопросы, обжалование, копия или удаление ваших данных: напишите на <a href=\"mailto:%(email)s\">%(email)s</a>."
+msgstr ""
+"Вопросы, обжалование, копия или удаление ваших данных: напишите на <a "
+"href=\"mailto:%(email)s\">%(email)s</a>."
 
 #: templates/moderation/mod/_action_form.html:19
 msgid "for Clear profile fields"
@@ -5903,14 +6247,17 @@ msgid "%(counter)s open report about this. The decision is added to it."
 msgid_plural ""
 "%(counter)s open reports about this. The decision is added to the newest."
 msgstr[0] "%(counter)s открытая жалоба на это. Решение добавится к ней."
-msgstr[1] "%(counter)s открытые жалобы на это. Решение добавится к самой новой."
+msgstr[1] ""
+"%(counter)s открытые жалобы на это. Решение добавится к самой новой."
 msgstr[2] "%(counter)s открытых жалоб на это. Решение добавится к самой новой."
 
 #: templates/moderation/mod/act.html:13
 msgid ""
 "No report about this yet. A report in your name is created, so there is one "
 "history."
-msgstr "Жалоб на это пока нет. Будет создана жалоба от вашего имени, чтобы история была одна."
+msgstr ""
+"Жалоб на это пока нет. Будет создана жалоба от вашего имени, чтобы история "
+"была одна."
 
 #: templates/moderation/mod/queue.html:12
 #, python-format
@@ -6018,7 +6365,9 @@ msgstr "То, на что пожаловались, удалено."
 msgid ""
 "Reports go to the moderators. The person you report does not see who "
 "reported them."
-msgstr "Жалобы получают модераторы. Тот, на кого вы жалуетесь, не видит, кто это сделал."
+msgstr ""
+"Жалобы получают модераторы. Тот, на кого вы жалуетесь, не видит, кто это "
+"сделал."
 
 #: templates/moderation/report.html:18
 msgid "Send report"
@@ -6041,7 +6390,9 @@ msgstr "Официальные новости %(name)s."
 msgid ""
 "What changed, what is next, and how proof works. Written by the team, nobody "
 "else can post here."
-msgstr "Что изменилось, что дальше и как работают доказательства. Пишет команда, больше никто здесь публиковать не может."
+msgstr ""
+"Что изменилось, что дальше и как работают доказательства. Пишет команда, "
+"больше никто здесь публиковать не может."
 
 #: templates/news/list.html:23
 msgid "Older"
@@ -6072,11 +6423,15 @@ msgid ""
 "Uptime over the last 30 days: %(percent)s%% across %(total)s checks. Days "
 "fully up: %(up)s. Days with some failed checks: %(partial)s. Days down: "
 "%(down)s. Days without checks: %(none)s."
-msgstr "Доступность за последние 30 дней: %(percent)s%% по %(total)s проверкам. Дней без сбоев: %(up)s. Дней с частичными сбоями: %(partial)s. Дней без доступа: %(down)s. Дней без проверок: %(none)s."
+msgstr ""
+"Доступность за последние 30 дней: %(percent)s%% по %(total)s проверкам. Дней "
+"без сбоев: %(up)s. Дней с частичными сбоями: %(partial)s. Дней без доступа: "
+"%(down)s. Дней без проверок: %(none)s."
 
 #: templates/pages/_example_uptime.html:13
 msgid "Example data only. Not a real user or project."
-msgstr "Только пример данных. Это не настоящий пользователь и не настоящий проект."
+msgstr ""
+"Только пример данных. Это не настоящий пользователь и не настоящий проект."
 
 #: templates/pages/_hero_card.html:12 templates/pages/_hero_card.html:16
 #: templates/projects/_card.html:18
@@ -6214,7 +6569,9 @@ msgstr "Авторы"
 msgid ""
 "Projects people shipped with AI tools, with verified hallmarks. Search by "
 "name, or filter by tag, tool and hallmark."
-msgstr "Проекты, которые люди выпустили с помощью ИИ, с проверенными отметками. Ищите по названию или фильтруйте по тегу, инструменту и отметке."
+msgstr ""
+"Проекты, которые люди выпустили с помощью ИИ, с проверенными отметками. "
+"Ищите по названию или фильтруйте по тегу, инструменту и отметке."
 
 #: templates/pages/explore.html:8 templates/pages/explore.html:19
 msgid "Find builders by their skills, availability and verified work."
@@ -6260,7 +6617,10 @@ msgid ""
 "A portfolio for people who build with AI. %(name)s checks the domain, "
 "repository and uptime of each project, so clients and employers see proof, "
 "not claims."
-msgstr "Портфолио для тех, кто создаёт с ИИ. %(name)s проверяет домен, репозиторий и доступность каждого проекта, поэтому заказчики и работодатели видят доказательства, а не заявления."
+msgstr ""
+"Портфолио для тех, кто создаёт с ИИ. %(name)s проверяет домен, репозиторий и "
+"доступность каждого проекта, поэтому заказчики и работодатели видят "
+"доказательства, а не заявления."
 
 #: templates/pages/landing.html:14
 msgid "Create your portfolio"
@@ -6279,7 +6639,9 @@ msgstr "Доказательство того, что вы запустили с
 msgid ""
 "%(name)s checks the domain, repository and uptime of your projects and turns "
 "them into a portfolio that clients and employers can trust."
-msgstr "%(name)s проверяет домен, репозиторий и доступность ваших проектов и превращает их в портфолио, которому доверяют заказчики и работодатели."
+msgstr ""
+"%(name)s проверяет домен, репозиторий и доступность ваших проектов и "
+"превращает их в портфолио, которому доверяют заказчики и работодатели."
 
 #: templates/pages/landing.html:25 templates/pages/landing.html:116
 msgid "Browse builders"
@@ -6296,7 +6658,8 @@ msgstr "Добавьте проект"
 #: templates/pages/landing.html:43
 msgid ""
 "Its name, the live address and the GitHub repository. It takes a few minutes."
-msgstr "Название, адрес сайта и репозиторий на GitHub. Это займёт несколько минут."
+msgstr ""
+"Название, адрес сайта и репозиторий на GitHub. Это займёт несколько минут."
 
 #: templates/pages/landing.html:47
 #, python-format
@@ -6307,7 +6670,9 @@ msgstr "%(name)s проверяет его"
 msgid ""
 "Repository, domain and uptime, checked by us and checked again. Nothing is "
 "self-reported."
-msgstr "Репозиторий, домен и доступность проверяем мы, и проверяем снова. Ничего не берётся со слов автора."
+msgstr ""
+"Репозиторий, домен и доступность проверяем мы, и проверяем снова. Ничего не "
+"берётся со слов автора."
 
 #: templates/pages/landing.html:52
 msgid "Share your portfolio"
@@ -6317,7 +6682,9 @@ msgstr "Поделитесь портфолио"
 msgid ""
 "Send your profile link or put a live badge in your README. The marks travel "
 "with it."
-msgstr "Отправьте ссылку на профиль или добавьте живой значок в README. Отметки идут вместе с ним."
+msgstr ""
+"Отправьте ссылку на профиль или добавьте живой значок в README. Отметки идут "
+"вместе с ним."
 
 #: templates/pages/landing.html:63
 msgid "What we check, and what we don't"
@@ -6327,27 +6694,35 @@ msgstr "Что мы проверяем, а что нет"
 msgid ""
 "Each mark is earned by a check that keeps running. If the fact stops being "
 "true, the mark comes off."
-msgstr "Каждую отметку даёт проверка, которая не останавливается. Когда факт перестаёт быть правдой, отметка исчезает."
+msgstr ""
+"Каждую отметку даёт проверка, которая не останавливается. Когда факт "
+"перестаёт быть правдой, отметка исчезает."
 
 #: templates/pages/landing.html:69
 msgid ""
 "The linked public GitHub repository, not a fork, belongs to your GitHub "
 "account or holds your project's verification file."
-msgstr "Привязанный публичный репозиторий на GitHub, не форк, принадлежит вашему аккаунту GitHub или содержит файл подтверждения вашего проекта."
+msgstr ""
+"Привязанный публичный репозиторий на GitHub, не форк, принадлежит вашему "
+"аккаунту GitHub или содержит файл подтверждения вашего проекта."
 
 #: templates/pages/landing.html:73
 #, python-format
 msgid ""
 "You proved control of the project's domain with a DNS record or a meta tag, "
 "confirmed within the last %(days)s days."
-msgstr "Вы доказали управление доменом проекта DNS-записью или метатегом, и это подтверждено за последние %(days)s дней."
+msgstr ""
+"Вы доказали управление доменом проекта DNS-записью или метатегом, и это "
+"подтверждено за последние %(days)s дней."
 
 #: templates/pages/landing.html:77
 #, python-format
 msgid ""
 "Domain verified, and at least %(percent)s%% of uptime checks succeeded over "
 "the last %(days)s days, with at least %(checks)s checks."
-msgstr "«Домен подтверждён», и не меньше %(percent)s%% проверок доступности за последние %(days)s дней успешны, а проверок было не меньше %(checks)s."
+msgstr ""
+"«Домен подтверждён», и не меньше %(percent)s%% проверок доступности за "
+"последние %(days)s дней успешны, а проверок было не меньше %(checks)s."
 
 #: templates/pages/landing.html:81
 msgid "Self-declared, never checked"
@@ -6370,7 +6745,9 @@ msgstr "Описание, скриншоты"
 msgid ""
 "The author writes these and the page labels them. No mark says who made the "
 "code."
-msgstr "Это пишет автор, а страница это помечает. Ни одна отметка не говорит, кто создал код."
+msgstr ""
+"Это пишет автор, а страница это помечает. Ни одна отметка не говорит, кто "
+"создал код."
 
 #: templates/pages/landing.html:97
 msgid "Who it is for"
@@ -6420,7 +6797,9 @@ msgstr "Покажите доказательства на GitHub"
 msgid ""
 "A live badge for your README shows the marks you hold today and updates by "
 "itself."
-msgstr "Живой значок в README показывает отметки, которые у вас есть сегодня, и обновляется сам."
+msgstr ""
+"Живой значок в README показывает отметки, которые у вас есть сегодня, и "
+"обновляется сам."
 
 #: templates/pages/landing.html:142
 #, python-format
@@ -6444,7 +6823,9 @@ msgstr "Это бесплатно?"
 msgid ""
 "Yes. Your portfolio, the checks and the hallmarks are free. Checks and "
 "hallmarks will never be paid."
-msgstr "Да. Портфолио, проверки и отметки бесплатны. Проверки и отметки никогда не будут платными."
+msgstr ""
+"Да. Портфолио, проверки и отметки бесплатны. Проверки и отметки никогда не "
+"будут платными."
 
 #: templates/pages/landing.html:164
 msgid "What exactly do you check?"
@@ -6456,7 +6837,11 @@ msgid ""
 "account or holds your project's verification file; you control the project's "
 "domain (a DNS TXT record or a meta tag); and the site answers our uptime "
 "checks. Everything else on a project page is written by its author."
-msgstr "Три факта: привязанный публичный репозиторий на GitHub принадлежит вашему аккаунту GitHub или содержит файл подтверждения проекта; вы управляете доменом проекта (TXT-запись в DNS или метатег); и сайт отвечает на наши проверки доступности. Всё остальное на странице проекта пишет его автор."
+msgstr ""
+"Три факта: привязанный публичный репозиторий на GitHub принадлежит вашему "
+"аккаунту GitHub или содержит файл подтверждения проекта; вы управляете "
+"доменом проекта (TXT-запись в DNS или метатег); и сайт отвечает на наши "
+"проверки доступности. Всё остальное на странице проекта пишет его автор."
 
 #: templates/pages/landing.html:168
 msgid "Do I need a public repository?"
@@ -6466,7 +6851,10 @@ msgstr "Нужен ли публичный репозиторий?"
 msgid ""
 "Only for Repo owner: we read public data from GitHub. A project with a "
 "private repository can still earn Domain verified and Steady."
-msgstr "Только для отметки «Владелец репозитория»: мы читаем публичные данные с GitHub. Проект с приватным репозиторием всё равно может получить «Домен подтверждён» и «Стабильная работа»."
+msgstr ""
+"Только для отметки «Владелец репозитория»: мы читаем публичные данные с "
+"GitHub. Проект с приватным репозиторием всё равно может получить «Домен "
+"подтверждён» и «Стабильная работа»."
 
 #: templates/pages/landing.html:172
 msgid "Do you get access to my code?"
@@ -6477,7 +6865,10 @@ msgid ""
 "No. Signing in asks GitHub only for your public profile and your email "
 "address. We never ask for access to repositories, so we cannot see private "
 "code or change anything."
-msgstr "Нет. При входе мы просим у GitHub только ваш публичный профиль и email. Доступа к репозиториям мы никогда не просим, поэтому не видим приватный код и ничего не можем изменить."
+msgstr ""
+"Нет. При входе мы просим у GitHub только ваш публичный профиль и email. "
+"Доступа к репозиториям мы никогда не просим, поэтому не видим приватный код "
+"и ничего не можем изменить."
 
 #: templates/pages/landing.html:176
 msgid "What if my site goes down?"
@@ -6491,7 +6882,13 @@ msgid ""
 "checks, so it comes off only when the site is down often. If the domain "
 "cannot be confirmed for %(live)s days, Domain verified comes off too. Both "
 "come back once the checks pass again."
-msgstr "Короткий сбой сразу ничего не меняет. Для «Стабильной работы» нужно, чтобы не меньше %(percent)s%% проверок за последние %(days)s дней были успешными (и проверок было не меньше %(checks)s), поэтому отметка исчезает, только если сайт падает часто. Если домен не удаётся подтвердить %(live)s дней, исчезает и «Домен подтверждён». Обе возвращаются, как только проверки снова проходят."
+msgstr ""
+"Короткий сбой сразу ничего не меняет. Для «Стабильной работы» нужно, чтобы "
+"не меньше %(percent)s%% проверок за последние %(days)s дней были успешными "
+"(и проверок было не меньше %(checks)s), поэтому отметка исчезает, только "
+"если сайт падает часто. Если домен не удаётся подтвердить %(live)s дней, "
+"исчезает и «Домен подтверждён». Обе возвращаются, как только проверки снова "
+"проходят."
 
 #: templates/pages/landing.html:180
 msgid "Can I remove a project or my account?"
@@ -6501,7 +6898,9 @@ msgstr "Можно ли убрать проект или аккаунт?"
 msgid ""
 "Yes. You can unpublish or delete any project. In Settings you can download "
 "your data and delete your account; your projects are removed with it."
-msgstr "Да. Любой проект можно снять с публикации или удалить. В Настройках можно скачать свои данные и удалить аккаунт — вместе с ним удаляются и проекты."
+msgstr ""
+"Да. Любой проект можно снять с публикации или удалить. В Настройках можно "
+"скачать свои данные и удалить аккаунт — вместе с ним удаляются и проекты."
 
 #: templates/pages/landing.html:184
 msgid "Read the full rules"
@@ -6535,7 +6934,9 @@ msgstr "Опубликовать обновление"
 msgid ""
 "No entries yet. Post what you shipped, fixed or learned. Visitors see the "
 "log once it has an entry."
-msgstr "Записей пока нет. Напишите, что вы выпустили, исправили или узнали. Посетители увидят дневник, как только в нём появится запись."
+msgstr ""
+"Записей пока нет. Напишите, что вы выпустили, исправили или узнали. "
+"Посетители увидят дневник, как только в нём появится запись."
 
 #: templates/projects/_build_log.html:32
 #, python-format
@@ -6598,14 +6999,19 @@ msgstr "Укажите адрес сайта выше и сохраните, ч�
 msgid ""
 "This address cannot be verified. Use a domain name, not an IP address or a "
 "local name."
-msgstr "Этот адрес нельзя подтвердить. Укажите доменное имя, а не IP-адрес или локальное название."
+msgstr ""
+"Этот адрес нельзя подтвердить. Укажите доменное имя, а не IP-адрес или "
+"локальное название."
 
 #: templates/projects/_domain.html:11
 msgid ""
 "Domain verified is earned when you prove that you control the domain of your "
 "live URL. www is ignored: example.com and www.example.com are the same "
 "domain."
-msgstr "Отметку «Домен подтверждён» получает тот, кто доказал, что управляет доменом адреса сайта. www не учитывается: example.com и www.example.com — это один и тот же домен."
+msgstr ""
+"Отметку «Домен подтверждён» получает тот, кто доказал, что управляет доменом "
+"адреса сайта. www не учитывается: example.com и www.example.com — это один и "
+"тот же домен."
 
 #: templates/projects/_domain.html:17
 msgid "Method"
@@ -6623,7 +7029,9 @@ msgstr "(подходит для любого сайта)"
 msgid ""
 "Open the DNS settings where you bought the domain or where its DNS is hosted "
 "(Cloudflare, Namecheap, GoDaddy and so on)."
-msgstr "Откройте настройки DNS там, где вы купили домен или где размещён его DNS (Cloudflare, Namecheap, GoDaddy и так далее)."
+msgstr ""
+"Откройте настройки DNS там, где вы купили домен или где размещён его DNS "
+"(Cloudflare, Namecheap, GoDaddy и так далее)."
 
 #: templates/projects/_domain.html:23
 msgid "Add a new record of type TXT:"
@@ -6656,35 +7064,48 @@ msgid ""
 "Many providers add your domain to the name for you. Then type only the part "
 "before it (app for app.example.com), or @ for the domain itself. Otherwise "
 "you get a doubled name like app.example.com.example.com."
-msgstr "Многие провайдеры сами добавляют домен к имени. Тогда введите только часть перед ним (app для app.example.com) или @ для самого домена. Иначе получится задвоенное имя вроде app.example.com.example.com."
+msgstr ""
+"Многие провайдеры сами добавляют домен к имени. Тогда введите только часть "
+"перед ним (app для app.example.com) или @ для самого домена. Иначе получится "
+"задвоенное имя вроде app.example.com.example.com."
 
 #: templates/projects/_domain.html:37
 msgid ""
 "Add a new TXT record. Do not edit or replace existing ones (for example SPF "
 "records for email)."
-msgstr "Добавьте новую TXT-запись. Не меняйте и не заменяйте существующие (например, SPF-записи для почты)."
+msgstr ""
+"Добавьте новую TXT-запись. Не меняйте и не заменяйте существующие (например, "
+"SPF-записи для почты)."
 
 #: templates/projects/_domain.html:38
 msgid ""
 "Paste the value exactly. Quotes around it are fine; spaces or a missing part "
 "are not."
-msgstr "Вставьте значение точно. Кавычки вокруг него не мешают, а пробелы или пропущенная часть — мешают."
+msgstr ""
+"Вставьте значение точно. Кавычки вокруг него не мешают, а пробелы или "
+"пропущенная часть — мешают."
 
 #: templates/projects/_domain.html:39
 msgid ""
 "If this name is a CNAME (common for subdomains on Vercel, Netlify or GitHub "
 "Pages), DNS does not allow a TXT record on it. Use the meta tag instead."
-msgstr "Если это имя — CNAME (часто бывает с поддоменами на Vercel, Netlify или GitHub Pages), DNS не позволяет добавить к нему TXT-запись. Воспользуйтесь метатегом."
+msgstr ""
+"Если это имя — CNAME (часто бывает с поддоменами на Vercel, Netlify или "
+"GitHub Pages), DNS не позволяет добавить к нему TXT-запись. Воспользуйтесь "
+"метатегом."
 
 #: templates/projects/_domain.html:40
 msgid ""
 "Changes can take from a few minutes up to an hour to appear, depending on "
 "the provider."
-msgstr "Изменения появляются через несколько минут, иногда до часа — в зависимости от провайдера."
+msgstr ""
+"Изменения появляются через несколько минут, иногда до часа — в зависимости "
+"от провайдера."
 
 #: templates/projects/_domain.html:41
 msgid "Keep the record after verifying. It is checked again every 30 days."
-msgstr "Не удаляйте запись после подтверждения. Её проверяют снова каждые 30 дней."
+msgstr ""
+"Не удаляйте запись после подтверждения. Её проверяют снова каждые 30 дней."
 
 #: templates/projects/_domain.html:46
 msgid "Meta tag on the homepage"
@@ -6709,7 +7130,11 @@ msgid ""
 "and be smaller than 512 KB. Redirects within the same domain are fine. The "
 "tag must be in the HTML from the server: a tag added later by JavaScript is "
 "not seen."
-msgstr "Главная страница должна быть публичной (без входа), отвечать 200 OK за 5 секунд и весить меньше 512 КБ. Переадресации в пределах того же домена разрешены. Тег должен быть в HTML, который отдаёт сервер: тег, добавленный позже через JavaScript, не виден."
+msgstr ""
+"Главная страница должна быть публичной (без входа), отвечать 200 OK за 5 "
+"секунд и весить меньше 512 КБ. Переадресации в пределах того же домена "
+"разрешены. Тег должен быть в HTML, который отдаёт сервер: тег, добавленный "
+"позже через JavaScript, не виден."
 
 #: templates/projects/_domain.html:59
 msgid "Checking…"
@@ -6738,13 +7163,17 @@ msgstr "Последнее подтверждение %(date)s. Повторна
 msgid ""
 "Last confirmed %(date)s. Domain verified is paused until the domain is "
 "confirmed again."
-msgstr "Последнее подтверждение %(date)s. Отметка «Домен подтверждён» приостановлена, пока домен не будет подтверждён снова."
+msgstr ""
+"Последнее подтверждение %(date)s. Отметка «Домен подтверждён» "
+"приостановлена, пока домен не будет подтверждён снова."
 
 #: templates/projects/_domain_status.html:8
 msgid ""
 "Verification lost. The last automatic check did not find your token, so "
 "Domain verified was removed."
-msgstr "Подтверждение потеряно. Последняя автоматическая проверка не нашла ваш токен, поэтому отметка «Домен подтверждён» снята."
+msgstr ""
+"Подтверждение потеряно. Последняя автоматическая проверка не нашла ваш "
+"токен, поэтому отметка «Домен подтверждён» снята."
 
 #: templates/projects/_domain_status.html:8
 msgid "Fix it and verify again."
@@ -6759,7 +7188,9 @@ msgstr "Пока не подтверждено."
 msgid ""
 "Not verified yet. Prove that you control %(domain)s with one of the methods "
 "below."
-msgstr "Пока не подтверждено. Докажите, что управляете %(domain)s, одним из способов ниже."
+msgstr ""
+"Пока не подтверждено. Докажите, что управляете %(domain)s, одним из способов "
+"ниже."
 
 #: templates/projects/_embed_badge.html:4
 msgid "Embed badge"
@@ -6773,7 +7204,9 @@ msgstr "Показывает количество проверенных про�
 msgid ""
 "Paste it into a README or a website. It shows the hallmarks you have now and "
 "refreshes within an hour."
-msgstr "Вставьте его в README или на сайт. Он показывает отметки, которые у вас есть сейчас, и обновляется в течение часа."
+msgstr ""
+"Вставьте его в README или на сайт. Он показывает отметки, которые у вас есть "
+"сейчас, и обновляется в течение часа."
 
 #: templates/projects/_embed_badge.html:9
 #: templates/projects/_embed_badge.html:15
@@ -6782,7 +7215,9 @@ msgstr "Markdown"
 
 #: templates/projects/_embed_badge.html:9
 msgid "for a GitHub README: open README.md, paste it at the top, commit."
-msgstr "для README на GitHub: откройте README.md, вставьте в начало и сделайте коммит."
+msgstr ""
+"для README на GitHub: откройте README.md, вставьте в начало и сделайте "
+"коммит."
 
 #: templates/projects/_embed_badge.html:10
 msgid ""
@@ -6859,7 +7294,9 @@ msgstr "Что проверено"
 msgid ""
 "We check ownership, control of the domain and uptime. We cannot check who "
 "wrote the code."
-msgstr "Мы проверяем владельца, управление доменом и доступность. Кто писал код, мы проверить не можем."
+msgstr ""
+"Мы проверяем владельца, управление доменом и доступность. Кто писал код, мы "
+"проверить не можем."
 
 #: templates/projects/_screenshots_field.html:7
 msgid "Screenshots"
@@ -6895,7 +7332,9 @@ msgstr "Выбрано изображений: %%(count)s. Они загрузя
 #: templates/projects/_screenshots_field.html:33
 #, python-format
 msgid "A project can have at most %(max)s screenshots. Choose fewer images."
-msgstr "У проекта может быть не больше %(max)s скриншотов. Выберите меньше изображений."
+msgstr ""
+"У проекта может быть не больше %(max)s скриншотов. Выберите меньше "
+"изображений."
 
 #: templates/projects/_screenshots_field.html:36
 msgid "You have reached the limit of 4 screenshots. Remove one to add another."
@@ -6962,7 +7401,8 @@ msgstr "Удалить этот проект?"
 msgid ""
 "“%(name)s” and its screenshots will be removed for good. This cannot be "
 "undone."
-msgstr "«%(name)s» и его скриншоты будут удалены навсегда. Это нельзя отменить."
+msgstr ""
+"«%(name)s» и его скриншоты будут удалены навсегда. Это нельзя отменить."
 
 #: templates/projects/detail.html:21
 msgid "Owner controls"
@@ -7057,7 +7497,9 @@ msgstr "Публикация"
 msgid ""
 "You chose images but did not upload them yet. Press Save first, or press "
 "this button again to continue without them."
-msgstr "Вы выбрали изображения, но ещё не загрузили их. Сначала нажмите «Сохранить» или нажмите эту кнопку ещё раз, чтобы продолжить без них."
+msgstr ""
+"Вы выбрали изображения, но ещё не загрузили их. Сначала нажмите «Сохранить» "
+"или нажмите эту кнопку ещё раз, чтобы продолжить без них."
 
 #: templates/projects/form.html:66
 msgid "Preview is not available right now."
@@ -7065,13 +7507,16 @@ msgstr "Предпросмотр сейчас недоступен."
 
 #: templates/projects/form.html:73
 msgid "Optional. Bold, italic, links and inline code work."
-msgstr "Необязательно. Можно использовать жирный, курсив, ссылки и код в строке."
+msgstr ""
+"Необязательно. Можно использовать жирный, курсив, ссылки и код в строке."
 
 #: templates/projects/form.html:104
 msgid ""
 "Save a draft to keep working privately, or publish when the project is ready "
 "to share."
-msgstr "Сохраните черновик, чтобы продолжить работу приватно, или опубликуйте проект, когда будете готовы им поделиться."
+msgstr ""
+"Сохраните черновик, чтобы продолжить работу приватно, или опубликуйте "
+"проект, когда будете готовы им поделиться."
 
 #: templates/projects/form.html:107
 msgid "Save draft"
@@ -7094,19 +7539,26 @@ msgstr[2] "Владелец репозитория: %(name)s, ваших ком�
 msgid ""
 "%(name)s passed the check. Repo owner will appear after a short manual "
 "review; nothing is needed from you."
-msgstr "%(name)s прошёл проверку. «Владелец репозитория» появится после короткой ручной проверки; от вас ничего не нужно."
+msgstr ""
+"%(name)s прошёл проверку. «Владелец репозитория» появится после короткой "
+"ручной проверки; от вас ничего не нужно."
 
 #: templates/projects/form.html:130
 msgid ""
 "The rules for Repo owner changed. Check the repository again; it takes a few "
 "seconds."
-msgstr "Правила для «Владелец репозитория» изменились. Проверьте репозиторий ещё раз, это займёт несколько секунд."
+msgstr ""
+"Правила для «Владелец репозитория» изменились. Проверьте репозиторий ещё "
+"раз, это займёт несколько секунд."
 
 #: templates/projects/form.html:132
 msgid ""
 "Not checked yet. Repo owner is earned when the public repository is owned by "
 "your personal GitHub account and is not a fork."
-msgstr "Ещё не проверено. «Владелец репозитория» получают, когда публичный репозиторий принадлежит вашему личному аккаунту на GitHub и не является форком."
+msgstr ""
+"Ещё не проверено. «Владелец репозитория» получают, когда публичный "
+"репозиторий принадлежит вашему личному аккаунту на GitHub и не является "
+"форком."
 
 #: templates/projects/form.html:135
 msgid "Organisation or team repository?"
@@ -7117,14 +7569,19 @@ msgstr "Репозиторий организации или команды?"
 msgid ""
 "Add a file named %(file)s to the root of the default branch, with only this "
 "text in it:"
-msgstr "Добавьте в корень основной ветки файл с именем %(file)s и только таким текстом:"
+msgstr ""
+"Добавьте в корень основной ветки файл с именем %(file)s и только таким "
+"текстом:"
 
 #: templates/projects/form.html:139
 msgid ""
 "Then press Check repository. Only people who can push to the repository can "
 "add the file, so it proves write access. Keep it: it is checked again every "
 "week."
-msgstr "Затем нажмите «Проверить репозиторий». Добавить файл могут только те, кто имеет право пушить в репозиторий, поэтому он доказывает доступ на запись. Не удаляйте его: его проверяют каждую неделю."
+msgstr ""
+"Затем нажмите «Проверить репозиторий». Добавить файл могут только те, кто "
+"имеет право пушить в репозиторий, поэтому он доказывает доступ на запись. Не "
+"удаляйте его: его проверяют каждую неделю."
 
 #: templates/projects/form.html:142
 msgid "Check repository"
@@ -7134,7 +7591,9 @@ msgstr "Проверить репозиторий"
 msgid ""
 "Uses the repository saved above. The same repository can be checked once "
 "every 10 minutes; a different one right away."
-msgstr "Берётся сохранённый выше репозиторий. Один и тот же репозиторий можно проверять раз в 10 минут, другой — сразу."
+msgstr ""
+"Берётся сохранённый выше репозиторий. Один и тот же репозиторий можно "
+"проверять раз в 10 минут, другой — сразу."
 
 #: templates/projects/form.html:147
 msgid "Add a GitHub repository above and save to check it."
@@ -7179,7 +7638,9 @@ msgstr "Нравится"
 
 #: templates/social/feed.html:7
 msgid "Projects people shipped with verified proof, and official news."
-msgstr "Проекты, которые люди запустили, с проверенными доказательствами, и официальные новости."
+msgstr ""
+"Проекты, которые люди запустили, с проверенными доказательствами, и "
+"официальные новости."
 
 #: templates/social/feed.html:15
 msgid "Page menu"
@@ -7195,7 +7656,8 @@ msgstr "Привяжите репозиторий и домен — провер
 
 #: templates/social/feed.html:58
 msgid "A headline and a few words about you help people decide to reach out."
-msgstr "Короткий заголовок и пара слов о себе помогут людям решить, писать ли вам."
+msgstr ""
+"Короткий заголовок и пара слов о себе помогут людям решить, писать ли вам."
 
 #: templates/social/feed.html:82
 msgid "No updates from people you follow yet"
@@ -7205,7 +7667,9 @@ msgstr "Пока нет обновлений от авторов, на кото�
 msgid ""
 "Projects and updates from people you follow show up here. Follow someone "
 "from their profile."
-msgstr "Здесь появляются проекты и обновления людей, на которых вы подписаны. Подпишитесь на кого-нибудь из его профиля."
+msgstr ""
+"Здесь появляются проекты и обновления людей, на которых вы подписаны. "
+"Подпишитесь на кого-нибудь из его профиля."
 
 #: templates/social/feed.html:93
 msgid "No projects match"
@@ -7241,11 +7705,14 @@ msgstr "Привяжите репозиторий GitHub, чтобы получ�
 
 #: templates/social/feed.html:136
 msgid "Verify your domain to earn Domain verified; steady uptime earns Steady."
-msgstr "Подтвердите домен, чтобы получить «Домен подтверждён»; стабильная доступность даёт «Стабильная работа»."
+msgstr ""
+"Подтвердите домен, чтобы получить «Домен подтверждён»; стабильная "
+"доступность даёт «Стабильная работа»."
 
 #: templates/social/feed.html:137
 msgid "Write a short build-log update when you ship something."
-msgstr "Когда что-то выпускаете, напишите короткое обновление в дневнике проекта."
+msgstr ""
+"Когда что-то выпускаете, напишите короткое обновление в дневнике проекта."
 
 #: templates/socialaccount/authentication_error.html:4
 #: templates/socialaccount/authentication_error.html:12
@@ -7256,7 +7723,9 @@ msgstr "Не удалось войти"
 msgid ""
 "GitHub did not finish the sign-in, or it took too long. Nothing was changed. "
 "Try again."
-msgstr "GitHub не завершил вход или это заняло слишком много времени. Ничего не изменено. Попробуйте ещё раз."
+msgstr ""
+"GitHub не завершил вход или это заняло слишком много времени. Ничего не "
+"изменено. Попробуйте ещё раз."
 
 #: templates/socialaccount/authentication_error.html:14
 msgid "Try again"
@@ -7289,7 +7758,9 @@ msgstr "Создайте аккаунт"
 msgid ""
 "You signed in with GitHub as <strong>%(login)s</strong>. Confirm your "
 "username and accept the Terms to finish."
-msgstr "Вы вошли через GitHub как <strong>%(login)s</strong>. Подтвердите имя пользователя и примите Условия, чтобы завершить."
+msgstr ""
+"Вы вошли через GitHub как <strong>%(login)s</strong>. Подтвердите имя "
+"пользователя и примите Условия, чтобы завершить."
 
 #: templates/socialaccount/signup.html:21
 msgid "I accept the Terms"
@@ -7322,7 +7793,8 @@ msgstr "Мы читаем каждое сообщение."
 
 #: templates/support/form.html:20
 msgid "A person on the team reads each one, usually within a few days."
-msgstr "Каждое обращение читает человек из команды, обычно в течение нескольких дней."
+msgstr ""
+"Каждое обращение читает человек из команды, обычно в течение нескольких дней."
 
 #: templates/support/form.html:21
 msgid "We cannot promise to reply to all."
@@ -7348,7 +7820,9 @@ msgstr "Что написать"
 msgid ""
 "What you did, what happened and what you expected. The page address and a "
 "screenshot help most."
-msgstr "Что вы делали, что произошло и чего ожидали. Больше всего помогают адрес страницы и снимок экрана."
+msgstr ""
+"Что вы делали, что произошло и чего ожидали. Больше всего помогают адрес "
+"страницы и снимок экрана."
 
 #: templates/support/form.html:32
 msgid "What would make the site better for you, and why."
@@ -7362,13 +7836,17 @@ msgstr "Что вам понравилось. Так мы знаем, что о�
 msgid ""
 "Sign-in, your data, deleting your account or a moderation decision. Write "
 "from your account if you can."
-msgstr "Вход, ваши данные, удаление аккаунта или решение модераторов. Если можете, пишите со своего аккаунта."
+msgstr ""
+"Вход, ваши данные, удаление аккаунта или решение модераторов. Если можете, "
+"пишите со своего аккаунта."
 
 #: templates/support/form.html:35
 msgid ""
 "Anything else. A problem with a project, a person or a post? Use the Report "
 "link on it."
-msgstr "Что-то другое. Проблема с проектом, человеком или сообщением? Воспользуйтесь ссылкой «Пожаловаться» на нём."
+msgstr ""
+"Что-то другое. Проблема с проектом, человеком или сообщением? Воспользуйтесь "
+"ссылкой «Пожаловаться» на нём."
 
 #: templates/support/form.html:41
 msgid "Your message"
@@ -7391,7 +7869,9 @@ msgstr "Отправить сообщение"
 msgid ""
 "How we handle your message is described in the <a "
 "href=\"%(url)s#support\">Privacy policy</a>."
-msgstr "Как мы обрабатываем сообщение, описано в <a href=\"%(url)s#support\">Политике конфиденциальности</a>."
+msgstr ""
+"Как мы обрабатываем сообщение, описано в <a "
+"href=\"%(url)s#support\">Политике конфиденциальности</a>."
 
 #: templates/support/sent.html:4
 msgid "Already received"
@@ -7409,12 +7889,15 @@ msgstr "Это сообщение у нас уже есть"
 msgid ""
 "The same text arrived a moment ago, so we kept one copy. No need to send it "
 "again."
-msgstr "Такой же текст только что поступил, поэтому мы оставили одну копию. Отправлять ещё раз не нужно."
+msgstr ""
+"Такой же текст только что поступил, поэтому мы оставили одну копию. "
+"Отправлять ещё раз не нужно."
 
 #: templates/support/sent.html:19
 msgid ""
 "Thank you. We read every message, but we cannot promise to reply to all."
-msgstr "Спасибо. Мы читаем каждое сообщение, но не можем обещать ответить на все."
+msgstr ""
+"Спасибо. Мы читаем каждое сообщение, но не можем обещать ответить на все."
 
 #: templates/support/sent.html:20
 msgid "If we answer, the reply goes to the email address you gave."
@@ -7460,7 +7943,9 @@ msgstr "Проверить на GitHub сейчас"
 msgid ""
 "Confirmed %(confirmed)s, needs review %(review)s, removed %(removed)s, retry "
 "later %(kept)s."
-msgstr "Подтверждено %(confirmed)s, на проверку %(review)s, снято %(removed)s, повторить позже %(kept)s."
+msgstr ""
+"Подтверждено %(confirmed)s, на проверку %(review)s, снято %(removed)s, "
+"повторить позже %(kept)s."
 
 #: verification/admin.py:120
 msgid "Revoke Domain verified"
@@ -7477,16 +7962,20 @@ msgstr "Проверить ещё раз сейчас"
 #: verification/admin.py:145
 #, python-format
 msgid "Confirmed %(confirmed)s, retry later %(kept)s, removed %(removed)s."
-msgstr "Подтверждено: %(confirmed)s, повторим позже: %(kept)s, снято: %(removed)s."
+msgstr ""
+"Подтверждено: %(confirmed)s, повторим позже: %(kept)s, снято: %(removed)s."
 
 #: verification/admin.py:147
 #, python-format
 msgid "%(count)s row skipped: not verified, or over the limit of %(limit)s."
 msgid_plural ""
 "%(count)s rows skipped: not verified, or over the limit of %(limit)s."
-msgstr[0] "Пропущена %(count)s строка: не подтверждена или сверх лимита %(limit)s."
-msgstr[1] "Пропущены %(count)s строки: не подтверждены или сверх лимита %(limit)s."
-msgstr[2] "Пропущено %(count)s строк: не подтверждены или сверх лимита %(limit)s."
+msgstr[0] ""
+"Пропущена %(count)s строка: не подтверждена или сверх лимита %(limit)s."
+msgstr[1] ""
+"Пропущены %(count)s строки: не подтверждены или сверх лимита %(limit)s."
+msgstr[2] ""
+"Пропущено %(count)s строк: не подтверждены или сверх лимита %(limit)s."
 
 #: verification/domain.py:42
 msgid "Add a live URL and save the project first."
@@ -7497,7 +7986,10 @@ msgid ""
 "This is the main address of a hosting service shared by many sites, so it "
 "cannot be verified. Use your own address on it (like yourname.github.io) or "
 "your own domain."
-msgstr "Это главный адрес хостинга, которым пользуется много сайтов, поэтому его нельзя подтвердить. Укажите свой адрес на нём (например, yourname.github.io) или собственный домен."
+msgstr ""
+"Это главный адрес хостинга, которым пользуется много сайтов, поэтому его "
+"нельзя подтвердить. Укажите свой адрес на нём (например, yourname.github.io) "
+"или собственный домен."
 
 #: verification/domain.py:46
 msgid "This domain is already verified for another project."
@@ -7506,7 +7998,9 @@ msgstr "Этот домен уже подтверждён для другого 
 #: verification/domain.py:47
 msgid ""
 "This domain cannot be verified. If you think this is a mistake, write to us."
-msgstr "Этот домен нельзя подтвердить. Если вы считаете, что это ошибка, напишите нам."
+msgstr ""
+"Этот домен нельзя подтвердить. Если вы считаете, что это ошибка, напишите "
+"нам."
 
 #: verification/domain.py:48
 msgid "This domain does not exist in DNS. Check the spelling of the live URL."
@@ -7516,13 +8010,16 @@ msgstr "Такого домена нет в DNS. Проверьте написа
 msgid ""
 "No TXT records were found on this name yet. DNS changes can take up to an "
 "hour."
-msgstr "На этом имени пока нет TXT-записей. Изменения в DNS могут появляться до часа."
+msgstr ""
+"На этом имени пока нет TXT-записей. Изменения в DNS могут появляться до часа."
 
 #: verification/domain.py:50
 msgid ""
 "TXT records were found, but none has your token. Check the value, character "
 "by character."
-msgstr "TXT-записи найдены, но ни в одной нет вашего токена. Сверьте значение по символам."
+msgstr ""
+"TXT-записи найдены, но ни в одной нет вашего токена. Сверьте значение по "
+"символам."
 
 #: verification/domain.py:51
 msgid "DNS did not answer in time. Try again in a few minutes."
@@ -7536,22 +8033,28 @@ msgstr "Этот адрес ведёт в приватную сеть, его н
 msgid ""
 "We could not open your homepage (no answer within 5 seconds, or the "
 "connection failed)."
-msgstr "Не удалось открыть вашу главную страницу (нет ответа за 5 секунд или соединение не удалось)."
+msgstr ""
+"Не удалось открыть вашу главную страницу (нет ответа за 5 секунд или "
+"соединение не удалось)."
 
 #: verification/domain.py:54
 msgid ""
 "Your homepage did not answer with 200 OK. It must be public, without a login."
-msgstr "Главная страница не ответила 200 OK. Она должна быть публичной, без входа."
+msgstr ""
+"Главная страница не ответила 200 OK. Она должна быть публичной, без входа."
 
 #: verification/domain.py:55
 msgid ""
 "Your homepage answered with a server error. Try again when the site is up."
-msgstr "Главная страница ответила ошибкой сервера. Попробуйте, когда сайт заработает."
+msgstr ""
+"Главная страница ответила ошибкой сервера. Попробуйте, когда сайт заработает."
 
 #: verification/domain.py:56
 msgid ""
 "Your homepage redirects to another domain. The tag must be on this domain."
-msgstr "Главная страница переадресует на другой домен. Тег должен быть именно на этом домене."
+msgstr ""
+"Главная страница переадресует на другой домен. Тег должен быть именно на "
+"этом домене."
 
 #: verification/domain.py:57
 msgid "Your homepage is larger than 512 KB. Use the DNS method instead."
@@ -7567,13 +8070,16 @@ msgstr "Метатег найден, но токен не совпадает. С
 
 #: verification/repo.py:163
 msgid "GitHub did not answer as expected. Try again in a few minutes."
-msgstr "GitHub ответил не так, как ожидалось. Попробуйте через несколько минут."
+msgstr ""
+"GitHub ответил не так, как ожидалось. Попробуйте через несколько минут."
 
 #: verification/repo.py:178
 #, python-format
 msgid ""
 "GitHub is limiting our checks right now. Try again in about %(minutes)s min."
-msgstr "GitHub сейчас ограничивает наши проверки. Попробуйте примерно через %(minutes)s мин."
+msgstr ""
+"GitHub сейчас ограничивает наши проверки. Попробуйте примерно через "
+"%(minutes)s мин."
 
 #: verification/repo.py:180
 msgid "GitHub is limiting our checks right now. Try again later."
@@ -7591,7 +8097,9 @@ msgstr "Репозиторий переименован или перемещё�
 msgid ""
 "Repository not found. Check the spelling. Private repositories cannot be "
 "checked."
-msgstr "Репозиторий не найден. Проверьте написание. Приватные репозитории проверить нельзя."
+msgstr ""
+"Репозиторий не найден. Проверьте написание. Приватные репозитории проверить "
+"нельзя."
 
 #: verification/repo.py:207
 msgid "This repository is too large to check automatically."
@@ -7601,7 +8109,9 @@ msgstr "Этот репозиторий слишком большой для а�
 msgid ""
 "This repository cannot be linked. If you think this is a mistake, write to "
 "us."
-msgstr "Этот репозиторий нельзя привязать. Если вы считаете, что это ошибка, напишите нам."
+msgstr ""
+"Этот репозиторий нельзя привязать. Если вы считаете, что это ошибка, "
+"напишите нам."
 
 #: verification/repo.py:343
 msgid "This repository is private. Only public repositories can be checked."

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shipmark\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-21 20:44+0000\n"
+"POT-Creation-Date: 2026-11-21 22:45+0000\n"
 "PO-Revision-Date: 2026-11-10 18:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: Ukrainian\n"
@@ -1317,14 +1317,18 @@ msgstr ""
 msgid ""
 "The selection contains objects that are not registered test data; nothing "
 "can be deleted."
-msgstr "Вибір містить об’єкти, яких немає серед зареєстрованих тестових даних; видаляти нічого не можна."
+msgstr ""
+"Вибір містить об’єкти, яких немає серед зареєстрованих тестових даних; "
+"видаляти нічого не можна."
 
 #: community/testdata_delete.py:45
 #, python-format
 msgid ""
 "Real data depends on %(model)s #%(pk)s through %(field)s. Nothing was "
 "deleted."
-msgstr "Від %(model)s #%(pk)s через %(field)s залежать справжні дані. Нічого не видалено."
+msgstr ""
+"Від %(model)s #%(pk)s через %(field)s залежать справжні дані. Нічого не "
+"видалено."
 
 #: community/testdata_tools.py:131
 msgid "Only registered test accounts can be used here."
@@ -2685,7 +2689,7 @@ msgstr "Вміст"
 msgid "Dates"
 msgstr "Дати"
 
-#: projects/admin.py:130 templates/billing/pricing.html:82
+#: projects/admin.py:130
 msgid "Feature"
 msgstr "Рекомендувати"
 
@@ -4614,6 +4618,11 @@ msgstr ""
 #: templates/billing/pricing.html:80
 msgid "Free and Pro, side by side"
 msgstr "Порівняння безкоштовного тарифу і Pro"
+
+#: templates/billing/pricing.html:82
+msgctxt "plan feature"
+msgid "Feature"
+msgstr "Можливість"
 
 #: templates/billing/pricing.html:82 templates/pages/landing.html:28
 msgid "Free"

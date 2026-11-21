@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shipmark\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-21 20:44+0000\n"
+"POT-Creation-Date: 2026-11-21 22:45+0000\n"
 "PO-Revision-Date: 2026-11-10 21:30+0000\n"
 "Last-Translator: \n"
 "Language-Team: Brazilian Portuguese\n"
@@ -1306,14 +1306,18 @@ msgstr ""
 msgid ""
 "The selection contains objects that are not registered test data; nothing "
 "can be deleted."
-msgstr "A seleção contém objetos que não são dados de teste registrados; nada pode ser excluído."
+msgstr ""
+"A seleção contém objetos que não são dados de teste registrados; nada pode "
+"ser excluído."
 
 #: community/testdata_delete.py:45
 #, python-format
 msgid ""
 "Real data depends on %(model)s #%(pk)s through %(field)s. Nothing was "
 "deleted."
-msgstr "Há dados reais que dependem de %(model)s #%(pk)s por meio de %(field)s. Nada foi excluído."
+msgstr ""
+"Há dados reais que dependem de %(model)s #%(pk)s por meio de %(field)s. Nada "
+"foi excluído."
 
 #: community/testdata_tools.py:131
 msgid "Only registered test accounts can be used here."
@@ -2665,7 +2669,7 @@ msgstr "Conteúdo"
 msgid "Dates"
 msgstr "Datas"
 
-#: projects/admin.py:130 templates/billing/pricing.html:82
+#: projects/admin.py:130
 msgid "Feature"
 msgstr "Destacar"
 
@@ -4578,6 +4582,11 @@ msgstr ""
 #: templates/billing/pricing.html:80
 msgid "Free and Pro, side by side"
 msgstr "Comparação dos planos gratuito e Pro"
+
+#: templates/billing/pricing.html:82
+msgctxt "plan feature"
+msgid "Feature"
+msgstr "Recurso"
 
 #: templates/billing/pricing.html:82 templates/pages/landing.html:28
 msgid "Free"
