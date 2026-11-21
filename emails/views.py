@@ -112,6 +112,8 @@ def unsubscribe_one_click(request, token):
         return _invalid(request)
     if request.method == "GET":
         return redirect("emails:unsubscribe", token=token)
+    if request.POST.get("List-Unsubscribe") != "One-Click":
+        return HttpResponse(status=400)
     user = User.objects.filter(pk=data[0]).first()
     if user is not None:
         prefs = mail_prefs.editable_prefs(user)

@@ -185,6 +185,14 @@ class UnsubscribeTests(TestCase):
         self.assertContains(response, "Subscribed again.")
         self.assertTrue(EmailPreferences.objects.get().digest)
 
+    # Only an explicit one-click request from a mail client may disable the category.
+    def test_one_click_requires_the_mail_client_confirmation(self):
+        url = reverse("emails:unsubscribe_one_click", args=[self.token])
+        for fields in ({}, {"List-Unsubscribe": "preview"}):
+            with self.subTest(fields=fields):
+                self.assertEqual(self.client.post(url, fields).status_code, 400)
+                self.assertTrue(EmailPreferences.objects.get().digest)
+
     # One-click відписка працює без CSRF і входу.
     def test_one_click_post_needs_no_csrf_and_no_sign_in(self):
         client = Client(enforce_csrf_checks=True)
