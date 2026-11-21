@@ -58,6 +58,7 @@ def ordered(queryset, sort, window, now):
     return with_hot(queryset, now).order_by("-hot", "-last_activity_at", "-pk")
 
 
+# Sort replies by newest or by score.
 def sort_replies(replies, sort):
     if sort == "new":
         return sorted(replies, key=lambda r: (r.created_at, r.pk), reverse=True)

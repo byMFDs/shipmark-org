@@ -53,6 +53,7 @@ class Command(BaseCommand):
     """The show_errors command: latest errors, a summary or 404s."""
     help = "Show recent errors from the JSON error log, grouped by exception."
 
+    # Read the options: how many records, a summary or 404s.
     def add_arguments(self, parser):
         parser.add_argument("--last", type=int, default=20, help="How many recent records to read (default 20).")
         parser.add_argument("--summary", action="store_true", help="One line per exception type.")

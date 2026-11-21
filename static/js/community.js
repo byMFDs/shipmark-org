@@ -8,6 +8,7 @@ const GENERIC_ERROR = "Could not save your vote. Try again.";
 
 // ---------- Upvotes: optimistic, rolled back on any error ----------
 
+// Show the vote state and count.
 function renderVote(form, voted, score) {
   const button = form.querySelector(".vote__button");
   const count = form.querySelector("[data-vote-count]");
@@ -55,6 +56,7 @@ document.addEventListener("submit", async (event) => {
 
 // ---------- Collapse a branch ----------
 
+// Show the collapse buttons that need JavaScript.
 function armCollapse(root = document) {
   root.querySelectorAll("[data-collapse][hidden]").forEach((button) => { button.hidden = false; });
 }
@@ -92,6 +94,7 @@ if (replyForm && replyBox) {
   const home = document.createComment("reply-form-home");
   replyBox.before(home);
 
+  // Move the reply form under the chosen reply.
   function placeUnder(reply, id, name) {
     parentInput.value = id;
     title.textContent = name ? title.dataset.to.replace("%(name)s", name) : title.dataset.toReply;
@@ -101,6 +104,7 @@ if (replyForm && replyBox) {
     replyForm.querySelector("textarea")?.focus();
   }
 
+  // Move the reply form back to the end of the thread.
   function placeHome() {
     parentInput.value = "";
     title.textContent = title.dataset.default;

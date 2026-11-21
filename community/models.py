@@ -46,6 +46,7 @@ class TestDataObject(models.Model):
     model_label = models.CharField(max_length=100)
     object_id = models.PositiveBigIntegerField()
 
+    # Each registered object appears in the test registry only once.
     class Meta:
         constraints = [models.UniqueConstraint(fields=["model_label", "object_id"], name="test_data_object_once")]
 
@@ -74,20 +75,25 @@ class Board(models.Model):
     order = models.PositiveSmallIntegerField(default=0)
     is_active = models.BooleanField(default=True, help_text=_("Inactive boards and their threads are hidden."))
 
+    # Boards are listed by their order.
     class Meta:
         ordering = ["order", "id"]
 
+    # Return the board name.
     def __str__(self):
         return self.name
 
+    # The board name in the current language.
     @property
     def display_name(self):
         return gettext(self.name) if self.name else ""
 
+    # The board description in the current language.
     @property
     def display_description(self):
         return gettext(self.description) if self.description else ""
 
+    # The public address of the board.
     def get_absolute_url(self):
         return reverse("community:board", args=[self.slug])
 
@@ -105,6 +111,7 @@ class ThreadQuerySet(models.QuerySet):
 
 class Thread(models.Model):
     """A thread on a board."""
+    # Thread states: published, locked or removed.
     class Status(models.TextChoices):
         PUBLISHED = "published", _("Published")
         LOCKED = "locked", _("Locked")  # readable; only moderators reply
@@ -137,6 +144,7 @@ class Thread(models.Model):
 
     objects = ThreadQuerySet.as_manager()
 
+    # Newest first, with indexes for the list pages.
     class Meta:
         ordering = ["-created_at", "-id"]
         indexes = [
@@ -145,29 +153,36 @@ class Thread(models.Model):
             models.Index(fields=["status", "-score"], name="thread_status_top"),
         ]
 
+    # Return the thread title.
     def __str__(self):
         return self.title
 
+    # Build a slug from the title before the first save.
     def save(self, *args, **kwargs):
         if not self.slug:
             self.slug = slugify(self.title)[:60].strip("-") or "thread"
         super().save(*args, **kwargs)
 
+    # The public address of the thread.
     def get_absolute_url(self):
         return reverse("community:thread", args=[self.pk, self.slug])
 
+    # Whether the author deleted the thread.
     @property
     def is_deleted(self):
         return self.deleted_at is not None
 
+    # Whether moderators locked the thread.
     @property
     def is_locked(self):
         return self.status == self.Status.LOCKED
 
+    # Whether moderators removed the thread.
     @property
     def is_removed(self):
         return self.status == self.Status.REMOVED
 
+    # The thread text as safe HTML.
     @property
     def body_html(self):
         from .rendering import render_thread_body
@@ -177,6 +192,7 @@ class Thread(models.Model):
 
 class Reply(models.Model):
     """A reply in a thread (nested up to three levels)."""
+    # Reply states: published or removed.
     class Status(models.TextChoices):
         PUBLISHED = "published", _("Published")
         REMOVED = "removed", _("Removed")
@@ -202,6 +218,7 @@ class Reply(models.Model):
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+",
     )
 
+    # Oldest first, with an index for the reply tree and the nesting rules.
     class Meta:
         ordering = ["created_at", "id"]
         indexes = [models.Index(fields=["thread", "root", "created_at"], name="reply_thread_tree")]
@@ -209,16 +226,20 @@ class Reply(models.Model):
             models.CheckConstraint(condition=Q(depth__gte=1) & Q(depth__lte=limits.MAX_DEPTH), name="reply_depth_1_to_3"),
         ]
 
+    # A short label: the reply number and the thread title.
     def __str__(self):
         return f"#{self.pk} · {self.thread.title}"[:200]
 
+    # The thread address with an anchor to this reply.
     def get_absolute_url(self):
         return f"{self.thread.get_absolute_url()}#r{self.pk}"
 
+    # Whether the author deleted the reply.
     @property
     def is_deleted(self):
         return self.deleted_at is not None
 
+    # Whether moderators removed the reply.
     @property
     def is_removed(self):
         return self.status == self.Status.REMOVED
@@ -230,17 +251,20 @@ class Reply(models.Model):
         Published and not deleted: it counts in `reply_count`, accepts votes, replies and edits."""
         return self.status == self.Status.PUBLISHED and self.deleted_at is None
 
+    # The reply text as safe HTML.
     @property
     def body_html(self):
         from .rendering import render_reply_body
 
         return render_reply_body(self.body)
 
+    # The label of an old sticker key (always empty now).
     @property
     def sticker_label(self):
         return stickers.label(self.sticker_key)
 
 
+# A random picture path inside a year/month folder.
 def _dated(folder):
     now = timezone.now()
     return f"community/{now:%Y}/{now:%m}/{folder}{uuid.uuid4().hex}.webp"
@@ -253,6 +277,7 @@ def image_path(instance, filename):
     return _dated("")
 
 
+# A random path for a picture thumbnail.
 def thumb_path(instance, filename):
     return _dated("t/")
 
@@ -278,6 +303,7 @@ class CommunityImage(models.Model):
     order = models.PositiveSmallIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
 
+    # Pictures keep their order and belong to exactly one post.
     class Meta:
         ordering = ["order", "id"]
         constraints = [
@@ -287,6 +313,7 @@ class CommunityImage(models.Model):
             ),
         ]
 
+    # Return the picture file name.
     def __str__(self):
         return self.image.name
 
@@ -301,6 +328,7 @@ class Vote(models.Model):
     reply = models.ForeignKey(Reply, null=True, blank=True, on_delete=models.CASCADE, related_name="votes")
     created_at = models.DateTimeField(auto_now_add=True)
 
+    # A vote belongs to exactly one thread or one reply, once per person.
     class Meta:
         constraints = [
             models.CheckConstraint(
@@ -311,6 +339,7 @@ class Vote(models.Model):
             models.UniqueConstraint(fields=["user", "reply"], condition=Q(reply__isnull=False), name="one_vote_per_reply"),
         ]
 
+    # A short label: who voted for which post.
     def __str__(self):
         return f"{self.user_id} -> {'thread' if self.thread_id else 'reply'} {self.thread_id or self.reply_id}"
 
@@ -333,6 +362,7 @@ class ReplyNotification(models.Model):
 
     In-app only (no email): "someone replied to your thread / your reply". One per recipient and reply."""
 
+    # Notification kinds: a reply to your thread or to your reply.
     class Kind(models.TextChoices):
         THREAD = "thread", _("Reply to your thread")
         REPLY = "reply", _("Reply to your reply")
@@ -347,6 +377,7 @@ class ReplyNotification(models.Model):
 
     objects = ReplyNotificationQuerySet.as_manager()
 
+    # Newest first, with an index for the inbox.
     class Meta:
         ordering = ["-created_at", "-id"]
         indexes = [models.Index(fields=["recipient", "-created_at"], name="notification_inbox")]
@@ -354,6 +385,7 @@ class ReplyNotification(models.Model):
             models.UniqueConstraint(fields=["recipient", "reply"], name="one_notification_per_reply"),
         ]
 
+    # A short label: recipient, kind and reply.
     def __str__(self):
         return f"{self.recipient_id}: {self.kind} {self.reply_id}"
 
@@ -364,6 +396,7 @@ class ReplyNotification(models.Model):
 
 class TestAccount(User):
     """A test account in the admin's "Test data" section."""
+    # Test users shown in the admin's "Test data" section.
     class Meta:
         proxy = True
         verbose_name = _("test user")
@@ -372,6 +405,7 @@ class TestAccount(User):
 
 class TestThread(Thread):
     """A test thread in the admin's "Test data" section."""
+    # Test threads shown in the admin's "Test data" section.
     class Meta:
         proxy = True
         verbose_name = _("test thread")
@@ -380,6 +414,7 @@ class TestThread(Thread):
 
 class TestReply(Reply):
     """A test reply in the admin's "Test data" section."""
+    # Test replies shown in the admin's "Test data" section.
     class Meta:
         proxy = True
         verbose_name = _("test reply")

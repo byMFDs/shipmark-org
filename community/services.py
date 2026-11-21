@@ -18,6 +18,7 @@ from .models import Reply, Thread, Vote
 
 # ---------- Duplicates ----------
 
+# Text in lower case with single spaces, for comparing duplicates.
 def _normalized(text):
     return " ".join((text or "").lower().split())
 
@@ -31,6 +32,7 @@ def claim_text(user, kind, text, window, scope=""):
     return cache.add(f"community:dup:{kind}:{user.pk}:{digest}", 1, timeout=window)
 
 
+# Claim the thread text so the same thread cannot be posted twice in a row.
 def claim_thread_text(user, title, body):
     return claim_text(user, "thread", f"{title}\n{body}", limits.DUPLICATE_THREAD_WINDOW)
 
@@ -63,6 +65,7 @@ def _edited_stamp(created_at, now):
     return now if now - created_at > limits.EDIT_SILENT_WINDOW else None
 
 
+# Whether the title can still be edited (inside the quiet edit window).
 def title_editable(thread, now=None):
     return (now or timezone.now()) - thread.created_at <= limits.EDIT_SILENT_WINDOW
 
@@ -146,6 +149,7 @@ def edit_reply(reply, body):
     return reply
 
 
+# Take one reply off the thread's counter.
 def uncount_reply(reply):
     Thread.objects.filter(pk=reply.thread_id, reply_count__gt=0).update(reply_count=F("reply_count") - 1)
 

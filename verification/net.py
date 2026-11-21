@@ -52,6 +52,7 @@ class FetchError(Exception):
 
     The fetch did not happen or did not finish. `code` says why; the message is for logs only."""
 
+    # Keep the failure code and an optional detail.
     def __init__(self, code, detail=""):
         super().__init__(f"{code}: {detail}" if detail else code)
         self.code = code
@@ -86,6 +87,7 @@ class FetchResult:
             return self.content.decode("utf-8", errors="replace")
 
 
+# A clock that only moves forward, for timeouts.
 def _clock():
     return time.monotonic()
 
@@ -172,6 +174,7 @@ def _pick_address(host, deadline):
 
 # ---------- HTTP ----------
 
+# An HTTP client that ignores proxy settings and does not follow redirects itself.
 def _client(timeout):
     # trust_env=False: proxy variables or .netrc on the server must not change where we connect.
     return httpx.Client(timeout=timeout, follow_redirects=False, trust_env=False, verify=True)

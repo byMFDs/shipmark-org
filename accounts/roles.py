@@ -42,10 +42,12 @@ def forget_badges(user):
     getattr(user, "_prefetched_objects_cache", {}).pop("badges", None)
 
 
+# Whether the user has the official badge.
 def is_official(user):
     return OFFICIAL in badge_kinds(user)
 
 
+# Whether the user has the moderator badge.
 def has_moderator_badge(user):
     return MODERATOR in badge_kinds(user)
 
@@ -92,6 +94,7 @@ def active_sanctions(user):
     return cached
 
 
+# Forget the cached sanctions after a sanction changes.
 def forget_sanctions(user):
     user.__dict__.pop("_active_sanctions", None)
 
@@ -105,10 +108,12 @@ def _longest(sanctions):
     return max(sanctions, key=lambda s: (s.expires_at is None, s.expires_at or s.starts_at))
 
 
+# The user's active ban that ends last, or None.
 def active_ban(user):
     return _longest([s for s in active_sanctions(user) if s.kind == "ban"])
 
 
+# The user's active mute that ends last, or None.
 def active_mute(user):
     return _longest([s for s in active_sanctions(user) if s.kind == "mute"])
 

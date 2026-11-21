@@ -15,6 +15,7 @@ if (form && status) {
   const button = form.querySelector("button[type=submit]");
   const csrf = form.querySelector("input[name=csrfmiddlewaretoken]").value;
 
+  // Show the instructions for the chosen check method.
   function showChosen() {
     const chosen = form.querySelector("input[name=method]:checked")?.value;
     panels.forEach((panel) => { panel.hidden = panel.dataset.methodPanel !== chosen; });

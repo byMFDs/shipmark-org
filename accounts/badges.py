@@ -44,6 +44,7 @@ def log_saved(badge, actor, created, via="admin"):
               kind=badge.kind, note=badge.note, via=via)
 
 
+# Write a badge removal to the AuditLog and reset the cached badges.
 def log_deleted(badge, actor, via="admin"):
     forget_badges(badge.user)
     audit.log("badge.revoked", badge.user, actor=actor, kind=badge.kind, via=via)

@@ -7,12 +7,14 @@
 const TYPES = ["image/png", "image/jpeg", "image/webp"];
 const MAX_BYTES = 5 * 1024 * 1024;
 
+// Put the chosen files into the file input.
 function setFiles(input, files) {
   const transfer = new DataTransfer();
   files.forEach((file) => transfer.items.add(file));
   input.files = transfer.files;
 }
 
+// Set up one post composer: drop area, preview and removal.
 function armComposer(composer) {
   const input = composer.querySelector("[data-file-input]");
   const box = composer.querySelector("[data-drop]");
@@ -22,12 +24,14 @@ function armComposer(composer) {
   let files = [];
   let urls = [];
 
+  // Why a file cannot be used, or nothing if it is fine.
   function problem(file) {
     if (!TYPES.includes(file.type)) return composer.dataset.badType;
     if (file.size > MAX_BYTES) return composer.dataset.tooBig;
     return "";
   }
 
+  // Draw the previews of the chosen pictures.
   function render() {
     urls.forEach((url) => URL.revokeObjectURL(url));
     urls = [];
@@ -72,6 +76,7 @@ function armComposer(composer) {
     });
   }
 
+  // Add new pictures to the chosen ones.
   function add(newFiles) {
     files = canEdit ? [...files, ...newFiles] : [...newFiles];
     if (canEdit) setFiles(input, files);

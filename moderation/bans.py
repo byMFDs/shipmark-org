@@ -25,6 +25,7 @@ LABEL = "shipmark.moderation.banned-identity"  # domain separation only
 Scheme = BannedIdentity.HashScheme
 
 
+# A keyed hash of a GitHub id, so the real id is never stored.
 def _hash(uid):
     key = settings.BAN_HASH_KEY.encode()
     return hmac.new(key, f"{LABEL}:github:{uid}".encode(), hashlib.sha256).hexdigest()
@@ -38,6 +39,7 @@ def _legacy_hashes(uid):
     return [salted_hmac(LABEL, f"github:{uid}", secret=secret, algorithm="sha256").hexdigest() for secret in secrets]
 
 
+# The GitHub id linked to the user, or None.
 def github_uid(user):
     from allauth.socialaccount.models import SocialAccount
 
@@ -75,6 +77,7 @@ def sync(sanction):
         BannedIdentity.objects.filter(sanction=sanction).update(reason=sanction.reason, expires_at=sanction.expires_at)
 
 
+# Ban hashes that are still in force.
 def _active(now):
     return BannedIdentity.objects.filter(Q(expires_at__isnull=True) | Q(expires_at__gt=now))
 

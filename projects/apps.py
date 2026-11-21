@@ -7,5 +7,6 @@ class ProjectsConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
     name = 'projects'
 
+    # Connect the project signals when Django starts.
     def ready(self):
         from . import signals  # noqa: F401

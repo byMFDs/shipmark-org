@@ -9,5 +9,6 @@ class SupportConfig(AppConfig):
     name = "support"
     verbose_name = _("Support")
 
+    # Connect the support checks and signals when Django starts.
     def ready(self):
         from . import checks, signals  # noqa: F401

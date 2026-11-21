@@ -56,6 +56,7 @@ class Command(BaseCommand):
     """The prune_support command."""
     help = "Delete closed support messages older than 12 months, with their attachments."
 
+    # Delete old closed messages and expired cache rows and print how many.
     def handle(self, *args, **options):
         self.stdout.write(f"Deleted {prune()} closed support messages older than 12 months.")
         self.stdout.write(f"Deleted {prune_cache()} expired database cache rows.")

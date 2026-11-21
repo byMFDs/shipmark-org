@@ -48,6 +48,7 @@ class Command(BaseCommand):
     """The community_daily command."""
     help = "Recompute community scores and reply counts, and delete reply notifications older than 90 days."
 
+    # Recount votes and replies, prune old notifications and print a summary.
     def handle(self, *args, **options):
         threads, replies = recount()
         pruned = notifications.prune()

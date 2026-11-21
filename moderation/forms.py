@@ -74,6 +74,7 @@ class ActionForm(StyledFormMixin, forms.Form):
                              initial="days", required=False)
     permanent = forms.BooleanField(label=_("Permanent (superusers only)"), required=False)
 
+    # Offer only the actions that fit and remember who is acting.
     def __init__(self, *args, actions, actor, with_category=False, **kwargs):
         super().__init__(*args, **kwargs)
         self.actor = actor

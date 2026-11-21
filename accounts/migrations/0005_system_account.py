@@ -11,6 +11,7 @@ from config import branding
 USERNAME = "shipmark"
 
 
+# Create the inactive "shipmark" system account with the official badge.
 def create(apps, schema_editor):
     User = apps.get_model("accounts", "User")
     UserBadge = apps.get_model("accounts", "UserBadge")
@@ -32,11 +33,13 @@ def create(apps, schema_editor):
     UserBadge.objects.get_or_create(user=user, kind="official", defaults={"note": "System account"})
 
 
+# Undo: delete the system account if it is still the untouched inactive one.
 def remove(apps, schema_editor):
     User = apps.get_model("accounts", "User")
     User.objects.filter(username=USERNAME, is_active=False, password__startswith="!").delete()
 
 
+# Run the system account creation after the badge table exists.
 class Migration(migrations.Migration):
     dependencies = [("accounts", "0004_userbadge")]
     operations = [migrations.RunPython(create, remove)]

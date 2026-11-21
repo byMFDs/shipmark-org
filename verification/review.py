@@ -14,6 +14,7 @@ from .models import Block, DomainVerification, RepoLink
 from .repo import remove_link
 
 
+# Links that wait for a staff review or a re-check.
 def review_queue():
     return RepoLink.objects.filter(review_state__in=(RepoLink.Review.NEEDS_REVIEW, RepoLink.Review.NEEDS_RECHECK))
 

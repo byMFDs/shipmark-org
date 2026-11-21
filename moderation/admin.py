@@ -29,9 +29,11 @@ class ReportAdmin(AuditedModelAdmin):
                        "status", "resolution_note", "handled_by", "handled_at", "created_at")
     fields = readonly_fields
 
+    # Nobody adds reports in the admin.
     def has_add_permission(self, request):
         return False
 
+    # What the report is about, as a readable word.
     @admin.display(description=_("Type"))
     def kind(self, obj):
         return {"project": _("Project"), "profile": _("Profile"), "entry": _("Build-log entry")}.get(obj.kind, "-")
@@ -70,6 +72,7 @@ class AuditLogAdmin(ReadOnlyModelAdmin):
     list_select_related = ("actor",)
     date_hierarchy = "created_at"
 
+    # Nobody deletes reports in the admin.
     def has_delete_permission(self, request, obj=None):
         return False
 
@@ -81,6 +84,7 @@ class SanctionForm(forms.ModelForm):
 
     actor = None
 
+    # The sanction form fields.
     class Meta:
         model = Sanction
         fields = ("user", "kind", "reason", "starts_at", "expires_at", "report")
@@ -105,6 +109,7 @@ class SanctionStateFilter(admin.SimpleListFilter):
     title = _("state")
     parameter_name = "state"
 
+    # Filter choices for sanction states.
     def lookups(self, request, model_admin):
         return [("active", _("Active")), ("scheduled", _("Scheduled")), ("expired", _("Expired")),
                 ("revoked", _("Revoked"))]
@@ -142,31 +147,39 @@ class SanctionAdmin(ModelAdmin):
     actions = ["revoke"]
     readonly_fields = ("issued_by", "created_at", "revoked_at", "revoked_by")
 
+    # Fields for adding a sanction, plus read-only details when viewing one.
     def get_fields(self, request, obj=None):
         fields = ["user", "kind", "reason", "starts_at", "expires_at", "report"]
         return fields + list(self.readonly_fields) if obj else fields
 
+    # The person and the kind of a saved sanction are read-only.
     def get_readonly_fields(self, request, obj=None):
         # The person and the kind never change; revoke and issue a new one instead.
         return self.readonly_fields + (("user", "kind") if obj else ())
 
+    # Give the form the current user, so the rules can check who acts.
     def get_form(self, request, obj=None, change=False, **kwargs):
         form = super().get_form(request, obj, change=change, **kwargs)
         form.actor = request.user
         return form
 
+    # Staff may view sanctions.
     def has_view_permission(self, request, obj=None):
         return request.user.is_active and request.user.is_staff
 
+    # Only a superuser places sanctions.
     def has_add_permission(self, request):
         return request.user.is_active and request.user.is_superuser
 
+    # Only a superuser changes sanctions.
     def has_change_permission(self, request, obj=None):
         return request.user.is_active and request.user.is_superuser
 
+    # Sanctions are never deleted; they are revoked instead.
     def has_delete_permission(self, request, obj=None):
         return False
 
+    # The sanction state as a translated word.
     @admin.display(description=_("State"))
     def state_label(self, obj):
         return {"active": _("Active"), "scheduled": _("Scheduled"), "expired": _("Expired"),
@@ -203,6 +216,7 @@ class NoticeAdmin(ReadOnlyModelAdmin):
     search_fields = ("user__username", "target_repr", "reason")
     list_select_related = ("user",)
 
+    # Notices are never deleted from the admin.
     def has_delete_permission(self, request, obj=None):
         return False
 
@@ -217,8 +231,10 @@ class BannedIdentityAdmin(ReadOnlyModelAdmin):
     list_filter = ("hash_scheme",)
     list_select_related = ("sanction",)
 
+    # Only a superuser may view ban hashes.
     def has_view_permission(self, request, obj=None):
         return request.user.is_active and request.user.is_superuser
 
+    # Ban hashes are never deleted by hand.
     def has_delete_permission(self, request, obj=None):
         return False

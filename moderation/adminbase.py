@@ -11,10 +11,12 @@ class AuditedModelAdmin(ModelAdmin):
 
     Logs deletes made in the admin. Subclasses log their own status changes."""
 
+    # Write the deletion to the AuditLog, then delete.
     def delete_model(self, request, obj):
         audit.log("admin.deleted", obj, actor=request.user, model=obj._meta.label_lower)
         super().delete_model(request, obj)
 
+    # Write every deletion to the AuditLog, then delete them all.
     def delete_queryset(self, request, queryset):
         for obj in queryset:
             audit.log("admin.deleted", obj, actor=request.user, model=obj._meta.label_lower)
@@ -26,8 +28,10 @@ class ReadOnlyModelAdmin(ModelAdmin):
 
     List and view only: for facts the system writes (checks, logs)."""
 
+    # Nobody adds these records by hand.
     def has_add_permission(self, request):
         return False
 
+    # Nobody changes these records by hand.
     def has_change_permission(self, request, obj=None):
         return False

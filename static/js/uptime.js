@@ -10,6 +10,7 @@ blocks.forEach((block) => {
   if (!bars.length) return;
 
   bars.forEach((bar, i) => { bar.tabIndex = i === 0 ? 0 : -1; });
+  // Move keyboard focus to another uptime bar.
   const move = (to) => {
     const next = bars[Math.max(0, Math.min(bars.length - 1, to))];
     bars.forEach((bar) => { bar.tabIndex = bar === next ? 0 : -1; });

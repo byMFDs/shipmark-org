@@ -88,22 +88,27 @@ def _standalone_page(request, template, status, code=None, reference=True):
     return HttpResponse(html, status=status)
 
 
+# The 400 page, without the site shell.
 def bad_request(request, exception=None):
     return _standalone_page(request, "400.html", 400, reference=False)
 
 
+# The 403 page inside the site shell.
 def permission_denied(request, exception=None):
     return _site_page(request, "403.html", 403, reference=True)
 
 
+# The 404 page inside the site shell.
 def page_not_found(request, exception=None):
     return _site_page(request, "404.html", 404)
 
 
+# The 500 page, without the database.
 def server_error(request):
     return _standalone_page(request, "500.html", 500)
 
 
+# The CSRF failure page; the reason is only logged, never shown.
 def csrf_failure(request, reason="", template_name=None):
     # `reason` is not shown: it would tell an attacker which check failed. It is in the log (config/errorlog.py).
     return _standalone_page(request, "403_csrf.html", 403)

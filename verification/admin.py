@@ -22,6 +22,7 @@ class ModerateMixin:
 
     Approve / revoke / block need the change permission (superusers have it), not only view."""
 
+    # Whether the user may approve, revoke or block repository links.
     def has_moderate_permission(self, request):
         return request.user.has_perm("verification.change_repolink")
 
@@ -35,11 +36,13 @@ class RepoLinkAdmin(ModerateMixin, ReadOnlyModelAdmin):
     list_select_related = ("project", "project__owner")
     actions = ["approve", "revoke", "block", "rerun"]
 
+    # Admin action: approve the selected links.
     @action(description=_("Approve (the review reasons are fine)"), permissions=["moderate"])
     def approve(self, request, queryset):
         done = sum(review.approve(link, request.user) for link in queryset.select_related("project"))
         messages.success(request, _("Approved %(count)s.") % {"count": done})
 
+    # Admin action: remove the Repo owner mark from the selected links.
     @action(description=_("Revoke Repo owner"), permissions=["moderate"])
     def revoke(self, request, queryset):
         done = sum(review.revoke_repo(link, request.user) for link in list(queryset.select_related("project")))
@@ -78,6 +81,7 @@ class RepoReviewAdmin(RepoLinkAdmin):
                     "root_commit_at", "user_commit_count", "active_weeks", "checked_at")
     list_filter = ("review_state",)
 
+    # Show only the links that wait for review.
     def get_queryset(self, request):
         return super().get_queryset(request).filter(pk__in=review.review_queue().values("pk"))
 
@@ -93,6 +97,7 @@ class BlockAdmin(AuditedModelAdmin):
     search_fields = ("label", "value")
     readonly_fields = ("kind", "value", "label", "reason", "created_by", "created_at")
 
+    # Review items come from checks, not from the admin.
     def has_add_permission(self, request):
         return False
 
@@ -107,9 +112,11 @@ class DomainVerificationAdmin(ReadOnlyModelAdmin):
     exclude = ("token",)  # a secret per project: no need to show it
     actions = ["rerun", "revoke_live", "block_domain"]
 
+    # Whether the user may revoke or block domains.
     def has_moderate_permission(self, request):
         return request.user.has_perm("verification.change_domainverification")
 
+    # Admin action: remove the Live mark from the selected domains.
     @action(description=_("Revoke Domain verified"), permissions=["moderate"])
     def revoke_live(self, request, queryset):
         done = sum(review.revoke_live(row, request.user) for row in queryset.select_related("project"))

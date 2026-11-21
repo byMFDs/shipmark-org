@@ -26,6 +26,7 @@ DISMISS, REMOVE_PROJECT, CLEAR_PROFILE, MUTE, BAN = "dismiss", "remove_project",
 PROFILE_FIELDS = ("avatar", "bio", "links")
 
 
+# Create a notice for the person, if they still have an account.
 def notify(user, kind, target_repr, reason=""):
     if user is None or not user.pk:
         return None
@@ -146,6 +147,7 @@ def clear_profile(person, fields, actor, reason, report=None):
     return changed
 
 
+# The readable name of a profile field group that can be cleared.
 def _field_label(field):
     return {"avatar": _("picture and cover"), "bio": _("headline and About"), "links": _("links")}[field]
 
@@ -286,10 +288,12 @@ def _set_pinned(thread, actor, reason, report, pinned):
     return True
 
 
+# Pin a thread.
 def pin_thread(thread, actor, reason, report=None):
     return _set_pinned(thread, actor, reason, report, True)
 
 
+# Unpin a thread.
 def unpin_thread(thread, actor, reason, report=None):
     return _set_pinned(thread, actor, reason, report, False)
 

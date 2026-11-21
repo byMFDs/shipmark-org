@@ -7,6 +7,7 @@ import { showToast } from "./toast.js";
 
 const GENERIC_ERROR = "Could not save. Try again.";
 
+// The counter element that belongs to a like or follow form.
 function counterOf(form) {
   if (form.dataset.countTarget) return document.getElementById(form.dataset.countTarget);
   return form.querySelector("[data-count]");

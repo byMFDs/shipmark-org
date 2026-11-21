@@ -1,3 +1,4 @@
+# Tests for follows, likes and the feed.
 from datetime import timedelta
 
 from django.core.cache import cache

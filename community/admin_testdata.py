@@ -51,47 +51,58 @@ def unfold_widgets(form):
 
 class TestAdmin(ModelAdmin):
     """Shared permissions: everything only for an active superuser in local development; no deletion."""
+    # Show the section only when the test data tools may be used.
     def has_module_permission(self, request):
         return tools.can_use(request.user)
 
+    # Viewing needs the test data tools.
     def has_view_permission(self, request, obj=None):
         return tools.can_use(request.user)
 
+    # Adding needs the test data tools.
     def has_add_permission(self, request):
         return tools.can_use(request.user)
 
+    # Changing needs the test data tools.
     def has_change_permission(self, request, obj=None):
         return tools.can_use(request.user)
 
     change_list_template = "admin/community/testdata_change_list.html"
     actions = ["remove_selected_test_data"]
 
+    # Deleting needs the test data tools (it goes through the reviewed cleanup).
     def has_delete_permission(self, request, obj=None):
         return tools.can_use(request.user)
 
+    # Remove Django's bulk delete so deletion always goes through the cleanup page.
     def get_actions(self, request):
         actions = super().get_actions(request)
         actions.pop("delete_selected", None)
         return actions
 
+    # Add the cleanup page URL to this admin section.
     def get_urls(self):
         name = self.model._meta.model_name
         return [path("cleanup/", self.admin_site.admin_view(self.cleanup_view),
                      name=f"community_{name}_cleanup")] + super().get_urls()
 
+    # Pass the cleanup link to the list page.
     def changelist_view(self, request, extra_context=None):
         return super().changelist_view(request, {**(extra_context or {}), "testdata_cleanup_url":
             reverse(f"admin:community_{self.model._meta.model_name}_cleanup")})
 
+    # Admin action: open the cleanup page for the selected test objects.
     @admin.action(description=_("Delete selected test objects…"), permissions=["delete"])
     def remove_selected_test_data(self, request, queryset):
         token = signing.dumps(list(queryset.values_list("pk", flat=True)), salt=self.model._meta.label_lower)
         return HttpResponseRedirect(reverse(f"admin:community_{self.model._meta.model_name}_cleanup")
                                     + "?" + urlencode({"selection": token}))
 
+    # Send the single-object delete page to the reviewed cleanup.
     def delete_view(self, request, object_id, extra_context=None):
         return self.cleanup_view(request, object_id=object_id)
 
+    # Preview and, after confirmation, delete test data through the reviewed service.
     def cleanup_view(self, request, object_id=None):
         from .testdata_delete import remove
         if not tools.can_use(request.user):
@@ -127,22 +138,27 @@ class TestAdmin(ModelAdmin):
             "selection": token, "all_test_data": selection is None,
         })
 
+    # Delete one object only through the reviewed cleanup service.
     def delete_model(self, request, obj):
         # No default Django cascade path may bypass the reviewed deletion service.
         from .testdata_delete import remove
         remove(request.user, [(tools.label(obj), obj.pk)], execute=True)
 
+    # Delete many objects only through the reviewed cleanup service.
     def delete_queryset(self, request, queryset):
         from .testdata_delete import remove
         remove(request.user, [(tools.label(self.model), pk) for pk in queryset.values_list("pk", flat=True)], execute=True)
 
+    # Use the custom form as it is.
     def get_form(self, request, obj=None, change=False, **kwargs):
         # The form class is used as it is: its fields are not model fields (the admin's factory would refuse them).
         return self.form
 
+    # Do not save the instance here; save_model writes it through the tools.
     def save_form(self, request, form, change):
         return form.instance  # saved in save_model, through the tools, in the admin's transaction
 
+    # Nothing extra to save; save_model already wrote everything.
     def save_related(self, request, form, formsets, change):
         pass  # everything is written by save_model
 
@@ -173,6 +189,7 @@ class TestUserForm(SettingsForm):
         help_text=_("The profile will be at /u/username/. Use small letters, numbers, - and _."),
     )
 
+    # Bind the settings form to the test account proxy and add the username field.
     class Meta(SettingsForm.Meta):
         model = TestAccount  # so the admin's links after a save stay in this section
         fields = ["username", *SettingsForm.Meta.fields]
@@ -192,6 +209,7 @@ class TestUserForm(SettingsForm):
             raise ValidationError(User._meta.get_field("username").error_messages["unique"], code="unique")
         return value
 
+    # Keep pins empty: test accounts have no pinned projects here.
     def clean(self):
         data = super().clean()
         data["pinned"] = []  # no field here; Settings' save replaces the pins with this (empty) list
@@ -222,14 +240,17 @@ class TestAccountAdmin(TestAdmin):
         (_("Skills and links"), {"fields": ("skills_text", *[f"link{i}_{part}" for i in range(6) for part in ("kind", "url")])}),
     )
 
+    # List only registered, still synthetic test accounts.
     def get_queryset(self, request):
         # Only registered, still synthetic accounts: a real person's id in the URL finds nothing.
         return super().get_queryset(request).filter(pk__in=tools.test_users().values("pk"))
 
+    # A link to the test account's public profile.
     @admin.display(description=_("Public profile"))
     def profile_link(self, obj):
         return format_html('<a href="{}" target="_blank" rel="noopener">/u/{}/</a>', self.view_on_site(obj), obj.username)
 
+    # The public profile address of a test account.
     def view_on_site(self, obj):
         return reverse("accounts:profile", args=[obj.username])
 
@@ -267,10 +288,12 @@ class TestThreadForm(forms.ModelForm):
     body = _body(10, limits.MAX_THREAD_BODY)
     images = _images(limits.MAX_THREAD_IMAGES)
 
+    # The form has no model fields; the tools write the thread.
     class Meta:
         model = TestThread
         fields = []
 
+    # Skip model validation: the row is written by the community services.
     def _post_clean(self):
         pass  # the row is written by community.services, not from this form's instance (nothing to validate there)
 
@@ -322,12 +345,15 @@ class TestThreadAdmin(TestAdmin):
     search_fields = ("title", "body", "author__username")
     ordering = ("-created_at", "-pk")
 
+    # List only registered test threads.
     def get_queryset(self, request):
         return super().get_queryset(request).filter(pk__in=tools.registered_ids(TestThread))
 
+    # Show the fields the form builds for a new or saved thread.
     def get_fieldsets(self, request, obj=None):
         return ((None, {"fields": tuple(self.form(instance=obj or TestThread()).fields)}),)
 
+    # The public address of the test thread.
     def view_on_site(self, obj):
         return obj.get_absolute_url()
 
@@ -356,10 +382,12 @@ class TestReplyForm(forms.ModelForm):
     body = _body(4, limits.MAX_REPLY_BODY)
     images = _images(limits.MAX_REPLY_IMAGES)
 
+    # The form has no model fields; the tools write the reply.
     class Meta:
         model = TestReply
         fields = []
 
+    # Skip model validation: the row is written by the community services.
     def _post_clean(self):
         pass  # the row is written by community.services, not from this form's instance (nothing to validate there)
 
@@ -421,12 +449,15 @@ class TestReplyAdmin(TestAdmin):
     search_fields = ("body", "author__username", "thread__title")
     ordering = ("-created_at", "-pk")
 
+    # List only registered test replies.
     def get_queryset(self, request):
         return super().get_queryset(request).filter(pk__in=tools.registered_ids(TestReply))
 
+    # Show the fields the form builds for a new or saved reply.
     def get_fieldsets(self, request, obj=None):
         return ((None, {"fields": tuple(self.form(instance=obj or TestReply()).fields)}),)
 
+    # The public address of the test reply.
     def view_on_site(self, obj):
         return obj.get_absolute_url()
 

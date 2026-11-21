@@ -11,15 +11,18 @@ AFTER = [("verification", "0007_contributor_links_need_recheck")]
 
 class ContributorLinksMigrationTests(TransactionTestCase):
     """Migration of contributor links."""
+    # Move the test database to the given migrations.
     def migrate(self, targets):
         executor = MigrationExecutor(connection)
         executor.loader.build_graph()
         executor.migrate(targets)
         return executor.loader.project_state(targets).apps
 
+    # Move the database back to the latest migrations.
     def tearDown(self):
         self.migrate(MigrationExecutor(connection).loader.graph.leaf_nodes())
 
+    # Test: contributor links become needs recheck and are logged.
     def test_contributor_links_become_needs_recheck_and_are_logged(self):
         apps = self.migrate(BEFORE)
         User = apps.get_model("accounts", "User")

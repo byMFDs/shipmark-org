@@ -5,6 +5,7 @@ from django.test import SimpleTestCase
 class ProductionSecretTests(SimpleTestCase):
     """Production refuses to run with an empty or dev session or ban key."""
 
+    # Test: production refuses empty short or known development secret.
     def test_production_refuses_empty_short_or_known_development_secret(self):
         from config.tests import ProductionSettingsTests
 
@@ -14,6 +15,7 @@ class ProductionSecretTests(SimpleTestCase):
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn("SECRET_KEY", result.stderr)
 
+    # Test: production refuses the known development ban key.
     def test_production_refuses_the_known_development_ban_key(self):
         from config.tests import ProductionSettingsTests
 

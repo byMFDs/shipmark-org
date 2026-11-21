@@ -1,3 +1,4 @@
+# Tests for usernames, GitHub sign-up, sign-in pages, settings and public profiles.
 from urllib.parse import parse_qs, urlparse
 
 from allauth.socialaccount.models import SocialApp

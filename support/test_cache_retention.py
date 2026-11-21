@@ -14,6 +14,7 @@ from django.test import TransactionTestCase, override_settings
 class CacheRetentionTests(TransactionTestCase):
     """The daily command removes expired entries and keeps current limits."""
 
+    # Test: daily command removes expired rows without reading the keys.
     def test_daily_command_removes_expired_rows_without_reading_the_keys(self):
         call_command("createcachetable", stdout=StringIO())
         cache = caches["default"]

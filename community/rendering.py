@@ -12,10 +12,12 @@ _URL = re.compile(r"https?://", re.IGNORECASE)
 _ANCHOR = re.compile(r"<a\s", re.IGNORECASE)
 
 
+# Render a thread body with the thread length limit.
 def render_thread_body(text):
     return render_user_markdown(text, max_length=limits.MAX_THREAD_BODY)
 
 
+# Render a reply body with the reply length limit.
 def render_reply_body(text):
     return render_user_markdown(text, max_length=limits.MAX_REPLY_BODY)
 

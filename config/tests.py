@@ -1,3 +1,4 @@
+# Tests for settings, the user model, security headers, admin sign-in, prod settings and logs.
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import AnonymousUser

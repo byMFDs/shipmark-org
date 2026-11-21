@@ -64,19 +64,23 @@ TEMPORARY = {"dns_unavailable", "unreachable", "server_error"}
 
 class DomainCheckError(Exception):
     """The domain check failed; code says why."""
+    # Keep the failure code.
     def __init__(self, code):
         super().__init__(code)
         self.code = code
 
+    # The readable message for the failure code.
     @property
     def message(self):
         return str(MESSAGES.get(self.code, MESSAGES["unreachable"]))
 
+    # Whether the failure may go away on its own (so we retry).
     @property
     def temporary(self):
         return self.code in TEMPORARY
 
 
+# The readable message for a failure code, or "".
 def error_message(code):
     return str(MESSAGES[code]) if code in MESSAGES else ""
 
@@ -122,14 +126,17 @@ def domain_key(host):
     return host[4:] if host.startswith("www.") else host
 
 
+# The TXT record value the owner adds.
 def record_value(token):
     return f"{TOKEN_NAME}={token}"
 
 
+# The meta tag the owner adds to the home page.
 def meta_tag(token):
     return f'<meta name="{TOKEN_NAME}" content="{token}">'
 
 
+# The home page address to look for the meta tag.
 def homepage_url(project, host):
     scheme = "http" if project.live_url.lower().startswith("http://") else "https"
     return f"{scheme}://{host}/"
@@ -137,6 +144,7 @@ def homepage_url(project, host):
 
 # ---------- Rows ----------
 
+# A new random verification token.
 def new_token():
     return secrets.token_hex(16)
 
@@ -173,6 +181,7 @@ def forget_other_domains(project, actor=None):
         row.delete()
 
 
+# Whether another project already verified this domain.
 def taken_by_other(row):
     return (DomainVerification.objects
             .filter(domain_key=row.domain_key, status=DomainVerification.Status.VERIFIED)
@@ -217,6 +226,7 @@ def check_dns(host, token):
 
 class _MetaFinder(HTMLParser):
     """Look for our meta tag in the HTML."""
+    # Start with no meta tag values found.
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.values = []
@@ -305,6 +315,7 @@ def verify(row, method, actor=None):
     return True
 
 
+# Save a failed check on the row.
 def _save_error(row, code, now):
     row.last_error = code
     row.last_checked_at = now

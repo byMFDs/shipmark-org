@@ -9,6 +9,7 @@ def mark_system_account(apps, schema_editor):
     User.objects.filter(username="shipmark", is_active=False).update(is_system_account=True)
 
 
+# Add the is_system_account flag and mark the existing system account.
 class Migration(migrations.Migration):
 
     dependencies = [

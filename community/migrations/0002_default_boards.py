@@ -1,3 +1,4 @@
+# Create the default community boards.
 from django.db import migrations
 
 # A copy of community.boards.DEFAULT_BOARDS as it was when this migration was written (migrations do not import
@@ -11,6 +12,7 @@ BOARDS = [
 ]
 
 
+# Create the default boards if they are missing.
 def create_boards(apps, schema_editor):
     Board = apps.get_model("community", "Board")
     for order, (slug, name, description) in enumerate(BOARDS):
@@ -23,6 +25,7 @@ def remove_boards(apps, schema_editor):
     Board.objects.filter(slug__in=[slug for slug, _name, _description in BOARDS], threads__isnull=True).delete()
 
 
+# Run the board creation after the first community migration.
 class Migration(migrations.Migration):
     dependencies = [("community", "0001_initial")]
     operations = [migrations.RunPython(create_boards, remove_boards)]

@@ -15,6 +15,7 @@ def banned(outer="owner"):
     return Exists(Sanction.objects.active().filter(kind=Sanction.Kind.BAN, user=OuterRef(outer)))
 
 
+# People who are neither suspended nor banned.
 def visible_users(queryset):
     return queryset.filter(is_suspended=False).filter(~banned("pk"))
 
@@ -26,6 +27,7 @@ def visible_owner(queryset, owner="owner"):
     return queryset.filter(**{f"{owner}__is_suspended": False}).filter(~banned(owner))
 
 
+# Whether the person is hidden from the public (suspended or banned).
 def is_hidden_user(user):
     from accounts.roles import active_ban
 

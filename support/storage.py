@@ -15,14 +15,17 @@ from django.core.files.storage import FileSystemStorage, storages
 
 class PrivateStorage(FileSystemStorage):
     """File storage without a public address."""
+    # The storage folder, from the settings unless given.
     @property
     def base_location(self):
         return self._value_or_setting(self._location, settings.SUPPORT_ROOT)
 
+    # The absolute storage folder.
     @property
     def location(self):
         return os.path.abspath(self.base_location)
 
+    # Refuse to build a public URL for a private attachment.
     def url(self, name):
         raise ValueError("Support attachments have no public URL; staff download them through the admin.")
 

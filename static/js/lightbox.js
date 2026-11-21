@@ -15,6 +15,7 @@ if (dialog && typeof dialog.showModal === "function") {
   let index = 0;
   let opener = null;
 
+  // Show the picture at the given position.
   function show(at) {
     index = (at + tiles.length) % tiles.length;
     const tile = tiles[index];

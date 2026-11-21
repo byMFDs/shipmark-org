@@ -79,6 +79,7 @@ def probe(url, expected_key=None):
     return Probe(ok=status < 400, status_code=status, response_ms=ms)
 
 
+# Whether the project was checked in the last few hours.
 def recently_checked(project, now):
     return UptimeCheck.objects.filter(project=project, checked_at__gt=now - CHECK_EVERY).exists()
 
@@ -208,6 +209,7 @@ class Day:
         """The percentage of successful checks for a day, or None if there were no checks."""
         return percent(self.ok, self.total)
 
+    # The bar height for the day.
     @property
     def height(self):
         return bar_height(self.percent)
@@ -235,6 +237,7 @@ class Summary:
     last_checked_at: object
     days: list = field(default_factory=list)  # 30 Day objects, oldest first, the last one is today
 
+    # The day's share of successful checks.
     @property
     def percent(self):
         return percent(self.ok, self.total)

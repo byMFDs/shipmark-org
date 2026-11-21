@@ -1,3 +1,4 @@
+# Tests for project access, the public page, Markdown, screenshots, forms and the profile.
 import io
 import tempfile
 from pathlib import Path

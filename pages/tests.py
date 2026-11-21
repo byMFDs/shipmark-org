@@ -1,3 +1,4 @@
+# Tests for the landing page, styleguide, external resources, marks, SVG and languages.
 import re
 import tempfile
 from pathlib import Path

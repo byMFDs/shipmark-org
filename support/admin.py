@@ -21,16 +21,19 @@ from .mailcheck import email_problems
 from .models import SupportMessage
 
 
+# Whether the user may read the support inbox.
 def can_view_inbox(request):
     return request.user.has_perm("support.view_supportmessage")
 
 
+# The number of unread messages for the sidebar badge.
 def unread_badge(request):
     if not can_view_inbox(request):
         return None
     return SupportMessage.objects.filter(status=SupportMessage.Status.NEW).count() or None
 
 
+# How many messages are still unread.
 def unread_count():
     return SupportMessage.objects.filter(status=SupportMessage.Status.NEW).count()
 
@@ -52,6 +55,7 @@ class SupportMessageAdmin(ModelAdmin):
         (_("Handling"), {"fields": ("status", "internal_note")}),
     )
 
+    # Add the attachment count to each message.
     def get_queryset(self, request):
         return super().get_queryset(request).annotate(file_count=Count("attachments"))
 
@@ -66,9 +70,11 @@ class SupportMessageAdmin(ModelAdmin):
                            "server for details."), " ".join(problems)))
         return super().changelist_view(request, extra_context)
 
+    # Messages come only from the support form.
     def has_add_permission(self, request):
         return False
 
+    # The subject, or the start of the text when there is no subject.
     @admin.display(description=_("Subject"))
     def short_subject(self, obj):
         return (obj.subject or obj.body)[:60]
@@ -81,6 +87,7 @@ class SupportMessageAdmin(ModelAdmin):
         return format_html('<a href="{}">@{}</a>', reverse("admin:accounts_user_change", args=[obj.user_id]),
                            obj.user.username)
 
+    # The number of attachments.
     @admin.display(description=_("Files"))
     def files(self, obj):
         return obj.file_count or ""
@@ -97,6 +104,7 @@ class SupportMessageAdmin(ModelAdmin):
               a.get_kind_display()) for a in items),
         )
 
+    # A mailto link for replying to the sender.
     @admin.display(description=_("Reply"))
     def reply_link(self, obj):
         subject = f"Re: {obj.subject or branding.SITE_NAME + ' support'}"
@@ -119,10 +127,12 @@ class SupportMessageAdmin(ModelAdmin):
         if changed:
             audit.log("support.updated", obj, actor=request.user, fields=changed, status=obj.status)
 
+    # Write the deletion to the AuditLog, then delete.
     def delete_model(self, request, obj):
         audit.log("admin.deleted", obj, actor=request.user, model=obj._meta.label_lower)
         super().delete_model(request, obj)
 
+    # Write every deletion to the AuditLog, then delete them all.
     def delete_queryset(self, request, queryset):
         for obj in queryset:
             audit.log("admin.deleted", obj, actor=request.user, model=obj._meta.label_lower)
@@ -137,19 +147,23 @@ class SupportMessageAdmin(ModelAdmin):
         audit.log("support.status", message, actor=request.user, status=status)
         return True
 
+    # Change the status of several messages and report how many changed.
     def _bulk(self, request, queryset, status):
         done = sum(self._set_status(request, message, status) for message in queryset)
         messages.success(request, ngettext("Updated %(count)d message.", "Updated %(count)d messages.", done)
                          % {"count": done})
 
+    # Admin action: mark the selected messages as read.
     @action(description=_("Mark as read"), permissions=["change"])
     def mark_read(self, request, queryset):
         self._bulk(request, queryset, SupportMessage.Status.READ)
 
+    # Admin action: mark the selected messages as answered.
     @action(description=_("Mark as answered"), permissions=["change"])
     def mark_answered(self, request, queryset):
         self._bulk(request, queryset, SupportMessage.Status.ANSWERED)
 
+    # Admin action: mark the selected messages as closed.
     @action(description=_("Close"), permissions=["change"])
     def mark_closed(self, request, queryset):
         self._bulk(request, queryset, SupportMessage.Status.CLOSED)

@@ -1,3 +1,4 @@
+# Tests for badge responses, SVG contents and the embed panel.
 import xml.etree.ElementTree as ET
 
 from django.test import TestCase, override_settings

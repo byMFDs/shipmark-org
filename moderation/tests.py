@@ -1,3 +1,4 @@
+# Tests for admin access, the admin address, suspension, AuditLog and reports.
 import os
 import subprocess
 import sys

@@ -15,6 +15,7 @@ from moderation.visibility import is_hidden_user
 from . import limits
 
 
+# How long ago the account was created.
 def account_age(user):
     return timezone.now() - user.date_joined
 

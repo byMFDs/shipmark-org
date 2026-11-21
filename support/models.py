@@ -18,6 +18,7 @@ MAX_ATTACHMENTS = 3
 
 class SupportMessage(models.Model):
     """A support message."""
+    # Message categories.
     class Category(models.TextChoices):
         BUG = "bug", _("Bug")
         IDEA = "idea", _("Idea or feedback")
@@ -25,6 +26,7 @@ class SupportMessage(models.Model):
         ACCOUNT = "account", _("Account or privacy")
         OTHER = "other", _("Other")
 
+    # Message states.
     class Status(models.TextChoices):
         NEW = "new", _("New")
         READ = "read", _("Read")
@@ -46,11 +48,13 @@ class SupportMessage(models.Model):
     created_at = models.DateTimeField(_("sent"), default=timezone.now, db_index=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    # Newest first; names in the admin.
     class Meta:
         ordering = ["-created_at", "-pk"]
         verbose_name = _("support message")
         verbose_name_plural = _("support messages")
 
+    # A short label: the subject or the start of the text.
     def __str__(self):
         return (self.subject or self.body)[:80]
 
@@ -66,6 +70,7 @@ def attachment_path(instance, filename):
 
 class SupportAttachment(models.Model):
     """An attachment to a message (in private storage)."""
+    # Attachment kinds.
     class Kind(models.TextChoices):
         IMAGE = "image", _("Image")
         TEXT = "text", _("Text")
@@ -77,14 +82,17 @@ class SupportAttachment(models.Model):
     size = models.PositiveIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
 
+    # In upload order; names in the admin.
     class Meta:
         ordering = ["pk"]
         verbose_name = _("attachment")
         verbose_name_plural = _("attachments")
 
+    # A short label: the original name or the stored file name.
     def __str__(self):
         return self.name or self.file.name
 
+    # A safe file name for downloading the attachment.
     @property
     def download_name(self):
         stem = self.name.rsplit(".", 1)[0] if self.name else f"attachment-{self.pk}"

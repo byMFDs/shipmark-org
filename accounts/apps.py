@@ -7,5 +7,6 @@ class AccountsConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
     name = 'accounts'
 
+    # Connect the account signals when Django starts.
     def ready(self):
         from . import signals  # noqa: F401

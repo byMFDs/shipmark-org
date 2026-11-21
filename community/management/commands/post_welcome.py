@@ -47,6 +47,7 @@ The full text: [Community rules](/community/rules/).
 Questions or appeals: {branding.CONTACT_EMAIL}. Have fun, and ship things."""
 
 
+# The current welcome thread from the system account, if there is one.
 def existing_welcome():
     return Thread.objects.filter(author=system_user(), title=TITLE).exclude(status=Thread.Status.REMOVED).first()
 
@@ -76,6 +77,7 @@ class Command(BaseCommand):
     """The post_welcome command."""
     help = 'Post the pinned "Welcome and rules" thread from the system account (once; --force for a new one).'
 
+    # Read the optional board and the --force flag.
     def add_arguments(self, parser):
         parser.add_argument("--board", help="Board slug (default: the first active board).")
         parser.add_argument("--force", action="store_true", help="Post a new welcome thread and unpin the old one.")

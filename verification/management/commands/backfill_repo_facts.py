@@ -26,6 +26,7 @@ class Command(BaseCommand):
     """The backfill_repo_facts command."""
     help = "Fill missing facts of existing repo links from GitHub. Never removes a hallmark."
 
+    # Read the --dry-run flag.
     def add_arguments(self, parser):
         parser.add_argument("--dry-run", action="store_true")
 

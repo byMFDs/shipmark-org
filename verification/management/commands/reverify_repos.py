@@ -26,6 +26,7 @@ class Command(BaseCommand):
     """The reverify_repos command."""
     help = "Re-check linked GitHub repositories by id; remove or review marks on definite changes."
 
+    # Read the options: every link, or one project.
     def add_arguments(self, parser):
         parser.add_argument("--all", action="store_true", help="Every link, not only the ones due.")
         parser.add_argument("--project", type=int, help="Only this project id.")

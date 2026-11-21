@@ -19,7 +19,9 @@ def media_blocks(text, condition):
         yield text[match.end():end - 1]
 
 
+# Every animation in the CSS stops when the system asks for reduced motion.
 class PaletteMotionTests(SimpleTestCase):
+    # Test: every animation selector has a reduced motion override.
     def test_every_animation_selector_has_a_reduced_motion_override(self):
         css = Path(settings.BASE_DIR) / "static/css"
         base = without_comments((css / "base.css").read_text())
@@ -36,6 +38,7 @@ class PaletteMotionTests(SimpleTestCase):
                         self.assertIn("animation: none !important", universal)
                         self.assertIn("transition: none !important", universal)
 
+    # Test: new animation classes explicitly define the static state.
     def test_new_animation_classes_explicitly_define_the_static_state(self):
         css = Path(settings.BASE_DIR) / "static/css"
         expected = {
@@ -54,6 +57,7 @@ class PaletteMotionTests(SimpleTestCase):
                     self.assertTrue(matching, "missing class-specific reduced-motion fallback")
                     self.assertIn("animation: none !important", " ".join(matching))
 
+    # Test: keyframes and transitions use only compositor properties.
     def test_keyframes_and_transitions_use_only_compositor_properties(self):
         allowed = {"transform", "opacity", "clip-path"}
         for path in css_files():
@@ -66,6 +70,7 @@ class PaletteMotionTests(SimpleTestCase):
                 with self.subTest(file=path.name, transition=body):
                     self.assertLessEqual({part.strip().split()[0] for part in parts}, allowed | {"none"})
 
+    # Test: documented text pairs match the measured aa ratios.
     def test_documented_text_pairs_match_the_measured_aa_ratios(self):
         report = (Path(settings.BASE_DIR) / "docs/PALETTE.md").read_text()
         pairs = re.findall(

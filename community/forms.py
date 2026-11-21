@@ -17,6 +17,7 @@ from .rendering import count_links
 
 class BoardChoiceField(forms.ModelChoiceField):
     """Board choice with its translated name."""
+    # Show the board's translated name in the choice list.
     def label_from_instance(self, board):
         return board.display_name
 
@@ -31,6 +32,7 @@ class PostFormMixin(StyledFormMixin):
 
     max_images = 0
 
+    # Remember who is posting, for the new-account limits.
     def __init__(self, *args, user, **kwargs):
         self.user = user
         super().__init__(*args, **kwargs)
@@ -62,6 +64,7 @@ class PostFormMixin(StyledFormMixin):
             raise ValidationError(errors)
         return images
 
+    # Add an error when a new account uses too many links.
     def check_links(self, *texts):
         if is_young(self.user) and count_links(*texts) > limits.YOUNG_MAX_LINKS:
             self.add_error("body", ValidationError(
@@ -99,6 +102,7 @@ class ThreadForm(PostFormMixin, forms.Form):
     body = _body(10, limits.MAX_THREAD_BODY)
     images = _images(limits.MAX_THREAD_IMAGES)
 
+    # Offer only active boards.
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["board"].queryset = Board.objects.filter(is_active=True)
@@ -121,6 +125,7 @@ class ThreadEditForm(PostFormMixin, forms.Form):
                             widget=forms.TextInput(attrs={"maxlength": limits.MAX_TITLE}))
     body = _body(10, limits.MAX_THREAD_BODY)
 
+    # Lock the title once the edit window has passed and remember whether the thread has pictures.
     def __init__(self, *args, title_editable, has_images, **kwargs):
         super().__init__(*args, **kwargs)
         self.has_images = has_images
@@ -156,6 +161,7 @@ class ReplyEditForm(PostFormMixin, forms.Form):
     """Editing a reply (text only)."""
     body = _body(4, limits.MAX_REPLY_BODY)
 
+    # Remember whether the reply has pictures, so the text may be empty.
     def __init__(self, *args, has_extras, **kwargs):
         super().__init__(*args, **kwargs)
         self.has_extras = has_extras  # images: the text may then be empty

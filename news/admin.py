@@ -25,12 +25,14 @@ class NewsPostAdmin(AuditedModelAdmin):
     fields = ("title", "slug", "body", "body_preview", "published_at", "pinned", "created_by", "created_at", "updated_at")
     readonly_fields = ("body_preview", "created_by", "created_at", "updated_at")
 
+    # Draft, scheduled or published.
     @admin.display(description=_("State"))
     def state(self, obj):
         if obj.published_at is None:
             return _("Draft")
         return _("Published") if obj.is_published() else _("Scheduled")
 
+    # A preview of the news text.
     @admin.display(description=_("Preview"))
     def body_preview(self, obj):
         if not obj.pk:

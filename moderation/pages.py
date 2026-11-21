@@ -6,6 +6,7 @@ from django.shortcuts import render
 from config import branding
 
 
+# Render the ban page with the reason and end date.
 def ban_response(request, reason, expires_at):
     return render(request, "moderation/banned.html", {
         "reason": reason, "expires_at": expires_at, "contact_email": branding.CONTACT_EMAIL,

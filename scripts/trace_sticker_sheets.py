@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 BACKGROUND = (23, 33, 43)
 
 
+# The sticker keys listed in community/stickers.py.
 def manifest_keys():
     tree = ast.parse((ROOT / "community/stickers.py").read_text())
     return {
@@ -25,6 +26,7 @@ def manifest_keys():
     }
 
 
+# Whether a pixel belongs to the sheet background.
 def is_background(colour):
     # Remove the sheet's blue-grey matte, including enclosed holes between fingers.
     # Preserve neutral dark greys in the mechanical arm and brown facial features.
@@ -33,6 +35,7 @@ def is_background(colour):
             and abs(colour[2] - colour[1] - 10) <= 8)
 
 
+# The pixels of a sticker without the background.
 def sticker_pixels(cell):
     pixels = cell.load()
     retained = {(x, y): pixels[x, y]
@@ -60,6 +63,7 @@ def sticker_pixels(cell):
     return {point: retained[point] for point in keep}
 
 
+# Trace one sticker cell into a picture.
 def trace(cell):
     retained = sticker_pixels(cell)
     if not retained:
@@ -90,6 +94,7 @@ def trace(cell):
     return f'<g transform="translate({dx:.6f} {dy:.6f}) scale({scale:.6f})">{paths}</g>'
 
 
+# Cut every sticker out of the sheets.
 def main():
     keys = manifest_keys()
     destination = ROOT / "static/stickers"

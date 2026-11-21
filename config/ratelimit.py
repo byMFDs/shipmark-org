@@ -29,6 +29,7 @@ def is_limited(name, key, limit, window):
 
 # ---------- Cooldowns and limits that can say how long to wait ----------
 
+# Whole seconds left until a moment (at least 1).
 def _seconds_left(until):
     return max(1, math.ceil(until - time.time()))
 
@@ -55,6 +56,7 @@ def cooldown_left(name, key):
     return _seconds_left(until) if until else 0
 
 
+# End a cooldown early.
 def release_cooldown(name, key):
     cache.delete(f"cd:{name}:{key}")
 

@@ -61,6 +61,7 @@ class FeedForm(forms.Form):
         }
 
 
+# Whether any feed filter is in use.
 def has_filters(params):
     return bool(params["tag"] or params["tool"] or params["mark"] or params["range"] != "all" or params["sort"] != "popular")
 
@@ -82,6 +83,7 @@ def feed_url(params, **changes):
     return reverse("social:feed") + (f"?{urlencode(query)}" if query else "")
 
 
+# The start of the chosen time range, or None for all time.
 def _since(params, now):
     delta = RANGE_DELTAS.get(params["range"])
     return now - delta if delta else None
@@ -129,12 +131,14 @@ def for_you(user, params, now=None):
     return [FeedItem("project", p, p.event_at) for p in page], has_next
 
 
+# One page of news for the News tab.
 def news_items(page):
     start = (page - 1) * PAGE_SIZE
     posts = list(NewsPost.objects.published().order_by("-pinned", "-published_at", "-pk")[start:start + PAGE_SIZE + 1])
     return [FeedItem("news", post, post.published_at) for post in posts[:PAGE_SIZE]], len(posts) > PAGE_SIZE
 
 
+# The latest news for the side panel.
 def latest_news(limit=3):
     return list(NewsPost.objects.published().order_by("-published_at", "-pk")[:limit])
 
@@ -152,5 +156,6 @@ def tag_options(selected=""):
     return sorted(tags, key=lambda t: t.name.lower())
 
 
+# Every tool, for the filter.
 def tool_options():
     return list(Tool.objects.order_by("name"))

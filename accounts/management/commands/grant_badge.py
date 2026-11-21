@@ -16,6 +16,7 @@ class Command(BaseCommand):
     """Grant or remove a user's badge from the console."""
     help = "Grant or revoke the official or moderator badge."
 
+    # Read the username, the badge kind and an optional note from the command line.
     def add_arguments(self, parser):
         parser.add_argument("username")
         parser.add_argument("kind", choices=UserBadge.Kind.values)

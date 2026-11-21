@@ -24,6 +24,7 @@ if DEBUG:
     # "Cache-Control: no-cache": the browser re-checks every file on each load and a CSS edit shows at once.
     INSTALLED_APPS = ["whitenoise.runserver_nostatic", *INSTALLED_APPS]  # noqa: F405
 
+    # Tell the browser not to cache static files in development.
     def _no_cache(headers, path, url):
         headers["Cache-Control"] = "no-cache"
 

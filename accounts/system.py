@@ -14,9 +14,11 @@ from django.contrib.auth import get_user_model
 SYSTEM_USERNAME = "shipmark"
 
 
+# Return the "shipmark" system account.
 def system_user():
     return get_user_model().objects.get(is_system_account=True)
 
 
+# Whether this user is the system account.
 def is_system(user):
     return bool(getattr(user, "is_system_account", False))

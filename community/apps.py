@@ -9,5 +9,6 @@ class CommunityConfig(AppConfig):
     name = "community"
     verbose_name = _("Community")
 
+    # Connect the community signals when Django starts.
     def ready(self):
         from . import signals  # noqa: F401

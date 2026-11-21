@@ -29,10 +29,12 @@ class AuditLog(models.Model):
     metadata = models.JSONField(default=dict, blank=True)
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
 
+    # Newest first, with an index for finding a target's history.
     class Meta:
         ordering = ["-created_at"]
         indexes = [models.Index(fields=["target_type", "target_id"])]
 
+    # A short label: time, action and target.
     def __str__(self):
         return f"{self.created_at:%Y-%m-%d %H:%M} {self.action} {self.target_repr}"
 
@@ -66,6 +68,7 @@ class Report(models.Model):
     `source` is "moderator" when a moderator acted while browsing (one history for everything).
     """
 
+    # Report reasons.
     class Reason(models.TextChoices):
         SPAM = "spam", _("Spam or advertising")
         FAKE_PROOF = "fake_proof", _("Fake or misleading proof")
@@ -74,12 +77,14 @@ class Report(models.Model):
         COPYRIGHT = "copyright", _("Copyright or stolen work")
         OTHER = "other", _("Something else")
 
+    # Report states.
     class Status(models.TextChoices):
         OPEN = "open", _("Open")
         IN_REVIEW = "in_review", _("In review")
         RESOLVED = "resolved", _("Resolved")  # action taken
         DISMISSED = "dismissed", _("Dismissed")  # no action
 
+    # Where a report came from: a person or a moderator.
     class Source(models.TextChoices):
         USER = "user", _("User report")
         MODERATOR = "moderator", _("Moderator")
@@ -117,6 +122,7 @@ class Report(models.Model):
     resolution_note = models.TextField(blank=True, default="", max_length=MAX_DETAILS)
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
 
+    # Newest first; a report has exactly one target.
     class Meta:
         ordering = ["-created_at"]
         constraints = [
@@ -139,9 +145,11 @@ class Report(models.Model):
             ),
         ]
 
+    # A short label: reason and target.
     def __str__(self):
         return f"{self.get_reason_display()}: {self.target_repr}"
 
+    # The reported object, whatever its kind.
     @property
     def target(self):
         return self.project or self.target_user or self.log_entry or self.thread or self.reply
@@ -163,6 +171,7 @@ class Report(models.Model):
             return "reply"
         return ""
 
+    # Whether the report still needs a decision.
     @property
     def is_open(self):
         return self.status in OPEN_STATES
@@ -191,6 +200,7 @@ class Sanction(models.Model):
     history stays (also in AuditLog).
     """
 
+    # Sanction kinds: mute or ban.
     class Kind(models.TextChoices):
         MUTE = "mute", _("Mute")
         BAN = "ban", _("Ban")
@@ -212,6 +222,7 @@ class Sanction(models.Model):
 
     objects = SanctionQuerySet.as_manager()
 
+    # Newest first, with an index for a person's sanctions.
     class Meta:
         ordering = ["-starts_at", "-pk"]
         indexes = [models.Index(fields=["user", "kind"])]
@@ -224,13 +235,16 @@ class Sanction(models.Model):
         verbose_name = _("sanction")
         verbose_name_plural = _("sanctions")
 
+    # A short label: kind and person.
     def __str__(self):
         return f"{self.get_kind_display()}: {self.user}"
 
+    # Whether the sanction has no end date.
     @property
     def is_permanent(self):
         return self.expires_at is None
 
+    # Whether the sanction is in force at the given moment.
     def is_active(self, now=None):
         now = now or timezone.now()
         return (self.revoked_at is None and self.starts_at <= now
@@ -264,6 +278,7 @@ class BannedIdentity(models.Model):
     converts those whose account still exists. They are only looked up while such rows exist.
     """
 
+    # Which key a ban hash was made with.
     class HashScheme(models.TextChoices):
         BAN_KEY = "ban_key", "BAN_HASH_KEY"  # plain labels: a technical field, shown only in the admin
         SECRET_KEY = "secret_key", "SECRET_KEY (old)"
@@ -275,10 +290,12 @@ class BannedIdentity(models.Model):
     expires_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
+    # Names in the admin.
     class Meta:
         verbose_name = _("banned identity")
         verbose_name_plural = _("banned identities")
 
+    # A short label: the start of the hash.
     def __str__(self):
         return f"{self.identity_hash[:12]}…"
 
@@ -292,6 +309,7 @@ class Notice(models.Model):
     is never named in a notice.
     """
 
+    # Notice kinds.
     class Kind(models.TextChoices):
         PROJECT_REMOVED = "project_removed", _("Project removed")
         PROJECT_RESTORED = "project_restored", _("Project restored")
@@ -311,9 +329,11 @@ class Notice(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     dismissed_at = models.DateTimeField(null=True, blank=True)
 
+    # Newest first, with an index for a person's open notices.
     class Meta:
         ordering = ["-created_at"]
         indexes = [models.Index(fields=["user", "dismissed_at"])]
 
+    # A short label: kind and target.
     def __str__(self):
         return f"{self.get_kind_display()}: {self.target_repr}"

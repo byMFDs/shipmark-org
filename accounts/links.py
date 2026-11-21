@@ -29,6 +29,7 @@ ICONS = {  # static/icons/<name>.svg
 }
 
 
+# Whether a host is one of the allowed domains or a subdomain of one.
 def _host_matches(host, allowed):
     return any(host == name or host.endswith("." + name) for name in allowed)
 

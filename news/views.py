@@ -43,6 +43,7 @@ def post_list(request):
     })
 
 
+# A single news page.
 @require_GET
 def post_detail(request, slug):
     post = get_object_or_404(NewsPost.objects.published(), slug=slug)

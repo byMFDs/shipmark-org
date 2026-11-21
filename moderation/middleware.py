@@ -15,9 +15,11 @@ from .pages import ban_response
 
 class BanMiddleware:
     """Sign out a banned person and show the reason for the ban."""
+    # Keep the next request handler.
     def __init__(self, get_response):
         self.get_response = get_response
 
+    # End the session of a banned person and show the ban page (badges are skipped).
     def __call__(self, request):
         if request.path.startswith(BADGE_PREFIX):  # badges never touch the session (no Vary: Cookie)
             return self.get_response(request)

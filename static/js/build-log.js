@@ -15,6 +15,7 @@ if (section && form) {
   const launched = document.querySelector("[data-launched]");
   const heading = section.querySelector("#build-log-title");
 
+  // Send a log form with fetch and return the JSON.
   async function send(target) {
     const response = await fetch(target.action, {
       method: "POST",
@@ -28,12 +29,14 @@ if (section && form) {
     return response.json(); // the views always answer JSON here, also on 400 and 429
   }
 
+  // Show the launch option only while there is no launch entry.
   function setCanLaunch(canLaunch) {
     if (!launchField) return;
     launchField.hidden = !canLaunch;
     if (!canLaunch) launchField.querySelector("input[type=checkbox]").checked = false;
   }
 
+  // Show the empty state when the log has no entries.
   function syncEmpty() {
     const hasEntries = list.children.length > 0;
     list.hidden = !hasEntries;

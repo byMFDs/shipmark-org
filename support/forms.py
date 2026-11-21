@@ -32,6 +32,7 @@ class MultipleFileField(forms.FileField):
     """A form field for several files."""
     widget = MultipleFileInput
 
+    # Check every chosen file and return them as a list.
     def clean(self, data, initial=None):
         files = data if isinstance(data, (list, tuple)) else ([data] if data else [])
         return [super(MultipleFileField, self).clean(item, initial) for item in files]
@@ -106,6 +107,7 @@ class SupportForm(StyledFormMixin, forms.Form):
     website = forms.CharField(required=False, label=_("Leave this empty"),
                               widget=forms.TextInput(attrs={"tabindex": "-1", "autocomplete": "off"}))
 
+    # Remember the signed-in user, if any.
     def __init__(self, *args, user=None, **kwargs):
         self.user = user
         super().__init__(*args, **kwargs)
@@ -118,6 +120,7 @@ class SupportForm(StyledFormMixin, forms.Form):
         if not self.is_bound:
             self.fields["started"].initial = antispam.issue_token()
 
+    # Whether the hidden trap field was filled in (only bots do that).
     @property
     def is_bot(self):
         return bool(self.data.get("website"))
@@ -131,6 +134,7 @@ class SupportForm(StyledFormMixin, forms.Form):
             raise ValidationError(_("Add your email, so we can reply."), code="required")
         return email
 
+    # Keep the request id only if it looks like one of ours.
     def clean_reference(self):
         value = (self.cleaned_data.get("reference") or "").strip()
         return value if REFERENCE_RE.match(value) else ""

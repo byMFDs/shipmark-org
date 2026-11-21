@@ -37,6 +37,7 @@ from .permissions import author_hidden, can_reply, can_see_thread, post_block
 TOO_MANY = gettext_lazy("Too many changes in a short time. Try again in a few minutes.")
 
 
+# Whether the client asked for JSON.
 def _wants_json(request):
     return "application/json" in request.headers.get("Accept", "")
 
@@ -49,6 +50,7 @@ def _page(request):
         return 1
 
 
+# Return the value if it is allowed, otherwise the default.
 def _choice(value, allowed, default):
     return value if value in allowed else default
 
@@ -63,6 +65,7 @@ def allow_blob_previews(view):
 
     Pages with a composer: the browser shows chosen images before upload as blob: URLs (local to the page,
     nothing leaves the device). Only these responses get `blob:` in img-src; every other page keeps the site policy."""
+    # Add blob: to img-src for the pages with a post form.
     @wraps(view)
     def wrapper(request, *args, **kwargs):
         response = view(request, *args, **kwargs)
@@ -220,6 +223,7 @@ def thread_detail(request, pk, slug=""):
 
 # ---------- Write: threads ----------
 
+# Refusal: JSON for fetch or a message with a redirect.
 def _blocked(request, message):
     if _wants_json(request):
         return JsonResponse({"ok": False, "message": str(message)}, status=403)
@@ -254,6 +258,7 @@ def thread_new(request):
                   status=400 if form.errors else 200)
 
 
+# Whether a thread can still be edited.
 def _thread_editable(thread):
     return thread.status == Thread.Status.PUBLISHED and not thread.is_deleted
 
@@ -454,6 +459,7 @@ def _vote(request, target, thread):
     user = request.user
     back = target.get_absolute_url()
 
+    # Report a failure as JSON or as a message with a redirect.
     def fail(message, status):
         if _wants_json(request):
             return JsonResponse({"ok": False, "message": str(message)}, status=status)

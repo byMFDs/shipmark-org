@@ -16,12 +16,14 @@ from .roles import active_ban
 from .usernames import generate_username, looks_official
 
 
+# Squash whitespace into single spaces and cut the text to the given length.
 def _one_line(text, limit):
     return re.sub(r"\s+", " ", text or "").strip()[:limit]
 
 
 class AccountAdapter(DefaultAccountAdapter):
     """allauth account adapter: saves the user, switches the language after sign-in, uses our own message texts."""
+    # Turn off email/password sign-up: accounts are created only through GitHub.
     def is_open_for_signup(self, request):
         return False  # no email/password signup, only GitHub (see SocialAccountAdapter)
 
@@ -66,6 +68,7 @@ class AccountAdapter(DefaultAccountAdapter):
 
 class SocialAccountAdapter(DefaultSocialAccountAdapter):
     """GitHub sign-in adapter: bans, renamed logins and the first profile fill."""
+    # Allow sign-up through GitHub.
     def is_open_for_signup(self, request, sociallogin):
         return True  # GitHub sign-up is open
 

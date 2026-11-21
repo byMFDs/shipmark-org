@@ -55,6 +55,7 @@ def can_use(user):
     return bool(getattr(user, "is_authenticated", False) and user.is_active and user.is_superuser and tools_enabled())
 
 
+# Show the Test data section in the admin sidebar only to people who may use it.
 def sidebar_permission(request):
     return can_use(request.user)
 
@@ -67,6 +68,7 @@ def label(model_or_obj):
     return model._meta.concrete_model._meta.label_lower
 
 
+# Ids of the registered test objects of one model.
 def registered_ids(model):
     return TestDataObject.objects.filter(model_label=label(model)).values("object_id")
 
@@ -84,6 +86,7 @@ def run_of(user):
     return row.run if row else None
 
 
+# Record an object in the test data registry once.
 def register(obj, run):
     TestDataObject.objects.get_or_create(model_label=label(obj), object_id=obj.pk, defaults={"run": run})
     return obj
@@ -96,6 +99,7 @@ def register_file(name, run, storage=default_storage):
     TestDataFile.objects.update_or_create(name=name, defaults={"run": run, "sha256": digest, "pending_delete": False})
 
 
+# Forget a file that is no longer part of the test data.
 def forget_file(name):
     if name:
         TestDataFile.objects.filter(name=name).delete()
@@ -133,10 +137,12 @@ def require_test_user(user):
     return fresh
 
 
+# Registered test threads.
 def test_threads():
     return Thread.objects.filter(pk__in=registered_ids(Thread))
 
 
+# Registered test replies.
 def test_replies():
     return Reply.objects.filter(pk__in=registered_ids(Reply))
 

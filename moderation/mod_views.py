@@ -39,6 +39,7 @@ PAGE_SIZE = 50
 
 def moderator_required(view):
     """Decorator: 404 for non-moderators."""
+    # Run the view only for moderators, otherwise 404.
     @wraps(view)
     @login_required
     def wrapper(request, *args, **kwargs):
@@ -272,10 +273,12 @@ def _act(request, *, kind, owner, target_repr, back, project=None, post=None, ta
     })
 
 
+# Published projects of visible people.
 def _public_project_qs():
     return visible_owner(Project.objects.filter(status=Project.Status.PUBLISHED)).select_related("owner")
 
 
+# "Moderate" a project.
 @moderator_required
 @require_http_methods(["GET", "POST"])
 def act_project(request, pk):
@@ -284,6 +287,7 @@ def act_project(request, pk):
                 back=project.get_absolute_url(), target={"project": project})
 
 
+# "Moderate" a profile.
 @moderator_required
 @require_http_methods(["GET", "POST"])
 def act_user(request, username):
@@ -303,6 +307,7 @@ def act_log_entry(request, pk):
                 project=project, back=f"{project.get_absolute_url()}#log-{entry.pk}", target={"log_entry": entry})
 
 
+# "Moderate" a community thread.
 @community_view
 @moderator_required
 @require_http_methods(["GET", "POST"])
@@ -312,6 +317,7 @@ def act_thread(request, pk):
                 back=thread.get_absolute_url(), target={"thread": thread})
 
 
+# "Moderate" a community reply.
 @community_view
 @moderator_required
 @require_http_methods(["GET", "POST"])

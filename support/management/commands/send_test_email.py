@@ -40,6 +40,7 @@ class Command(BaseCommand):
     """Send a test email and explain errors."""
     help = "Send a test email like the support notice and explain what is wrong when it fails."
 
+    # Read the recipient and the --smtp option.
     def add_arguments(self, parser):
         parser.add_argument("--to", default="", help="Recipient (default: SUPPORT_INBOX_EMAIL).")
         parser.add_argument("--smtp", action="store_true", help="Use SMTP even when EMAIL_BACKEND is the console (dev).")

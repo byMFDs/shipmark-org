@@ -3,6 +3,7 @@
 // The code text stays selectable, so copying by hand always works too.
 import { showToast } from "./toast.js";
 
+// Copy text to the clipboard, with a fallback for older browsers.
 async function copyText(text) {
   if (navigator.clipboard?.writeText) {
     await navigator.clipboard.writeText(text);
@@ -21,6 +22,7 @@ async function copyText(text) {
   if (!ok) throw new Error("copy failed");
 }
 
+// Connect every copy button on the page.
 export function initCopyButtons(root = document) {
   root.querySelectorAll("[data-copy]").forEach((button) => {
     if (button.dataset.copyReady) return;

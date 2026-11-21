@@ -53,6 +53,7 @@ def clean_image(upload, fit=None):
     return ContentFile(buffer.getvalue(), name="image.webp")  # real name is random, see the upload_to functions
 
 
+# Check and re-encode a screenshot.
 def clean_screenshot(upload):
     return clean_image(upload)
 
@@ -61,10 +62,12 @@ AVATAR_SIZE = (512, 512)
 COVER_SIZE = (1500, 500)
 
 
+# Check and re-encode an avatar at its size.
 def clean_avatar(upload):
     return clean_image(upload, fit=AVATAR_SIZE)
 
 
+# Check and re-encode a cover at its size.
 def clean_cover(upload):
     return clean_image(upload, fit=COVER_SIZE)
 

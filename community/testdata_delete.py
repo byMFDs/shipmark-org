@@ -16,6 +16,7 @@ from .management.commands.community_daily import _replies, _votes
 from .models import Reply, ReplyNotification, TestDataFile, TestDataObject, TestDataSet, Thread, Vote
 
 
+# Work out which registered objects to delete, and refuse anything that is not registered.
 def _plan(selection):
     known = set(TestDataObject.objects.values_list("model_label", "object_id"))
     selected = known.copy() if selection is None else set(selection)
@@ -107,6 +108,7 @@ def remove(actor, selection=None, *, execute=False):
         audit.log("testdata.deleted", actor, actor=actor, counts=result["counts"], ids=ids)
         transaction.on_commit(lambda: cache.delete(CACHE_KEY), robust=True)
 
+        # Delete the files after the commit and keep the failed ones in the retry queue.
         def finish():
             for row in file_rows:
                 storage = files.get(row.name, default_storage)

@@ -39,6 +39,7 @@ DECAY_STEPS = ((timedelta(days=1), 16), (timedelta(days=3), 8), (timedelta(days=
 DECAY_OLDEST = 1
 
 
+# 1 when the condition is true, otherwise 0, for SQL sums.
 def _int(condition):
     return Case(When(condition, then=Value(1)), default=Value(0), output_field=IntegerField())
 

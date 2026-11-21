@@ -39,6 +39,7 @@ def normalise(path, text):
     return None
 
 
+# Run git and return what it printed.
 def git(*args):
     return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=True).stdout
 

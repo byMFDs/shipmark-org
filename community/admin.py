@@ -21,6 +21,7 @@ class BoardAdmin(AuditedModelAdmin):
     search_fields = ("name", "slug")
     prepopulated_fields = {"slug": ("name",)}
 
+    # Only a superuser may delete a board.
     def has_delete_permission(self, request, obj=None):
         # A board with threads cannot be deleted anyway (PROTECT); hide it with is_active instead.
         return request.user.is_superuser
@@ -33,12 +34,15 @@ class PostAdmin(AuditedModelAdmin):
 
     actions = ["restore"]
 
+    # Nobody adds threads or replies in the admin.
     def has_add_permission(self, request):
         return False
 
+    # Threads and replies are read-only in the admin.
     def has_change_permission(self, request, obj=None):
         return False
 
+    # Only a superuser may delete threads and replies.
     def has_delete_permission(self, request, obj=None):
         return request.user.is_superuser
 
@@ -52,6 +56,7 @@ class ThreadAdmin(PostAdmin):
     list_select_related = ("board", "author")
     date_hierarchy = "created_at"
 
+    # Admin action: bring back removed threads.
     @action(description=_("Restore selected threads (superusers)"), permissions=["delete"])
     def restore(self, request, queryset):
         done = sum(decisions.restore_thread(thread, request.user) for thread in queryset.select_related("author"))
@@ -67,6 +72,7 @@ class ReplyAdmin(PostAdmin):
     list_select_related = ("thread", "author")
     date_hierarchy = "created_at"
 
+    # Admin action: bring back removed replies.
     @action(description=_("Restore selected replies (superusers)"), permissions=["delete"])
     def restore(self, request, queryset):
         done = sum(decisions.restore_reply(reply, request.user) for reply in queryset.select_related("author", "thread"))
@@ -80,6 +86,7 @@ class CommunityImageAdmin(ReadOnlyModelAdmin):
     list_select_related = ("uploader", "thread", "reply__thread")
     date_hierarchy = "created_at"
 
+    # Pictures cannot be deleted from the admin.
     def has_delete_permission(self, request, obj=None):
         return False
 

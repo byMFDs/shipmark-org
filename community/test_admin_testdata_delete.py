@@ -13,7 +13,9 @@ from .models import Reply, Thread, TestDataObject, TestDataFile
 from .test_admin_testdata import MediaMixin, profile_post, png
 
 
+# The test data admin is closed in production even with the old flag set.
 class ProductionAdminTests(MediaMixin, TestCase):
+    # Pretend to run with production settings.
     def setUp(self):
         super().setUp()
         setting = override_settings(DEBUG=False, SETTINGS_MODULE="config.settings.prod",
@@ -22,6 +24,7 @@ class ProductionAdminTests(MediaMixin, TestCase):
         self.addCleanup(setting.disable)
         self.client.force_login(self.boss)
 
+    # Create two test users, a thread and a reply through the admin.
     def sample(self):
         ann = self.add_test_user("sample-one", avatar_file=png())
         bob = self.add_test_user("sample-two")
@@ -30,12 +33,14 @@ class ProductionAdminTests(MediaMixin, TestCase):
         self.assertEqual(self.add_reply(bob, thread).status_code, 302)
         return ann, bob, thread, thread.replies.get()
 
+    # Open the cleanup or delete page and confirm it.
     def remove(self, model, pk=None, **data):
         name = model + ("_delete" if pk else "_cleanup")
         url = self.admin_url(name, *([pk] if pk else []))
         with self.captureOnCommitCallbacks(execute=True):
             return self.client.post(url, {"confirm": "yes", **data})
 
+    # Edit and then delete a reply, a thread and an account in the right order.
     def test_create_edit_delete_reply_then_thread_then_account(self):
         ann, bob, thread, reply = self.sample()
         response = self.client.post(self.admin_url("testaccount_change", ann.pk), profile_post(ann.username, display_name="Міра"))
@@ -59,6 +64,7 @@ class ProductionAdminTests(MediaMixin, TestCase):
         self.assertFalse(ann.avatar.storage.exists(ann.avatar.name))
         self.assertTrue(User.objects.filter(pk=bob.pk).exists())
 
+    # Bulk and full cleanup remove test data and keep the control records.
     def test_bulk_and_full_cleanup_preserve_control(self):
         ann, bob, thread, reply = self.sample()
         real = services.create_thread(self.real, self.board, "Control thread", "Keep")
@@ -77,6 +83,7 @@ class ProductionAdminTests(MediaMixin, TestCase):
         self.assertEqual(public_user_count(), count_people())
         self.assertEqual(self.remove("testaccount").status_code, 302)
 
+    # A real reply added after the preview blocks the whole cleanup.
     def test_real_dependency_added_after_preview_blocks_everything(self):
         ann, bob, thread, reply = self.sample()
         self.assertContains(self.client.get(self.admin_url("testaccount_cleanup")), "Confirm deletion")
@@ -89,6 +96,7 @@ class ProductionAdminTests(MediaMixin, TestCase):
         self.assertTrue(ann.avatar.storage.exists(ann.avatar.name))
         self.assertEqual(thread.replies.count(), 2)
 
+    # Real, system and untracked targets cannot be removed.
     def test_permissions_flag_system_and_untracked_targets(self):
         ann, bob, thread, reply = self.sample()
         for person in (self.real, system_user()):
@@ -109,6 +117,7 @@ class ProductionAdminTests(MediaMixin, TestCase):
             self.assertEqual(self.client.post(url, {"confirm": "yes"}).status_code, 403)
         self.assertTrue(User.objects.filter(pk=ann.pk).exists())
 
+    # A failed file deletion can be retried by a second full cleanup.
     def test_full_cleanup_file_failure_can_be_retried(self):
         ann, bob, thread, reply = self.sample()
         with patch.object(ann.avatar.storage, "delete", side_effect=OSError("Unavailable storage")):
@@ -120,6 +129,7 @@ class ProductionAdminTests(MediaMixin, TestCase):
         self.assertFalse(TestDataFile.objects.exists())
         self.assertFalse(ann.avatar.storage.exists(ann.avatar.name))
 
+    # Deleting nested replies recounts only the remaining test content.
     def test_nested_reply_and_votes_recount_only_surviving_test_content(self):
         from .models import Vote
         ann, bob, thread, reply = self.sample()
@@ -137,6 +147,7 @@ class ProductionAdminTests(MediaMixin, TestCase):
         self.assertEqual(thread.score, 0)
         self.assertTrue(User.objects.filter(pk=ann.pk).exists())
 
+    # A shared file or an outside vote blocks deletion.
     def test_shared_file_and_external_vote_block_deletion(self):
         ann, bob, thread, reply = self.sample()
         self.real.avatar = ann.avatar.name
@@ -148,6 +159,7 @@ class ProductionAdminTests(MediaMixin, TestCase):
         self.assertContains(self.remove("testthread", thread.pk), "Нетестова залежність")
         self.assertTrue(Thread.objects.filter(pk=thread.pk).exists())
 
+    # Confirmation requires a CSRF token and a signed selection.
     def test_confirmation_requires_csrf_and_signed_selection(self):
         from django.test import Client
         ann, bob, thread, reply = self.sample()

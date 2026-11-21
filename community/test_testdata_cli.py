@@ -9,7 +9,9 @@ from django.conf import settings
 from django.test import SimpleTestCase
 
 
+# Run the test data cleanup in a separate process against its own SQLite file.
 class StandaloneCleanupTests(SimpleTestCase):
+    # Test: committed cleanup backup and conflict.
     def test_committed_cleanup_backup_and_conflict(self):
         with tempfile.TemporaryDirectory(prefix="shipmark-testdata-") as root:
             env = {**os.environ, "DJANGO_SETTINGS_MODULE": "config.settings.dev",

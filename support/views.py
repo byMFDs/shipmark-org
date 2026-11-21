@@ -14,6 +14,7 @@ from .models import SupportAttachment, SupportMessage
 from .notify import notify_inbox
 
 
+# Redirect to the "Sent" page.
 def _sent(state=""):
     url = reverse("support:sent")
     return redirect(f"{url}?{state}" if state else url)
@@ -68,6 +69,7 @@ def _save(form, user):
     return message
 
 
+# The "Sent" confirmation page.
 @require_GET
 def sent(request):
     return render(request, "support/sent.html", {"again": request.GET.get("again") == "1"})

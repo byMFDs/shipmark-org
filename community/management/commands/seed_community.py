@@ -89,9 +89,11 @@ class Command(BaseCommand):
     """Refuse creating demo data and the unsafe old cleanup."""
     help = "Retired: use community_testdata; legacy-clean validates and backs up old demo data."
 
+    # Keep the old --clear flag so old scripts get a clear refusal.
     def add_arguments(self, parser):
         parser.add_argument("--clear", action="store_true")
 
+    # Refuse to run: the command is retired.
     def handle(self, *args, **options):
         refuse_in_production()
         raise CommandError("seed_community is retired. Use community_testdata seed, or community_testdata legacy-clean --dry-run.")

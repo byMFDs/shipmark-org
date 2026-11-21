@@ -41,14 +41,17 @@ class NewsPost(models.Model):
 
     objects = NewsPostQuerySet.as_manager()
 
+    # Pinned first, then newest; names in the admin.
     class Meta:
         ordering = ["-pinned", "-published_at", "-created_at"]
         verbose_name = _("news post")
         verbose_name_plural = _("news posts")
 
+    # Return the title.
     def __str__(self):
         return self.title
 
+    # The news text as safe HTML.
     @property
     def body_html(self):
         return render_user_markdown(self.body)
@@ -61,8 +64,10 @@ class NewsPost(models.Model):
         text = " ".join(strip_tags(self.body_html).split())
         return text if len(text) <= 200 else text[:199].rsplit(" ", 1)[0] + "…"
 
+    # The public address of the news post.
     def get_absolute_url(self):
         return reverse("news:detail", args=[self.slug])
 
+    # Whether the post is published at the given moment.
     def is_published(self, now=None):
         return self.published_at is not None and self.published_at <= (now or timezone.now())

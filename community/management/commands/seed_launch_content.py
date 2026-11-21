@@ -83,6 +83,7 @@ class Command(BaseCommand):
     """The seed_launch_content command."""
     help = 'Post the launch discussion starters from the official "shipmark" account (idempotent, no fake people).'
 
+    # Read the --dry-run flag.
     def add_arguments(self, parser):
         parser.add_argument("--dry-run", action="store_true", help="Only list what would be created.")
 

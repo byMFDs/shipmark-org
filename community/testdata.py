@@ -68,10 +68,12 @@ def lock_database():
             raise CommandError("Test data mutations support SQLite and PostgreSQL only.")
 
 
+# The registry key of an object: model label and primary key.
 def key(obj):
     return obj._meta.label_lower, obj.pk
 
 
+# Record an object in the test data registry for this run.
 def register(run, obj):
     TestDataObject.objects.create(run=run, model_label=obj._meta.label_lower, object_id=obj.pk)
     return obj

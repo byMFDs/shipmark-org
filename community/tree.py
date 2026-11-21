@@ -16,6 +16,7 @@ class Node:
     One reply in the tree. `stub` is "" for a normal reply, or why only a placeholder is shown:
     "deleted" (by the author) or "removed" (by moderators, or the author is suspended or banned)."""
 
+    # A tree node holds one reply and its children.
     def __init__(self, reply):
         self.reply = reply
         self.children = []
@@ -35,6 +36,7 @@ class Node:
         return sum(1 + child.below for child in self.children)
 
 
+# Replies with their author and the author's ban state.
 def _rows(queryset):
     return queryset.select_related("author").annotate(author_banned=banned("author"))
 
@@ -60,6 +62,7 @@ def load_page(thread, sort, page):
         if parent is not None:
             parent.children.append(nodes[row.pk])
 
+    # Drop hidden branches and sort the children that remain.
     def prune(node):
         node.children = [child for child in node.children if prune(child)]
         ordered = sort_replies([child.reply for child in node.children], sort)

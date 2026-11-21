@@ -14,5 +14,6 @@ class Command(BaseCommand):
     """The prune_bans command."""
     help = "Delete the stored hashes of bans that have ended."
 
+    # Delete the hashes of ended bans and print how many.
     def handle(self, *args, **options):
         self.stdout.write(f"Deleted {prune()} ended ban hash(es).")
