@@ -37,7 +37,8 @@ the README badge picture, the always-dark lightbox.
 | `accent-text` | `#20383A` | `#79D9D2` | Eyebrows and small accents |
 | `danger` | `#20383A` | `#79D9D2` | Errors and destructive actions (no red in this palette: words and icons carry the meaning) |
 | `signal` | `#79D9D2` | `#79D9D2` | Uptime bars, "up" dots, the status dot |
-| `halo-track` / `halo-tint` | `#6A7A7C` / `#071C1E` | `#6B7785` / `#E6EDF3` | Resting ring and running light of the halo buttons |
+| `halo-track` | `#6A7A7C` | `#6B7785` | Resting ring of a secondary halo button (the 3:1 control edge) |
+| `halo-lit` / `halo-glow` / `halo-spark` | `#071C1E` / `#24877F` / `#2E9C93` | `#6B7785` / `#79D9D2` / `#C7F36B` | Lit halo ring: track, comet body, comet head (each >= 3:1 on every layer; part 7) |
 | `band-bg` | `#0F1316` | `#0F1316` | Dark statement strips on the landing (dark tokens in both themes) |
 | `tint` | ink 5% | text 6% | Hover and pressed fills, inline code |
 | `note-bg` / `note-fg` / `note-edge` | lime / ink / none | surface / text / lime | The proof note: lime in light, a card with a lime edge in dark (no big lime fill on graphite) |
@@ -144,7 +145,7 @@ over the primary button.
 | dark | shimmer label | #071C1E | shimmer/accent-hover | #B6E8E4 | 13.11:1 |
 
 **84 measured text pairs; all at least 4.5:1.** Control edges (`line-strong` on every layer) are at least 3.26:1,
-focus rings at least 11.67:1, the halo light on its resting ring at least 3.86:1.
+focus rings at least 11.67:1, the halo comet head on its lit track at least 3.58:1.
 
 ## Motion
 

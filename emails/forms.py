@@ -27,7 +27,13 @@ class NotificationsForm(forms.ModelForm):
             "news": _("Rare announcements about the product."),
             "custom_email": _("Leave empty to use the email of your GitHub account. We send a link to confirm a new address."),
         }
-        widgets = {"custom_email": forms.EmailInput(attrs={"autocomplete": "email", "class": "input"})}
+        widgets = {
+            "custom_email": forms.EmailInput(attrs={"autocomplete": "email", "class": "input"}),
+            "digest": forms.CheckboxInput(attrs={"class": "checkbox", "aria-describedby": "id_digest_hint"}),
+            "project_alerts": forms.CheckboxInput(attrs={"class": "checkbox", "aria-describedby": "id_project_alerts_hint"}),
+            "new_followers": forms.CheckboxInput(attrs={"class": "checkbox", "aria-describedby": "id_new_followers_hint"}),
+            "news": forms.CheckboxInput(attrs={"class": "checkbox", "aria-describedby": "id_news_hint"}),
+        }
 
     # Прибирає пробіли навколо адреси.
     def clean_custom_email(self):

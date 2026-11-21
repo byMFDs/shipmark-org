@@ -157,30 +157,27 @@
 
 .btn--block { width: 100%; }
 
-/* ---------- Halo: світло, що біжить по краю головних кнопок (вхід через GitHub, «New project») ----------
-   The resting ring is a 1px control edge, like any secondary button beside it; while lit (hover, focus, loading) it
-   is 2px. The sweep is ink (light theme) or near-white (dark) on it.
-   Only transform and opacity animate; hover and focus make one 900ms turn. */
+/* ---------- Halo: світло, що безперервно біжить по краю головних кнопок (вхід через GitHub, «New project») ----------
+   At rest the ring is a 1px control edge, like any secondary button beside it. While lit (hover, focus, loading) it
+   is 2px and a comet runs round it without end: --halo-lit track, --halo-glow body, --halo-spark head (tokens.css;
+   every colour >= 3:1 on the page in both themes). The turning layer is always there and only paused at rest, so the
+   light never jumps back to its start when the pointer leaves: it stops where it is and fades out.
+   Only transform and opacity change (plus the 1px -> 2px inset of the inner fill, which is not layout). */
 
+/* Кнопка з halo: кольори кільця в спокої. */
 .btn--halo {
   --halo-w: 1px;
   --halo-base: var(--halo-track);
-  --halo-light: var(--halo-tint);
-  --halo-spark: var(--halo-tint);
   isolation: isolate;
   overflow: hidden;
   border: 0;
   background: var(--halo-base);
 }
 
-/* Primary: the ring is the button's own ink edge, and the light that runs over it is teal (visible on ink in both
-   themes). Secondary: a 3:1 ring (--halo-track, the control-edge colour) with an ink / near-white light. */
-.btn--halo.btn--primary {
-  --halo-base: var(--focus-edge);
-  --halo-light: var(--accent-hover);
-  --halo-spark: var(--accent-hover);
-}
+/* Primary: у спокої кільце — власний чорнильний край кнопки. */
+.btn--halo.btn--primary { --halo-base: var(--focus-edge); }
 
+/* Шари halo: обертовий градієнт (::before) і заливка кнопки поверх нього (::after). */
 .btn--halo::before,
 .btn--halo::after {
   content: "";
@@ -188,19 +185,23 @@
   pointer-events: none;
 }
 
+/* Обертовий конічний градієнт: доріжка + «комета»; стоїть на паузі, доки кнопка не світиться. */
 .btn--halo::before {
   z-index: -2;
   top: 50%;
   left: 50%;
   width: 200%;
   aspect-ratio: 1;
-  background: conic-gradient(from 0deg, var(--halo-base) 0 34%, var(--halo-light) 62%, var(--halo-spark) 79%,
-                             var(--halo-light) 90%, var(--halo-base) 100%);
+  background: conic-gradient(from 0deg, var(--halo-lit) 0 48%, var(--halo-glow) 78%, var(--halo-spark) 91%,
+                             var(--halo-lit) 100%);
   opacity: 0;
   transform: translate(-50%, -50%) rotate(0deg);
-  transition: opacity var(--t-base) var(--ease-out);
+  transition: opacity 320ms var(--ease-out);
+  animation: halo-spin 2400ms linear infinite;
+  animation-play-state: paused;
 }
 
+/* Заливка кнопки всередині кільця. */
 .btn--halo::after {
   z-index: -1;
   inset: var(--halo-w);
@@ -213,30 +214,46 @@
 .btn--halo:focus-visible,
 .btn--halo[aria-busy="true"] { --halo-w: 2px; }
 
+/* Фокус і очікування: світло з'являється й біжить безперервно. */
 .btn--halo:focus-visible::before,
 .btn--halo[aria-busy="true"]::before {
   opacity: 1;
-  animation: halo-spin 900ms linear 1;
+  animation-play-state: running;
+  transition-duration: var(--t-base);
 }
 
+/* Наведення (лише справжній курсор): те саме. */
 @media (hover: hover) {
   .btn--halo:hover { --halo-w: 2px; }
   .btn--halo:hover::before {
     opacity: 1;
-    animation: halo-spin 900ms linear 1;
+    animation-play-state: running;
+    transition-duration: var(--t-base);
   }
 }
 
+/* Один повний оберт; лінійно й без кінця, тож кінець циклу збігається з початком. */
 @keyframes halo-spin {
   from { transform: translate(-50%, -50%) rotate(0deg); }
   to { transform: translate(-50%, -50%) rotate(1turn); }
 }
 
-/* Reduced motion: no turning, but the ring still lights up as a static gradient on hover and focus. */
+/* Без conic-gradient: статичне 2px кільце кольору доріжки на hover і focus. */
+@supports not (background: conic-gradient(from 0deg, red, blue)) {
+  .btn--halo::before { display: none; }
+  .btn--halo:focus-visible,
+  .btn--halo[aria-busy="true"] { background: var(--halo-lit); }
+  @media (hover: hover) {
+    .btn--halo:hover { background: var(--halo-lit); }
+  }
+}
+
+/* Reduced motion: no turning (base.css also stops every animation); the ring still lights up, standing still. */
 @media (prefers-reduced-motion: reduce) {
   .btn--halo::before { transform: translate(-50%, -50%) rotate(0deg); }
 }
 
+/* Режим примусових кольорів: звичайна рамка без градієнта. */
 @media (forced-colors: active) {
   .btn--halo { border: 1px solid ButtonText; }
   .btn--halo::before,

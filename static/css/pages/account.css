@@ -105,3 +105,7 @@
   .settings-nav { flex-direction: column; overflow: visible; border-bottom: 0; }
 }
 .skill-suggestions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+
+/* ---------- Перемикач із підказкою (Settings → Notifications): підказка одразу під своєю міткою ---------- */
+/* The hint lives inside the label, right under its text, so the whole block is one tap target. */
+.field--check .check__text { display: grid; gap: 2px; min-width: 0; }

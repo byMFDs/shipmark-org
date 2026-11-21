@@ -39,9 +39,8 @@
           <section class="panel stack" aria-labelledby="kinds-title">
             <h2 id="kinds-title">{% translate "What we send" %}</h2>
             {% for field in form %}{% if field.name != "custom_email" %}
-              <div class="field">
-                <label class="check" for="{{ field.id_for_label }}">{{ field }}<span>{{ field.label }}</span></label>
-                <p class="field__hint" id="{{ field.auto_id }}_hint">{{ field.help_text }}</p>
+              <div class="field field--check">
+                <label class="check" for="{{ field.id_for_label }}">{{ field }}<span class="check__text"><span>{{ field.label }}</span><span class="field__hint" id="{{ field.auto_id }}_hint">{{ field.help_text }}</span></span></label>
               </div>
             {% endif %}{% endfor %}
             <p class="field__hint">{% translate "Every email has a link to switch its kind off, no sign-in needed. We never put tracking pixels or redirecting links in emails." %}</p>

@@ -46,44 +46,45 @@ class HaloTests(SimpleTestCase):
         }
         self.components = (CSS / "components.css").read_text()
 
-    def ring(self, t, kind):
-        """The stops of the running light (components.css .btn--halo) and every 10% blend between them."""
-        if kind == "primary":
-            stops = [t["accent"], t["text"], t["accent-hover"], t["text"], t["accent"]]
-        else:
-            stops = [t["line-strong"], t["text"], t["accent"], t["text"], t["line-strong"]]
-        return [mix(a, b, k / 10) for a, b in zip(stops, stops[1:]) for k in range(11)]
-
-    def test_every_colour_on_the_ring_is_at_least_3_to_1_on_page_and_surface(self):
+    def test_every_colour_of_the_lit_ring_is_at_least_3_to_1_on_page_and_surface(self):
+        """Part 7: the ring is visible in both themes (it was lost on the light page)."""
         for theme, t in self.themes.items():
-            for kind in ("secondary", "primary"):
-                for background in ("paper", "surface"):
-                    with self.subTest(theme=theme, button=kind, background=background):
-                        worst = contrast(t["halo-tint"], t[background])
-                        self.assertGreaterEqual(worst, 3.0)
+            for part in ("halo-lit", "halo-glow", "halo-spark", "halo-track"):
+                for background in ("paper", "surface", "raised"):
+                    with self.subTest(theme=theme, part=part, background=background):
+                        self.assertGreaterEqual(contrast(t[part], t[background]), 3.0)
 
-    def test_the_light_stands_out_from_the_resting_ring(self):
-        """The bug: on the light theme hover turned the whole ring ink, so the ink light could not be seen."""
+    def test_the_light_stands_out_from_the_lit_track(self):
         for theme, t in self.themes.items():
             with self.subTest(theme=theme):
-                self.assertGreaterEqual(contrast(t["halo-tint"], t["halo-track"]), 3.0)
+                self.assertGreaterEqual(contrast(t["halo-spark"], t["halo-lit"]), 3.0)
 
-    def test_the_css_uses_these_colours_and_keeps_the_ring_on_hover(self):
+    def test_the_ring_turns_without_end_and_never_jumps_back(self):
+        """The bug of part 6: one 900ms turn, then the light stopped half way round. Now: an endless linear turn that is
+        paused at rest and only played on hover / focus / busy, so it stops in place when the pointer leaves."""
+        layer = block(self.components, ".btn--halo::before {")
+        self.assertRegex(layer, r"animation: halo-spin \d+ms linear infinite;")
+        self.assertIn("animation-play-state: paused", layer)
+        self.assertIn("var(--halo-lit)", layer)
+        self.assertIn("var(--halo-glow)", layer)
+        self.assertIn("var(--halo-spark)", layer)
+        self.assertNotIn("transparent", layer)  # would show the page through the ring
+        self.assertNotIn("--paper", layer)  # paper on a paper page is invisible
+        lit = block(self.components, ".btn--halo:focus-visible::before,")
+        self.assertIn("animation-play-state: running", lit)
+        self.assertIn("opacity: 1", lit)
+        hover = self.components[self.components.index(".btn--halo:hover::before {"):]
+        self.assertIn("animation-play-state: running", hover[:hover.index("}")])
+        frames = self.components[self.components.index("@keyframes halo-spin"):]
+        self.assertIn("rotate(1turn)", frames[:frames.index("}\n}")])
+
+    def test_resting_ring_matches_a_plain_control_edge_and_has_a_fallback(self):
         halo = block(self.components, ".btn--halo {")
-        self.assertIn("background: var(--halo-base)", halo)
         self.assertIn("--halo-base: var(--halo-track)", halo)
-        self.assertIn("--halo-light: var(--halo-tint)", halo)
-        self.assertIn("--halo-spark: var(--halo-tint)", halo)
-        # Part 2: a primary button keeps its ink edge as the ring and the light over it is teal.
-        primary = block(self.components, ".btn--halo.btn--primary {")
-        self.assertIn("--halo-base: var(--focus-edge)", primary)
-        self.assertIn("--halo-light: var(--accent-hover)", primary)
-        self.assertIn("--halo-spark: var(--accent-hover)", primary)
+        self.assertIn("background: var(--halo-base)", halo)
+        self.assertIn("--halo-base: var(--focus-edge)", block(self.components, ".btn--halo.btn--primary {"))
+        self.assertIn("@supports not (background: conic-gradient", self.components)
         for theme, t in self.themes.items():
             with self.subTest(theme=theme):
-                self.assertGreaterEqual(contrast(t["accent-hover"], t["focus-edge"]), 3.0)
-                self.assertGreaterEqual(contrast(t["halo-track"], t["paper"]), 3.0)  # the resting ring is a 3:1 edge
+                self.assertGreaterEqual(contrast(t["halo-track"], t["paper"]), 3.0)
                 self.assertGreaterEqual(contrast(t["halo-track"], t["surface"]), 3.0)
-        gradient = block(self.components, ".btn--halo::before {")
-        self.assertNotIn("transparent", gradient)  # would show the page through the ring
-        self.assertNotIn("--paper", gradient)  # paper on a paper page is invisible

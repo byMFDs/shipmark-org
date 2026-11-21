@@ -231,8 +231,10 @@
   --focus: #C7F36B;
   --signal: #79D9D2;
   --focus-edge: #071C1E;
-  --halo-tint: #79D9D2;
   --halo-track: #071C1E;
+  --halo-lit: #071C1E;
+  --halo-glow: #79D9D2;
+  --halo-spark: #79D9D2;
   background: var(--paper);
   color: var(--text);
 }

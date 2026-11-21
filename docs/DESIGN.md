@@ -47,7 +47,7 @@ Layers:
 | `--paper` on `--text` (chosen theme option, skip link) | 16.20 | 15.80 | 4.5 |
 | `--line-strong` on paper / surface / raised / field | 4.12 / 4.48 / 4.48 / 4.28 | 4.09 / 3.64 / 3.26 / 3.88 | 3 |
 | focus ring (lime with an ink edge) on any layer | 16.20+ (ink edge) | 11.67+ (lime) | 3 |
-| halo light on its resting ring | 3.93 | 3.86 | 3 |
+| halo comet head on its lit track | 5.27 | 3.58 | 3 |
 | `--surface` on `--paper` · `--raised` on `--surface` | 1.09 · 1.00 (shadow) | 1.12 · 1.12 | depth |
 | `--line` on `--surface` | 1.41 | 1.44 | decorative |
 
@@ -140,11 +140,16 @@ The brand's own mark for earned proof, like an assay mark struck on metal: flat,
   `--btn-fg`, `--btn-edge`: hover, press (scale .98 + hover colour), focus (2px lime ring with an ink edge, offset 3px),
   disabled (tint fill, muted label; a button waiting for a reply, `aria-busy`, keeps its look), loading (`aria-busy`;
   `busy.js` adds `data-busy-ring`: transparent label, a turning ring, same size).
-- Halo (`.btn--halo`): GitHub sign-in buttons, "New project", "Publish project". A conic gradient turns behind the
-  button (transform only) on hover, focus and loading. At rest the ring is 1px, exactly like the edge of a plain
-  secondary button beside it; while lit it is 2px so the light can be seen. Secondary: the resting ring is the 3:1
-  control-edge colour (`--halo-track`) and the light is ink / near-white. Primary: the ring is the ink edge and the light
-  is teal. Reduced motion: the same ring, standing still. Forced colours: a plain border.
+- Halo (`.btn--halo`): GitHub sign-in buttons, "New project", "Publish project", the landing hero button and the Pro
+  checkout buttons. At rest the ring is 1px, exactly like the edge of a plain secondary button beside it (primary: its
+  ink edge). Lit (hover, focus, loading) it is 2px and a comet runs round it without end (one linear turn in 2.4 s, so the
+  end of a turn is its start). The turning layer is always there and paused at rest: when the pointer leaves, the light
+  stops in place and fades out (320 ms) instead of jumping back. Colours (upgrade part 7, `--halo-lit` track,
+  `--halo-glow` body, `--halo-spark` head): light theme ink track with a deep-teal comet (`#071C1E` / `#24877F` /
+  `#2E9C93`; teal darkened until it is >= 3:1 on paper and white, so the ring never "breaks" into the light page as the
+  old pale teal did); dark theme the 3:1 control edge with a teal body and a lime head (`#6B7785` / `#79D9D2` /
+  `#C7F36B`). Every colour >= 3:1 on paper, surface and raised (`scripts/contrast.py`). Without conic-gradient: a static
+  2px ring in the track colour. Reduced motion: the same ring, standing still. Forced colours: a plain border.
 - Fields: `--field` well, 3:1 edge, 8px corners, >= 16px text; hover and focus firm the edge to `--text`, focus adds the
   lime ring. Error = danger edge + message with an icon under the field (`aria-invalid`, `aria-describedby`); a failed
   form gets an error summary that takes focus. Select has its own chevron (`.select-wrap`). Checkbox (6px corners) and

@@ -124,8 +124,10 @@
   --focus: #C7F36B;
   --signal: #79D9D2;
   --focus-edge: #071C1E;
-  --halo-tint: #071C1E;
   --halo-track: #6A7A7C;
+  --halo-lit: #071C1E;
+  --halo-glow: #24877F;
+  --halo-spark: #2E9C93;
   --tint: rgb(7 28 30 / 0.05);
   --danger-tint: var(--tint);
   --scrim: rgb(7 28 30 / 0.4);
@@ -162,8 +164,10 @@
   --focus: #C7F36B;
   --signal: #79D9D2;
   --focus-edge: #071C1E;
-  --halo-tint: #E6EDF3;
   --halo-track: #6B7785;
+  --halo-lit: #6B7785;
+  --halo-glow: #79D9D2;
+  --halo-spark: #C7F36B;
   --tint: rgb(230 237 243 / 0.06);
   --danger-tint: var(--tint);
   --scrim: rgb(0 0 0 / 0.55);
@@ -199,8 +203,10 @@
     --focus: #C7F36B;
     --signal: #79D9D2;
     --focus-edge: #071C1E;
-    --halo-tint: #E6EDF3;
     --halo-track: #6B7785;
+    --halo-lit: #6B7785;
+    --halo-glow: #79D9D2;
+    --halo-spark: #C7F36B;
     --tint: rgb(230 237 243 / 0.06);
     --danger-tint: var(--tint);
     --scrim: rgb(0 0 0 / 0.55);

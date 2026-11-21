@@ -102,12 +102,14 @@ def pairs(theme, t, brand, band_bg):
     ring = "focus-edge" if theme == "light" else "focus"
     for bg in ("paper", "surface", "raised"):
         rows.append(("ui", ring, t[ring], bg, t[bg], 3.0))
-        rows.append(("ui", "halo-tint", t["halo-tint"], bg, t[bg], 3.0))
+        # The lit halo ring (track, comet body, comet head) stands out from the page and the card in both themes.
+        for part in ("halo-lit", "halo-glow", "halo-spark"):
+            rows.append(("ui", part, t[part], bg, t[bg], 3.0))
         rows.append(("ui", "proof-edge", t["proof-edge"], bg, t[bg], 3.0))
     rows += [
         ("ui", "focus", t["focus"], "focus-edge", t["focus-edge"], 3.0),
         ("ui", "accent", t["accent"], "focus-edge", t["focus-edge"], 3.0),
-        ("ui", "halo-tint", t["halo-tint"], "halo-track", t["halo-track"], 3.0),
+        ("ui", "halo-spark", t["halo-spark"], "halo-lit", t["halo-lit"], 3.0),
         ("depth", "surface", t["surface"], "paper", t["paper"], 0),
         ("depth", "raised", t["raised"], "surface", t["surface"], 0),
         ("depth", "field", t["field"], "surface", t["surface"], 0),

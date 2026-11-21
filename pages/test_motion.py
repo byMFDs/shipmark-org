@@ -70,8 +70,23 @@ class MotionRuleTests(TestCase):
                 if not re.search(r"animation[\w-]*:[^;]*\binfinite\b", body):
                     continue
                 with self.subTest(file=path.name, selector=selector):
+                    # The halo's turning layer is declared once and paused at rest; hover / focus / busy only press
+                    # play (and the light stops in place instead of jumping back when the pointer leaves).
+                    if re.search(r"animation-play-state:\s*paused", body):
+                        continue
                     for part in selector.split(","):
                         self.assertTrue("[data-loop]" in part or any(a in part for a in ANSWER_LOOPS), part)
+
+    def test_paused_loops_run_only_as_answers(self):
+        """Every rule that presses play on a paused endless animation is a hover / focus / busy answer or a loop block."""
+        for path in css_files():
+            for selector, body in rules(without_comments(path.read_text())):
+                if not re.search(r"animation-play-state:\s*running", body):
+                    continue
+                with self.subTest(file=path.name, selector=selector):
+                    for part in selector.split(","):
+                        self.assertTrue("[data-loop]" in part or "is-inview" in part
+                                        or any(a in part for a in ANSWER_LOOPS), part)
 
     def test_reduced_motion_switches_everything_off(self):
         base = without_comments((CSS / "base.css").read_text())
