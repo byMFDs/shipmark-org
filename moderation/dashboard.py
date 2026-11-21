@@ -15,11 +15,13 @@ from .models import Report
 from .visibility import visible_owner
 
 
+# Число відкритих скарг для значка в бічній панелі адмінки.
 def open_reports_badge(request):
     count = Report.objects.filter(status=Report.Status.OPEN).count()
     return count or None
 
 
+# Публічні проєкти для лічильників адмінки.
 def public_projects():
     """Опубліковані проєкти не призупинених людей.
 
@@ -27,6 +29,7 @@ def public_projects():
     return visible_owner(Project.objects.filter(status=Project.Status.PUBLISHED))
 
 
+# Скільки публічних проєктів має кожну позначку.
 def hallmark_counts():
     """Скільки публічних проєктів має кожну марку.
 
@@ -41,6 +44,7 @@ def hallmark_counts():
     return counts
 
 
+# Дані головної сторінки адмінки, зокрема рядок пошти.
 def dashboard_callback(request, context):
     """Дані головної сторінки адмінки: люди, проєкти, марки, скарги."""
     people = get_user_model().objects.exclude(is_system_account=True)  # the system account is not a person
@@ -62,6 +66,17 @@ def dashboard_callback(request, context):
         ],
         "latest_reports": list(open_reports.select_related("reporter").order_by("-created_at")[:5]),
     })
+    from emails.models import EmailOutbox, EmailPreferences
+
+    sent = EmailOutbox.objects.filter(created_at__gte=week_ago)
+    context["email_stats"] = [
+        {"label": _("Emails sent, last 7 days"), "value": sent.filter(status=EmailOutbox.Status.SENT).count(),
+         "link": reverse("admin:emails_emailoutbox_changelist") + "?status__exact=sent"},
+        {"label": _("Email errors, last 7 days"), "value": sent.filter(status=EmailOutbox.Status.FAILED).count(),
+         "link": reverse("admin:emails_emailoutbox_changelist") + "?status__exact=failed"},
+        {"label": _("Undeliverable addresses"), "value": EmailPreferences.objects.exclude(undeliverable_email="").count(),
+         "link": reverse("admin:emails_emailpreferences_changelist")},
+    ]
     from support.admin import can_view_inbox, unread_count  # only people with the support permission see it
 
     if can_view_inbox(request):

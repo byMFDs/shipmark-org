@@ -50,6 +50,9 @@ INSTALLED_APPS = [
     # Always installed (its tables exist either way); COMMUNITY_ENABLED below decides whether anyone can reach it.
     "community",
     "support",
+    # Owner insights (aggregated weekly counters) and email notifications (upgrade part 6).
+    "insights",
+    "emails",
 ]
 
 MIDDLEWARE = [
@@ -283,9 +286,42 @@ STORAGES = {
     "support": {"BACKEND": "support.storage.PrivateStorage"},
 }
 
-# Email: only the notification to the support inbox is sent (support/notify.py); nobody else gets email.
-# Development prints it in the terminal; production sets SMTP in .env (docs/DEPLOY_NOTES.md, Gmail steps).
-EMAIL_BACKEND = env.str("EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend")
+# Email. One backend for everything: the support notice (support/notify.py) and, when EMAIL_NOTIFICATIONS_ENABLED is
+# on, the emails to members (emails/: queued in EmailOutbox, sent by `send_email_queue`).
+# EMAIL_PROVIDER picks the backend: resend | brevo | postmark | sendgrid (django-anymail, API key in EMAIL_API_KEY),
+# smtp (EMAIL_HOST etc. below) or console (prints in the terminal). Empty: EMAIL_BACKEND as before (dev: console;
+# prod.py: SMTP). docs/DEPLOY_NOTES.md, "Email".
+EMAIL_PROVIDERS = {
+    "resend": "anymail.backends.resend.EmailBackend",
+    "brevo": "anymail.backends.brevo.EmailBackend",
+    "postmark": "anymail.backends.postmark.EmailBackend",
+    "sendgrid": "anymail.backends.sendgrid.EmailBackend",
+    "smtp": "django.core.mail.backends.smtp.EmailBackend",
+    "console": "django.core.mail.backends.console.EmailBackend",
+}
+EMAIL_PROVIDER = env.str("EMAIL_PROVIDER", default="").strip().lower()
+if EMAIL_PROVIDER and EMAIL_PROVIDER not in EMAIL_PROVIDERS:
+    from django.core.exceptions import ImproperlyConfigured
+
+    raise ImproperlyConfigured(f"EMAIL_PROVIDER must be one of {', '.join(EMAIL_PROVIDERS)} (got {EMAIL_PROVIDER!r}).")
+EMAIL_BACKEND = (EMAIL_PROVIDERS[EMAIL_PROVIDER] if EMAIL_PROVIDER
+                 else env.str("EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend"))
+# The provider's API key (never printed). Anymail reads it under the provider's own name.
+EMAIL_API_KEY = env.str("EMAIL_API_KEY", default="")
+ANYMAIL = {
+    "RESEND_API_KEY": EMAIL_API_KEY,
+    "BREVO_API_KEY": EMAIL_API_KEY,
+    "POSTMARK_SERVER_TOKEN": EMAIL_API_KEY,
+    "SENDGRID_API_KEY": EMAIL_API_KEY,
+}
+# Bounce and complaint webhooks (anymail tracking) at /email/webhooks/<provider>/tracking/, protected by HTTP basic
+# auth with this "user:password". Empty: the webhook routes do not exist (404).
+ANYMAIL_WEBHOOK_SECRET = env.str("ANYMAIL_WEBHOOK_SECRET", default="")
+if ANYMAIL_WEBHOOK_SECRET:
+    ANYMAIL["WEBHOOK_SECRET"] = ANYMAIL_WEBHOOK_SECRET
+# Emails to members: project alerts, new followers, the weekly digest. Off: no email to anyone but the support inbox,
+# no email settings on the site, nothing is queued (the support notice does not depend on this flag).
+EMAIL_NOTIFICATIONS_ENABLED = env.bool("EMAIL_NOTIFICATIONS_ENABLED", default=False)
 EMAIL_HOST = env.str("EMAIL_HOST", default="localhost")
 EMAIL_PORT = env.int("EMAIL_PORT", default=587)
 EMAIL_HOST_USER = env.str("EMAIL_HOST_USER", default="")
@@ -441,6 +477,16 @@ UNFOLD = {
                 "title": _("News"),
                 "items": [
                     {"title": _("News posts"), "icon": "campaign", "link": reverse_lazy("admin:news_newspost_changelist")},
+                ],
+            },
+            {
+                # Email queue, digest log and people's email settings (read only); owner insights as aggregates only.
+                "title": _("Email & insights"),
+                "items": [
+                    {"title": _("Email queue"), "icon": "outgoing_mail", "link": reverse_lazy("admin:emails_emailoutbox_changelist")},
+                    {"title": _("Digest log"), "icon": "event_note", "link": reverse_lazy("admin:emails_digestlog_changelist")},
+                    {"title": _("Email settings"), "icon": "mark_email_read", "link": reverse_lazy("admin:emails_emailpreferences_changelist")},
+                    {"title": _("Insight counters"), "icon": "query_stats", "link": reverse_lazy("admin:insights_insightcounter_changelist")},
                 ],
             },
             {

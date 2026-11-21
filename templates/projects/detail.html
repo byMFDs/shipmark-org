@@ -32,6 +32,7 @@
           {% else %}
           <a class="btn btn--secondary" href="{% url 'projects:edit' person.username project.slug %}">{% translate "Edit project" %}</a>
           {% endif %}
+          {% if project.status != "removed" %}<a class="btn btn--secondary" href="{% url 'insights:page' %}?project={{ project.slug }}">{% translate "Insights" %}</a>{% endif %}
           {% if project.status == "draft" %}
             <form method="post" action="{% url 'projects:publish' person.username project.slug %}">{% csrf_token %}<button class="btn btn--primary" type="submit">{% translate "Publish project" %}</button></form>
           {% elif project.status == "published" %}
@@ -105,6 +106,8 @@
       {% if public_project and not is_owner %}<div class="project__report"><a class="btn btn--quiet" href="{% url 'moderation:report_project' person.username project.slug %}">{% translate "Report" %}</a>{% moderate_menu project=project %}</div>{% endif %}
     </article>
   </div>
+  {# Маячок перегляду проєкту для статистики власника (не для власника й staff); надсилає insights.js. #}
+  {% if public_project and not is_owner and not user.is_staff %}<form class="insight-beacon" hidden method="post" action="{% url 'insights:beacon' 'p' project.pk %}" data-insight-beacon>{% csrf_token %}</form>{% endif %}
 {% endblock %}
 {% block scripts %}
   <script type="module" src="{% static 'js/copy.js' %}"></script>
@@ -112,4 +115,5 @@
   {% if log_form %}<script type="module" src="{% static 'js/build-log.js' %}"></script>{% endif %}
   <script type="module" src="{% static 'js/social.js' %}"></script>
   <script type="module" src="{% static 'js/uptime.js' %}"></script>
+  {% if public_project and not is_owner and not user.is_staff %}<script type="module" src="{% static 'js/insights.js' %}"></script>{% endif %}
 {% endblock %}

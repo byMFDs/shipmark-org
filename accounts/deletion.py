@@ -6,7 +6,8 @@ Deleting the User row cascades to: projects (with screenshots and their files, b
 repository link and commit counts, domain verifications, uptime checks, hallmark history, likes on them),
 build stories, development times and editorial selections are removed with the projects. Cached sharing PNGs are
 removed after commit by the project and user deletion signals. The user's likes and follows,
-the GitHub account link and stored email addresses. The username is free again afterwards.
+the GitHub account link and stored email addresses, owner-insight counters, email settings, queued emails and the
+digest log. The username is free again afterwards.
 
 Kept, without the person: reports they made (reporter emptied), reports about them or their
 projects (the target becomes empty; the readable name stays for moderation), AuditLog entries.

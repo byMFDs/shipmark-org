@@ -1,0 +1,7 @@
+{# Навігація налаштувань: розділи профілю, статистика власника й (коли пошту ввімкнено) Notifications. #}{% load i18n ui %}
+<nav class="settings-nav" aria-label="{% translate 'Settings' %}">
+  {% for key, label in sections.items %}<a href="{% url 'accounts:settings' %}{% if key != 'profile' %}?section={{ key }}{% endif %}"{% if key == section %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+  <a href="{% url 'insights:page' %}"{% if section == "insights" %} aria-current="page"{% endif %}>{% translate "Insights" %}</a>
+  {% if email_notifications_enabled %}<a href="{% url 'emails:settings' %}"{% if section == "notifications" %} aria-current="page"{% endif %}>{% translate "Notifications" %}</a>{% endif %}
+</nav>
+{% load static %}<script type="module" src="{% static 'js/settings-nav.js' %}"></script>

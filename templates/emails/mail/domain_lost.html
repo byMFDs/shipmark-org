@@ -1,0 +1,9 @@
+{# Лист: домен проєкту більше не підтверджується, Domain verified знято. #}{% extends "emails/mail/base.html" %}{% load i18n %}
+{% block content %}
+{% blocktranslate with project=project_name asvar lede %}{{ project }} lost its Domain verified mark.{% endblocktranslate %}
+{% include "emails/mail/_title.html" with title=subject lede=lede %}
+<p style="margin:0 0 12px;">{% blocktranslate with domain=domain %}The latest check could not find the verification record for {{ domain }}. The DNS TXT record or the meta tag may have been removed, or the site did not answer.{% endblocktranslate %}</p>
+{% if steady_lost %}<p style="margin:0 0 12px;">{% translate "Steady needs Domain verified, so it came off too." %}</p>{% endif %}
+<p style="margin:0 0 12px;">{% translate "Put the record back and press Verify domain on the project page. The mark returns as soon as the check passes." %}</p>
+{% translate "Open the project" as label %}{% include "emails/mail/_button.html" with url=project_url label=label %}
+{% endblock %}

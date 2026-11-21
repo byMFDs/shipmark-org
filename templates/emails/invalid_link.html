@@ -1,0 +1,16 @@
+{# Недійсне посилання з листа: підроблене, зіпсоване або прострочене. #}{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "This link does not work" %} · {{ brand.SITE_NAME }}{% endblock %}
+{% block canonical %}{% endblock %}
+{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+
+{% block content %}
+  <div class="container shell shell--card">
+    <header class="page-head">
+      <h1>{% translate "This link does not work" %}</h1>
+      <p class="lede">{% translate "It may be incomplete or out of date. Copy the whole link from the email, or change your email settings after you sign in." %}</p>
+    </header>
+    <p><a class="btn btn--secondary" href="{% url 'accounts:settings' %}">{% translate "Settings" %}</a></p>
+  </div>
+{% endblock %}

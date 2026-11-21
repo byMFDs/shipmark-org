@@ -398,12 +398,13 @@ class FeedQueryCountTests(SocialTestCase):
         self.client.force_login(self.me)
         # Signed in: session, user, the user's active sanctions (ban check) | projects, screenshots, domain checks,
         # owners' badges | tags, tools (filter panel), latest news | the user's badges and unread notices (header) |
-        # the community switch, Next steps, the cards’ tools, and the five batched queries for Ship Week.
-        with self.assertNumQueries(20):
+        # the community switch, Next steps, the cards’ tools, and the five batched queries for Ship Week
+        # + this week's profile views for the insights widget (part 6).
+        with self.assertNumQueries(21):
             self.client.get(reverse("social:feed"), {"tab": "latest"})
         # Following: no filter panel (no tags, tools), but build-log entries and their owners' badges.
         with self.assertNumQueries(FOLLOWING_QUERIES):
             self.client.get(reverse("social:feed"), {"tab": "following"})
         self.client.logout()
-        with self.assertNumQueries(14):  # excludes the six signed-in queries
+        with self.assertNumQueries(14):  # excludes the seven signed-in queries
             self.client.get(reverse("social:feed"))

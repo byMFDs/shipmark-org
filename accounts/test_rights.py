@@ -179,12 +179,13 @@ class ExportTests(TestCase):
         self.client.force_login(self.alice)
         # 13 + the ban check (active sanctions) + sanctions and notices + skills, links and pins in the export
         # + community: images, threads, replies, upvotes, notifications + support messages + hallmark history
-        with self.assertNumQueries(26):
+        # + part 6: insight counters, email settings, emails sent, weekly digests
+        with self.assertNumQueries(30):
             self.client.post(self.url)
         for i in range(5):
             p = make_project(self.alice, f"more-{i}")
             BuildLogEntry.objects.create(project=p, text="x")
-        with self.assertNumQueries(26):
+        with self.assertNumQueries(30):
             self.client.post(self.url)
 
     def test_rate_limited(self):

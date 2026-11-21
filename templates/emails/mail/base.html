@@ -1,0 +1,61 @@
+{# Основа HTML-листа: таблична розмітка, вбудовані стилі, світла й темна схема, відписка внизу. #}{% load i18n %}<!doctype html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>{{ subject }}</title>
+{# Темна схема для клієнтів, які її підтримують (Apple Mail, Outlook.com, частина Android); решта лишає світлу. #}
+<style>
+  body { margin: 0; padding: 0; }
+  @media (prefers-color-scheme: dark) {
+    .bg { background: #0F1316 !important; }
+    .card { background: #1A1F24 !important; border-color: #323A41 !important; }
+    .ink, h1, h2, td, p, li { color: #E6EDF3 !important; }
+    a { color: #E6EDF3 !important; }
+    .muted, .muted a { color: #9AA4AE !important; }
+    .tile { background: #22282E !important; border-color: #323A41 !important; }
+    .btn { background: #C7F36B !important; border-color: #9DC447 !important; }
+    .btn a, .mark { color: #071C1E !important; }
+    .mark { background: #C7F36B !important; border-color: #9DC447 !important; }
+  }
+</style>
+</head>
+<body class="bg" style="margin:0;padding:0;background:#F3F6F7;">
+{% if preheader %}<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;">{{ preheader }}</div>{% endif %}
+<table role="presentation" class="bg" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F3F6F7;">
+  <tr>
+    <td align="center" style="padding:24px 12px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
+        {# Назва сайту текстом: без зображень, щоб нічого не завантажувалось з мережі. #}
+        <tr>
+          <td class="ink" style="padding:0 4px 16px;font-family:Manrope,Inter,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:20px;font-weight:700;letter-spacing:-0.01em;color:#071C1E;">
+            <a href="{{ site_url }}" style="color:#071C1E;text-decoration:none;">{{ site_name|lower }}</a>
+          </td>
+        </tr>
+        {# Картка з вмістом листа. #}
+        <tr>
+          <td class="card" style="background:#FFFFFF;border:1px solid #D3DBDC;border-radius:14px;padding:28px 24px;font-family:Inter,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.55;color:#071C1E;">
+            {% block content %}{% endblock %}
+          </td>
+        </tr>
+        {# Чому прийшов лист, відписка від цієї категорії, налаштування. #}
+        <tr>
+          <td class="muted" style="padding:16px 8px 0;font-family:Inter,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#20383A;">
+            {% if category %}
+              {% blocktranslate with name=category_label %}You get this email because “{{ name }}” is on in your email settings.{% endblocktranslate %}
+              <a href="{{ unsubscribe_url }}" style="color:#20383A;">{% translate "Unsubscribe from these emails" %}</a> ·
+              <a href="{{ settings_url }}" style="color:#20383A;">{% translate "Email settings" %}</a>
+            {% else %}
+              {% translate "You get this email because you asked for it on the site." %}
+            {% endif %}
+            <br>© {{ year }} {{ site_name }}
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>

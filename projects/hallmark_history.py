@@ -17,8 +17,11 @@ AUDIT_STATES = {"earned": True, "approved": True, "removed": False,
                 "needs_review": False, "needs_recheck": False}
 
 
-# Оновлює історію лише для штампів, яких стосується зміна.
-def record_hallmarks(project_id, kinds, *, using="default", backfill=False):
+# Оновлює історію лише для штампів, яких стосується зміна; з notify=True повідомляє про зміни (emails/alerts.py).
+def record_hallmarks(project_id, kinds, *, using="default", backfill=False, notify=False):
+    """Record first-earned / confirmed / lost dates. With `notify`, every mark that appeared or went is passed to
+    emails.alerts.hallmarks_changed after the commit (only checks pass notify, never the owner's own edits)."""
+    changes = {}
     with transaction.atomic(using=using):
         lock = {"no_key": True} if connections[using].features.has_select_for_no_key_update else {}
         project = Project.objects.using(using).select_for_update(**lock).filter(pk=project_id).first()
@@ -60,6 +63,8 @@ def record_hallmarks(project_id, kinds, *, using="default", backfill=False):
             confirmed = max(dates[kind], mark.earned_at or dates[kind], last_earned or dates[kind])
             if mark.earned:
                 earned_at = min(dt for dt in (first, mark.earned_at, confirmed) if dt)
+                if row is None or row.lost_at is not None:
+                    changes[kind] = "earned"
                 if row is None:
                     project.hallmark_records.create(kind=kind, first_earned_at=earned_at,
                                                     last_confirmed_at=confirmed)
@@ -69,11 +74,16 @@ def record_hallmarks(project_id, kinds, *, using="default", backfill=False):
                     row.lost_at = None
                     row.save(update_fields=["first_earned_at", "last_confirmed_at", "lost_at"])
             elif row and row.lost_at is None:
+                changes[kind] = "lost"
                 row.lost_at = last_loss if last_loss and last_loss >= row.last_confirmed_at else now
                 row.save(update_fields=["lost_at"])
             elif row is None and first and last_earned and last_loss and last_earned <= last_loss:
                 project.hallmark_records.create(kind=kind, first_earned_at=first,
                                                 last_confirmed_at=last_earned, lost_at=last_loss)
+    if notify and changes and not backfill:
+        from emails.alerts import hallmarks_changed
+
+        transaction.on_commit(lambda: hallmarks_changed(project_id, changes), using=using)
 
 
 # Знаходить перший збережений зразок із достатнім аптаймом.

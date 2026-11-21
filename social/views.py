@@ -16,6 +16,7 @@ from django.views.decorators.http import require_GET, require_POST
 from accounts.roles import can_write
 from accounts.shipweek import shipped_this_week
 from config.ratelimit import is_limited
+from insights import stats as insight_stats
 from news.views import news_author
 from moderation.pages import write_blocked_message
 from moderation.visibility import visible_users
@@ -236,4 +237,7 @@ def feed(request):
         "tools": feeds.tool_options() if tab == "foryou" else [],
         "latest_news": feeds.latest_news() if tab != "news" else [],
         "next_steps": next_steps(user) if tab == "foryou" and page == 1 else [],
+        # Owner insights in the right column: this week's profile views (one query, signed-in, first page only).
+        "insight_widget": (insight_stats.week_widget(user, now)
+                           if user.is_authenticated and tab == "foryou" and page == 1 else None),
     })

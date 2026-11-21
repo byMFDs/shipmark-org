@@ -21,6 +21,8 @@ from accounts.github import github_id as github_user_id
 from accounts.profile import dated_marks
 from accounts.roles import can_write
 from config.site import absolute_url
+from insights.models import InsightCounter
+from insights.track import track
 from moderation.pages import write_blocked_message
 from moderation.visibility import banned
 from pages import og
@@ -562,12 +564,14 @@ def detail(request, username, slug):
     return _render_detail(request, project)
 
 
-# Відкриває збережену адресу публічного проєкту.
+# Відкриває збережену адресу публічного проєкту й рахує клік «Visit live» для статистики власника.
 @require_safe
 def visit_live(request, username, slug):
+    """302 only to the project's own saved address (never a URL from the request); counts the click (insights)."""
     project = get_object_or_404(published_projects(), owner__username__iexact=username, slug=slug)
     if not project.safe_live_url:
         raise Http404
+    track(request, InsightCounter.Kind.LIVE_CLICK, project.owner_id, project.pk)
     response = redirect(project.safe_live_url)
     response["Cache-Control"] = "no-store"
     response["Referrer-Policy"] = "no-referrer"

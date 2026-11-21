@@ -15,6 +15,7 @@ LOCAL_BACKENDS = {
 }
 
 
+# Повертає людські причини, чому лист не дійде.
 def email_problems(backend=None):
     """Причини, чому лист не дійде; порожній список — усе гаразд.
 
@@ -25,6 +26,9 @@ def email_problems(backend=None):
         problems.append("SUPPORT_INBOX_EMAIL is empty: no notice is sent, messages only wait in the admin inbox.")
     if backend in LOCAL_BACKENDS:
         problems.append(f"EMAIL_BACKEND {LOCAL_BACKENDS[backend]} ({backend.rsplit('.', 2)[-2]}): nothing reaches a mailbox.")
+    elif backend.startswith("anymail."):
+        if not settings.EMAIL_API_KEY:
+            problems.append(f"EMAIL_PROVIDER {settings.EMAIL_PROVIDER or backend} needs EMAIL_API_KEY: sending fails without it.")
     elif backend == SMTP_BACKEND:
         if not settings.EMAIL_HOST or (settings.EMAIL_HOST == "localhost" and not settings.EMAIL_HOST_USER):
             problems.append("EMAIL_HOST is not set (localhost, no login): unless a mail server runs on this machine, "
@@ -39,12 +43,18 @@ def email_problems(backend=None):
     return problems
 
 
+# Друкує налаштування пошти без секретів.
 def describe(backend=None):
     """Налаштування пошти для друку, пароль лише як «задано».
 
     The settings in use, safe to print: the password only as set / not set."""
     backend = backend or settings.EMAIL_BACKEND
     lines = [f"EMAIL_BACKEND        {backend}"]
+    if backend.startswith("anymail."):
+        lines += [
+            f"EMAIL_PROVIDER       {getattr(settings, 'EMAIL_PROVIDER', '') or '(empty)'}",
+            f"EMAIL_API_KEY        {'(set, hidden)' if getattr(settings, 'EMAIL_API_KEY', '') else '(empty)'}",
+        ]
     if backend == SMTP_BACKEND:
         lines += [
             f"EMAIL_HOST           {settings.EMAIL_HOST or '(empty)'}",

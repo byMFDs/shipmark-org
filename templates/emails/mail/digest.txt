@@ -1,0 +1,22 @@
+{# Текст листа: тижневий дайджест. #}{% extends "emails/mail/base.txt" %}{% load i18n ui %}{% block content %}{{ subject }}
+{% blocktranslate with start=week_start|date:"j M" end=week_end|date:"j M Y" %}{{ start }} – {{ end }}, Monday to Sunday (UTC){% endblocktranslate %}
+
+{% translate "Your numbers" %}
+{% if has_activity %}{% for row in summary %}- {{ row.label }}: {{ row.current }} ({% include "emails/mail/_change.html" with change=row.change %})
+{% endfor %}{% else %}{% translate "No views or clicks this week. Share your profile link to change that." %}
+{% endif %}{% if streak %}
+{% if shipped_this_week %}{% blocktranslate count n=streak %}Your streak: {{ n }} week. You already shipped this week.{% plural %}Your streak: {{ n }} weeks. You already shipped this week.{% endblocktranslate %}{% else %}{% blocktranslate count n=streak %}Your streak: {{ n }} week. Ship something this week to keep it.{% plural %}Your streak: {{ n }} weeks. Ship something this week to keep it.{% endblocktranslate %}{% endif %}
+{% endif %}{% if earned or lost %}
+{% translate "Marks" %}
+{% for line in earned %}{% hallmark_label line.kind as mark %}- {% blocktranslate with mark=mark project=line.project %}Earned {{ mark }} on {{ project }}{% endblocktranslate %}: {{ line.url }}
+{% endfor %}{% for line in lost %}{% hallmark_label line.kind as mark %}- {% blocktranslate with mark=mark project=line.project %}Lost {{ mark }} on {{ project }}{% endblocktranslate %}: {{ line.url }}
+{% endfor %}{% endif %}{% if followers %}
+{% blocktranslate count n=followers %}{{ n }} new follower this week.{% plural %}{{ n }} new followers this week.{% endblocktranslate %}
+{% endif %}{% if shipped %}
+{% translate "Shipped by people you follow" %}
+{% for p in shipped %}- {{ p.name }} · {{ p.owner }}: {{ p.url }}
+{% endfor %}{% endif %}{% if featured %}
+{% translate "Featured this week" %}
+{% for p in featured %}- {{ p.name }} · {{ p.owner }}: {{ p.url }}
+{% endfor %}{% endif %}
+{% translate "See your insights" %}: {{ insights_url }}{% endblock %}

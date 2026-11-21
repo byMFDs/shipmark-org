@@ -84,8 +84,9 @@ STORAGES = {
 CONTENT_SECURITY_POLICY = CONTENT_SECURITY_POLICY.replace(  # noqa: F405
     "img-src 'self' data:", f"img-src 'self' data: https://{_s3_endpoint.netloc}",
 )
-# SMTP for the support notification (base.py reads EMAIL_HOST etc. from env); the console backend is dev only.
-EMAIL_BACKEND = env.str("EMAIL_BACKEND", default="django.core.mail.backends.smtp.EmailBackend")  # noqa: F405
+# Without EMAIL_PROVIDER: SMTP (base.py reads EMAIL_HOST etc. from env); the console backend is dev only.
+if not EMAIL_PROVIDER:  # noqa: F405
+    EMAIL_BACKEND = env.str("EMAIL_BACKEND", default="django.core.mail.backends.smtp.EmailBackend")  # noqa: F405
 
 # HTTPS (the app runs behind a reverse proxy that sets X-Forwarded-Proto).
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

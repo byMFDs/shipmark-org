@@ -1,0 +1,6 @@
+{# Лист: проєкт втратив Steady. #}{% extends "emails/mail/base.html" %}{% load i18n %}
+{% block content %}
+{% include "emails/mail/_title.html" with title=subject %}
+<p style="margin:0 0 12px;">{% blocktranslate with percent=steady_percent days=window_days %}Fewer than {{ percent }}% of uptime checks succeeded over the last {{ days }} days, so the mark came off. It returns by itself once the site has answered steadily again.{% endblocktranslate %}</p>
+{% translate "Open the project" as label %}{% include "emails/mail/_button.html" with url=project_url label=label %}
+{% endblock %}

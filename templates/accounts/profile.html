@@ -3,7 +3,7 @@
 
 {% block title %}{{ person.display_name|default:person.username }} (@{{ person.username }}) · {{ brand.SITE_NAME }}{% endblock %}
 {% block og_title %}{{ person.display_name|default:person.username }} (@{{ person.username }}) · {{ brand.SITE_NAME }}{% endblock %}
-{% block styles %}<link rel="stylesheet" href="{% static 'css/pages/profile.css' %}">{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/pages/profile.css' %}">{% if is_me %}<link rel="stylesheet" href="{% static 'css/pages/insights.css' %}">{% endif %}{% endblock %}
 {% block og_type %}profile{% endblock %}
 {% block og_description %}{{ description }}{% endblock %}
 {% block og_image %}{% include "includes/_og_image.html" %}{% endblock %}
@@ -67,6 +67,9 @@
     </dl>
 
     {% include "accounts/_ship_week.html" %}
+
+    {# Лише власнику: перегляди профілю цього тижня й посилання на приватну статистику. #}
+    {% if is_me and insight_widget %}<div class="profile-insights">{% include "insights/_widget.html" %}</div>{% endif %}
 
     {# Навігація між проєктами, доказами, журналом і описом. #}
     <nav class="tabs profile-tabs" aria-label="{% translate 'Profile sections' %}">
@@ -171,5 +174,7 @@
       <div class="profile-report"><a class="btn btn--quiet" href="{% url 'moderation:report_user' person.username %}">{% translate "Report" %}</a>{% moderate_menu person=person %}</div>
     {% endif %}
   </div>
+  {# Маячок перегляду для статистики власника (не для самого власника й staff); надсилає insights.js. #}
+  {% if not is_me and not user.is_staff %}<form class="insight-beacon" hidden method="post" action="{% url 'insights:beacon' 'u' person.pk %}" data-insight-beacon>{% csrf_token %}</form>{% endif %}
 {% endblock %}
-{% block scripts %}{% if not is_me %}<script type="module" src="{% static 'js/social.js' %}"></script><script type="module" src="{% static 'js/copy.js' %}"></script>{% endif %}{% endblock %}
+{% block scripts %}{% if not is_me %}<script type="module" src="{% static 'js/social.js' %}"></script><script type="module" src="{% static 'js/copy.js' %}"></script>{% if not user.is_staff %}<script type="module" src="{% static 'js/insights.js' %}"></script>{% endif %}{% endif %}{% endblock %}

@@ -15,6 +15,7 @@ from django.utils import timezone
 
 from projects.models import Project
 from verification.domain import is_live
+from emails.alerts import uptime_checked
 from verification.uptime import check_project, due_projects, prune
 
 logger = logging.getLogger(__name__)
@@ -25,6 +26,7 @@ class Command(BaseCommand):
     """Команда check_uptime."""
     help = "Check live URLs of projects with a verified domain (max once per 3 hours each); prune old checks."
 
+    # Розмір партії проєктів.
     def add_arguments(self, parser):
         parser.add_argument("--batch-size", type=int, default=BATCH_SIZE)
 
@@ -45,6 +47,7 @@ class Command(BaseCommand):
             f"errors {counts['errors']}. Deleted {deleted} old checks."
         )
 
+    # Перевіряє один проєкт і повідомляє про недоступність.
     def _check(self, project, verbosity):
         """Перевіряє один проєкт."""
         now = timezone.now()
@@ -57,6 +60,8 @@ class Command(BaseCommand):
             return "errors"
         if check is None:
             return "skipped"
+        # Email the owner after several failures in a row, and when the site answers again (emails/alerts.py).
+        uptime_checked(project, check)
         if not check.ok and verbosity > 1:
             self.stdout.write(f"{project.live_url}: down ({check.status_code or check.error})")
         return "up" if check.ok else "down"

@@ -13,6 +13,8 @@ from django.utils import timezone
 
 from community.models import CommunityImage, Reply, ReplyNotification, Thread, Vote
 from config import branding
+from emails.models import DigestLog, EmailOutbox, EmailPreferences
+from insights.models import InsightCounter
 from moderation.models import Notice, Report, Sanction
 from projects.models import BuildLogEntry, Project
 from social.models import Follow, Like
@@ -184,6 +186,30 @@ def _community(user, absolute):
 
 
 # Збирає повний словник експорту для однієї людини.
+# Налаштування листів і журнал надісланих листів (без тексту листів).
+def _email(user):
+    prefs = EmailPreferences.objects.filter(user=user).first()
+    settings_part = None
+    if prefs:
+        settings_part = {
+            "weekly_digest": prefs.digest, "project_status": prefs.project_alerts,
+            "new_followers": prefs.new_followers, "news": prefs.news,
+            "other_address": prefs.custom_email or None, "other_address_confirmed_at": _dt(prefs.custom_email_confirmed_at),
+            "undeliverable_address": prefs.undeliverable_email or None, "undeliverable_reason": prefs.undeliverable_reason or None,
+        }
+    return {
+        "settings": settings_part,
+        "sent": [
+            {"kind": e.kind, "to": e.to_email, "status": e.status, "created_at": _dt(e.created_at), "sent_at": _dt(e.sent_at)}
+            for e in EmailOutbox.objects.filter(user=user).order_by("created_at", "id")
+        ],
+        "weekly_digests": [
+            {"week_start": d.week_start.isoformat(), "status": d.status}
+            for d in DigestLog.objects.filter(user=user).order_by("week_start")
+        ],
+    }
+
+
 def build_export(user, absolute=lambda url: url):
     """Збирає повний словник експорту для однієї людини.
 
@@ -242,4 +268,11 @@ def build_export(user, absolute=lambda url: url):
              "dismissed_at": _dt(n.dismissed_at)}
             for n in Notice.objects.filter(user=user).order_by("created_at", "id")
         ],
+        # Owner insights: weekly totals for your profile and projects (nothing about visitors exists to export).
+        "insights": [
+            {"week_start": c.week_start.isoformat(), "kind": c.kind,
+             "project": c.project.slug if c.project_id else None, "count": c.count}
+            for c in InsightCounter.objects.filter(owner=user).select_related("project").order_by("week_start", "kind", "id")
+        ],
+        "email": _email(user),
     }

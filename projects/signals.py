@@ -52,4 +52,8 @@ def track_hallmarks(sender, instance, using, created=None, raw=False, update_fie
 
     kinds = {Project: ("authored", "live", "steady"), RepoLink: ("authored",),
              DomainVerification: ("live", "steady"), UptimeCheck: ("steady",)}
-    record_hallmarks(instance.pk if sender is Project else instance.project_id, kinds[sender], using=using)
+    # Emails only for changes a check caused (a saved domain re-check or uptime check), not for the owner's edits
+    # (a new live_url, a removed domain) or deletions.
+    notify = created is not None and sender in (DomainVerification, UptimeCheck)
+    record_hallmarks(instance.pk if sender is Project else instance.project_id, kinds[sender], using=using,
+                     notify=notify)

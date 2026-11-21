@@ -1,0 +1,7 @@
+{# Текст листа: підтвердження адреси. #}{% extends "emails/mail/base.txt" %}{% load i18n %}{% block content %}{{ subject }}
+
+{% blocktranslate with name=site_name %}Someone, probably you, asked {{ name }} to send emails to this address. Open the link to confirm it. It works for 3 days.{% endblocktranslate %}
+
+{% translate "Confirm this address" %}: {{ confirm_url }}
+
+{% translate "If it was not you, ignore this email: nothing is sent here until the address is confirmed." %}{% endblock %}

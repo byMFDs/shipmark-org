@@ -1,0 +1,34 @@
+"""Форма розділу Notifications у налаштуваннях: категорії листів і власна адреса."""
+from django import forms
+from django.utils.translation import gettext_lazy as _
+
+from .models import EmailPreferences
+
+
+# Перемикачі категорій і необов'язкова інша адреса (з підтвердженням за посиланням).
+class NotificationsForm(forms.ModelForm):
+    """Categories and an optional other address. A new address is used only after its signed link is opened."""
+
+    # Поля й підписи.
+    class Meta:
+        model = EmailPreferences
+        fields = ("digest", "project_alerts", "new_followers", "news", "custom_email")
+        labels = {
+            "digest": _("Weekly digest"),
+            "project_alerts": _("Project status"),
+            "new_followers": _("New followers"),
+            "news": _("Shipmark news"),
+            "custom_email": _("Send to another address"),
+        }
+        help_texts = {
+            "digest": _("On Mondays: your views, streak, marks and what people you follow shipped. Only when there is something to say."),
+            "project_alerts": _("When a domain stops verifying, a site stops answering or comes back, or Steady changes."),
+            "new_followers": _("At most one email a day."),
+            "news": _("Rare announcements about the product."),
+            "custom_email": _("Leave empty to use the email of your GitHub account. We send a link to confirm a new address."),
+        }
+        widgets = {"custom_email": forms.EmailInput(attrs={"autocomplete": "email", "class": "input"})}
+
+    # Прибирає пробіли навколо адреси.
+    def clean_custom_email(self):
+        return (self.cleaned_data.get("custom_email") or "").strip()

@@ -29,6 +29,8 @@ urlpatterns = [
     path("", include("news.urls")),
     path("", include("community.urls")),
     path("", include("support.urls")),
+    path("", include("insights.urls")),
+    path("", include("emails.urls")),
     path("", include("pages.urls")),
     # Previews of every error page, linked from /styleguide/. 404 unless DEBUG.
     path("_dev/errors/<str:code>/", errors.preview, name="error_preview"),

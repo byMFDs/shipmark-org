@@ -1,0 +1,7 @@
+{# Лист: підтвердження нової адреси для листів. #}{% extends "emails/mail/base.html" %}{% load i18n %}
+{% block content %}
+{% include "emails/mail/_title.html" with title=subject %}
+<p style="margin:0 0 12px;">{% blocktranslate with name=site_name %}Someone, probably you, asked {{ name }} to send emails to this address. Open the link to confirm it. It works for 3 days.{% endblocktranslate %}</p>
+{% translate "Confirm this address" as label %}{% include "emails/mail/_button.html" with url=confirm_url label=label %}
+<p class="muted" style="margin:16px 0 0;color:#20383A;">{% translate "If it was not you, ignore this email: nothing is sent here until the address is confirmed." %}</p>
+{% endblock %}

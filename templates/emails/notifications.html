@@ -1,0 +1,54 @@
+{# Налаштування листів: адреса з її станом і перемикачі категорій (лише коли пошту ввімкнено). #}{% extends "base.html" %}
+{% load i18n static ui %}
+
+{% block title %}{% translate "Notifications" %} · {{ brand.SITE_NAME }}{% endblock %}
+{% block canonical %}{% endblock %}
+{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/pages/account.css' %}">{% endblock %}
+
+{% block content %}
+  <div class="container shell">
+    <header class="page-head"><h1>{% translate "Settings" %}</h1></header>
+    <div class="settings-layout">
+      {% include "accounts/_settings_nav.html" %}
+      <div class="settings-content">
+        <form method="post" class="settings-form" novalidate>
+          {% csrf_token %}
+          {% include "includes/form_errors.html" %}
+
+          {# Куди йдуть листи і чи вони доходять. Адреса ніколи не показується публічно. #}
+          <section class="panel stack" aria-labelledby="address-title">
+            <h2 id="address-title">{% translate "Email address" %}</h2>
+            <p class="field__hint">{% translate "Only you see it. It is never shown on your profile." %}</p>
+            <dl class="settings__facts">
+              <div><dt>{% translate "Emails go to" %}</dt><dd class="mono">{% if address %}{{ address }}{% else %}{% translate "No address yet" %}{% endif %}</dd></div>
+              <div><dt>{% translate "State" %}</dt><dd>
+                {% if address_state == "active" %}<span class="status-chip">{% translate "Active" %}</span>
+                {% elif address_state == "pending" %}<span class="status-chip status-chip--quiet">{% translate "Waiting for confirmation" %}</span>
+                {% elif address_state == "undeliverable" %}<span class="status-chip status-chip--quiet">{% translate "Stopped: the address does not accept email" %}</span>
+                {% else %}<span class="status-chip status-chip--quiet">{% translate "No address" %}</span>{% endif %}
+              </dd></div>
+            </dl>
+            {% if address_state == "pending" %}<p class="notice" role="status">{% blocktranslate with email=prefs.custom_email %}We sent a link to {{ email }}. Until it is opened, emails go to the address of your GitHub account.{% endblocktranslate %}</p>{% endif %}
+            {% if address_state == "undeliverable" %}<p class="notice" role="status">{% translate "The mail provider reported that this address bounced or marked our email as spam, so we stopped sending. Enter another address below to start again." %}</p>{% endif %}
+            {% if address_state == "missing" %}<p class="notice" role="status">{% translate "Your GitHub account did not share an email address. Enter one below to get emails." %}</p>{% endif %}
+            {% include "includes/form_field.html" with field=form.custom_email %}
+          </section>
+
+          {# Категорії листів; у кожному листі є посилання, щоб вимкнути його категорію. #}
+          <section class="panel stack" aria-labelledby="kinds-title">
+            <h2 id="kinds-title">{% translate "What we send" %}</h2>
+            {% for field in form %}{% if field.name != "custom_email" %}
+              <div class="field">
+                <label class="check" for="{{ field.id_for_label }}">{{ field }}<span>{{ field.label }}</span></label>
+                <p class="field__hint" id="{{ field.auto_id }}_hint">{{ field.help_text }}</p>
+              </div>
+            {% endif %}{% endfor %}
+            <p class="field__hint">{% translate "Every email has a link to switch its kind off, no sign-in needed. We never put tracking pixels or redirecting links in emails." %}</p>
+          </section>
+          <div class="settings-form__actions"><button class="btn btn--primary" type="submit">{% translate "Save settings" %}</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+{% endblock %}

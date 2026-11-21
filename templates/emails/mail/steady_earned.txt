@@ -1,0 +1,5 @@
+{# Текст листа: Steady отримано. #}{% extends "emails/mail/base.txt" %}{% load i18n ui %}{% block content %}{{ subject }}
+
+{% blocktranslate with percent=steady_percent days=window_days %}At least {{ percent }}% of uptime checks succeeded over the last {{ days }} days. The mark now shows on the project page, your profile and your badges, and it stays while the site keeps answering.{% endblocktranslate %}
+
+{% translate "Open the project" %}: {{ project_url }}{% endblock %}

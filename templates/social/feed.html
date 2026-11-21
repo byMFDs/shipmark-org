@@ -3,7 +3,7 @@
 
 {% block title %}{% translate "For You" %} · {{ brand.SITE_NAME }}{% endblock %}
 {% block og_title %}{% translate "For You" %} · {{ brand.SITE_NAME }}{% endblock %}
-{% block styles %}<link rel="stylesheet" href="{% static 'css/pages/feed.css' %}">{% if tab == "news" %}<link rel="stylesheet" href="{% static 'css/pages/news.css' %}">{% endif %}{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/pages/feed.css' %}">{% if insight_widget %}<link rel="stylesheet" href="{% static 'css/pages/insights.css' %}">{% endif %}{% if tab == "news" %}<link rel="stylesheet" href="{% static 'css/pages/news.css' %}">{% endif %}{% endblock %}
 {% block meta_description %}{% translate 'Projects people shipped with verified proof, and official news.' %}{% endblock %}
 {% block meta %}{% if page > 1 or has_filters or tab != "foryou" %}<meta name="robots" content="noindex, follow">{% endif %}{% endblock %}
 
@@ -110,6 +110,8 @@
       </div>
 
       <aside class="feed-side" aria-label="{% translate 'Filters, news and tips' %}">
+        {# Перегляди профілю цього тижня (лише людині з акаунтом) з посиланням на статистику. #}
+        {% if insight_widget %}{% include "insights/_widget.html" %}{% endif %}
         {% if tab == "foryou" %}
           <section class="record feed-side__filters" aria-labelledby="filters-title">
             <div class="record__head"><h2 class="label" id="filters-title">{% translate "Filters" %}</h2></div>

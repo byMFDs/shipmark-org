@@ -16,6 +16,9 @@ from django.utils.translation import gettext as _, ngettext
 from django.views.decorators.http import require_http_methods
 
 from community import flags as community_flags
+from insights import stats as insight_stats
+from insights.models import InsightCounter
+from insights.track import track
 from config.ratelimit import is_limited
 from accounts.roles import can_write
 from moderation.visibility import visible_users
@@ -216,6 +219,8 @@ def profile(request, username):
         "ship_weeks": last_weeks(weeks, now),
         "has_shipped": bool(weeks),
     }
+    if is_me:
+        context["insight_widget"] = insight_stats.week_widget(person, now)
     if is_me and not person.completion_dismissed and can_write(request.user):
         steps = completion_steps(person, projects)
         finished = sum(done for _, done, _ in steps)
@@ -247,12 +252,16 @@ def share_image(request, username, digest):
     return og.serve_image(og.profile_image(person, profile_projects(person)), "profile", person.pk, digest)
 
 
-# Відкриває лише збережену контактну адресу видимого профілю.
+# Відкриває лише збережену контактну адресу видимого профілю й рахує клік «Contact» (mailto теж).
 @require_http_methods(["GET", "HEAD"])
 def contact_redirect(request, username):
-    url = public_contact(public_person(username))
+    """302 to the saved, validated contact address (http(s) or mailto). One server-side path for both kinds counts
+    the click without JS; HEAD, prefetch and bots are not counted (insights/track.py)."""
+    person = public_person(username)
+    url = public_contact(person)
     if not url:
         raise Http404
+    track(request, InsightCounter.Kind.CONTACT_CLICK, person.pk)
     response = HttpResponse(status=302, headers={"Location": iri_to_uri(url), "Cache-Control": "no-store",
                                                  "Referrer-Policy": "no-referrer"})
     return response

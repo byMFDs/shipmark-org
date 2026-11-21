@@ -1,0 +1,21 @@
+{# Підтвердження нової адреси для листів за підписаним посиланням. #}{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Confirm email address" %} · {{ brand.SITE_NAME }}{% endblock %}
+{% block canonical %}{% endblock %}
+{% block meta %}<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">{% endblock %}
+
+{% block content %}
+  <div class="container shell shell--card">
+    <header class="page-head">
+      <h1>{% if done %}{% translate "Address confirmed" %}{% else %}{% translate "Confirm this address?" %}{% endif %}</h1>
+      <p class="lede mono">{{ email }}</p>
+    </header>
+    {% if done %}
+      <p>{% translate "Emails now go to this address. You can change it in your settings." %}</p>
+      <p><a class="btn btn--secondary" href="{% url 'emails:settings' %}">{% translate "Email settings" %}</a></p>
+    {% else %}
+      <form method="post">{% csrf_token %}<button class="btn btn--primary" type="submit">{% translate "Confirm this address" %}</button></form>
+    {% endif %}
+  </div>
+{% endblock %}

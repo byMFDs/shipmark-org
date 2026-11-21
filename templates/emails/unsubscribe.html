@@ -1,0 +1,31 @@
+{# Відписка від однієї категорії листів за посиланням з листа, з можливістю повернути підписку. #}{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Email settings" %} · {{ brand.SITE_NAME }}{% endblock %}
+{% block canonical %}{% endblock %}
+{% block meta %}<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">{% endblock %}
+
+{% block content %}
+  <div class="container shell shell--card">
+    <header class="page-head">
+      <p class="eyebrow">{{ category_label }}</p>
+      <h1>{% if subscribed %}{% translate "Unsubscribe from these emails?" %}{% else %}{% translate "You are unsubscribed" %}{% endif %}</h1>
+      <p class="lede">{% if subscribed %}{% blocktranslate with name=category_label %}You will stop getting “{{ name }}” emails. Other kinds you chose stay as they are.{% endblocktranslate %}{% else %}{% blocktranslate with name=category_label %}No more “{{ name }}” emails will be sent. Changed your mind? Subscribe again below.{% endblocktranslate %}{% endif %}</p>
+    </header>
+    <div class="stack">
+    {% if changed %}<p class="notice" role="status">{% if subscribed %}{% translate "Subscribed again." %}{% else %}{% translate "Unsubscribed." %}{% endif %}</p>{% endif %}
+    {# Одна кнопка; GET нічого не змінює, бо поштові сканери відкривають посилання раніше за людей. #}
+    <form method="post" class="stack">
+      {% csrf_token %}
+      {% if subscribed %}
+        <input type="hidden" name="action" value="unsubscribe">
+        <div><button class="btn btn--primary" type="submit">{% translate "Unsubscribe" %}</button></div>
+      {% else %}
+        <input type="hidden" name="action" value="subscribe">
+        <div><button class="btn btn--secondary" type="submit">{% translate "Subscribe again" %}</button></div>
+      {% endif %}
+    </form>
+    {% if enabled %}<p class="muted">{% translate "All email kinds are in your settings after you sign in." %} <a href="{% url 'emails:settings' %}">{% translate "Email settings" %}</a></p>{% endif %}
+    </div>
+  </div>
+{% endblock %}

@@ -1,12 +1,18 @@
 """Змінні для всіх шаблонів: бренд (`brand.<NAME>` з config/branding.py)."""
 from types import SimpleNamespace
 
+from django.conf import settings
+
 from config import branding
 
 # Built once: only the UPPERCASE names of branding.py become `brand.<NAME>` in templates.
 _BRAND = SimpleNamespace(**{name: getattr(branding, name) for name in dir(branding) if name.isupper()})
 
 
+# Додає бренд і прапорець листів до кожного шаблону.
 def brand(request):
-    """Додає `brand` (назва, домен, слоган, логотипи) до контексту кожного шаблону."""
-    return {"brand": _BRAND}
+    """Додає `brand` (назва, домен, слоган, логотипи) до контексту кожного шаблону.
+
+    Also `email_notifications_enabled` (read on every request, so the flag never sticks): templates show anything
+    about email settings only when it is on."""
+    return {"brand": _BRAND, "email_notifications_enabled": settings.EMAIL_NOTIFICATIONS_ENABLED}
