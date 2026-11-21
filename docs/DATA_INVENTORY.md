@@ -5,7 +5,7 @@ Every piece of personal data the code stores or processes. The privacy, terms an
 **When a model gets a new personal field, or data goes somewhere new, update this file, the legal
 pages and `accounts/export.py`.**
 
-Last checked against the code: 2026-11-13 (community; support messages and attachments).
+Last checked against the code: 2026-11-21 (upgrade part 6: owner insights, email notifications).
 
 "Public" means anyone on the internet, signed in or not. "Staff" means people with admin access
 (`is_staff`) at `ADMIN_URL`. Every record below is in the export unless the "Export" column says no.
@@ -25,7 +25,7 @@ Last checked against the code: 2026-11-13 (community; support messages and attac
 | `PinnedProject` (≤3: own published projects) | The user, optional | Shown first on the profile | Until deletion or until the project is unpublished or removed (then it is not shown) | Public | yes |
 | `avatar`, `avatar_source` (upload / GitHub), `cover` | The user: an uploaded file, or "use my GitHub picture" (downloaded **once** through `safe_fetch` from `avatars.githubusercontent.com`, stored on our disk, never hotlinked). Files are re-encoded to WebP (512×512 and 1500×500), metadata removed, random names, in `MEDIA_ROOT` (`avatars/`, `covers/`) | Profile picture and banner | Until the person removes or replaces them, or deletes the account (the files are deleted from disk; copies stay in backups for up to 14 days) | Public (the image URL is public) | yes (links to the files) |
 | `bio`, `website` | **Deprecated.** The old fields; copied to `about` and a website link by migration 0006. Nothing reads or writes them. A later migration drops the columns | none | Until the cleanup migration | Staff (admin hides them) | no |
-| `email` | GitHub (primary email) | Account record; staff can contact the person about their account or a report. **No email is sent by the site** | Until deletion | Staff only. Never shown publicly | yes |
+| `email` | GitHub (primary email) | Account record; staff can contact the person about their account or a report. With `EMAIL_NOTIFICATIONS_ENABLED` the address for the emails the person chose (section 6c), unless they confirmed another one | Until deletion | Staff only. Never shown publicly | yes |
 | `github_login` | GitHub, refreshed at **every** sign-in (`accounts/github.py`). If another local account still holds the same login (its owner renamed on GitHub), that stale copy is cleared and logged | Profile link to GitHub; one account per GitHub login | Until deletion | Public | yes |
 | `avatar_url` | GitHub at first sign-in (the address of the GitHub picture) | Used only for "use my GitHub picture" (see `avatar` above). **Never shown or hotlinked**: remote images would leak visitors' IPs to GitHub | Until deletion (moderators clearing the picture also clear it) | Staff | yes |
 | `preferred_language` | The user (settings or language switcher) | UI language | Until deletion | Staff | yes |
@@ -124,6 +124,18 @@ to run without `DEBUG`).
 No IP address or user agent is stored with a message. The salted IP hash exists only as a cache key (above). The
 client address comes from `CLIENT_IP_HEADER` (set by the reverse proxy) or `REMOTE_ADDR`.
 
+## 6c. Owner insights (`insights`) and email (`emails`, behind `EMAIL_NOTIFICATIONS_ENABLED`)
+
+| Data | Source | Purpose | Retention | Who can see it | Export |
+|---|---|---|---|---|---|
+| `InsightCounter` (kind: profile view / project view / Visit live click / Contact click; owner; project or none; ISO week as its Monday; count) | +1 from the view beacon (`POST /i/view/…`, `static/js/insights.js`) and the `visit/` and `/contact/` redirects (`insights/track.py`) | Private weekly statistics for the owner (Settings → Insights, profile and For You widget) | 104 weeks (`prune_insights`, daily); with the project or account | The owner only; staff see the aggregates in the admin | yes |
+| Visit deduplication | Django cache, key `insights:seen:<HMAC-SHA256 with a daily salt derived from SECRET_KEY, of account id or IP + user agent, event and object>`; value 1 | One person counts once a day | Until the end of the UTC day (cache expiry). **The IP, user agent and hash are never stored in a model or log**; owner, staff, bots, HEAD and prefetch are not counted | Nobody | no |
+| Beacon rate limit | Django cache `rl:insights-beacon:<salted HMAC of the IP>` | Stop scripts inflating counters (300 an hour) | 1 hour window | Nobody | no |
+| `EmailPreferences` (digest, project status, new followers, news; optional other address + confirmation time; address reported undeliverable + reason + time) | The person in Settings → Notifications; the unsubscribe links; the provider's bounce/complaint webhook | Which emails to send and where | With the account | The person; staff read-only | yes |
+| `EmailOutbox` (recipient account, project, address, kind, language, subject, text and HTML body, headers, status, attempts, error class, times) | Queued by events (checks, follows, digest, address confirmation) | Send with retries (`send_email_queue`) | Finished rows 90 days (`send_email_queue` prunes); with the account | Staff (admin queue) | yes (kind, address, status, times; not the body) |
+| `DigestLog` (account, ISO week, queued / nothing to say) | `send_weekly_digest` | One digest per person per week | 1 year; with the account | Staff | yes |
+| `UptimeAlertState` (project, down since, announced, last "down" email) | `check_uptime` | At most one "site down" email a day, a "back up" email after an announced outage | With the project | Staff (no admin page) | no (project facts, no personal data) |
+
 ## 7. Cookies and browser storage
 
 Only strictly necessary ones. No analytics, no ads, no third-party scripts or fonts.
@@ -157,11 +169,11 @@ Only strictly necessary ones. No analytics, no ads, no third-party scripts or fo
 |---|---|---|
 | GitHub, Inc. | The sign-in redirect (you sign in on github.com). Our server calls `api.github.com` for your profile, emails, and public repository data | Sign-in, Repo owner hallmark (id `authored`) |
 | DNS resolvers and the project's own server | DNS queries for the project domain; HTTP requests to the project URL | Live and Steady hallmarks |
-| Email provider (SMTP, e.g. Google for Gmail) | The plain-text notice about each support message: its text, the sender's email and account name | Deliver the notice to the team mailbox (processor) |
+| Email provider (`EMAIL_PROVIDER`: Resend, Brevo, Postmark, SendGrid via django-anymail, or SMTP) | The notice about each support message (its text, the sender's email and account name); with `EMAIL_NOTIFICATIONS_ENABLED`, the emails to members (address, content). It reports bounces and complaints back through the webhook | Deliver email (processor). Privacy names it generically |
 | Web hosting and managed database | Application records and routing information | Hosting and database processing. Heroku at launch; Privacy names processor categories generically |
 | S3-compatible object storage | Uploaded images and private support attachments | Store files on our behalf; provider/bucket chosen before deployment |
 
-Nothing is sold or shared for advertising. Email provider: only for the notice about each support message to the team's mailbox (`SUPPORT_INBOX_EMAIL`, SMTP from `.env`, e.g. Gmail); the site sends no email to users.
+Nothing is sold or shared for advertising. Email provider: the notice about each support message to the team's mailbox (`SUPPORT_INBOX_EMAIL`) and, only with `EMAIL_NOTIFICATIONS_ENABLED`, the emails each member chose. No tracking pixels or redirecting links in any email.
 
 ## 10. Rights, as implemented
 

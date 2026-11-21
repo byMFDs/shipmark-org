@@ -24,7 +24,12 @@ Set them in the real environment or in `/srv/shipmark/.env` (gitignored; real va
 | `AWS_STORAGE_BUCKET_NAME`, `AWS_S3_REGION_NAME`, `AWS_S3_ENDPOINT_URL` | yes | Private S3-compatible bucket, region, HTTPS origin; no disk fallback in production |
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | yes | Bucket-scoped credentials; not committed. Both media and support prefixes deny anonymous access |
 | `SUPPORT_INBOX_EMAIL` | no | Where the notice about each support message goes. Empty: no email, messages wait in the admin inbox |
-| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, `DEFAULT_FROM_EMAIL` | with `SUPPORT_INBOX_EMAIL` | SMTP for that notice (Gmail: see "Support inbox"). Prod uses the SMTP backend; dev prints emails in the terminal |
+| `EMAIL_PROVIDER` | no | `resend`, `brevo`, `postmark`, `sendgrid` (API via django-anymail), `smtp` or `console`. Empty: SMTP in prod, terminal in dev (as before). See "Email" |
+| `EMAIL_API_KEY` | with an API provider | The provider's API key (Resend `re_...`, Brevo `xkeysib-...`, Postmark server token, SendGrid `SG....`) |
+| `DEFAULT_FROM_EMAIL` | yes when sending | Sender with a name, e.g. `Shipmark <hello@shipmark.org>`, on a domain the provider verified |
+| `EMAIL_NOTIFICATIONS_ENABLED` | no | `true` turns on emails to members (project status, new followers, weekly digest) and the Notifications settings. Default **false**: nothing is queued or sent to members, no email settings on the site. The support notice does not depend on it |
+| `ANYMAIL_WEBHOOK_SECRET` | no | `user:password` for the bounce/complaint webhook (`/email/webhooks/<provider>/tracking/`). Empty: no webhook route |
+| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS` | with `EMAIL_PROVIDER=smtp` (or empty in prod) | SMTP (Gmail: see "Support inbox"). Prod uses the SMTP backend when `EMAIL_PROVIDER` is empty; dev prints emails in the terminal |
 | `SUPPORT_ROOT` | dev only | Private local attachments, outside MEDIA_ROOT; production uses the private S3 `support/` prefix |
 | `CLIENT_IP_HEADER` | **yes on Heroku** | `HTTP_X_FORWARDED_FOR`. The router appends the real address, so the rightmost entry is trusted and a value a client writes on the left is ignored (`support/antispam.client_ip`). Empty: `REMOTE_ADDR` only (safe, but behind the router every visitor shares one rate limit; `check --deploy` warns `config.W001`). Historical nginx: overwritten `HTTP_X_REAL_IP` |
 | `TRUSTED_PROXY_COUNT` | no | Proxies of your own that append to `X-Forwarded-For`. Default 1 (Heroku router). The client is that many entries from the right; a shorter chain or a value that is not an IP falls back to `REMOTE_ADDR` |
@@ -232,6 +237,15 @@ DJANGO_SETTINGS_MODULE=config.settings.prod
 # Support: once a day. Deletes closed support messages older than 12 months, with their attachment files.
 30 5 * * *    cd /srv/shipmark && .venv/bin/python manage.py prune_support >> /var/log/shipmark/support.log 2>&1
 
+# Email queue (only with EMAIL_NOTIFICATIONS_ENABLED; harmless without): every 10 minutes.
+*/10 * * * *  cd /srv/shipmark && flock -n /tmp/shipmark-mail.lock .venv/bin/python manage.py send_email_queue >> /var/log/shipmark/mail.log 2>&1
+
+# Weekly digest (Monday, catches up until Wednesday) and daily new-follower summaries: once a day.
+0 7 * * *     cd /srv/shipmark && .venv/bin/python manage.py send_weekly_digest >> /var/log/shipmark/mail.log 2>&1
+
+# Owner insights: once a day. Deletes weekly counters older than 104 weeks.
+20 5 * * *    cd /srv/shipmark && .venv/bin/python manage.py prune_insights >> /var/log/shipmark/insights.log 2>&1
+
 # Community: once a day. Recounts scores and reply counts (votes of suspended or banned accounts stop counting)
 # and deletes reply notifications older than 90 days (the privacy page promises it). Safe with the flag off.
 0 5 * * *     cd /srv/shipmark && flock -n /tmp/shipmark-community.lock .venv/bin/python manage.py community_daily >> /var/log/shipmark/community.log 2>&1
@@ -361,6 +375,77 @@ account was deleted cannot be converted (nothing to compute the new hash from); 
 and they keep matching through `SECRET_KEY` / `SECRET_KEY_FALLBACKS` until they expire, so do not rotate `SECRET_KEY`
 without a fallback before then. When the command reports "No old-scheme hashes left", `SECRET_KEY` has nothing to do
 with bans any more. **Do not roll the migration back after `rehash_bans`:** converted rows only match with this code.
+
+## Email (провайдер, DNS, сповіщення й дайджест)
+
+Один механізм для всіх листів: сповіщення підтримки команді (`support/notify.py`) і, коли
+`EMAIL_NOTIFICATIONS_ENABLED=true`, листи учасникам (`emails/`). Листи учасникам ніколи не надсилаються прямо в
+запиті: події додають рядок у чергу `EmailOutbox`, а `send_email_queue` надсилає з повторними спробами.
+
+### 1. Провайдер (на прикладі Resend і Brevo)
+
+- **Resend:** зареєструйся, *Domains → Add domain* → `shipmark.org` (регіон ближче до серверів). Resend покаже записи
+  DNS. *API Keys → Create* з правом *Sending access* на цей домен. Інструкція: https://resend.com/docs (розділ *Domains*)
+- **Brevo:** *Senders, Domains & Dedicated IPs → Domains → Add a domain* → `shipmark.org`, додай показані записи,
+  потім *SMTP & API → API Keys → Generate*. Інструкція: https://help.brevo.com (стаття *Authenticate your domain with Brevo*)
+- Postmark і SendGrid підключаються так само (`EMAIL_PROVIDER=postmark` / `sendgrid`).
+
+### 2. DNS для shipmark.org (загально; точні значення бере з панелі провайдера)
+
+| Запис | Навіщо | Як виглядає |
+|---|---|---|
+| **SPF** (TXT на `shipmark.org` або піддомені, який дасть провайдер) | дозволяє провайдеру надсилати від імені домену | `v=spf1 include:<домен провайдера> ~all`. Якщо SPF уже є (наприклад, для пошти на домені), **додай** `include:` у той самий запис: два SPF-записи ламають перевірку |
+| **DKIM** (TXT або CNAME, ім'я на кшталт `resend._domainkey`) | підпис листів ключем провайдера | значення копіюєш з панелі як є |
+| **DMARC** (TXT на `_dmarc.shipmark.org`) | що робити з листами, які не пройшли SPF/DKIM | почни з `v=DMARC1; p=none; rua=mailto:<твоя адреса>`; через 2–4 тижні без проблем — `p=quarantine` |
+| Return-path / bounce (MX або CNAME, якщо провайдер просить) | відмови повертаються провайдеру | як у панелі |
+
+Після додавання записів натисни *Verify* у панелі провайдера (DNS оновлюється від кількох хвилин до кількох годин).
+
+### 3. Config Vars на Heroku
+
+```
+EMAIL_PROVIDER=resend                       # або brevo
+EMAIL_API_KEY=<ключ з панелі>
+DEFAULT_FROM_EMAIL=Shipmark <hello@shipmark.org>
+SUPPORT_INBOX_EMAIL=<скринька команди>      # як і раніше, для сповіщень підтримки
+EMAIL_NOTIFICATIONS_ENABLED=true            # лише коли домен підтверджено й тестовий лист дійшов
+ANYMAIL_WEBHOOK_SECRET=<user>:<довгий-випадковий-пароль>   # необов'язково, для відмов і скарг
+```
+
+Без `EMAIL_PROVIDER` усе працює як раніше (SMTP з `EMAIL_HOST`...).
+
+### 4. Вебхук відмов і скарг (необов'язково, рекомендовано)
+
+У панелі провайдера додай webhook для подій bounce / complaint (Resend: *Webhooks → Add endpoint*, події
+`email.bounced`, `email.complained`; Brevo: *Transactional → Settings → Webhook*, події *Hard bounce*, *Spam*):
+
+```
+https://<user>:<пароль>@shipmark.org/email/webhooks/resend/tracking/     # або /brevo/tracking/
+```
+
+`<user>:<пароль>` — те саме значення, що в `ANYMAIL_WEBHOOK_SECRET`. Без правильного Basic auth запит відхиляється;
+без змінної маршруту немає зовсім (404). Жорстка відмова або скарга позначає адресу недоставною: листи на неї
+припиняються, людина бачить це в *Settings → Notifications* і може вказати іншу адресу.
+
+### 5. Heroku Scheduler
+
+| Команда | Частота | Що робить |
+|---|---|---|
+| `python manage.py send_email_queue` | кожні 10 хвилин | Надсилає листи з черги; помилки — повтор через 5, 10, 20, 40 хв, після 5 спроб лист у стані Failed (адмінка → Retry sending) |
+| `python manage.py send_weekly_digest` | щодня (наприклад, 07:00 UTC) | У понеділок (до середи наздоганяє пропущений запуск) ставить у чергу дайджест за минулий тиждень — один на людину на тиждень; щодня — зведення нових підписників (не частіше разу на добу) |
+| `python manage.py prune_insights` | щодня | Видаляє тижневі лічильники статистики, старші за 104 тижні |
+
+З `EMAIL_NOTIFICATIONS_ENABLED=false` перші дві команди нічого не роблять (їх можна додати заздалегідь).
+
+### 6. Перевірка
+
+1. Адмінка → **Email & insights → Email queue → Send test email**: лист іде на адресу твого адмін-акаунта одразу,
+   результат (або помилка провайдера) показується зверху. Те саме з терміналу: `python manage.py send_test_email --to <адреса>`.
+2. `python manage.py check` не показує `support.W00N` (наприклад, «EMAIL_PROVIDER resend needs EMAIL_API_KEY»).
+3. Увімкни `EMAIL_NOTIFICATIONS_ENABLED`, у *Settings → Notifications* увімкни дайджест і запусти
+   `python manage.py send_weekly_digest --force`, потім `send_email_queue`. Відкрий лист: посилання «Unsubscribe»
+   працює без входу, у Gmail є кнопка «Відписатися» (заголовок `List-Unsubscribe`).
+4. На головній адмінки рядок «Emails sent, last 7 days / Email errors / Undeliverable addresses».
 
 ## Support inbox (форма підтримки і пошта)
 

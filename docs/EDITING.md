@@ -319,6 +319,31 @@ python manage.py show_errors --notfound   # які неіснуючі адрес
 менше за це число**, і зʼявляється, щойно їх стане стільки або більше. Число обираєш ти: воно впливає лише на показ.
 На Heroku: `heroku config:set PUBLIC_VERIFIED_COUNT_MIN=9 -a <назва-app>` (або не задавай — буде 9).
 
+## 8а. Листи (сповіщення, дайджест) і приватна статистика
+
+**Тексти листів** — шаблони в `templates/emails/mail/`: для кожного листа два файли, HTML і текстовий
+(`digest.html` + `digest.txt`, `domain_lost.*`, `site_down.*`, `site_up.*`, `steady_earned.*`, `steady_lost.*`,
+`followers.*`, `confirm_email.*`). Змінюєш речення англійською в **обох** файлах однаково, потім переклади, як у
+розділі 3 (`makemessages` → `.po` для 6 мов → `compilemessages`). Спільна рамка (назва сайту вгорі, рядок «чому прийшов
+лист», «Unsubscribe», «Email settings», ©) — `base.html` і `base.txt`; кнопка — `_button.html`. Теми листів — функція
+`subject_for` у `emails/outbox.py`. Кольори в листах вписані прямо в HTML (поштові клієнти не читають наш CSS): ті
+самі значення, що в `static/css/tokens.css`. Без картинок і без «трекінгових» посилань — так і лишай.
+
+**Подивитися листи очима** без відправки: `python scripts/email_previews.py` (додай `--lang uk`, щоб і українською) —
+HTML, текст і скриншоти (світлий, темний; 390 і 700 px) лягають у `.upgrade-screens/emails/`.
+
+**Коли що надсилається** (числа в коді): «сайт не відповідає» — після 2 невдалих перевірок поспіль, не частіше разу на
+24 години на проєкт (`DOWN_AFTER_FAILURES`, `DOWN_EMAIL_EVERY` в `emails/alerts.py`); нові підписники — не частіше
+разу на добу (`emails/digest.py`); дайджест — у понеділок, з наздоганянням до середи. Увімкнути листи загалом —
+`EMAIL_NOTIFICATIONS_ENABLED=true` (див. `docs/DEPLOY_NOTES.md`, «Email»).
+
+**Сторінки:** налаштування — `templates/emails/notifications.html`, відписка — `unsubscribe.html`, підтвердження
+адреси — `confirm.html`, «посилання не працює» — `invalid_link.html`.
+
+**Статистика власника** (`/settings/insights/`) — `templates/insights/insights.html`, віджет «This week» —
+`templates/insights/_widget.html`, вигляд — `static/css/pages/insights.css`. Що рахується і що ні — `insights/track.py`.
+Які можливості потім стануть платними — лише `accounts/features.py` (`can_use`).
+
 ## 9. Швидка перевірка після змін
 
 ```bash

@@ -97,6 +97,12 @@ PAGES = {
     # Added in upgrade part 3: the About page and the first page a new member sees (For You with "next steps").
     "about": ("anon", lambda s: "/about/"),
     "foryou-new": ("newcomer", lambda s: "/feed/"),
+    # Added in upgrade part 6: owner insights (with data, one project, empty), email settings, unsubscribe page.
+    "insights": ("builder", lambda s: "/settings/insights/"),
+    "insights-project": ("builder", lambda s: "/settings/insights/?project=relaybox"),
+    "insights-empty": ("newcomer", lambda s: "/settings/insights/"),
+    "settings-notifications": ("builder", lambda s: "/settings/notifications/"),
+    "unsubscribe": ("anon", lambda s: s["unsubscribe_url"]),
 }
 ROLES = ("anon", "builder", "newcomer", "admin")
 # Pages that need no fixtures (a brand-new site, --empty).
@@ -123,6 +129,9 @@ def django_env(empty=False):
         "DATABASE_URL": f"sqlite:///{EMPTY_DB_PATH if empty else DB_PATH}",
         "DEBUG": "true",
         "PYTHONUNBUFFERED": "1",
+        # Part 6: the email settings and unsubscribe pages exist only with the flag (nothing is sent: console backend).
+        "EMAIL_NOTIFICATIONS_ENABLED": "true",
+        "EMAIL_PROVIDER": "console",
     })
     return env
 
@@ -332,6 +341,7 @@ def make_sessions():
 
     state = json.loads(STATE_PATH.read_text(encoding="utf-8"))
     prepare_project_showcases(state)
+    prepare_insights(state)
     User = get_user_model()
     if "newcomer" not in state:
         # A test person with no project and an empty profile: what a member sees right after signing up.
@@ -401,6 +411,40 @@ def prepare_project_showcases(state):
     entry = relay.log_entries.first()
     BuildLogEntry.objects.filter(pk=entry.pk).update(created_at=monday)
     state.update(sparse_project_url=sparse.get_absolute_url(), collecting_project_url=collecting.get_absolute_url())
+
+
+# Лічильники статистики за 12 тижнів для білдера, налаштування листів і посилання відписки (лише база скриншотів).
+def prepare_insights(state):
+    from datetime import timedelta
+
+    from django.urls import reverse
+    from django.utils import timezone
+
+    from emails.models import EmailPreferences
+    from emails.tokens import unsubscribe_token
+    from insights.models import InsightCounter
+    from insights.track import week_start
+    from projects.models import Project
+
+    from accounts.models import User
+
+    builder = User.objects.get(username=state["builder"])
+    this_week = week_start(timezone.now().date())
+    InsightCounter.objects.filter(owner=builder).delete()
+    projects = list(Project.objects.filter(owner=builder, status=Project.Status.PUBLISHED).order_by("pk"))
+    rows = []
+    for back in range(12):
+        week = this_week - timedelta(weeks=back)
+        rows.append(InsightCounter(kind="profile_view", owner=builder, week_start=week, count=34 - back * 2 + (back % 3) * 5))
+        rows.append(InsightCounter(kind="contact_click", owner=builder, week_start=week, count=(12 - back) % 4))
+        for index, project in enumerate(projects):
+            rows.append(InsightCounter(kind="project_view", owner=builder, project=project, week_start=week,
+                                       count=max(0, 20 - index * 6 - back + (back % 2) * 4)))
+            rows.append(InsightCounter(kind="live_click", owner=builder, project=project, week_start=week,
+                                       count=max(0, 6 - index * 2 - back // 3)))
+    InsightCounter.objects.bulk_create(rows)
+    EmailPreferences.objects.update_or_create(user=builder, defaults={"digest": True, "new_followers": True})
+    state["unsubscribe_url"] = reverse("emails:unsubscribe", args=[unsubscribe_token(builder.pk, "digest")])
 
 
 # Видаляє базу скриншотів і всі файли, які вона створила в media/.
