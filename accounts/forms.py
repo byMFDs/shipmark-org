@@ -1,4 +1,6 @@
 """Account forms: sign-up confirmation, settings, new terms, deletion."""
+from functools import partial
+
 from allauth.socialaccount.forms import SignupForm
 from django import forms
 from django.conf import settings
@@ -33,7 +35,7 @@ SETTINGS_SECTIONS = {
     "account": _("Account"),
 }
 SECTION_FIELDS = {
-    "profile": ("avatar_file", "use_github_avatar", "remove_avatar", "cover_file", "remove_cover",
+    "profile": ("avatar_file", "use_github_avatar", "remove_avatar", "cover_file", "cover_focus", "remove_cover",
                 "display_name", "headline", "location", "about", "profile_accent"),
     "hiring": ("status", "specialization", "contact_url"),
     "skills": ("skills_text", *(f"link{i}_{part}" for i in range(MAX_LINKS) for part in ("kind", "url"))),
@@ -131,8 +133,13 @@ class SettingsForm(StyledFormMixin, forms.ModelForm):
     remove_avatar = forms.BooleanField(required=False, label=_("Remove my picture (show initials)"))
     cover_file = forms.FileField(
         required=False, label=_("Cover image"),
-        widget=forms.FileInput(attrs={"accept": "image/png,image/jpeg,image/webp"}),
-        help_text=_("Optional. PNG, JPEG or WebP, up to 5 MB. It is cropped to a wide banner (3:1)."),
+        widget=forms.FileInput(attrs={"accept": "image/png,image/jpeg,image/webp", "data-preview-file": "cover"}),
+        help_text=_("PNG, JPEG or WebP, up to 5 MB. Recommended size: 1500 × 500 px (3:1). Keep important details near the center: the avatar may cover part of the lower edge on phones."),
+    )
+    cover_focus = forms.ChoiceField(
+        required=False, initial="center", label=_("Cover crop focus"),
+        choices=[("top", _("Top")), ("center", _("Center")), ("bottom", _("Bottom"))],
+        widget=forms.RadioSelect(attrs={"class": "visually-hidden"}),
     )
     remove_cover = forms.BooleanField(required=False, label=_("Remove the cover image"))
     skills_text = forms.CharField(
@@ -333,7 +340,8 @@ class SettingsForm(StyledFormMixin, forms.ModelForm):
                     self.avatar_source = User.AvatarSource.GITHUB
                 except ValidationError as error:
                     self.add_error("use_github_avatar", error)
-        self.cover_content = self._image("cover_file", clean_cover, "profile_image")
+        crop_cover = partial(clean_cover, focus=data.get("cover_focus") or "center")
+        self.cover_content = self._image("cover_file", crop_cover, "profile_image")
         # Links.
         seen = set()
         for i in range(MAX_LINKS):

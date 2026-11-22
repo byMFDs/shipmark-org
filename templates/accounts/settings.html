@@ -73,8 +73,24 @@
             {% if form.use_github_avatar %}{% include "includes/form_field.html" with field=form.use_github_avatar %}{% endif %}
             {% if user.avatar %}{% include "includes/form_field.html" with field=form.remove_avatar destructive=True %}{% endif %}
             {% include "includes/form_field.html" with field=form.cover_file %}
+            {# Choose which part of a new cover stays in the crop. #}
+            <fieldset class="settings-choices settings-choices--cover" aria-describedby="cover-focus-hint">
+              <legend class="field__label">{{ form.cover_focus.label }}</legend>
+              <p class="field__hint" id="cover-focus-hint">{% translate "Applies to new uploads." %}</p>
+              {% for radio in form.cover_focus %}
+                {% include "accounts/_choice_card.html" with option=radio only %}
+              {% endfor %}
+              {% if form.cover_focus.errors %}
+                <div id="{{ form.cover_focus.auto_id }}_error">
+                  {% for error in form.cover_focus.errors %}<p class="field__error">{% icon "alert" %}<span>{{ error }}</span></p>{% endfor %}
+                </div>
+              {% endif %}
+            </fieldset>
+            {# Show the saved cover or preview a newly selected file in the profile ratio. #}
+            <div class="cover-frame settings-cover" data-cover-preview data-image-alt="{{ form.cover_file.label }}"{% if not user.cover %} hidden{% endif %}>
+              {% if user.cover %}<img src="{{ user.cover.url }}" width="1500" height="500" alt="{{ form.cover_file.label }}">{% endif %}
+            </div>
             {% if user.cover %}
-              <div class="settings-cover"><img src="{{ user.cover.url }}" width="1500" height="500" alt="{% translate 'Your current cover image' %}" loading="lazy"></div>
               {% include "includes/form_field.html" with field=form.remove_cover destructive=True %}
             {% endif %}
           </section>

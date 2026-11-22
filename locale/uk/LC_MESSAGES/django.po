@@ -4148,10 +4148,6 @@ msgstr ""
 "Ваш акаунт обмежено, тому публічний профіль зараз змінити не можна. Мову "
 "змінити можна."
 
-#: templates/accounts/settings.html:77
-msgid "Your current cover image"
-msgstr "Ваша поточна обкладинка"
-
 #: templates/accounts/settings.html:83
 msgid "About you"
 msgstr "Про вас"
@@ -8044,3 +8040,33 @@ msgid ""
 msgstr ""
 "Додайте до 6 посилань. Посилання на ваш профіль GitHub додається "
 "автоматично. Для іншого акаунта GitHub виберіть «Інше»."
+
+#: accounts/forms.py:137
+msgid ""
+"PNG, JPEG or WebP, up to 5 MB. Recommended size: 1500 × 500 px (3:1). Keep "
+"important details near the center: the avatar may cover part of the lower "
+"edge on phones."
+msgstr ""
+"PNG, JPEG або WebP, до 5 МБ. Рекомендований розмір 1500 × 500 px (3:1). "
+"Важливе тримайте ближче до центру: краї на телефоні можуть бути закриті "
+"аватаром."
+
+#: accounts/forms.py:140
+msgid "Cover crop focus"
+msgstr "Фокус обрізання обкладинки"
+
+#: accounts/forms.py:141
+msgid "Top"
+msgstr "Верх"
+
+#: accounts/forms.py:141
+msgid "Center"
+msgstr "Центр"
+
+#: accounts/forms.py:141
+msgid "Bottom"
+msgstr "Низ"
+
+#: templates/accounts/settings.html:79
+msgid "Applies to new uploads."
+msgstr "Застосовується до нових зображень."

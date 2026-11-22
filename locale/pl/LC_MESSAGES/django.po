@@ -4133,10 +4133,6 @@ msgstr ""
 "Twoje konto jest wyciszone, więc publicznego profilu nie można teraz "
 "zmienić. Nadal możesz zmienić język."
 
-#: templates/accounts/settings.html:77
-msgid "Your current cover image"
-msgstr "Twój obecny obraz w tle"
-
 #: templates/accounts/settings.html:83
 msgid "About you"
 msgstr "O Tobie"
@@ -8030,3 +8026,33 @@ msgid ""
 msgstr ""
 "Dodaj maksymalnie 6 linków. Twój profil GitHub jest dodawany automatycznie. "
 "Wybierz „Inne”, aby dodać inne konto GitHub."
+
+#: accounts/forms.py:137
+msgid ""
+"PNG, JPEG or WebP, up to 5 MB. Recommended size: 1500 × 500 px (3:1). Keep "
+"important details near the center: the avatar may cover part of the lower "
+"edge on phones."
+msgstr ""
+"PNG, JPEG lub WebP, do 5 MB. Zalecany rozmiar: 1500 × 500 px (3:1). Umieść "
+"ważne elementy bliżej środka. Na telefonie awatar może zasłonić część "
+"dolnej krawędzi."
+
+#: accounts/forms.py:140
+msgid "Cover crop focus"
+msgstr "Kadrowanie okładki"
+
+#: accounts/forms.py:141
+msgid "Top"
+msgstr "Góra"
+
+#: accounts/forms.py:141
+msgid "Center"
+msgstr "Środek"
+
+#: accounts/forms.py:141
+msgid "Bottom"
+msgstr "Dół"
+
+#: templates/accounts/settings.html:79
+msgid "Applies to new uploads."
+msgstr "Dotyczy nowo przesłanych obrazów."

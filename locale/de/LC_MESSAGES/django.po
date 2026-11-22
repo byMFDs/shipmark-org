@@ -4155,10 +4155,6 @@ msgstr ""
 "Dein Konto ist stummgeschaltet, deshalb kann dein öffentliches Profil gerade "
 "nicht geändert werden. Die Sprache kannst du weiterhin ändern."
 
-#: templates/accounts/settings.html:77
-msgid "Your current cover image"
-msgstr "Dein aktuelles Titelbild"
-
 #: templates/accounts/settings.html:83
 msgid "About you"
 msgstr "Über dich"
@@ -8075,3 +8071,33 @@ msgid ""
 msgstr ""
 "Füge bis zu 6 Links hinzu. Dein GitHub-Profil wird automatisch hinzugefügt. "
 "Wähle „Sonstige“ für ein anderes GitHub-Konto."
+
+#: accounts/forms.py:137
+msgid ""
+"PNG, JPEG or WebP, up to 5 MB. Recommended size: 1500 × 500 px (3:1). Keep "
+"important details near the center: the avatar may cover part of the lower "
+"edge on phones."
+msgstr ""
+"PNG, JPEG oder WebP, bis zu 5 MB. Empfohlene Größe: 1500 × 500 px (3:1). "
+"Platziere wichtige Details in der Mitte. Auf dem Handy kann das Profilbild "
+"einen Teil des unteren Rands verdecken."
+
+#: accounts/forms.py:140
+msgid "Cover crop focus"
+msgstr "Bildausschnitt"
+
+#: accounts/forms.py:141
+msgid "Top"
+msgstr "Oben"
+
+#: accounts/forms.py:141
+msgid "Center"
+msgstr "Mitte"
+
+#: accounts/forms.py:141
+msgid "Bottom"
+msgstr "Unten"
+
+#: templates/accounts/settings.html:79
+msgid "Applies to new uploads."
+msgstr "Gilt für neu hochgeladene Bilder."

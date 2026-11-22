@@ -19,7 +19,7 @@
   <div class="container shell profile">
     {# Cover, name and profile facts. #}
     <header class="profile-card{% if person.cover %} has-cover{% endif %}"{% if accent %} data-accent="{{ accent }}"{% endif %}>
-      {% if person.cover %}<div class="profile-card__cover"><img src="{{ person.cover.url }}" width="1500" height="500" alt=""></div>{% endif %}
+      {% if person.cover %}<div class="cover-frame profile-card__cover"><img src="{{ person.cover.url }}" width="1500" height="500" alt=""></div>{% endif %}
       <div class="profile-card__body">
         <div class="profile-card__avatar">{% user_avatar person 128 %}</div>
         <div class="profile-card__text">

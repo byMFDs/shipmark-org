@@ -4102,10 +4102,6 @@ msgstr ""
 "Ваш аккаунт ограничен, поэтому публичный профиль сейчас изменить нельзя. "
 "Язык изменить можно."
 
-#: templates/accounts/settings.html:77
-msgid "Your current cover image"
-msgstr "Ваша текущая обложка"
-
 #: templates/accounts/settings.html:83
 msgid "About you"
 msgstr "О вас"
@@ -7966,3 +7962,33 @@ msgid ""
 msgstr ""
 "Добавьте до 6 ссылок. Ссылка на ваш профиль GitHub добавляется "
 "автоматически. Для другого аккаунта GitHub выберите «Другое»."
+
+#: accounts/forms.py:137
+msgid ""
+"PNG, JPEG or WebP, up to 5 MB. Recommended size: 1500 × 500 px (3:1). Keep "
+"important details near the center: the avatar may cover part of the lower "
+"edge on phones."
+msgstr ""
+"PNG, JPEG или WebP, до 5 МБ. Рекомендуемый размер: 1500 × 500 px (3:1). "
+"Размещайте важные детали ближе к центру. На телефоне аватар может закрыть "
+"часть нижнего края."
+
+#: accounts/forms.py:140
+msgid "Cover crop focus"
+msgstr "Кадрирование обложки"
+
+#: accounts/forms.py:141
+msgid "Top"
+msgstr "Верх"
+
+#: accounts/forms.py:141
+msgid "Center"
+msgstr "Центр"
+
+#: accounts/forms.py:141
+msgid "Bottom"
+msgstr "Низ"
+
+#: templates/accounts/settings.html:79
+msgid "Applies to new uploads."
+msgstr "Только для новых изображений."

@@ -4128,10 +4128,6 @@ msgstr ""
 "Tu cuenta está silenciada, así que tu perfil público no se puede cambiar "
 "ahora. Todavía puedes cambiar el idioma."
 
-#: templates/accounts/settings.html:77
-msgid "Your current cover image"
-msgstr "Tu imagen de portada actual"
-
 #: templates/accounts/settings.html:83
 msgid "About you"
 msgstr "Sobre ti"
@@ -8013,3 +8009,33 @@ msgid ""
 msgstr ""
 "Añade hasta 6 enlaces. Tu perfil de GitHub se añade automáticamente. Usa "
 "«Otro» para añadir otra cuenta de GitHub."
+
+#: accounts/forms.py:137
+msgid ""
+"PNG, JPEG or WebP, up to 5 MB. Recommended size: 1500 × 500 px (3:1). Keep "
+"important details near the center: the avatar may cover part of the lower "
+"edge on phones."
+msgstr ""
+"PNG, JPEG o WebP, hasta 5 MB. Tamaño recomendado: 1500 × 500 px (3:1). "
+"Mantén los detalles importantes cerca del centro. En el móvil, el avatar "
+"puede tapar parte del borde inferior."
+
+#: accounts/forms.py:140
+msgid "Cover crop focus"
+msgstr "Encuadre de la portada"
+
+#: accounts/forms.py:141
+msgid "Top"
+msgstr "Arriba"
+
+#: accounts/forms.py:141
+msgid "Center"
+msgstr "Centro"
+
+#: accounts/forms.py:141
+msgid "Bottom"
+msgstr "Abajo"
+
+#: templates/accounts/settings.html:79
+msgid "Applies to new uploads."
+msgstr "Se aplica a las nuevas imágenes que subas."

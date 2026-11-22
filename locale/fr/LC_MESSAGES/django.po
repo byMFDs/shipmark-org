@@ -4159,10 +4159,6 @@ msgstr ""
 "Votre compte est en sourdine, votre profil public ne peut donc pas être "
 "modifié pour le moment. Vous pouvez toujours changer la langue."
 
-#: templates/accounts/settings.html:77
-msgid "Your current cover image"
-msgstr "Votre image de couverture actuelle"
-
 #: templates/accounts/settings.html:83
 msgid "About you"
 msgstr "À propos de vous"
@@ -8088,3 +8084,33 @@ msgid ""
 msgstr ""
 "Ajoutez jusqu’à 6 liens. Votre profil GitHub est ajouté automatiquement. "
 "Choisissez « Autre » pour ajouter un autre compte GitHub."
+
+#: accounts/forms.py:137
+msgid ""
+"PNG, JPEG or WebP, up to 5 MB. Recommended size: 1500 × 500 px (3:1). Keep "
+"important details near the center: the avatar may cover part of the lower "
+"edge on phones."
+msgstr ""
+"PNG, JPEG ou WebP, jusqu’à 5 Mo. Taille recommandée : 1500 × 500 px (3:1). "
+"Placez les éléments importants près du centre. Sur mobile, l’avatar peut "
+"masquer une partie du bord inférieur."
+
+#: accounts/forms.py:140
+msgid "Cover crop focus"
+msgstr "Cadrage de la couverture"
+
+#: accounts/forms.py:141
+msgid "Top"
+msgstr "Haut"
+
+#: accounts/forms.py:141
+msgid "Center"
+msgstr "Centre"
+
+#: accounts/forms.py:141
+msgid "Bottom"
+msgstr "Bas"
+
+#: templates/accounts/settings.html:79
+msgid "Applies to new uploads."
+msgstr "S’applique aux nouvelles images importées."

@@ -2253,6 +2253,12 @@ html:not(.js) .toasts:not(:empty) {
   .sheet__body { grid-column: 5 / span 8; }
 }
 
+/* Show the whole saved cover in the same frame on profiles and in settings. */
+.cover-frame { position: relative; overflow: hidden; aspect-ratio: 3 / 1; }
+.cover-frame > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cover-frame > img[data-focus="top"] { object-position: center top; }
+.cover-frame > img[data-focus="bottom"] { object-position: center bottom; }
+
 /* Panel: one form section in a frame; a red (danger) line on top means an action that cannot be undone. */
 /* Change the inner padding of panels by screen width. */
 /* Phones: 16px inside, 24px from 30em, 32px from 48em. */

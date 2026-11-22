@@ -94,6 +94,50 @@ if (card) {
   });
 }
 
+// Preview the selected cover and crop on the device before saving.
+function bindCoverPreview(preview) {
+  const upload = document.querySelector("[data-preview-file=cover]");
+  const remove = document.getElementById("id_remove_cover");
+  const focusChoices = document.querySelectorAll('input[name="cover_focus"]');
+  const image = preview.querySelector("img") || document.createElement("img");
+  const savedImage = image.getAttribute("src");
+  let pendingImage = "";
+  image.alt = preview.dataset.imageAlt;
+
+  // Prefer a new upload, then show the saved cover if it is still selected.
+  function updateCover() {
+    const source = pendingImage || (!remove?.checked && savedImage);
+    preview.hidden = !source;
+    if (!source) return;
+    if (image.getAttribute("src") !== source) image.src = source;
+    if (!image.isConnected) preview.append(image);
+    const focus = document.querySelector('input[name="cover_focus"]:checked');
+    image.dataset.focus = (pendingImage && focus?.value) || "center";
+  }
+
+  // Read an image selection and ignore it if the user has already chosen another file.
+  upload.addEventListener("change", () => {
+    const file = upload.files[0];
+    pendingImage = "";
+    updateCover();
+    if (!file?.type.startsWith("image/")) return;
+    const reader = new FileReader();
+    // Use the file once it is ready and still selected.
+    reader.addEventListener("load", () => {
+      if (upload.files[0] !== file) return;
+      pendingImage = reader.result;
+      updateCover();
+    });
+    reader.readAsDataURL(file);
+  });
+  remove?.addEventListener("change", updateCover);
+  // Redraw when the user picks a different part of the image.
+  focusChoices.forEach((option) => option.addEventListener("change", updateCover));
+}
+
+const coverPreview = document.querySelector("[data-cover-preview]");
+if (coverPreview) bindCoverPreview(coverPreview);
+
 // Add a suggested tag to the normal skills field.
 function addSkill(event) {
   const input = document.getElementById("id_skills_text");

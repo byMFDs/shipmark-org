@@ -150,12 +150,31 @@ class AvatarTests(ProfileTestCase):
         self.assertRegex(ana.cover.name, r"^covers/[0-9a-f]{32}\.webp$")
         with Image.open(ana.cover.path) as stored:
             self.assertEqual(stored.size, (1500, 500))
+            self.assertEqual(stored.format, "WEBP")
         self.assertContains(self.profile(), ana.cover.url)
         path = Path(ana.cover.path)
         with self.captureOnCommitCallbacks(execute=True):
             self.post(remove_cover="on")
         self.assertFalse(self.fresh().cover)
         self.assertFalse(path.exists())
+
+    # Save a striped image and confirm that each focus keeps the intended third.
+    def test_cover_focus_crops_the_chosen_part(self):
+        colors = [(210, 30, 35), (20, 180, 30), (15, 40, 200)]
+        image = Image.new("RGB", (900, 900))
+        for i, color in enumerate(colors):
+            image.paste(color, (0, i * 300, 900, (i + 1) * 300))
+        buffer = io.BytesIO()
+        image.save(buffer, "PNG")
+        for options, expected in zip(({"cover_focus": "top"}, {}, {"cover_focus": "bottom"}), colors, strict=True):
+            with self.subTest(options=options):
+                upload = SimpleUploadedFile("focus.png", buffer.getvalue(), "image/png")
+                response = self.post({"cover_file": upload}, section="profile", **options)
+                self.assertEqual(response.status_code, 302)
+                with Image.open(self.fresh().cover.path) as stored:
+                    self.assertEqual((stored.size, stored.format), ((1500, 500), "WEBP"))
+                    actual = stored.getpixel((750, 250))
+                    self.assertTrue(all(abs(a - b) < 5 for a, b in zip(actual, expected)), actual)
 
     # Check the canonical PNG address after an avatar upload.
     def test_social_preview_image_has_a_canonical_png_url(self):

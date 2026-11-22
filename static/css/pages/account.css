@@ -51,8 +51,8 @@
 .settings-form { display: grid; gap: var(--s-5); min-width: 0; }
 .settings-form__actions { display: flex; flex-wrap: wrap; gap: var(--s-2); min-width: 0; }
 
-.settings-cover { max-width: 24rem; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-field); }
-.settings-cover img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 1; object-fit: cover; }
+/* Show the cover near the upload and let the focus hint span all the choices. */
+.settings-cover { width: 100%; max-width: 24rem; border-radius: var(--radius-field); }
 
 .link-rows { display: grid; gap: var(--s-3); }
 /* On a phone, leave enough width for the address field. */
@@ -123,6 +123,10 @@
 @media (min-width: 48em) {
   .settings-choices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* Fit the three short crop choices in one row, with the hint above them. */
+.settings-choices--cover { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: auto; }
+.settings-choices--cover > :is(.field__hint, [id$="_error"]) { grid-column: 1 / -1; }
 
 /* Make the entire card clickable and show a separate ring for keyboard focus. */
 .settings-choice {
