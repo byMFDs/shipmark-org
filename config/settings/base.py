@@ -14,6 +14,11 @@ env = environ.Env()
 # Load .env if present. Real environment variables win over the file.
 environ.Env.read_env(BASE_DIR / ".env")
 
+# Enable a feature only for one of the documented affirmative values.
+def env_flag(name):
+    return env.str(name, default="").strip().lower() in {"true", "1", "yes"}
+
+
 # Empty here on purpose: dev.py supplies an insecure key, prod.py requires a real one.
 SECRET_KEY = env.str("SECRET_KEY", default="")
 DEBUG = env.bool("DEBUG", default=False)
@@ -67,7 +72,6 @@ MIDDLEWARE = [
     # X-Robots-Tag: noindex for private pages, the admin and every error response.
     "config.robots.RobotsHeaderMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
-    "billing.middleware.BillingAvailabilityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -75,6 +79,9 @@ MIDDLEWARE = [
     # Needs request.user, so it sits after auth. Safe because URLs have no language prefix.
     "config.middleware.UserLocaleMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
+    # Return a localized 404 for disabled features before redirects or view checks.
+    "billing.middleware.BillingAvailabilityMiddleware",
+    "community.flags.CommunityAvailabilityMiddleware",
     # Asks for the new Terms after TERMS_VERSION is bumped. Needs request.user.
     "config.middleware.TermsAcceptanceMiddleware",
     # A ban ends the session and shows the ban page (expiry checked here, per request). Needs request.user.
@@ -171,9 +178,9 @@ MODERATION_ACTIONS_PER_HOUR = 30  # per moderator
 
 # Community (/community/): threads, replies, images, upvotes. Off: every community route is a 404, no link is
 # shown and no community code runs (data export and account deletion still cover rows that already exist).
-# Off by default; dev.py turns it on. Production: leave it off until moderators are ready (docs/COMMUNITY_PLAN.md).
+# Off by default. Leave it off in production until moderators are ready (docs/COMMUNITY_PLAN.md).
 # The admin's Site settings can override it (On / Off) without a deploy; only community.flags.enabled() decides.
-COMMUNITY_ENABLED = env.bool("COMMUNITY_ENABLED", default=False)
+COMMUNITY_ENABLED = env_flag("COMMUNITY_ENABLED")
 
 # "<n> verified projects" in the header (pages/stats.py): published projects with at least one earned hallmark.
 # Shown only once there are at least PUBLIC_VERIFIED_COUNT_MIN of them, so a young site shows nothing rather than a
@@ -354,7 +361,7 @@ TRUSTED_PROXY_COUNT = max(1, env.int("TRUSTED_PROXY_COUNT", default=1))
 # ---------- Shipmark Pro (billing/, upgrade part 7) ----------
 # Off: no route answers (404), no link, word or price about Pro anywhere on the site, provider code is never imported
 # and nothing talks to a payment provider. Only billing.flags.enabled() reads these (a test checks).
-BILLING_ENABLED = env.bool("BILLING_ENABLED", default=False)
+BILLING_ENABLED = env_flag("BILLING_ENABLED")
 # stripe | paddle (production) or fake (local only: DEBUG must be on; a pretend checkout on this site, no keys).
 BILLING_PROVIDER = env.str("BILLING_PROVIDER", default="stripe").strip().lower()
 # The currency new prices are created in when a plan does not name one (ISO 4217, lowercase as Stripe expects).

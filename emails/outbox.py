@@ -67,7 +67,7 @@ def render_email(user, kind, context, language=None):
             "settings_url": absolute_url(reverse("emails:settings")),
             "unsubscribe_url": unsubscribe,
             "category": category,
-            "billing_mail": str(kind).startswith("billing_"),
+            "billing_mail": kind in EmailOutbox.BILLING_KINDS,
             "category_label": str(mail_prefs.CATEGORIES[category]) if category else "",
             "year": timezone.now().year,
         }
@@ -83,7 +83,7 @@ def enqueue(user, kind, context=None, project=None, to_email=None):
     """Queue one email for `user`. Returns the EmailOutbox row, or None when nothing may be sent.
 
     `to_email` is only for the address confirmation, which goes to the address being confirmed."""
-    if not mail_prefs.enabled():
+    if not mail_prefs.kind_enabled(kind):
         return None
     category = mail_prefs.CATEGORY[kind]
     address = to_email or mail_prefs.recipient(user, category)

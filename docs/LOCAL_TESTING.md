@@ -36,12 +36,18 @@ python manage.py runserver --settings=config.settings.demo
 `--settings=config.settings.demo` (DEBUG + SQLite) і пускає лише демоакаунти. Щоб порівняти двох людей одночасно,
 друге вікно відкрийте в приватному режимі. Адмінка: `http://localhost:8000/demo-admin/` під `demo-admin`.
 
-## 3. Прапорці: Community, Pro, пошта
+## 3. Як вмикати й вимикати Pro і Спільноту
 
 Скопіюйте `.env.local.example` у `.env.local` і змініть значення, потім перезапустіть сервер:
 `COMMUNITY_ENABLED`, `BILLING_ENABLED`, `EMAIL_NOTIFICATIONS_ENABLED` — `true` або `false`. Змінні оболонки мають
 пріоритет над файлом. Community додатково має перемикач в адмінці: **Site → Site settings** (On / Off / Follow the
-environment).
+environment). Залиште **Follow the environment**, щоб керувати спільнотою змінною `COMMUNITY_ENABLED`.
+Без значень у середовищі чи .env обидві функції вимкнені. `true`, `1` і `yes` їх вмикають незалежно від регістру
+та зовнішніх пробілів. Файл-приклад демосайту явно вмикає обидві функції для локальної перевірки.
+
+На Heroku використайте **Dashboard → Settings → Reveal Config Vars** або
+`heroku config:set BILLING_ENABLED=true -a <app>` чи `heroku config:set COMMUNITY_ENABLED=true -a <app>`.
+Зміна на `false` вимикає функцію. Heroku перезапускає dyno автоматично.
 
 ## 4. Підписка Pro через fake
 

@@ -35,7 +35,7 @@ def retry_delay(attempts):
 
 # Whether this email may still be sent (the person may have unsubscribed or been blocked after queueing).
 def still_wanted(row):
-    if not mail_prefs.enabled():
+    if not mail_prefs.kind_enabled(row.kind):
         return False
     category = mail_prefs.CATEGORY.get(row.kind)
     if category is None:  # transactional (address confirmation): only blocked people are skipped

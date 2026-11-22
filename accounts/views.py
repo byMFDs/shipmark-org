@@ -185,8 +185,11 @@ def delete_account_page(request):
             try:
                 delete_account(user)
             except ProviderError:
-                form.add_error(None, _("Your subscription could not be cancelled at the payment provider, so nothing "
-                                       "was deleted. Try again in a few minutes or write to support."))
+                if billing_flags.enabled():
+                    form.add_error(None, _("Your subscription could not be cancelled at the payment provider, so nothing "
+                                           "was deleted. Try again in a few minutes or write to support."))
+                else:
+                    form.add_error(None, _("Something went wrong. Reload the page and try again."))
             else:
                 logout(request)
                 messages.success(request, _("Your account and everything in it were deleted."))

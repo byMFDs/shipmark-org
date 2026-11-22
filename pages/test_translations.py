@@ -176,7 +176,7 @@ def english_ui_strings(code):
     return list({m: (m, rx) for m, rx in patterns}.values())
 
 
-@override_settings(DEBUG=True)  # for the /_dev/errors/ previews
+@override_settings(DEBUG=True, COMMUNITY_ENABLED=True)  # include error previews and community pages
 class RenderedPagesTests(TestCase):
     """Pages in every language have no English text left.
 

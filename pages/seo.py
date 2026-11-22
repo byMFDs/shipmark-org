@@ -17,8 +17,9 @@ from django.templatetags.static import static
 from django.utils.html import escape
 from django.views.decorators.cache import cache_control
 
+from community import flags as community_flags
 from config import branding
-from config.robots import ROBOTS_DISALLOW
+from config.robots import COMMUNITY_DISALLOW, ROBOTS_DISALLOW
 from config.site import absolute_url
 
 from .sitemaps import SITEMAPS
@@ -30,14 +31,16 @@ def robots_txt(request):
     """/robots.txt: public pages allowed, service pages not, with a link to the sitemap."""
     lines = ["User-agent: *", "Allow: /"]
     lines += [f"Disallow: {path}" for path in ROBOTS_DISALLOW]
+    if community_flags.enabled():
+        lines += [f"Disallow: {path}" for path in COMMUNITY_DISALLOW]
     lines += ["", f"Sitemap: {absolute_url('/sitemap.xml')}", ""]
     response = HttpResponse("\n".join(lines), content_type="text/plain; charset=utf-8")
-    response["Cache-Control"] = "public, max-age=3600"
+    response["Cache-Control"] = "public, no-cache"
     return response
 
 
 @x_robots_tag
-@cache_control(public=True, max_age=3600)
+@cache_control(public=True, no_cache=True)
 def sitemap_xml(request):
     """/sitemap.xml: every public page in one file (up to 50,000 addresses)."""
     urls = []

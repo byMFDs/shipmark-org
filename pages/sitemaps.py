@@ -18,6 +18,7 @@ from django.db.models import Max, Q
 from django.urls import reverse
 
 from accounts.models import User
+from billing import flags as billing_flags
 from config.languages import document_alternates
 from community import flags as community_flags
 from accounts.people import DEMO_DOMAIN, DEMO_PREFIX
@@ -58,6 +59,8 @@ class StaticSitemap(CanonicalSitemap):
     def items(self):
         names = [("pages:landing", None, 1.0), ("pages:about", None, 0.5), ("pages:how_proof_works", None, 0.7)]
         names += [("pages:legal", [slug], 0.3) for slug in ("privacy", "terms", "cookies")]
+        if billing_flags.enabled():
+            names.append(("billing:pricing", None, 0.4))
         if NewsPost.objects.published().exists():
             names.append(("news:list", None, 0.5))
         return names

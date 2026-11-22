@@ -47,7 +47,7 @@ def stored(image):
     return default_storage.exists(image.image.name), default_storage.exists(image.thumb.name)
 
 
-@override_settings(MEDIA_ROOT=TEMP_MEDIA)
+@override_settings(MEDIA_ROOT=TEMP_MEDIA, COMMUNITY_ENABLED=True)
 class CommunityTestCase(TestCase):
     """Shared data for the community tests."""
     # Prepare a board, people with different roles and a thread.

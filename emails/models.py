@@ -52,6 +52,8 @@ class EmailOutbox(models.Model):
         BILLING_PAYMENT_FAILED = "billing_failed", _("Pro payment failed")
         BILLING_ENDED = "billing_ended", _("Pro ended")
 
+    BILLING_KINDS = (Kind.BILLING_ACTIVATED, Kind.BILLING_PAYMENT_FAILED, Kind.BILLING_ENDED)
+
     # Sending states.
     class Status(models.TextChoices):
         PENDING = "pending", _("Pending")

@@ -197,17 +197,18 @@ class ExportTests(TestCase):
         self.assertEqual(data["github"], {"accounts": [], "email_addresses": []})
 
     # Check constant export queries, including the stamp history.
+    @override_settings(BILLING_ENABLED=False)
     def test_query_count_does_not_grow_with_projects(self):
         self.client.force_login(self.alice)
         # 13 + the ban check (active sanctions) + sanctions and notices + skills, links and pins in the export
         # + community: images, threads, replies, upvotes, notifications + support messages + hallmark history
-        # + part 6: insights and email; part 7: checkout, billing customers and subscriptions
-        with self.assertNumQueries(33):
+        # + insights, email and the site setting for community links.
+        with self.assertNumQueries(31):
             self.client.post(self.url)
         for i in range(5):
             p = make_project(self.alice, f"more-{i}")
             BuildLogEntry.objects.create(project=p, text="x")
-        with self.assertNumQueries(33):
+        with self.assertNumQueries(31):
             self.client.post(self.url)
 
     # Check the limit on repeated requests.

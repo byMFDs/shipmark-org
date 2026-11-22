@@ -6,7 +6,17 @@ Paths assume the app lives in `/srv/shipmark` with its virtualenv in `.venv`; ch
 ## Реліз upgrade
 
 У командах заміни `<app>` на назву застосунку Heroku, `<backup>` на номер бекапу на кшталт `b123`, а `<release>` на
-номер релізу на кшталт `v42`. Перший реліз залишає `BILLING_ENABLED=false` та `EMAIL_NOTIFICATIONS_ENABLED=false`.
+номер релізу на кшталт `v42`. Перший реліз залишає `BILLING_ENABLED=false`, `COMMUNITY_ENABLED=false` та
+`EMAIL_NOTIFICATIONS_ENABLED=false`.
+
+### Як вмикати й вимикати Pro і Спільноту
+
+У Heroku Dashboard відкрий **Settings → Reveal Config Vars** або виконай
+`heroku config:set BILLING_ENABLED=true -a <app>` чи `heroku config:set COMMUNITY_ENABLED=true -a <app>`.
+Для вимкнення вистав `false`. Heroku сам перезапустить dyno. Допустимі значення для ввімкнення — `true`, `1`
+і `yes`, з будь-яким регістром та зовнішніми пробілами. Відсутня змінна й решта значень вимикають функцію.
+У **Site → Site settings → Community** залиш **Follow the environment**, щоб діяв Config Var. Явні **On** і
+**Off** мають пріоритет. Для Pro спочатку налаштуй платіжного провайдера за розділом Billing нижче.
 
 ### 1. Перевір локально перед злиттям
 
@@ -19,7 +29,7 @@ source .venv/bin/activate
 pip install -r requirements/dev.txt -r requirements/prod.txt
 export DJANGO_SETTINGS_MODULE=config.settings.dev
 export DATABASE_URL=sqlite:///db-upgrade.sqlite3
-export BILLING_ENABLED=false EMAIL_NOTIFICATIONS_ENABLED=false
+export BILLING_ENABLED=false COMMUNITY_ENABLED=false EMAIL_NOTIFICATIONS_ENABLED=false
 python manage.py migrate --noinput
 python manage.py check
 python manage.py makemigrations --check --dry-run
@@ -76,7 +86,7 @@ heroku pg:backups:info <backup> -a <app>
 | Залишити | `AWS_S3_REGION_NAME` | `auto` для R2 |
 | Залишити | `AWS_STORAGE_BUCKET_NAME` | Назва поточного приватного bucket |
 | Залишити | `BAN_HASH_KEY` | Чинний ключ. Заміна робить старі бан-хеші непридатними |
-| Залишити | `COMMUNITY_ENABLED` | Чинне `true` або `false`. Якщо значення невідоме, перевір конфігурацію і режим **Site → Site settings** |
+| Встановити | `COMMUNITY_ENABLED` | `false` для першого релізу. У **Site → Site settings** вистав **Follow the environment**, щоб змінна керувала спільнотою |
 | Залишити | `DATABASE_URL` | URL, який задає Heroku Postgres |
 | Залишити | `DJANGO_SETTINGS_MODULE` | `config.settings.prod` |
 | Залишити | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | Чинна OAuth-пара. Callback `https://shipmark.org/accounts/github/login/callback/` |
@@ -803,8 +813,8 @@ Gmail обмежує ~500 листів на добу; для сповіщень 
 
 ## Community: switching it on
 
-The community ships switched off (`COMMUNITY_ENABLED` unset = false): no link, every `/community/` route is 404, and
-no community code runs on a request. Export and account deletion handle community rows either way.
+The community ships switched off (`COMMUNITY_ENABLED` unset = false): no link, and every `/community/` route is 404.
+Export keeps saved community records without links while the feature is off. Account deletion handles them either way.
 
 Two switches, one answer (`community.flags.enabled()`): the admin's **Site → Site settings → Community** (superusers
 only) has three choices. **On** and **Off** win over the environment and take effect on the next request in every

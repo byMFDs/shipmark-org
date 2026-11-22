@@ -18,10 +18,11 @@ NOINDEX_PREFIXES = (
 ROBOTS_DISALLOW = (
     "/admin/",  # the usual decoy: the real admin path is secret and is not listed here
     "/mod/", "/settings/", "/login/", "/logout/", "/signup/", "/accounts/", "/new/", "/terms/accept/",
-    "/support/sent/", "/i18n/", "/_dev/", "/styleguide/", "/community/new/", "/community/notifications/",
+    "/support/sent/", "/i18n/", "/_dev/", "/styleguide/",
     "/email/", "/i/view/", "/contact/",
     "/*?q=", "/*&q=", "/*?tab=people", "/*?tab=builders", "/*?page=", "/*&page=",
 )
+COMMUNITY_DISALLOW = ("/community/new/", "/community/notifications/")
 
 
 # Whether to add X-Robots-Tag: noindex to the response.

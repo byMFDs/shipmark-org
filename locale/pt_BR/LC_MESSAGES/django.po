@@ -8152,3 +8152,6 @@ msgstr "Valores TXT encontrados: %(values)s"
 
 msgid "Up to 5 unsuccessful DNS checks or 5 meta tag checks per 10 minutes."
 msgstr "Até 5 verificações de DNS sem sucesso ou 5 verificações da metatag em 10 minutos."
+
+msgid "To control Community with the COMMUNITY_ENABLED Config Var, leave Follow the environment selected."
+msgstr "Para controlar a comunidade com a variável de configuração COMMUNITY_ENABLED, deixe selecionada a opção Seguir o ambiente."

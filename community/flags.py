@@ -28,6 +28,22 @@ def env_enabled():
     return bool(getattr(settings, "COMMUNITY_ENABLED", False))
 
 
+# Hide disabled community routes before redirects or view checks.
+class CommunityAvailabilityMiddleware:
+    prefixes = ("/community/", "/report/thread/", "/report/reply/", "/mod/act/thread/", "/mod/act/reply/")
+
+    # Keep the next middleware or view to call for available routes.
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    # Return 404 on every disabled community route, including write requests.
+    def __call__(self, request):
+        path = request.path_info.rstrip("/") + "/"
+        if path.startswith(self.prefixes) and not enabled():
+            raise Http404
+        return self.get_response(request)
+
+
 def community_view(view):
     """Decorator for every community view: 404 while the community is off.
 

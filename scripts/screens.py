@@ -168,7 +168,7 @@ def django_env(empty=False):
         "DATABASE_URL": f"sqlite:///{EMPTY_DB_PATH if empty else DB_PATH}",
         "DEBUG": "true",
         "SITE_URL": "http://localhost:8000",
-        "COMMUNITY_ENABLED": "true",
+        "COMMUNITY_ENABLED": os.getenv("SHIPMARK_SCREEN_COMMUNITY", "true"),
         "PYTHONUNBUFFERED": "1",
         # Part 6: the email settings and unsubscribe pages exist only with the flag (nothing is sent: console backend).
         "EMAIL_NOTIFICATIONS_ENABLED": os.getenv("SHIPMARK_SCREEN_EMAIL", "true"),

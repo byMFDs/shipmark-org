@@ -21,6 +21,9 @@ class SiteSettingsForm(forms.ModelForm):
         model = SiteSettings
         fields = ("community",)
         widgets = {"community": forms.RadioSelect}
+        help_texts = {
+            "community": _("To control Community with the COMMUNITY_ENABLED Config Var, leave Follow the environment selected."),
+        }
 
 
 @admin.register(SiteSettings)

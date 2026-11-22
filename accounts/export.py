@@ -11,7 +11,9 @@ from allauth.socialaccount.models import SocialAccount
 from django.db.models import Prefetch
 from django.utils import timezone
 
+from billing import flags as billing_flags
 from billing.models import BillingCustomer, OpenCheckout, Subscription
+from community import flags as community_flags
 from community.models import CommunityImage, Reply, ReplyNotification, Thread, Vote
 from config import branding
 from emails.models import DigestLog, EmailOutbox, EmailPreferences
@@ -57,8 +59,6 @@ def _profile(user, absolute):
         "terms_version_accepted": user.terms_version_accepted,
         "terms_accepted_at": _dt(user.terms_accepted_at),
         "is_suspended": user.is_suspended,
-        "profile_accent": user.profile_accent,
-        "show_pro_badge": user.show_pro_badge,
     }
 
 
@@ -146,20 +146,24 @@ def _project(project, absolute):
 
 
 # The person's community threads, replies, pictures and votes.
-def _community(user, absolute):
+def _community(user, absolute, include_links):
     """The person's community threads, replies, pictures and votes.
 
     The person's threads, replies, images and upvotes. Text they deleted is not stored any more, so it is
     not here either; a post removed by moderators is included with the reason."""
+    # Export saved records without publishing links to disabled pages or images.
+    def url_field(url):
+        return {"url": absolute(url)} if include_links else {}
+
     images = {}
     for image in CommunityImage.objects.filter(uploader=user).order_by("order", "id"):
         images.setdefault(("thread", image.thread_id) if image.thread_id else ("reply", image.reply_id), []).append(
-            {"url": absolute(image.image.url), "width": image.width, "height": image.height, "alt": image.alt})
+            {**url_field(image.image.url), "width": image.width, "height": image.height, "alt": image.alt})
     votes = Vote.objects.filter(user=user).select_related("thread", "reply__thread").order_by("created_at", "id")
     return {
         "threads": [
             {
-                "url": absolute(t.get_absolute_url()), "board": t.board.slug, "title": t.title, "text": t.body,
+                **url_field(t.get_absolute_url()), "board": t.board.slug, "title": t.title, "text": t.body,
                 "status": t.status, "pinned": t.pinned, "created_at": _dt(t.created_at), "edited_at": _dt(t.edited_at),
                 "deleted_at": _dt(t.deleted_at), "removed_at": _dt(t.removed_at), "removed_reason": t.removed_reason,
                 "images": images.get(("thread", t.pk), []),
@@ -168,7 +172,7 @@ def _community(user, absolute):
         ],
         "replies": [
             {
-                "url": absolute(r.get_absolute_url()), "thread": r.thread.title, "text": r.body,
+                **url_field(r.get_absolute_url()), "thread": r.thread.title, "text": r.body,
                 "sticker": r.sticker_key, "status": r.status, "created_at": _dt(r.created_at),
                 "edited_at": _dt(r.edited_at), "deleted_at": _dt(r.deleted_at), "removed_at": _dt(r.removed_at),
                 "removed_reason": r.removed_reason, "images": images.get(("reply", r.pk), []),
@@ -176,12 +180,12 @@ def _community(user, absolute):
             for r in Reply.objects.filter(author=user).select_related("thread").order_by("created_at", "id")
         ],
         "upvotes": [
-            {"url": absolute((v.thread or v.reply).get_absolute_url()), "created_at": _dt(v.created_at)}
+            {**url_field((v.thread or v.reply).get_absolute_url()), "created_at": _dt(v.created_at)}
             for v in votes
         ],
         # Replies to you: only the address and dates, not the other person's text or name.
         "notifications": [
-            {"kind": n.kind, "url": absolute(n.reply.get_absolute_url()), "created_at": _dt(n.created_at),
+            {"kind": n.kind, **url_field(n.reply.get_absolute_url()), "created_at": _dt(n.created_at),
              "read_at": _dt(n.read_at)}
             for n in ReplyNotification.objects.filter(recipient=user).select_related("reply__thread").order_by("created_at", "id")
         ],
@@ -190,7 +194,7 @@ def _community(user, absolute):
 
 # Build the full export dictionary for one person.
 # Email settings and the log of sent emails (without the email texts).
-def _email(user):
+def _email(user, billing_on):
     prefs = EmailPreferences.objects.filter(user=user).first()
     settings_part = None
     if prefs:
@@ -200,11 +204,14 @@ def _email(user):
             "other_address": prefs.custom_email or None, "other_address_confirmed_at": _dt(prefs.custom_email_confirmed_at),
             "undeliverable_address": prefs.undeliverable_email or None, "undeliverable_reason": prefs.undeliverable_reason or None,
         }
+    sent = EmailOutbox.objects.filter(user=user).order_by("created_at", "id")
+    if not billing_on:
+        sent = sent.exclude(kind__in=EmailOutbox.BILLING_KINDS)
     return {
         "settings": settings_part,
         "sent": [
             {"kind": e.kind, "to": e.to_email, "status": e.status, "created_at": _dt(e.created_at), "sent_at": _dt(e.sent_at)}
-            for e in EmailOutbox.objects.filter(user=user).order_by("created_at", "id")
+            for e in sent
         ],
         "weekly_digests": [
             {"week_start": d.week_start.isoformat(), "status": d.status}
@@ -248,7 +255,10 @@ def build_export(user, absolute=lambda url: url):
     likes = Like.objects.filter(user=user).select_related("project__owner").order_by("created_at", "id")
     follows = Follow.objects.filter(follower=user).select_related("following").order_by("created_at", "id")
     reports = Report.objects.filter(reporter=user).order_by("created_at", "id")
-    return {
+    billing_on = billing_flags.enabled()
+    community_on = community_flags.enabled()
+    community = _community(user, absolute, include_links=community_on)
+    data = {
         "format_version": FORMAT_VERSION,
         "site": branding.SITE_NAME,
         "exported_at": _dt(timezone.now()),
@@ -260,7 +270,6 @@ def build_export(user, absolute=lambda url: url):
             for like in likes
         ],
         "following": [{"username": f.following.username, "created_at": _dt(f.created_at)} for f in follows],
-        "community": _community(user, absolute),
         # Messages to support sent from this account (staff notes about them are internal and not included).
         "support_messages": [
             {
@@ -296,7 +305,11 @@ def build_export(user, absolute=lambda url: url):
              "project": c.project.slug if c.project_id else None, "count": c.count}
             for c in InsightCounter.objects.filter(owner=user).select_related("project").order_by("week_start", "kind", "id")
         ],
-        "email": _email(user),
-        # Shipmark Pro: plan, state and dates. Card details never reach this site.
-        "billing": _billing(user),
+        "email": _email(user, billing_on),
     }
+    if community_on or any(community.values()):
+        data["community"] = community
+    if billing_on:
+        data["profile"].update(profile_accent=user.profile_accent, show_pro_badge=user.show_pro_badge)
+        data["billing"] = _billing(user)
+    return data

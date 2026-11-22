@@ -156,10 +156,13 @@
     <div class="container faq-block">
       <h2 class="landing-section__title" id="faq-title">{% translate "Questions" %}</h2>
       <div class="faq">
-        <details class="faq__item">
-          <summary class="faq__question">{% translate "Is it free?" %}{% icon "chevron-down" "faq__icon" %}</summary>
-          <div class="faq__answer"><p>{% translate "Yes. Your portfolio, the checks and the hallmarks are free. Checks and hallmarks will never be paid." %}</p></div>
-        </details>
+        {# Show the pricing question only while plans are available. #}
+        {% if billing_enabled %}
+          <details class="faq__item">
+            <summary class="faq__question">{% translate "Is it free?" %}{% icon "chevron-down" "faq__icon" %}</summary>
+            <div class="faq__answer"><p>{% translate "Yes. Your portfolio, the checks and the hallmarks are free. Checks and hallmarks will never be paid." %}</p></div>
+          </details>
+        {% endif %}
         <details class="faq__item">
           <summary class="faq__question">{% translate "What exactly do you check?" %}{% icon "chevron-down" "faq__icon" %}</summary>
           <div class="faq__answer"><p>{% translate "Three facts: the linked public GitHub repository belongs to your GitHub account or holds your project's verification file; you control the project's domain (a DNS TXT record or a meta tag); and the site answers our uptime checks. Everything else on a project page is written by its author." %}</p></div>

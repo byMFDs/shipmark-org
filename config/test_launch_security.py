@@ -4,7 +4,7 @@ import logging
 import sys
 
 from django.conf import settings
-from django.test import Client, RequestFactory, SimpleTestCase, TestCase
+from django.test import Client, RequestFactory, SimpleTestCase, TestCase, override_settings
 
 from accounts.models import User
 from config.errorlog import ErrorJsonFormatter
@@ -54,6 +54,8 @@ class LogPrivacyTests(SimpleTestCase):
             self.assertNotIn("encoded-data", JsonFormatter().format(record))
 
 
+# Turn on community writes so the CSRF check can run.
+@override_settings(COMMUNITY_ENABLED=True)
 class WriteCsrfTests(TestCase):
     """A POST without CSRF is refused before any group of actions runs."""
 

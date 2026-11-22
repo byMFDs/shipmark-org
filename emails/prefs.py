@@ -2,6 +2,7 @@
 from django.conf import settings
 from django.utils.translation import gettext_lazy as _
 
+from billing import flags as billing_flags
 from moderation.visibility import is_hidden_user
 
 from .models import EmailOutbox, EmailPreferences
@@ -35,6 +36,11 @@ CATEGORIES = {
 # Whether emails to members are on at all.
 def enabled():
     return bool(settings.EMAIL_NOTIFICATIONS_ENABLED)
+
+
+# Check the feature flag before queueing or sending an email.
+def kind_enabled(kind):
+    return enabled() and (kind not in EmailOutbox.BILLING_KINDS or billing_flags.enabled())
 
 
 # The person's settings; if there is no row yet, unsaved default values.

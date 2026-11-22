@@ -10,7 +10,7 @@ class BillingAvailabilityMiddleware:
     def __init__(self, get_response):
         self.get_response = get_response
 
-    # Check availability before session handling, CSRF and terms acceptance.
+    # Check availability before CSRF and terms acceptance can answer for the view.
     def __call__(self, request):
         path = request.path_info.rstrip("/")
         if path.startswith("/billing/") or path in ("/pricing", "/settings/billing", "/settings/portfolio"):
