@@ -25,6 +25,7 @@ from config import branding
 from pages.templatetags.ui import hallmark_geometry
 
 HEIGHT = 28
+RADIUS = HEIGHT / 4
 PAD = 10
 GAP = 8
 MARK_SIZE = 14
@@ -167,21 +168,24 @@ class _Badge:
         self.text(text_x, name, PLATE, bold=True)
         self.x = text_x + width + PAD
 
-    # The finished SVG document.
+    # Clip all the badge pieces to one rounded shape and draw the border just inside it.
     def finish(self):
         """The finished SVG document."""
         total = _n(self.x)
         backgrounds = "".join(
             f'<rect x="{_n(x)}" width="{_n(w)}" height="{HEIGHT}" fill="{fill}"/>' for x, w, fill in self.halves
         )
+        # The stroke is half a pixel inside the clip, so their outer curves line up.
+        clip_radius, stroke_radius = _n(RADIUS), _n(RADIUS - 0.5)
         return (
             '<?xml version="1.0" encoding="UTF-8"?>\n'
             f'<svg xmlns="http://www.w3.org/2000/svg" width="{total}" height="{HEIGHT}" viewBox="0 0 {total} {HEIGHT}" '
             f'role="img" aria-label="{escape(self.title)}" font-family="{FONT_STACK}" font-size="{FONT_SIZE}">'
             f'<title>{escape(self.title)}</title>'
-            f'<clipPath id="r"><rect width="{total}" height="{HEIGHT}"/></clipPath>'
+            f'<clipPath id="r"><rect width="{total}" height="{HEIGHT}" rx="{clip_radius}"/></clipPath>'
             f'<g clip-path="url(#r)"><rect width="{total}" height="{HEIGHT}" fill="{PLATE}"/>{backgrounds}{"".join(self.parts)}</g>'
-            f'<rect x=".5" y=".5" width="{_n(self.x - 1)}" height="{HEIGHT - 1}" fill="none" stroke="{LINE}"/>'
+            f'<rect x=".5" y=".5" width="{_n(self.x - 1)}" height="{HEIGHT - 1}" rx="{stroke_radius}" '
+            f'fill="none" stroke="{LINE}"/>'
             '</svg>\n'
         )
 

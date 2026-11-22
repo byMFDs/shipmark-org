@@ -3,7 +3,9 @@ import xml.etree.ElementTree as ET
 
 from django.test import TestCase, override_settings
 from django.utils import timezone
+from django.utils.translation import override
 from django.urls import reverse
+from django.conf import settings
 
 from verification.models import RepoLink
 
@@ -104,6 +106,31 @@ class BadgeResponseTests(TestCase):
 
 class BadgeSvgTests(TestCase):
     """Contents of SVG badges."""
+    # Check that every public badge uses the same rounded clip and matching inset border.
+    def test_badges_have_rounded_backgrounds_and_borders(self):
+        examples = {
+            "project": badges.project_badge("Tally", {"live"}),
+            "classic": badges.profile_badge("ana", 1),
+            "neutral": badges.not_found_badge(),
+        }
+        for style in badges.PRO_STYLES:
+            examples[style] = badges.styled_profile_badge("ana", style, verified=1, weeks=1)
+        for language, _name in settings.LANGUAGES:
+            with override(language):
+                examples[f"builder/{language}"] = badges.profile_badge("ana", 1, builder=(1, 1))
+        for name, svg in examples.items():
+            with self.subTest(name=name):
+                root = ET.fromstring(svg)
+                width, height = root.get("width"), root.get("height")
+                self.assertEqual(root.get("viewBox"), f"0 0 {width} 28")
+                clip = root.find(SVG_NS + "clipPath")
+                clip_rect = clip.find(SVG_NS + "rect")
+                self.assertEqual((clip_rect.get("width"), clip_rect.get("height")), (width, height))
+                self.assertEqual(root.find(SVG_NS + "g").get("clip-path"), f"url(#{clip.get('id')})")
+                border = root.find(SVG_NS + "rect")
+                self.assertEqual(float(clip_rect.get("rx")), 7)
+                self.assertEqual(float(border.get("rx")) + 0.5, float(clip_rect.get("rx")))
+
     # Confirm safe XML for special characters in the name.
     def test_hostile_names_stay_valid_xml(self):
         for name in ('<script>alert(1)</script>', 'a & b "quoted" \'x\'', "ctrl\x00\x08char", "rtl‮evil", "]]> <![CDATA["):
