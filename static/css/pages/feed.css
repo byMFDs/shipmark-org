@@ -106,15 +106,12 @@
 .feed-card__handle { font-size: var(--fs--1); overflow-wrap: anywhere; }
 .feed-card__tagline { margin: 0; overflow-wrap: anywhere; }
 
-.feed-card__update { display: grid; gap: var(--s-1); padding-left: var(--s-3); border-left: 2px solid var(--line); min-width: 0; }
+/* Start the update beside its label so a short note needs only one row. */
+.feed-card__update { padding-left: var(--s-2); border-left: 2px solid var(--line); overflow-wrap: anywhere; }
 .feed-card__update .label { margin: 0; color: var(--muted); }
 .feed-card__update-text { overflow-wrap: anywhere; font-size: var(--fs--1); }
-.feed-card__update .feed-card__update-text {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
+.feed-card__update :is(.label, .feed-card__update-text, .feed-card__update-text > p:first-child) { display: inline; }
+.feed-card__update .feed-card__update-text { font-size: inherit; }
 
 .feed-news { min-width: 0; }
 .feed-news:focus-visible { outline-offset: 2px; }

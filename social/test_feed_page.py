@@ -395,6 +395,21 @@ class CardTests(FeedCase):
     def test_no_cover_no_image(self):
         self.assertContains(self.get(), "project-card__initial")
 
+    # Check that the title opens the project and the card actions keep their own targets.
+    def test_card_links_and_actions_are_separate(self):
+        self.p.live_url = "https://quillbox.example/"
+        self.p.save(update_fields=["live_url"])
+        self.client.force_login(self.me)
+        project_url = self.p.get_absolute_url()
+        html = self.get().content.decode().split('class="feed-list"', 1)[1].split("</article>", 1)[0]
+        self.assertIn(f'<a class="project-card__link" href="{project_url}">Quillbox</a>', html)
+        self.assertEqual(html.count(f'href="{project_url}"'), 1)
+        self.assertIn(f'href="{reverse("accounts:profile", args=["ann"])}"', html)
+        self.assertIn(f'href="{reverse("projects:visit_live", args=["ann", self.p.slug])}"', html)
+        self.assertIn(f'action="{reverse("social:like", args=["ann", self.p.slug])}"', html)
+        self.assertIn(f'action="{reverse("social:follow", args=["ann"])}"', html)
+        self.assertNotRegex(html, r"<a\b[^>]*>(?:(?!</?a\b)[\s\S])*<a\b")
+
     # Check badges, name, tagline, stamps and time.
     def test_owner_badges_name_tagline_marks_and_time(self):
         badges.grant(self.owner, "official")

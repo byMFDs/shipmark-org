@@ -100,7 +100,8 @@
       {% if more_projects %}
         <section class="project__more" aria-labelledby="more-projects-title">
           <h2 id="more-projects-title">{% blocktranslate with name=person.display_name|default:person.username %}More from {{ name }}{% endblocktranslate %}</h2>
-          <ul class="project-grid">{% for related in more_projects %}<li>{% include "projects/_card.html" with project=related variant="compact" %}</li>{% endfor %}</ul>
+          {# Keep the larger previews for other work on the detail page. #}
+          <ul class="project-grid">{% for related in more_projects %}<li>{% include "projects/_card.html" with project=related variant="related" %}</li>{% endfor %}</ul>
         </section>
       {% endif %}
       {% if public_project and not is_owner %}<div class="project__report"><a class="btn btn--quiet" href="{% url 'moderation:report_project' person.username project.slug %}">{% translate "Report" %}</a>{% moderate_menu project=project %}</div>{% endif %}

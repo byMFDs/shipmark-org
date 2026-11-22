@@ -1,42 +1,53 @@
 {# The shared project card for the home page, feed, directory, profile and picks. #}{% load i18n ui %}
-<article class="card project-card project-card--{{ variant|default:'default' }}{% if variant == 'hero' %} proof-card{% endif %}">
-  {# Cover, the editorial mark and the kind of event this week. #}
+<article class="card project-card project-card--{{ variant|default:'default' }}{% if variant == 'hero' %} proof-card{% elif variant != 'related' %} project-card--list{% endif %}">
+  {# The title link also covers this preview, so the image needs no second link. #}
   {% if variant != "hero" %}
-    <a class="project-card__cover" href="{{ project.get_absolute_url }}" tabindex="-1" aria-hidden="true">
+    <div class="project-card__cover" aria-hidden="true">
       {% with cover=project.cover %}
         {% if cover %}<img src="{{ cover.list_image.url }}" width="{{ cover.list_width }}" height="{{ cover.list_height }}" alt="" loading="lazy" decoding="async">
         {% else %}<span class="project-card__initial" aria-hidden="true">{{ project.name|slice:":1"|upper }}</span>{% endif %}
       {% endwith %}
-    </a>
+    </div>
   {% endif %}
   <div class="project-card__body">
-    {# Name, owner and short label always in the same order. #}
-    {% if project.featured_at and project.is_published or weekly or variant == "hero" %}
-      <p class="project-card__eyebrow label">
-        {% if project.featured_at and project.is_published %}<span class="project-card__featured">{% translate "Featured" %}</span>{% endif %}
-        {% if weekly %}<span>{% if project.week_launched %}{% translate "Launched" %}{% else %}{% translate "Updated" %}{% endif %}</span>{% endif %}
-        {% if variant == "hero" %}<span>{% translate "Verified project" %}</span>{% endif %}
-      </p>
-    {% endif %}
-    {% if variant == "hero" %}<h2 class="project-card__title"><a href="{{ project.get_absolute_url }}">{{ project.name }}</a></h2>
-    {% else %}<h3 class="project-card__title"><a href="{{ project.get_absolute_url }}">{{ project.name }}</a></h3>{% endif %}
+    {# Give the title and short labels room to share a line in lists. #}
+    <div class="project-card__heading">
+      {% if project.featured_at and project.is_published or weekly or variant == "hero" %}
+        <p class="project-card__eyebrow label">
+          {% if project.featured_at and project.is_published %}<span class="project-card__featured">{% translate "Featured" %}</span>{% endif %}
+          {% if weekly %}<span>{% if project.week_launched %}{% translate "Launched" %}{% else %}{% translate "Updated" %}{% endif %}</span>{% endif %}
+          {% if variant == "hero" %}<span>{% translate "Verified project" %}</span>{% endif %}
+        </p>
+      {% endif %}
+      {# The heading names the link that opens this project. #}
+      {% if variant == "hero" %}<h2 class="project-card__title"><a class="project-card__link" href="{{ project.get_absolute_url }}">{{ project.name }}</a></h2>
+      {% else %}<h3 class="project-card__title"><a class="project-card__link" href="{{ project.get_absolute_url }}">{{ project.name }}</a></h3>{% endif %}
+    </div>
     <p class="project-card__tagline">{{ project.tagline }}</p>
+    {# Keep the author's identity together and leave space beside it for Follow. #}
     <div class="project-card__by">
       {% user_avatar project.owner 24 %}
-      <a href="{% url 'accounts:profile' project.owner.username %}">{{ project.owner.display_name|default:project.owner.username }}</a>
-      {% user_marks project.owner "s" %}
-      {% if feed_card %}<span class="muted">@{{ project.owner.username }} · <time datetime="{{ project.event_at|date:'c' }}" title="{{ project.event_at|date:'DATETIME_FORMAT' }}">{{ project.event_at|ago }}</time></span>{% include "social/_follow.html" with person=project.owner following=project.owner_followed %}{% endif %}
+      <div class="project-card__byline">
+        <a href="{% url 'accounts:profile' project.owner.username %}">{{ project.owner.display_name|default:project.owner.username }}</a>{% user_marks project.owner "s" %}
+        {% if feed_card %}<span class="muted project-card__meta">@{{ project.owner.username }} · <time datetime="{{ project.event_at|date:'c' }}" title="{{ project.event_at|date:'DATETIME_FORMAT' }}">{{ project.event_at|ago }}</time></span>{% endif %}
+      </div>
+      {% if feed_card %}{% include "social/_follow.html" with person=project.owner following=project.owner_followed %}{% endif %}
     </div>
-    {# Only earned stamps, in one row. #}
-    {% if project.hallmarks.earned_count %}
-      <div class="project-card__marks{% if variant == 'hero' %} proof-card__stamps{% endif %}" role="group" aria-label="{% translate 'Proof' %}">{% for h in project.hallmarks %}{% if h.earned %}{% hallmark_stamp h.kind "compact" %}{% endif %}{% endfor %}</div>
-    {% endif %}
-    {# Self-declared tools. #}
+    {# Fit stamps and tools on shared rows while keeping the tools labeled. #}
     {% with tools=project.built_with.all|slice:":3" %}
-      {% if tools %}
-        <div class="project-card__tools">
-          <ul class="chip-list" aria-label="{% translate 'Built with (self-declared)' %}">{% for tool in tools %}<li class="chip">{{ tool.name }}</li>{% endfor %}</ul>
-          <span class="muted label">{% translate "self-declared" %}</span>
+      {% if project.hallmarks.earned_count or tools %}
+        <div class="project-card__details">
+          {# Show the proof this project has earned. #}
+          {% if project.hallmarks.earned_count %}
+            <div class="project-card__marks{% if variant == 'hero' %} proof-card__stamps{% endif %}" role="group" aria-label="{% translate 'Proof' %}">{% for h in project.hallmarks %}{% if h.earned %}{% hallmark_stamp h.kind "compact" %}{% endif %}{% endfor %}</div>
+          {% endif %}
+          {# Show the tools the author chose to list. #}
+          {% if tools %}
+            <div class="project-card__tools">
+              <ul class="chip-list" aria-label="{% translate 'Built with (self-declared)' %}">{% for tool in tools %}<li class="chip">{{ tool.name }}</li>{% endfor %}</ul>
+              <span class="muted label">{% translate "self-declared" %}</span>
+            </div>
+          {% endif %}
         </div>
       {% endif %}
     {% endwith %}

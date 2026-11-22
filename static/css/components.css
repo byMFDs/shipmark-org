@@ -802,14 +802,15 @@
   text-decoration: none;
 }
 
-.card__title a::after {
+.card__title a::after,
+.project-card__link::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 1;
 }
 
-.card a:not(.card__title a) { position: relative; z-index: 2; }
+.card a:not(.card__title a, .project-card__link) { position: relative; z-index: 2; }
 
 .card__tagline { color: var(--muted); }
 
@@ -2609,7 +2610,7 @@ html:not(.js) .toasts:not(:empty) {
   .project-grid--scroll > li { scroll-snap-align: start; }
 }
 
-/* The shared card with a cover, proof and aligned actions. */
+/* Keep the preview, proof and actions together in every project card. */
 .project-card { container: project-card / inline-size; display: flex; flex-direction: column; }
 .project-card__cover {
   display: grid;
@@ -2641,8 +2642,8 @@ html:not(.js) .toasts:not(:empty) {
 .project-card__title, .project-card__tagline { margin: 0; overflow-wrap: anywhere; }
 .project-card__title { font-size: var(--fs-1); }
 .project-card__title a { color: var(--text); }
-.project-card__tagline {
-  color: var(--muted);
+.project-card__tagline { color: var(--muted); }
+:is(.project-card--hero, .project-card--related) .project-card__tagline {
   overflow: hidden;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -2650,7 +2651,8 @@ html:not(.js) .toasts:not(:empty) {
   -webkit-box-orient: vertical;
 }
 .project-card__by { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-1) var(--s-2); font-size: var(--fs--1); }
-.project-card__by > a { min-width: 0; overflow-wrap: anywhere; }
+.project-card__heading, .project-card__byline, .project-card__details { display: contents; }
+.project-card__byline > a { min-width: 0; overflow-wrap: anywhere; }
 .project-card__by .social-form { margin-inline-start: auto; }
 .project-card__marks {
   display: flex;
@@ -2675,13 +2677,86 @@ html:not(.js) .toasts:not(:empty) {
 .project-card__actions .btn { min-height: var(--control-h); }
 .project-card__actions > a:last-child { margin-inline-start: auto; }
 
-/* Compact picks and large variants for the feed and the hero. */
-.project-card--compact .project-card__cover { aspect-ratio: 2 / 1; }
-.project-card--compact .project-card__body { padding: var(--s-3); }
-.project-card--large .project-card__cover { aspect-ratio: auto; height: clamp(8rem, 39vw, 14rem); }
-.project-card--large .project-card__title, .project-card--hero .project-card__title { font-size: var(--fs-2); }
+/* Keep the original proportions for the hero and related projects on the detail page. */
+.project-card--related .project-card__cover { aspect-ratio: 2 / 1; }
+.project-card--related .project-card__body { padding: var(--s-3); }
+.project-card--hero .project-card__title { font-size: var(--fs-2); }
 .project-card--hero .project-card__body { padding: var(--s-4) var(--s-5); }
 .project-card--hero .checks { margin-block: var(--s-1) 0; }
+
+/* Let the title cover the card while badges, buttons and the menu stay separate. */
+.project-card__link::after { border-radius: var(--radius-card); cursor: pointer; }
+.project-card :is(button, summary, .project-card__featured),
+.project-card__marks .stamp { position: relative; z-index: 2; }
+/* Keep the author link tappable beside the badge's larger touch area. */
+.project-card .project-card__by .project-card__byline > a { z-index: 3; }
+.project-card__link:focus-visible::after {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--focus-edge);
+}
+
+/* Use a short cover strip in lists, even when the feed has a wide column. */
+.project-card--list .project-card__cover {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  aspect-ratio: 16 / 5;
+  max-height: 120px;
+}
+.project-card--list .project-card__initial { font-size: clamp(2rem, 7vw, 3.25rem); }
+
+/* Tighten list cards and let the full name, tagline and byline wrap. */
+.project-card--list .project-card__body {
+  gap: var(--s-1);
+  padding: var(--s-2);
+  font-size: .875rem;
+  line-height: var(--lh-snug);
+}
+.project-card--list .project-card__heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: var(--s-2);
+}
+.project-card--list .project-card__eyebrow { order: 1; }
+.project-card--list .project-card__title { font-size: 1.0625rem; }
+.project-card--large .project-card__title { font-size: var(--fs-1); }
+.project-card--list .project-card__by {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--s-1);
+  font-size: inherit;
+}
+.project-card--list .project-card__byline { display: block; overflow-wrap: anywhere; }
+.project-card__meta { display: block; }
+
+/* Let stamps and labeled tools share space when there is room. */
+.project-card--list .project-card__details {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-2);
+}
+.project-card--list .project-card__marks { padding-block: 0; }
+.project-card--list .project-card__tools { display: contents; }
+.project-card--list .project-card__tools .chip { min-height: 1.5rem; }
+
+/* Keep likes beside the site link and leave 44px touch targets. */
+.project-card--list .project-card__actions {
+  gap: var(--s-1);
+  min-height: 0;
+  padding-top: 0;
+  font-size: inherit;
+}
+.project-card--list :is(.social-btn, .project-card__actions > .btn, .mod-menu__button) {
+  min-height: var(--control-h-sm);
+  padding-inline: var(--s-2);
+  font-size: inherit;
+}
+@media (pointer: coarse) {
+  .project-card--list :is(.social-btn, .project-card__actions > .btn, .mod-menu__button) {
+    min-height: var(--control-h);
+  }
+}
 
 /* On narrow cards all three stamps fit as icons with accessible names. */
 @container project-card (max-width: 22rem) {
