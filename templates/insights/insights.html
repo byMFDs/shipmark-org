@@ -11,7 +11,7 @@
   <div class="container shell">
     <header class="page-head">
       <h1>{% if project %}{% blocktranslate with name=project.name %}Insights · {{ name }}{% endblocktranslate %}{% else %}{% translate "Insights" %}{% endif %}</h1>
-      <p class="lede">{% translate "Only you see this. Weekly totals of views and clicks; nothing about who visited is kept." %}</p>
+      <p class="lede">{% translate "Weekly totals of views and clicks." %}</p>
     </header>
     <div class="settings-layout">
       {% include "accounts/_settings_nav.html" %}

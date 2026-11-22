@@ -75,13 +75,6 @@
   .hero__actions .btn { width: auto; }
 }
 
-/* "Free · Sign in with GitHub · We never get access to your code": one quiet line of three facts. */
-.hero__fine {
-  margin-top: var(--s-3);
-  color: var(--muted);
-  font-size: var(--fs--1);
-}
-
 .hero__figure { min-width: 0; margin: 0; }
 
 .hero__caption { margin-top: var(--s-3); }

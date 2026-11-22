@@ -34,7 +34,7 @@
             {% if live.source == "manual" %}<p class="field__hint">{% translate "Pro was granted to you by the Shipmark team. Nothing is charged." %}</p>{% endif %}
             {% if live.status == "past_due" %}<p class="notice" role="status">{% translate "The last payment did not go through. Update your card in the billing portal to keep Pro." %}</p>{% endif %}
           {% else %}
-            <p>{% translate "Free plan. Checks, hallmarks and your portfolio are free, always." %}</p>
+            <p>{% translate "Free" context "price" %}</p>
             <p><a class="btn btn--primary btn--halo" href="{% url 'billing:pricing' %}">{% translate "See Pro" %}</a></p>
           {% endif %}
           </div>
@@ -44,12 +44,12 @@
         {% if has_portal or can_cancel %}
           <section class="panel stack" aria-labelledby="manage-title">
             <h2 id="manage-title">{% translate "Manage" %}</h2>
-            <p class="field__hint">{% translate "Card, invoices and receipts are in the payment provider's portal. Your card details never reach Shipmark." %}</p>
+            <p class="field__hint">{% translate "Manage your card, invoices and receipts in the payment provider’s portal." %}</p>
             <div class="billing-actions">
               {% if has_portal %}<form method="post" action="{% url 'billing:portal' %}">{% csrf_token %}<button class="btn btn--secondary" type="submit">{% icon "arrow-up-right" %}{% translate "Manage subscription" %}</button></form>{% endif %}
               {% if can_cancel %}<form method="post" action="{% url 'billing:cancel' %}">{% csrf_token %}<button class="btn btn--danger" type="submit">{% translate "Cancel at period end" %}</button></form>{% endif %}
             </div>
-            {% if can_cancel %}<p class="field__hint">{% translate "After cancelling, Pro stays until the end of the paid period. Nothing is deleted when it ends." %}</p>{% endif %}
+            {% if can_cancel %}<p class="field__hint">{% translate "After cancelling, Pro stays until the end of the paid period." %}</p>{% endif %}
           </section>
         {% endif %}
 

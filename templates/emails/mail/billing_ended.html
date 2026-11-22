@@ -1,7 +1,6 @@
-{# Email: the Pro subscription ended; nothing was deleted (transactional). #}{% extends "emails/mail/base.html" %}{% load i18n %}
+{# Explain what changes on the profile when Pro ends. #}{% extends "emails/mail/base.html" %}{% load i18n %}
 {% block content %}
 {% include "emails/mail/_title.html" with title=subject %}
-<p style="margin:0 0 12px;">{% translate "Your account is back on the free plan. Nothing was deleted: projects pinned beyond three are only hidden from your profile, and your accent and badge styles come back if you subscribe again." %}</p>
-<p style="margin:0 0 12px;">{% translate "Checks, hallmarks and this week's insights stay free, as always." %}</p>
+<p style="margin:0 0 12px;">{% translate "Your profile now shows up to three pinned projects and uses the standard accent." %}</p>
 {% translate "See Pro plans" as label %}{% include "emails/mail/_button.html" with url=pricing_url label=label %}
 {% endblock %}

@@ -113,7 +113,6 @@
       {% if drafts %}
         <section class="profile-projects" aria-labelledby="drafts-title">
           <h2 id="drafts-title" class="profile-projects__title">{% translate "Your drafts" %}</h2>
-          <p class="muted profile-projects__note">{% translate "Only you see these." %}</p>
           <ul class="project-grid">
             {% for project in drafts %}<li>{% include "projects/_card.html" with variant="compact" %}</li>{% endfor %}
           </ul>

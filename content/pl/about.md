@@ -19,12 +19,6 @@ Sprawdzamy trzy fakty: własność publicznego repozytorium GitHub (lub prawo za
 
 Sprawdzenia nie ustalają, kto napisał kod, ile użyto AI ani jakości czy bezpieczeństwa projektu. Opis, użyte narzędzia AI i historię powstania projektu podaje autor; są oznaczone jako „deklaracja autora”.
 
-## Zasady {#principles}
-
-- **Dowód zamiast deklaracji.** Znak przyznaje sprawdzenie, a nie zaznaczone pole, i znika, gdy fakt przestaje być prawdziwy. Sprawdzenia i znaki nigdy nie będą płatne.
-- **Prywatność.** Przy logowaniu prosimy GitHub tylko o publiczny profil i adres e-mail, nigdy o dostęp do kodu. Twój e-mail nigdzie nie jest pokazywany. W każdej chwili możesz pobrać swoje dane i usunąć konto.
-- **Bez śledzenia.** Bez reklam, zewnętrznej analityki i ciasteczek śledzących. Czcionki udostępniamy sami, a nie przez zewnętrzną usługę.
-
 ## Kontakt {#contact}
 
 Z pytaniami lub prośbą o pomoc skorzystaj ze strony [Pomoc](/support/) albo napisz na [{{ contact_email }}](mailto:{{ contact_email }}).

@@ -19,12 +19,6 @@ Verificamos três fatos: a posse de um repositório público do GitHub (ou permi
 
 As verificações não estabelecem quem escreveu o código, quanto de IA foi usado, nem a qualidade ou a segurança de um projeto. A descrição, as ferramentas de IA usadas e a história de como o projeto foi feito vêm do autor e são marcadas como “declarado pelo autor”.
 
-## Princípios {#principles}
-
-- **Prova em vez de promessa.** Um selo vem de uma verificação, não de uma caixinha marcada, e sai quando o fato deixa de ser verdade. Verificações e selos nunca serão pagos.
-- **Privacidade.** No login pedimos ao GitHub só o seu perfil público e o seu e-mail, nunca acesso ao seu código. Seu e-mail não aparece em lugar nenhum. Você pode baixar seus dados e excluir sua conta quando quiser.
-- **Sem rastreadores.** Sem anúncios, sem análise de terceiros, sem cookies de rastreamento. As fontes são servidas por nós, não por um serviço externo.
-
 ## Contato {#contact}
 
 Para dúvidas ou ajuda, use a página de [Suporte](/support/) ou escreva para [{{ contact_email }}](mailto:{{ contact_email }}).

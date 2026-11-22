@@ -15,7 +15,7 @@ Prüfzeichen werden bei jedem Seitenaufruf aus den neuesten Prüfungen berechnet
 3. Gehört das Repository deinem persönlichen GitHub-Konto und ist kein Fork, erscheint das Zeichen.
 4. Repository einer Organisation oder eines Teams: Kopiere das Token des Projekts aus „Repository einer Organisation oder eines Teams?“, lege im Stammverzeichnis des Standard-Branches eine Datei `.shipmark-verify` an, die nur dieses Token enthält, und klicke erneut auf „Repository prüfen“.
 
-Konten und Repositories vergleichen wir über die numerischen IDs von GitHub, nicht über Namen: Umbenennen ändert nichts, und ein gelöschtes Repository, das unter demselben Namen neu angelegt wird, ist ein anderes Repository. Wir lesen nur öffentliche Daten.
+Konten und Repositories vergleichen wir über die numerischen IDs von GitHub, nicht über Namen: Umbenennen ändert nichts, und ein gelöschtes Repository, das unter demselben Namen neu angelegt wird, ist ein anderes Repository.
 
 **Was wir außerdem festhalten:** wann das Repository angelegt wurde, seinen ersten Commit, wie viele Commits von deinem Konto stammen und wann der erste und der letzte entstanden, und in wie vielen Wochen deine Commits Code geändert haben (Bots zählen nicht). Die Projektseite zeigt diese Fakten unter „Was geprüft wurde“. Commit-Daten schreibt, wer den Commit erstellt; sie beschreiben die Geschichte, beweisen sie aber nicht.
 
@@ -65,7 +65,7 @@ Ein gescheitertes manuelles „Jetzt verifizieren“ entfernt nie ein Zeichen: V
 - Tokens sind zufällig, für ein Projekt und eine Domain erstellt und werden nie wiederverwendet.
 - Forks zählen nie, auf keinem Weg zu Repo owner.
 - Repo owner wartet in drei Fällen auf eine kurze manuelle Prüfung: Der erste Commit ist viel älter als das Repository, derselbe erste Commit gehört zu einem Repository, das hier mit einem anderen Projekt verknüpft ist, oder GitHub zeigt keine Commits von deinem Konto.
-- Prüfungen sind begrenzt: bis zu 5 Domain-Prüfungen pro 10 Minuten, dasselbe Repository einmal alle 10 Minuten.
+- Je 10 Minuten sind bis zu 5 fehlgeschlagene DNS-Prüfungen oder 5 Meta-Tag-Prüfungen möglich. Dasselbe Repository kannst du einmal alle 10 Minuten prüfen.
 - Jede Person kann ein Projekt melden, das sie für kopiert oder irreführend hält. Moderatoren prüfen Meldungen und können Projekte ausblenden.
 
 ## Was selbst angegeben ist {#self-declared}
@@ -87,4 +87,4 @@ Badges beschreiben die Rolle einer Person auf {{ site_name }}, nicht ihre Projek
 - **Offizielles Konto:** wird vom {{ site_name }}-Team betrieben, zum Beispiel das Konto, das Neuigkeiten veröffentlicht. Es hat keine besonderen Rechte auf der Website.
 - **Moderator:** eine Person, die bei der Moderation von {{ site_name }} hilft. Moderatoren prüfen Meldungen und können Inhalte entfernen oder Konten in festen Grenzen einschränken, immer mit einem Grund, den die betroffene Person sieht.
 
-Tippe oder klicke auf ein Badge, um zu sehen, was es bedeutet und seit wann die Person es hat. Badges können weder gekauft noch beantragt werden.
+Tippe oder klicke auf ein Badge, um zu sehen, was es bedeutet und seit wann die Person es hat.

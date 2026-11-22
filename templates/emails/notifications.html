@@ -16,10 +16,9 @@
           {% csrf_token %}
           {% include "includes/form_errors.html" %}
 
-          {# Where emails go and whether they arrive. The address is never shown publicly. #}
+          {# Show the delivery address and its current status. #}
           <section class="panel stack" aria-labelledby="address-title">
             <h2 id="address-title">{% translate "Email address" %}</h2>
-            <p class="field__hint">{% translate "Only you see it. It is never shown on your profile." %}</p>
             <dl class="settings__facts">
               <div><dt>{% translate "Emails go to" %}</dt><dd class="mono">{% if address %}{{ address }}{% else %}{% translate "No address yet" %}{% endif %}</dd></div>
               <div><dt>{% translate "State" %}</dt><dd>
@@ -43,7 +42,7 @@
                 <label class="check" for="{{ field.id_for_label }}">{{ field }}<span class="check__text"><span>{{ field.label }}</span><span class="field__hint" id="{{ field.auto_id }}_hint">{{ field.help_text }}</span></span></label>
               </div>
             {% endif %}{% endfor %}
-            <p class="field__hint">{% translate "Every email has a link to switch its kind off, no sign-in needed. We never put tracking pixels or redirecting links in emails." %}</p>
+            <p class="field__hint">{% translate "Use the unsubscribe link in an email to turn off its category." %}</p>
           </section>
           <div class="settings-form__actions"><button class="btn btn--primary" type="submit">{% translate "Save settings" %}</button></div>
         </form>

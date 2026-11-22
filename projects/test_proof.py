@@ -368,7 +368,7 @@ class WhatWasCheckedTests(ProofTestCase):
             self.assertIn(part, joined)
         response = self.client.get(self.project.get_absolute_url())
         self.assertContains(response, "What was checked")
-        self.assertContains(response, "We cannot check who wrote the code.")
+        self.assertContains(response, '<a href="/how-proof-works/#limits">What this means</a>', html=True)
 
     # Keep the reason for a manual review private.
     def test_unverified_link_and_review_never_name_the_reason(self):

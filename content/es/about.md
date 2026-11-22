@@ -19,12 +19,6 @@ Comprobamos tres hechos: la propiedad de un repositorio público de GitHub (o el
 
 Las comprobaciones no establecen quién escribió el código, cuánta IA se usó ni la calidad o la seguridad de un proyecto. La descripción, las herramientas de IA usadas y la historia de cómo se hizo vienen del autor y están marcadas como «declarado por el autor».
 
-## Principios {#principles}
-
-- **Pruebas antes que afirmaciones.** Un sello se gana con una comprobación, no con una casilla, y desaparece cuando el hecho deja de ser cierto. Las comprobaciones y los sellos nunca serán de pago.
-- **Privacidad.** Al iniciar sesión solo pedimos a GitHub tu perfil público y tu correo, nunca acceso a tu código. Tu correo no se muestra en ningún sitio. Puedes descargar tus datos y borrar tu cuenta cuando quieras.
-- **Sin rastreadores.** Sin anuncios, sin analítica de terceros, sin cookies de seguimiento. Las fuentes las servimos nosotros, no un servicio externo.
-
 ## Contacto {#contact}
 
 Si tienes preguntas o necesitas ayuda, usa la página de [Soporte](/support/) o escribe a [{{ contact_email }}](mailto:{{ contact_email }}).

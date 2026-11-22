@@ -65,13 +65,18 @@ class LandingTests(Facts, TestCase):
         self.assertIn("Proof of what you shipped with AI.", html)
         self.assertIn("Create your portfolio", html)
         self.assertIn("Browse builders", html)
-        self.assertIn("We never get access to your code", html)
+        self.assertNotIn("We never get access to your code", html)
         for section in ("How it works", "What we check, and what we don", "Who it is for", "For builders",
                         "For people who hire", "Take your proof to GitHub", "Questions", "Less claim.", "More shipped."):
             with self.subTest(section=section):
                 self.assertIn(section, html)
-        self.assertEqual(html.count('class="faq__item"'), 6)
+        self.assertEqual(html.count('class="faq__item"'), 4)
         self.assertIn("How proof works", html)
+
+    # Give the GitHub permission information once, where the visitor signs in.
+    def test_github_permissions_are_on_the_sign_in_page(self):
+        self.assertContains(self.client.get(reverse("account_login")),
+                            "read access to your public GitHub profile and email address only", count=1)
 
     # Check the sign-in halo and a single shimmer.
     def test_halo_on_sign_in_and_one_idle_shimmer(self):

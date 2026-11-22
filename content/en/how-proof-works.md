@@ -15,7 +15,7 @@ Hallmarks are worked out from the latest checks every time a page is shown, so a
 3. If the repository belongs to your personal GitHub account and is not a fork, the mark appears.
 4. Organisation or team repository: copy the project's token from "Organisation or team repository?", add a file named `.shipmark-verify` with only that token to the root of the default branch, then press "Check repository" again.
 
-Accounts and repositories are compared by GitHub's numeric ids, not by names: renaming changes nothing, and a deleted repository recreated under the same name is a different repository. We only read public data.
+Accounts and repositories are compared by GitHub's numeric ids, not by names: renaming changes nothing, and a deleted repository recreated under the same name is a different repository.
 
 **What else we record:** when the repository was created, its first commit, how many commits come from your account and when the first and latest were made, and in how many weeks your commits changed code (bots do not count). The project page lists these facts under "What was checked". Commit dates are written by whoever makes the commit, so they describe the history; they do not prove it.
 
@@ -65,7 +65,7 @@ A failed manual "Verify now" never removes a mark: you may simply be trying the 
 - Tokens are random, made for one project and one domain, and never reused.
 - Forks never count, on either path to Repo owner.
 - Repo owner waits for a short manual review in three cases: the first commit is much older than the repository, the same first commit belongs to a repository linked to another project here, or GitHub shows no commits from your account.
-- Checks are limited: up to 5 domain checks per 10 minutes, and the same repository once every 10 minutes.
+- You can make up to 5 unsuccessful DNS checks or 5 meta tag checks in 10 minutes, and check the same repository once every 10 minutes.
 - Anyone can report a project they think is copied or misleading. Moderators review reports and can hide projects.
 
 ## What is self-declared {#self-declared}
@@ -87,4 +87,4 @@ Badges describe a person's role on {{ site_name }}, not their projects. They are
 - **Official account:** run by the {{ site_name }} team, for example the account that posts news. It has no special rights on the site.
 - **Moderator:** a person who helps moderate {{ site_name }}. Moderators review reports and can remove content or limit accounts within fixed limits, always with a reason the person sees.
 
-Tap or click a badge to see what it means and since when the person has it. Badges cannot be bought or requested.
+Tap or click a badge to see what it means and since when the person has it.

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shipmark\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-21 22:45+0000\n"
+"POT-Creation-Date: 2026-11-22 00:55+0000\n"
 "PO-Revision-Date: 2026-11-10 21:30+0000\n"
 "Last-Translator: \n"
 "Language-Team: French\n"
@@ -1401,7 +1401,7 @@ msgstr "Cette réponse ne peut pas être modifiée."
 msgid "Reply deleted."
 msgstr "Réponse supprimée."
 
-#: community/views.py:475
+#: accounts/views.py:192 community/views.py:475
 msgid "Something went wrong. Reload the page and try again."
 msgstr "Un problème est survenu. Rechargez la page et réessayez."
 
@@ -2703,8 +2703,8 @@ msgstr "Mettre en avant"
 msgid "Stop featuring"
 msgstr "Retirer de la sélection"
 
-#: projects/admin.py:164 templates/accounts/profile.html:27
-#: templates/billing/pricing.html:82
+#: projects/admin.py:164 templates/accounts/_choice_card.html:14
+#: templates/accounts/profile.html:27 templates/billing/pricing.html:78
 msgid "Pro"
 msgstr "Pro"
 
@@ -3842,11 +3842,6 @@ msgstr "Se déconnecter"
 msgid "This cannot be undone."
 msgstr "Cette action est irréversible."
 
-#: templates/accounts/delete_account.html:14
-msgid "We cannot restore a deleted account, not even on request."
-msgstr ""
-"Nous ne pouvons pas restaurer un compte supprimé, pas même sur demande."
-
 #: templates/accounts/delete_account.html:19
 msgid "What is deleted"
 msgstr "Ce qui est supprimé"
@@ -3955,27 +3950,6 @@ msgstr "Annuler"
 msgid "Sign in"
 msgstr "Se connecter"
 
-#: templates/accounts/login.html:15
-#, python-format
-msgid ""
-"%(name)s uses your GitHub account to sign in. There are no passwords to "
-"remember."
-msgstr ""
-"%(name)s utilise votre compte GitHub pour la connexion. Aucun mot de passe à "
-"retenir."
-
-#: templates/accounts/login.html:19
-msgid "Your public GitHub profile: name, username, avatar."
-msgstr "Votre profil GitHub public : nom, identifiant, avatar."
-
-#: templates/accounts/login.html:20
-msgid "Your email address. It is never shown on the site."
-msgstr "Votre adresse e-mail. Elle n’est jamais affichée sur le site."
-
-#: templates/accounts/login.html:21
-msgid "Never access to your repositories or your code."
-msgstr "Jamais d’accès à vos dépôts ni à votre code."
-
 #: templates/accounts/login.html:27
 msgid "New here? Next you choose a username and accept the Terms."
 msgstr ""
@@ -4007,14 +3981,6 @@ msgstr "Enregistrer au format PDF"
 #: templates/accounts/portfolio.html:16
 msgid "Back to profile"
 msgstr "Retour au profil"
-
-#: templates/accounts/portfolio.html:17
-msgid ""
-"In the print dialog choose “Save as PDF”. Your account email is never on "
-"this page."
-msgstr ""
-"Dans la fenêtre d’impression, choisis « Enregistrer au format PDF ». "
-"L’adresse de ton compte n’apparaît pas ici."
 
 #: templates/accounts/portfolio.html:32 templates/accounts/profile.html:53
 #: templates/pages/_person_row.html:37
@@ -4120,10 +4086,6 @@ msgstr "%(name)s n’a pas encore publié de projet."
 #: templates/accounts/profile.html:115
 msgid "Your drafts"
 msgstr "Vos brouillons"
-
-#: templates/accounts/profile.html:116
-msgid "Only you see these."
-msgstr "Vous seul les voyez."
 
 #: templates/accounts/profile.html:144
 msgid "No updates yet"
@@ -4290,11 +4252,6 @@ msgstr ""
 "Un fichier (JSON) avec votre profil, vos projets, votre journal de "
 "développement, vos j’aime et vos abonnements."
 
-#: templates/accounts/settings.html:203
-msgid "Removes your profile and all your projects. This cannot be undone."
-msgstr ""
-"Supprime votre profil et tous vos projets. Cette action est irréversible."
-
 #: templates/admin/billing/webhook_health.html:7
 msgid "Provider"
 msgstr "Prestataire"
@@ -4427,7 +4384,7 @@ msgstr ""
 msgid "Skip to content"
 msgstr "Aller au contenu"
 
-#: templates/billing/_pro_hint.html:1
+#: accounts/forms.py:293 templates/billing/_pro_hint.html:1
 msgid "Available with Pro"
 msgstr "Disponible avec Pro"
 
@@ -4508,21 +4465,6 @@ msgstr "Aucun abonnement de test en cours. Lance-en un sur la page des tarifs."
 msgid "Open Billing settings"
 msgstr "Ouvrir les paramètres de facturation"
 
-#: templates/billing/pricing.html:5
-msgid ""
-"Shipmark is free: checks, hallmarks and your public portfolio. Pro adds "
-"longer insights, more pinned projects, profile accents and a portfolio PDF."
-msgstr ""
-"Shipmark est gratuit : vérifications, poinçons et portfolio public. Pro "
-"ajoute un historique plus long, davantage de projets épinglés, des couleurs "
-"et un portfolio PDF."
-
-#: templates/billing/pricing.html:12
-msgid "Proof is free and stays free. Pro adds tools for showing your work."
-msgstr ""
-"Les preuves restent gratuites. Pro ajoute des outils pour présenter ton "
-"travail."
-
 #: templates/billing/pricing.html:17
 msgid "Billing period"
 msgstr "Période de facturation"
@@ -4532,7 +4474,7 @@ msgstr "Période de facturation"
 msgid "save %(n)s%%"
 msgstr "économise %(n)s%%"
 
-#: templates/billing/pricing.html:26
+#: templates/billing/pricing.html:25 templates/billing/settings.html:37
 msgctxt "price"
 msgid "Free"
 msgstr "Gratuit"
@@ -4619,20 +4561,6 @@ msgstr "Choisir Pro mensuel"
 msgid "Sign in to get Pro"
 msgstr "Se connecter pour choisir Pro"
 
-#: templates/billing/pricing.html:76
-msgid "Verification is always free."
-msgstr "Les vérifications sont toujours gratuites."
-
-#: templates/billing/pricing.html:76
-msgid ""
-"Checks, hallmarks, their dates, your place in Discover and Builders, ranking "
-"and the Contact button are the same for everyone. Pro never buys proof or "
-"attention."
-msgstr ""
-"Vérifications, poinçons et leurs dates, présence dans Découvrir et "
-"Créateurs, classement et bouton de contact sont identiques pour tous. Les "
-"preuves et le classement ne s’achètent pas."
-
 #: templates/billing/pricing.html:80
 msgid "Free and Pro, side by side"
 msgstr "Comparatif de l’offre gratuite et de Pro"
@@ -4642,7 +4570,7 @@ msgctxt "plan feature"
 msgid "Feature"
 msgstr "Fonctionnalité"
 
-#: templates/billing/pricing.html:82 templates/pages/landing.html:28
+#: templates/billing/pricing.html:78
 msgid "Free"
 msgstr "Gratuit"
 
@@ -4690,13 +4618,6 @@ msgstr "Choisi par l’équipe"
 msgid "Marked as Pro in the team's queue"
 msgstr "Mention Pro dans la file de l’équipe"
 
-#: templates/billing/pricing.html:97
-msgid ""
-"Pro is not on sale right now. Everything that proves your work stays free."
-msgstr ""
-"Pro est temporairement indisponible à l’achat. Tout ce qui prouve ton "
-"travail reste gratuit."
-
 #: templates/billing/pricing.html:102 templates/community/rules.html:16
 #: templates/pages/landing.html:157
 msgid "Questions"
@@ -4729,31 +4650,6 @@ msgstr ""
 #: templates/billing/pricing.html:107
 msgid "What happens to my data when Pro ends?"
 msgstr "Que deviennent mes données à la fin de Pro ?"
-
-#: templates/billing/pricing.html:108
-#, python-format
-msgid ""
-"Nothing is deleted. Projects pinned beyond three are hidden from your "
-"profile and come back when you subscribe again; your accent returns to the "
-"standard one. If a payment fails, Pro stays for %(days)s days while the card "
-"is retried."
-msgstr ""
-"Tes données restent. À partir du quatrième, les projets épinglés sont "
-"masqués jusqu’au prochain abonnement. La couleur du profil redevient "
-"standard. Si un paiement échoue, Pro reste actif %(days)s jours pendant les "
-"nouvelles tentatives."
-
-#: templates/billing/pricing.html:109
-msgid "Is paying safe?"
-msgstr "Le paiement est-il sûr ?"
-
-#: templates/billing/pricing.html:110
-msgid ""
-"You pay on the payment provider's own page. Your card details never reach "
-"Shipmark; we only learn that the subscription is active."
-msgstr ""
-"Tu paies sur la page du prestataire. Shipmark ne reçoit aucune donnée de "
-"carte, seulement des informations sur l’abonnement."
 
 #: templates/billing/pricing.html:111
 msgid "Do I get an invoice or receipt?"
@@ -4799,12 +4695,6 @@ msgstr ""
 "Le dernier paiement a échoué. Mets la carte à jour sur le portail pour "
 "conserver Pro."
 
-#: templates/billing/settings.html:37
-msgid "Free plan. Checks, hallmarks and your portfolio are free, always."
-msgstr ""
-"Offre gratuite. Les vérifications, les poinçons et ton portfolio restent "
-"gratuits."
-
 #: templates/billing/settings.html:38
 msgid "See Pro"
 msgstr "Voir Pro"
@@ -4813,25 +4703,9 @@ msgstr "Voir Pro"
 msgid "Manage"
 msgstr "Gestion"
 
-#: templates/billing/settings.html:47
-msgid ""
-"Card, invoices and receipts are in the payment provider's portal. Your card "
-"details never reach Shipmark."
-msgstr ""
-"La carte, les factures et les reçus sont sur le portail du prestataire. "
-"Shipmark ne reçoit aucune donnée de carte."
-
 #: templates/billing/settings.html:49
 msgid "Manage subscription"
 msgstr "Gérer l’abonnement"
-
-#: templates/billing/settings.html:52
-msgid ""
-"After cancelling, Pro stays until the end of the paid period. Nothing is "
-"deleted when it ends."
-msgstr ""
-"Après résiliation, Pro reste actif jusqu’à la fin de la période payée. Tes "
-"données sont conservées."
 
 #: templates/billing/settings.html:59
 msgid "Pro badge"
@@ -4953,8 +4827,7 @@ msgstr "Nouveau fil"
 #: templates/community/_boards.html:17 templates/community/thread.html:90
 #: templates/includes/site_header.html:15 templates/includes/site_nav.html:44
 #: templates/pages/_sign_in.html:11 templates/pages/_sign_in.html:14
-#: templates/pages/landing.html:28 templates/social/feed.html:26
-#: templates/socialaccount/login.html:12
+#: templates/social/feed.html:26 templates/socialaccount/login.html:12
 msgid "Sign in with GitHub"
 msgstr "Se connecter avec GitHub"
 
@@ -5220,14 +5093,6 @@ msgstr "Pas encore de fil ici"
 #: templates/community/home.html:67
 msgid "Start the first one."
 msgstr "Lancez le premier."
-
-#: templates/community/notifications.html:12
-msgid ""
-"When someone answers your thread or your reply, it shows up here. We never "
-"send these by email."
-msgstr ""
-"Quand quelqu'un répond dans votre fil ou à votre réponse, cela apparaît ici. "
-"Nous ne l'envoyons jamais par e-mail."
 
 #: templates/community/notifications.html:22
 #, python-format
@@ -5503,24 +5368,6 @@ msgstr ""
 "Prochain paiement : %(date)s. Tu peux résilier à tout moment dans Paramètres "
 "→ Facturation. Pro reste actif jusqu’à la fin de la période payée."
 
-#: templates/emails/mail/billing_ended.html:4
-#: templates/emails/mail/billing_ended.txt:3
-msgid ""
-"Your account is back on the free plan. Nothing was deleted: projects pinned "
-"beyond three are only hidden from your profile, and your accent and badge "
-"styles come back if you subscribe again."
-msgstr ""
-"Ton compte revient à l’offre gratuite. Tes données restent. Au-delà de "
-"trois, les projets épinglés sont masqués. La couleur et les badges "
-"supplémentaires reviennent avec un nouvel abonnement."
-
-#: templates/emails/mail/billing_ended.html:5
-#: templates/emails/mail/billing_ended.txt:5
-msgid "Checks, hallmarks and this week's insights stay free, as always."
-msgstr ""
-"Les vérifications, les poinçons et les statistiques de cette semaine restent "
-"gratuits."
-
 #: templates/emails/mail/billing_ended.html:6
 #: templates/emails/mail/billing_ended.txt:7
 msgid "See Pro plans"
@@ -5544,13 +5391,6 @@ msgid ""
 msgstr ""
 "Pro reste actif jusqu’au %(date)s. Pour le conserver, mets ta carte à jour "
 "sur le portail de facturation."
-
-#: templates/emails/mail/billing_failed.html:6
-#: templates/emails/mail/billing_failed.txt:7
-msgid ""
-"Nothing is deleted if Pro ends: your projects, hallmarks and settings stay."
-msgstr ""
-"Quand Pro prend fin, tes projets, poinçons et paramètres sont conservés."
 
 #: templates/emails/mail/billing_failed.html:7
 #: templates/emails/mail/billing_failed.txt:9
@@ -5771,11 +5611,6 @@ msgstr ""
 msgid "Email address"
 msgstr "Adresse e-mail"
 
-#
-#: templates/emails/notifications.html:22
-msgid "Only you see it. It is never shown on your profile."
-msgstr "Vous seul la voyez. Elle n’apparaît jamais sur votre profil."
-
 #: templates/emails/notifications.html:24
 msgid "Emails go to"
 msgstr "Les e-mails arrivent à"
@@ -5829,14 +5664,6 @@ msgstr ""
 #: templates/emails/notifications.html:40
 msgid "What we send"
 msgstr "Ce que nous envoyons"
-
-#: templates/emails/notifications.html:46
-msgid ""
-"Every email has a link to switch its kind off, no sign-in needed. We never "
-"put tracking pixels or redirecting links in emails."
-msgstr ""
-"Chaque e-mail contient un lien pour désactiver ce type, sans connexion. Nous "
-"ne mettons jamais de pixels de suivi ni de liens de redirection."
 
 #: templates/emails/unsubscribe.html:12
 msgid "Unsubscribe from these emails?"
@@ -6134,14 +5961,6 @@ msgstr[1] "%(n)s vues du profil"
 #, python-format
 msgid "Insights · %(name)s"
 msgstr "Statistiques · %(name)s"
-
-#: templates/insights/insights.html:14
-msgid ""
-"Only you see this. Weekly totals of views and clicks; nothing about who "
-"visited is kept."
-msgstr ""
-"Vous seul voyez ceci. Des totaux hebdomadaires de vues et de clics ; rien "
-"n’est conservé sur les visiteurs."
 
 #
 #: templates/insights/insights.html:19
@@ -6752,10 +6571,6 @@ msgstr ""
 msgid "Browse builders"
 msgstr "Parcourir les créateurs"
 
-#: templates/pages/landing.html:28
-msgid "We never get access to your code"
-msgstr "Nous n’avons jamais accès à votre code"
-
 #: templates/pages/landing.html:42
 msgid "Add your project"
 msgstr "Ajoutez votre projet"
@@ -6920,18 +6735,6 @@ msgstr "Le badge à jour de %(name)s et la ligne Markdown qui l’affiche"
 msgid "An example badge and the Markdown line that shows it"
 msgstr "Un badge d’exemple et la ligne Markdown qui l’affiche"
 
-#: templates/pages/landing.html:160
-msgid "Is it free?"
-msgstr "C’est gratuit ?"
-
-#: templates/pages/landing.html:161
-msgid ""
-"Yes. Your portfolio, the checks and the hallmarks are free. Checks and "
-"hallmarks will never be paid."
-msgstr ""
-"Oui. Votre portfolio, les contrôles et les poinçons sont gratuits. Les "
-"contrôles et les poinçons ne seront jamais payants."
-
 #: templates/pages/landing.html:164
 msgid "What exactly do you check?"
 msgstr "Que contrôlez-vous exactement ?"
@@ -6960,20 +6763,6 @@ msgid ""
 msgstr ""
 "Seulement pour Repo owner : nous lisons des données publiques de GitHub. Un "
 "projet avec un dépôt privé peut quand même obtenir Domain verified et Steady."
-
-#: templates/pages/landing.html:172
-msgid "Do you get access to my code?"
-msgstr "Avez-vous accès à mon code ?"
-
-#: templates/pages/landing.html:173
-msgid ""
-"No. Signing in asks GitHub only for your public profile and your email "
-"address. We never ask for access to repositories, so we cannot see private "
-"code or change anything."
-msgstr ""
-"Non. À la connexion, nous ne demandons à GitHub que votre profil public et "
-"votre adresse e-mail. Nous ne demandons jamais l’accès aux dépôts : nous ne "
-"voyons pas le code privé et ne pouvons rien modifier."
 
 #: templates/pages/landing.html:176
 msgid "What if my site goes down?"
@@ -7019,10 +6808,6 @@ msgstr "Moins de promesses."
 #: templates/pages/landing.html:191
 msgid "More shipped."
 msgstr "Plus de lancements."
-
-#: templates/pages/landing.html:194
-msgid "Free · GitHub account required"
-msgstr "Gratuit · compte GitHub requis"
 
 #: templates/pages/styleguide.html:23
 msgid "Logo"
@@ -7175,14 +6960,6 @@ msgstr ""
 "le domaine lui-même. Sinon, vous obtenez un nom doublé comme app.example.com."
 "example.com."
 
-#: templates/projects/_domain.html:37
-msgid ""
-"Add a new TXT record. Do not edit or replace existing ones (for example SPF "
-"records for email)."
-msgstr ""
-"Ajoutez un nouvel enregistrement TXT. Ne modifiez pas et ne remplacez pas "
-"les existants (par exemple les enregistrements SPF pour le courrier)."
-
 #: templates/projects/_domain.html:38
 msgid ""
 "Paste the value exactly. Quotes around it are fine; spaces or a missing part "
@@ -7207,12 +6984,6 @@ msgid ""
 msgstr ""
 "Les changements peuvent mettre de quelques minutes à une heure pour "
 "apparaître, selon le fournisseur."
-
-#: templates/projects/_domain.html:41
-msgid "Keep the record after verifying. It is checked again every 30 days."
-msgstr ""
-"Gardez l’enregistrement après la vérification. Il est contrôlé à nouveau "
-"tous les 30 jours."
 
 #: templates/projects/_domain.html:46
 msgid "Meta tag on the homepage"
@@ -7250,10 +7021,6 @@ msgstr "Vérification…"
 #: templates/projects/_domain.html:59
 msgid "Verify now"
 msgstr "Vérifier maintenant"
-
-#: templates/projects/_domain.html:60
-msgid "Up to 5 checks per 10 minutes."
-msgstr "Jusqu’à 5 vérifications par tranche de 10 minutes."
 
 #: templates/projects/_domain_status.html:3
 #, python-format
@@ -7400,14 +7167,6 @@ msgstr ""
 #: templates/projects/_proof.html:33
 msgid "What was checked"
 msgstr "Ce qui a été contrôlé"
-
-#: templates/projects/_proof.html:35
-msgid ""
-"We check ownership, control of the domain and uptime. We cannot check who "
-"wrote the code."
-msgstr ""
-"Nous contrôlons la propriété, le contrôle du domaine et la disponibilité. "
-"Nous ne pouvons pas contrôler qui a écrit le code."
 
 #: templates/projects/_screenshots_field.html:7
 msgid "Screenshots"
@@ -8252,15 +8011,80 @@ msgstr "Ce dépôt est privé. Seuls les dépôts publics peuvent être contrôl
 msgid "This repository is already linked to another project."
 msgstr "Ce dépôt est déjà lié à un autre projet."
 
+#: verification/domain.py:83
 #, python-format
 msgid "Found TXT values: %(values)s"
 msgstr "Valeurs TXT trouvées : %(values)s"
 
+#: templates/projects/_domain.html:60
 msgid "Up to 5 unsuccessful DNS checks or 5 meta tag checks per 10 minutes."
-msgstr "Jusqu’à 5 vérifications DNS infructueuses ou 5 vérifications de la balise meta en 10 minutes."
+msgstr ""
+"Jusqu’à 5 vérifications DNS infructueuses ou 5 vérifications de la balise "
+"meta en 10 minutes."
 
-msgid "To control Community with the COMMUNITY_ENABLED Config Var, leave Follow the environment selected."
-msgstr "Pour gérer la communauté avec la variable de configuration COMMUNITY_ENABLED, laissez Suivre l’environnement sélectionné."
+#: pages/admin.py:25
+msgid ""
+"To control Community with the COMMUNITY_ENABLED Config Var, leave Follow the "
+"environment selected."
+msgstr ""
+"Pour gérer la communauté avec la variable de configuration "
+"COMMUNITY_ENABLED, laissez Suivre l’environnement sélectionné."
 
+#: accounts/forms.py:211
 msgid "Charcoal"
 msgstr "Anthracite"
+
+#: templates/accounts/login.html:16
+#, python-format
+msgid ""
+"Signing in gives %(name)s read access to your public GitHub profile and "
+"email address only."
+msgstr "À la connexion, %(name)s obtient un accès en lecture limité à votre profil GitHub public et à votre adresse e-mail."
+
+#: templates/accounts/portfolio.html:17
+msgid "In the print dialog choose “Save as PDF”."
+msgstr "Dans la fenêtre d’impression, choisissez « Enregistrer en PDF »."
+
+#: templates/accounts/settings.html:219
+msgid "Removes your profile and all your projects."
+msgstr "Supprime votre profil et tous vos projets."
+
+#: templates/billing/pricing.html:5
+msgid "Compare profile and portfolio tools for Free and Pro."
+msgstr "Comparez les outils de profil et de portfolio des offres gratuite et Pro."
+
+#: templates/billing/pricing.html:93
+msgid "Pro is currently unavailable."
+msgstr "Pro est indisponible pour le moment."
+
+#: templates/billing/pricing.html:104
+#, python-format
+msgid ""
+"Your profile shows up to three pinned projects and uses the standard accent. "
+"If a payment fails, Pro stays on for %(days)s days while the provider "
+"retries."
+msgstr "Votre profil affiche jusqu’à trois projets épinglés et reprend la couleur standard. En cas d’échec du paiement, Pro reste actif pendant %(days)s jours, le temps que le prestataire réessaie."
+
+#: templates/billing/settings.html:47
+msgid ""
+"Manage your card, invoices and receipts in the payment provider’s portal."
+msgstr "Gérez votre carte, vos factures et vos reçus dans le portail du prestataire de paiement."
+
+#: templates/billing/settings.html:52
+msgid "After cancelling, Pro stays until the end of the paid period."
+msgstr "Après résiliation, Pro reste actif jusqu’à la fin de la période payée."
+
+#: templates/emails/mail/billing_ended.html:4
+#: templates/emails/mail/billing_ended.txt:3
+msgid ""
+"Your profile now shows up to three pinned projects and uses the standard "
+"accent."
+msgstr "Votre profil affiche désormais jusqu’à trois projets épinglés et reprend la couleur standard."
+
+#: templates/emails/notifications.html:45
+msgid "Use the unsubscribe link in an email to turn off its category."
+msgstr "Utilisez le lien de désinscription d’un e-mail pour désactiver sa catégorie."
+
+#: templates/insights/insights.html:14
+msgid "Weekly totals of views and clicks."
+msgstr "Totaux hebdomadaires des vues et des clics."

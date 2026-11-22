@@ -15,7 +15,7 @@ Os selos são calculados a partir das verificações mais recentes toda vez que 
 3. Se o repositório pertencer à sua conta pessoal do GitHub e não for um fork, o selo aparece.
 4. Repositório de uma organização ou equipe: copie o token do projeto em “Repositório de uma organização ou equipe?”, adicione na raiz do branch padrão um arquivo `.shipmark-verify` contendo só esse token e clique em “Verificar repositório” de novo.
 
-Comparamos contas e repositórios pelos IDs numéricos do GitHub, não pelos nomes: renomear não muda nada, e um repositório apagado e recriado com o mesmo nome é outro repositório. Lemos apenas dados públicos.
+Comparamos contas e repositórios pelos IDs numéricos do GitHub, não pelos nomes: renomear não muda nada, e um repositório apagado e recriado com o mesmo nome é outro repositório.
 
 **O que mais registramos:** quando o repositório foi criado, seu primeiro commit, quantos commits vêm da sua conta e quando foram o primeiro e o último, e em quantas semanas seus commits alteraram código (bots não contam). A página do projeto mostra esses fatos em “O que foi verificado”. As datas dos commits são escritas por quem faz o commit, então descrevem o histórico, mas não o comprovam.
 
@@ -65,7 +65,7 @@ Um “Verificar agora” manual que falha nunca retira um selo: talvez você só
 - Os tokens são aleatórios, criados para um projeto e um domínio, e nunca reutilizados.
 - Forks nunca contam, em nenhum caminho até Repo owner.
 - Repo owner aguarda uma breve revisão manual em três casos: o primeiro commit é muito mais antigo que o repositório, o mesmo primeiro commit pertence a um repositório vinculado a outro projeto aqui, ou o GitHub não mostra commits da sua conta.
-- As verificações têm limite: até 5 verificações de domínio a cada 10 minutos, e o mesmo repositório uma vez a cada 10 minutos.
+- Você pode fazer até 5 verificações DNS sem sucesso ou 5 verificações da metatag em 10 minutos e verificar o mesmo repositório uma vez a cada 10 minutos.
 - Qualquer pessoa pode denunciar um projeto que pareça copiado ou enganoso. Os moderadores analisam as denúncias e podem ocultar projetos.
 
 ## O que é declarado pelo autor {#self-declared}
@@ -87,4 +87,4 @@ Os badges descrevem o papel de uma pessoa no {{ site_name }}, não os projetos d
 - **Conta oficial:** mantida pela equipe do {{ site_name }}, por exemplo a conta que publica as novidades. Não tem nenhum direito especial no site.
 - **Moderador:** uma pessoa que ajuda a moderar o {{ site_name }}. Os moderadores analisam denúncias e podem remover conteúdo ou limitar contas dentro de limites fixos, sempre com um motivo que a pessoa vê.
 
-Toque ou clique em um badge para ver o que ele significa e desde quando a pessoa o tem. Badges não podem ser comprados nem pedidos.
+Toque ou clique em um badge para ver o que ele significa e desde quando a pessoa o tem.

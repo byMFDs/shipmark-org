@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shipmark\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-21 22:45+0000\n"
+"POT-Creation-Date: 2026-11-22 00:55+0000\n"
 "PO-Revision-Date: 2026-11-10 18:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: Ukrainian\n"
@@ -1392,7 +1392,7 @@ msgstr "Цю відповідь не можна змінити."
 msgid "Reply deleted."
 msgstr "Відповідь видалено."
 
-#: community/views.py:475
+#: accounts/views.py:192 community/views.py:475
 msgid "Something went wrong. Reload the page and try again."
 msgstr "Щось пішло не так. Оновіть сторінку і спробуйте ще раз."
 
@@ -2697,8 +2697,8 @@ msgstr "Рекомендувати"
 msgid "Stop featuring"
 msgstr "Прибрати з добірки"
 
-#: projects/admin.py:164 templates/accounts/profile.html:27
-#: templates/billing/pricing.html:82
+#: projects/admin.py:164 templates/accounts/_choice_card.html:14
+#: templates/accounts/profile.html:27 templates/billing/pricing.html:78
 msgid "Pro"
 msgstr "Pro"
 
@@ -3842,10 +3842,6 @@ msgstr "Вийти"
 msgid "This cannot be undone."
 msgstr "Це не можна скасувати."
 
-#: templates/accounts/delete_account.html:14
-msgid "We cannot restore a deleted account, not even on request."
-msgstr "Видалений акаунт ми не можемо відновити, навіть на прохання."
-
 #: templates/accounts/delete_account.html:19
 msgid "What is deleted"
 msgstr "Що видаляється"
@@ -3950,27 +3946,6 @@ msgstr "Скасувати"
 msgid "Sign in"
 msgstr "Вхід"
 
-#: templates/accounts/login.html:15
-#, python-format
-msgid ""
-"%(name)s uses your GitHub account to sign in. There are no passwords to "
-"remember."
-msgstr ""
-"%(name)s використовує ваш акаунт GitHub для входу. Паролі запамʼятовувати не "
-"потрібно."
-
-#: templates/accounts/login.html:19
-msgid "Your public GitHub profile: name, username, avatar."
-msgstr "Ваш публічний профіль GitHub: ім'я, логін, аватар."
-
-#: templates/accounts/login.html:20
-msgid "Your email address. It is never shown on the site."
-msgstr "Ваш email. Він ніколи не показується на сайті."
-
-#: templates/accounts/login.html:21
-msgid "Never access to your repositories or your code."
-msgstr "Ніколи — доступу до ваших репозиторіїв чи коду."
-
 #: templates/accounts/login.html:27
 msgid "New here? Next you choose a username and accept the Terms."
 msgstr "Уперше тут? Далі ви оберете ім'я користувача й приймете Умови."
@@ -4000,14 +3975,6 @@ msgstr "Зберегти як PDF"
 #: templates/accounts/portfolio.html:16
 msgid "Back to profile"
 msgstr "До профілю"
-
-#: templates/accounts/portfolio.html:17
-msgid ""
-"In the print dialog choose “Save as PDF”. Your account email is never on "
-"this page."
-msgstr ""
-"У вікні друку виберіть «Зберегти як PDF». Адреси вашого акаунта на цій "
-"сторінці немає."
 
 #: templates/accounts/portfolio.html:32 templates/accounts/profile.html:53
 #: templates/pages/_person_row.html:37
@@ -4112,10 +4079,6 @@ msgstr "У користувача %(name)s ще немає опублікова�
 #: templates/accounts/profile.html:115
 msgid "Your drafts"
 msgstr "Ваші чернетки"
-
-#: templates/accounts/profile.html:116
-msgid "Only you see these."
-msgstr "Їх бачите лише ви."
 
 #: templates/accounts/profile.html:144
 msgid "No updates yet"
@@ -4277,10 +4240,6 @@ msgstr ""
 "Один файл (JSON) з вашим профілем, проєктами, журналом розробки, "
 "вподобаннями і підписками."
 
-#: templates/accounts/settings.html:203
-msgid "Removes your profile and all your projects. This cannot be undone."
-msgstr "Прибирає ваш профіль і всі ваші проєкти. Це не можна скасувати."
-
 #: templates/admin/billing/webhook_health.html:7
 msgid "Provider"
 msgstr "Провайдер"
@@ -4412,7 +4371,7 @@ msgstr ""
 msgid "Skip to content"
 msgstr "Перейти до вмісту"
 
-#: templates/billing/_pro_hint.html:1
+#: accounts/forms.py:293 templates/billing/_pro_hint.html:1
 msgid "Available with Pro"
 msgstr "Доступно з Pro"
 
@@ -4492,20 +4451,6 @@ msgstr "Чинної тестової підписки немає. Оформі�
 msgid "Open Billing settings"
 msgstr "Відкрити налаштування оплати"
 
-#: templates/billing/pricing.html:5
-msgid ""
-"Shipmark is free: checks, hallmarks and your public portfolio. Pro adds "
-"longer insights, more pinned projects, profile accents and a portfolio PDF."
-msgstr ""
-"Shipmark безкоштовний: перевірки, штампи й публічне портфоліо. Pro додає "
-"довшу історію статистики, більше закріплень, акценти та портфоліо у PDF."
-
-#: templates/billing/pricing.html:12
-msgid "Proof is free and stays free. Pro adds tools for showing your work."
-msgstr ""
-"Докази залишаються безкоштовними. Pro додає інструменти для презентації "
-"роботи."
-
 #: templates/billing/pricing.html:17
 msgid "Billing period"
 msgstr "Період оплати"
@@ -4515,7 +4460,7 @@ msgstr "Період оплати"
 msgid "save %(n)s%%"
 msgstr "економія %(n)s%%"
 
-#: templates/billing/pricing.html:26
+#: templates/billing/pricing.html:25 templates/billing/settings.html:37
 msgctxt "price"
 msgid "Free"
 msgstr "Безкоштовно"
@@ -4602,19 +4547,6 @@ msgstr "Pro на місяць"
 msgid "Sign in to get Pro"
 msgstr "Увійти для оформлення Pro"
 
-#: templates/billing/pricing.html:76
-msgid "Verification is always free."
-msgstr "Перевірки завжди безкоштовні."
-
-#: templates/billing/pricing.html:76
-msgid ""
-"Checks, hallmarks, their dates, your place in Discover and Builders, ranking "
-"and the Contact button are the same for everyone. Pro never buys proof or "
-"attention."
-msgstr ""
-"Перевірки, штампи з датами, показ у Discover і Builders, ранжування та "
-"кнопка контакту однакові для всіх. Докази й позиції не продаються."
-
 #: templates/billing/pricing.html:80
 msgid "Free and Pro, side by side"
 msgstr "Порівняння безкоштовного тарифу і Pro"
@@ -4624,7 +4556,7 @@ msgctxt "plan feature"
 msgid "Feature"
 msgstr "Можливість"
 
-#: templates/billing/pricing.html:82 templates/pages/landing.html:28
+#: templates/billing/pricing.html:78
 msgid "Free"
 msgstr "Безкоштовно"
 
@@ -4672,13 +4604,6 @@ msgstr "Обирає команда"
 msgid "Marked as Pro in the team's queue"
 msgstr "Позначка Pro в черзі команди"
 
-#: templates/billing/pricing.html:97
-msgid ""
-"Pro is not on sale right now. Everything that proves your work stays free."
-msgstr ""
-"Pro зараз недоступний для покупок. Усе, що підтверджує вашу роботу, "
-"залишається безкоштовним."
-
 #: templates/billing/pricing.html:102 templates/community/rules.html:16
 #: templates/pages/landing.html:157
 msgid "Questions"
@@ -4711,30 +4636,6 @@ msgstr ""
 #: templates/billing/pricing.html:107
 msgid "What happens to my data when Pro ends?"
 msgstr "Що буде з моїми даними після завершення Pro?"
-
-#: templates/billing/pricing.html:108
-#, python-format
-msgid ""
-"Nothing is deleted. Projects pinned beyond three are hidden from your "
-"profile and come back when you subscribe again; your accent returns to the "
-"standard one. If a payment fails, Pro stays for %(days)s days while the card "
-"is retried."
-msgstr ""
-"Дані залишаються. Закріплення понад три сховаються до поновлення підписки, а "
-"акцент профілю стане стандартним. Якщо платіж не пройшов, Pro діє ще "
-"%(days)s дн. під час повторних спроб."
-
-#: templates/billing/pricing.html:109
-msgid "Is paying safe?"
-msgstr "Чи безпечно платити?"
-
-#: templates/billing/pricing.html:110
-msgid ""
-"You pay on the payment provider's own page. Your card details never reach "
-"Shipmark; we only learn that the subscription is active."
-msgstr ""
-"Ви сплачуєте на сторінці платіжного провайдера. Shipmark не отримує "
-"реквізитів картки, лише інформацію про підписку."
 
 #: templates/billing/pricing.html:111
 msgid "Do I get an invoice or receipt?"
@@ -4779,10 +4680,6 @@ msgstr ""
 "Останній платіж не пройшов. Оновіть картку на платіжному порталі, щоб "
 "зберегти Pro."
 
-#: templates/billing/settings.html:37
-msgid "Free plan. Checks, hallmarks and your portfolio are free, always."
-msgstr "Безкоштовний тариф. Перевірки, штампи й портфоліо завжди безкоштовні."
-
 #: templates/billing/settings.html:38
 msgid "See Pro"
 msgstr "Переглянути Pro"
@@ -4791,25 +4688,9 @@ msgstr "Переглянути Pro"
 msgid "Manage"
 msgstr "Керування"
 
-#: templates/billing/settings.html:47
-msgid ""
-"Card, invoices and receipts are in the payment provider's portal. Your card "
-"details never reach Shipmark."
-msgstr ""
-"Картка, рахунки й квитанції доступні на порталі провайдера. Shipmark не "
-"отримує реквізитів картки."
-
 #: templates/billing/settings.html:49
 msgid "Manage subscription"
 msgstr "Керувати підпискою"
-
-#: templates/billing/settings.html:52
-msgid ""
-"After cancelling, Pro stays until the end of the paid period. Nothing is "
-"deleted when it ends."
-msgstr ""
-"Після скасування Pro діє до кінця оплаченого періоду. Після завершення дані "
-"зберігаються."
 
 #: templates/billing/settings.html:59
 msgid "Pro badge"
@@ -4928,8 +4809,7 @@ msgstr "Новий тред"
 #: templates/community/_boards.html:17 templates/community/thread.html:90
 #: templates/includes/site_header.html:15 templates/includes/site_nav.html:44
 #: templates/pages/_sign_in.html:11 templates/pages/_sign_in.html:14
-#: templates/pages/landing.html:28 templates/social/feed.html:26
-#: templates/socialaccount/login.html:12
+#: templates/social/feed.html:26 templates/socialaccount/login.html:12
 msgid "Sign in with GitHub"
 msgstr "Увійти через GitHub"
 
@@ -5201,14 +5081,6 @@ msgstr "Тут ще немає тредів"
 msgid "Start the first one."
 msgstr "Створіть перший."
 
-#: templates/community/notifications.html:12
-msgid ""
-"When someone answers your thread or your reply, it shows up here. We never "
-"send these by email."
-msgstr ""
-"Коли хтось відповідає у вашому треді або на вашу відповідь, це з'являється "
-"тут. Листів на пошту ми не надсилаємо."
-
 #: templates/community/notifications.html:22
 #, python-format
 msgid "@%(name)s replied to your thread “%(title)s”"
@@ -5473,23 +5345,6 @@ msgstr ""
 "Наступна оплата %(date)s. Скасувати можна будь-коли в Налаштуваннях → "
 "Оплата. Pro діятиме до кінця оплаченого періоду."
 
-#: templates/emails/mail/billing_ended.html:4
-#: templates/emails/mail/billing_ended.txt:3
-msgid ""
-"Your account is back on the free plan. Nothing was deleted: projects pinned "
-"beyond three are only hidden from your profile, and your accent and badge "
-"styles come back if you subscribe again."
-msgstr ""
-"Акаунт повернувся на безкоштовний тариф. Дані збережено: закріплення понад "
-"три сховано, а акцент і додаткові значки повернуться після поновлення "
-"підписки."
-
-#: templates/emails/mail/billing_ended.html:5
-#: templates/emails/mail/billing_ended.txt:5
-msgid "Checks, hallmarks and this week's insights stay free, as always."
-msgstr ""
-"Перевірки, штампи й статистика за цей тиждень залишаються безкоштовними."
-
 #: templates/emails/mail/billing_ended.html:6
 #: templates/emails/mail/billing_ended.txt:7
 msgid "See Pro plans"
@@ -5513,12 +5368,6 @@ msgid ""
 msgstr ""
 "Pro діє до %(date)s. Щоб зберегти доступ, оновіть картку на платіжному "
 "порталі."
-
-#: templates/emails/mail/billing_failed.html:6
-#: templates/emails/mail/billing_failed.txt:7
-msgid ""
-"Nothing is deleted if Pro ends: your projects, hallmarks and settings stay."
-msgstr "Після завершення Pro проєкти, штампи й налаштування зберігаються."
 
 #: templates/emails/mail/billing_failed.html:7
 #: templates/emails/mail/billing_failed.txt:9
@@ -5750,11 +5599,6 @@ msgstr ""
 msgid "Email address"
 msgstr "Адреса пошти"
 
-#
-#: templates/emails/notifications.html:22
-msgid "Only you see it. It is never shown on your profile."
-msgstr "Її бачите лише ви. На профілі вона ніколи не показується."
-
 #: templates/emails/notifications.html:24
 msgid "Emails go to"
 msgstr "Листи йдуть на"
@@ -5808,14 +5652,6 @@ msgstr ""
 #: templates/emails/notifications.html:40
 msgid "What we send"
 msgstr "Що ми надсилаємо"
-
-#: templates/emails/notifications.html:46
-msgid ""
-"Every email has a link to switch its kind off, no sign-in needed. We never "
-"put tracking pixels or redirecting links in emails."
-msgstr ""
-"У кожному листі є посилання, щоб вимкнути цей вид листів, без входу. "
-"Пікселів відстеження й посилань-перенаправлень у листах ніколи немає."
 
 #: templates/emails/unsubscribe.html:12
 msgid "Unsubscribe from these emails?"
@@ -6108,14 +5944,6 @@ msgstr[3] "%(n)s перегляду профілю"
 #, python-format
 msgid "Insights · %(name)s"
 msgstr "Статистика · %(name)s"
-
-#: templates/insights/insights.html:14
-msgid ""
-"Only you see this. Weekly totals of views and clicks; nothing about who "
-"visited is kept."
-msgstr ""
-"Це бачите лише ви. Суми переглядів і кліків за тиждень; про те, хто заходив, "
-"нічого не зберігається."
 
 #
 #: templates/insights/insights.html:19
@@ -6727,10 +6555,6 @@ msgstr ""
 msgid "Browse builders"
 msgstr "Переглянути розробників"
 
-#: templates/pages/landing.html:28
-msgid "We never get access to your code"
-msgstr "Ми ніколи не отримуємо доступу до вашого коду"
-
 #: templates/pages/landing.html:42
 msgid "Add your project"
 msgstr "Додайте проєкт"
@@ -6894,18 +6718,6 @@ msgstr "Живий бейдж %(name)s і рядок Markdown, який його
 msgid "An example badge and the Markdown line that shows it"
 msgstr "Приклад бейджа й рядок Markdown, який його показує"
 
-#: templates/pages/landing.html:160
-msgid "Is it free?"
-msgstr "Це безкоштовно?"
-
-#: templates/pages/landing.html:161
-msgid ""
-"Yes. Your portfolio, the checks and the hallmarks are free. Checks and "
-"hallmarks will never be paid."
-msgstr ""
-"Так. Портфоліо, перевірки й позначки безкоштовні. Перевірки й позначки "
-"ніколи не будуть платними."
-
 #: templates/pages/landing.html:164
 msgid "What exactly do you check?"
 msgstr "Що саме ви перевіряєте?"
@@ -6934,20 +6746,6 @@ msgstr ""
 "Лише для позначки «Власник репозиторію»: ми читаємо публічні дані з GitHub. "
 "Проєкт із приватним репозиторієм усе одно може отримати «Домен підтверджено» "
 "і «Стабільний»."
-
-#: templates/pages/landing.html:172
-msgid "Do you get access to my code?"
-msgstr "Чи отримуєте ви доступ до мого коду?"
-
-#: templates/pages/landing.html:173
-msgid ""
-"No. Signing in asks GitHub only for your public profile and your email "
-"address. We never ask for access to repositories, so we cannot see private "
-"code or change anything."
-msgstr ""
-"Ні. Під час входу ми просимо в GitHub лише ваш публічний профіль і email. "
-"Доступу до репозиторіїв ми ніколи не просимо, тож не бачимо приватного коду "
-"й нічого не можемо змінити."
 
 #: templates/pages/landing.html:176
 msgid "What if my site goes down?"
@@ -6992,10 +6790,6 @@ msgstr "Менше заяв."
 #: templates/pages/landing.html:191
 msgid "More shipped."
 msgstr "Більше запусків."
-
-#: templates/pages/landing.html:194
-msgid "Free · GitHub account required"
-msgstr "Безкоштовно · потрібен акаунт GitHub"
 
 #: templates/pages/styleguide.html:23
 msgid "Logo"
@@ -7152,14 +6946,6 @@ msgstr ""
 "перед ним (app для app.example.com) або @ для самого домену. Інакше вийде "
 "подвоєне ім'я на зразок app.example.com.example.com."
 
-#: templates/projects/_domain.html:37
-msgid ""
-"Add a new TXT record. Do not edit or replace existing ones (for example SPF "
-"records for email)."
-msgstr ""
-"Додайте новий TXT-запис. Не змінюйте й не замінюйте наявні (наприклад, SPF-"
-"записи для пошти)."
-
 #: templates/projects/_domain.html:38
 msgid ""
 "Paste the value exactly. Quotes around it are fine; spaces or a missing part "
@@ -7183,11 +6969,6 @@ msgid ""
 msgstr ""
 "Зміни з'являються за кілька хвилин, а інколи до години — залежно від "
 "провайдера."
-
-#: templates/projects/_domain.html:41
-msgid "Keep the record after verifying. It is checked again every 30 days."
-msgstr ""
-"Не видаляйте запис після підтвердження. Його перевіряють знову кожні 30 днів."
 
 #: templates/projects/_domain.html:46
 msgid "Meta tag on the homepage"
@@ -7225,10 +7006,6 @@ msgstr "Перевіряємо…"
 #: templates/projects/_domain.html:59
 msgid "Verify now"
 msgstr "Перевірити зараз"
-
-#: templates/projects/_domain.html:60
-msgid "Up to 5 checks per 10 minutes."
-msgstr "До 5 перевірок за 10 хвилин."
 
 #: templates/projects/_domain_status.html:3
 #, python-format
@@ -7371,14 +7148,6 @@ msgstr "Перевірки доступності почнуться після 
 #: templates/projects/_proof.html:33
 msgid "What was checked"
 msgstr "Що перевірено"
-
-#: templates/projects/_proof.html:35
-msgid ""
-"We check ownership, control of the domain and uptime. We cannot check who "
-"wrote the code."
-msgstr ""
-"Ми перевіряємо власника, контроль над доменом і доступність. Хто писав код, "
-"ми перевірити не можемо."
 
 #: templates/projects/_screenshots_field.html:7
 msgid "Screenshots"
@@ -8200,15 +7969,78 @@ msgstr "Цей репозиторій приватний. Перевіряти �
 msgid "This repository is already linked to another project."
 msgstr "Цей репозиторій уже прив'язано до іншого проєкту."
 
+#: verification/domain.py:83
 #, python-format
 msgid "Found TXT values: %(values)s"
 msgstr "Знайдені значення TXT: %(values)s"
 
+#: templates/projects/_domain.html:60
 msgid "Up to 5 unsuccessful DNS checks or 5 meta tag checks per 10 minutes."
 msgstr "До 5 невдалих перевірок DNS або 5 перевірок метатега за 10 хвилин."
 
-msgid "To control Community with the COMMUNITY_ENABLED Config Var, leave Follow the environment selected."
-msgstr "Щоб керувати спільнотою через Config Var COMMUNITY_ENABLED, залиште «За налаштуваннями середовища»."
+#: pages/admin.py:25
+msgid ""
+"To control Community with the COMMUNITY_ENABLED Config Var, leave Follow the "
+"environment selected."
+msgstr ""
+"Щоб керувати спільнотою через Config Var COMMUNITY_ENABLED, залиште «За "
+"налаштуваннями середовища»."
 
+#: accounts/forms.py:211
 msgid "Charcoal"
 msgstr "Вугільний"
+
+#: templates/accounts/login.html:16
+#, python-format
+msgid ""
+"Signing in gives %(name)s read access to your public GitHub profile and "
+"email address only."
+msgstr "Під час входу %(name)s отримує доступ на читання лише до вашого публічного профілю GitHub та адреси електронної пошти."
+
+#: templates/accounts/portfolio.html:17
+msgid "In the print dialog choose “Save as PDF”."
+msgstr "У вікні друку виберіть «Зберегти як PDF»."
+
+#: templates/accounts/settings.html:219
+msgid "Removes your profile and all your projects."
+msgstr "Видаляє ваш профіль і всі ваші проєкти."
+
+#: templates/billing/pricing.html:5
+msgid "Compare profile and portfolio tools for Free and Pro."
+msgstr "Порівняйте можливості профілю й портфоліо в безкоштовному плані та Pro."
+
+#: templates/billing/pricing.html:93
+msgid "Pro is currently unavailable."
+msgstr "Pro наразі недоступний."
+
+#: templates/billing/pricing.html:104
+#, python-format
+msgid ""
+"Your profile shows up to three pinned projects and uses the standard accent. "
+"If a payment fails, Pro stays on for %(days)s days while the provider "
+"retries."
+msgstr "У профілі видно до трьох закріплених проєктів і діє стандартний акцент. Якщо платіж не пройшов, Pro діє ще %(days)s дн., поки платіжний сервіс повторює спробу."
+
+#: templates/billing/settings.html:47
+msgid ""
+"Manage your card, invoices and receipts in the payment provider’s portal."
+msgstr "Карткою, рахунками й квитанціями керуйте в кабінеті платіжного сервісу."
+
+#: templates/billing/settings.html:52
+msgid "After cancelling, Pro stays until the end of the paid period."
+msgstr "Після скасування Pro діє до кінця оплаченого періоду."
+
+#: templates/emails/mail/billing_ended.html:4
+#: templates/emails/mail/billing_ended.txt:3
+msgid ""
+"Your profile now shows up to three pinned projects and uses the standard "
+"accent."
+msgstr "Тепер у профілі видно до трьох закріплених проєктів і діє стандартний акцент."
+
+#: templates/emails/notifications.html:45
+msgid "Use the unsubscribe link in an email to turn off its category."
+msgstr "Щоб вимкнути цю категорію листів, скористайтеся посиланням для відписки в листі."
+
+#: templates/insights/insights.html:14
+msgid "Weekly totals of views and clicks."
+msgstr "Тижневі підсумки переглядів і переходів."

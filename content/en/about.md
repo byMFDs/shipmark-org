@@ -19,12 +19,6 @@ We check three facts: ownership of (or write access to) a public GitHub reposito
 
 The checks do not establish who wrote the code, how much AI was used, or the quality or safety of a project. Descriptions, the AI tools used and the story of how a project was built come from its author and are labelled "self-declared".
 
-## Principles {#principles}
-
-- **Proof over claims.** A mark is earned by a check, not a checkbox, and it comes off when the fact stops being true. Checks and marks are never paid.
-- **Privacy.** Signing in asks GitHub only for your public profile and email address, never for access to your code. Your email is never shown. You can download your data and delete your account at any time.
-- **No trackers.** No ads, no third-party analytics, no tracking cookies. Fonts are served by us, not by a font service.
-
 ## Contact {#contact}
 
 For questions or help, use [Support](/support/) or write to [{{ contact_email }}](mailto:{{ contact_email }}).

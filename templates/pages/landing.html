@@ -25,7 +25,6 @@
           <a class="btn btn--secondary btn--lg" href="{{ builders_url }}">{% translate "Browse builders" %}</a>
         </div>
         {# Three short facts; a non-breaking space keeps each dot with the fact before it when the line wraps. #}
-        <p class="hero__fine">{% translate "Free" %}&nbsp;· {% translate "Sign in with GitHub" %}&nbsp;· {% translate "We never get access to your code" %}</p>
       </div>
 
       {% include "pages/_hero_card.html" %}
@@ -156,13 +155,6 @@
     <div class="container faq-block">
       <h2 class="landing-section__title" id="faq-title">{% translate "Questions" %}</h2>
       <div class="faq">
-        {# Show the pricing question only while plans are available. #}
-        {% if billing_enabled %}
-          <details class="faq__item">
-            <summary class="faq__question">{% translate "Is it free?" %}{% icon "chevron-down" "faq__icon" %}</summary>
-            <div class="faq__answer"><p>{% translate "Yes. Your portfolio, the checks and the hallmarks are free. Checks and hallmarks will never be paid." %}</p></div>
-          </details>
-        {% endif %}
         <details class="faq__item">
           <summary class="faq__question">{% translate "What exactly do you check?" %}{% icon "chevron-down" "faq__icon" %}</summary>
           <div class="faq__answer"><p>{% translate "Three facts: the linked public GitHub repository belongs to your GitHub account or holds your project's verification file; you control the project's domain (a DNS TXT record or a meta tag); and the site answers our uptime checks. Everything else on a project page is written by its author." %}</p></div>
@@ -170,10 +162,6 @@
         <details class="faq__item">
           <summary class="faq__question">{% translate "Do I need a public repository?" %}{% icon "chevron-down" "faq__icon" %}</summary>
           <div class="faq__answer"><p>{% translate "Only for Repo owner: we read public data from GitHub. A project with a private repository can still earn Domain verified and Steady." %}</p></div>
-        </details>
-        <details class="faq__item">
-          <summary class="faq__question">{% translate "Do you get access to my code?" %}{% icon "chevron-down" "faq__icon" %}</summary>
-          <div class="faq__answer"><p>{% translate "No. Signing in asks GitHub only for your public profile and your email address. We never ask for access to repositories, so we cannot see private code or change anything." %}</p></div>
         </details>
         <details class="faq__item">
           <summary class="faq__question">{% translate "What if my site goes down?" %}{% icon "chevron-down" "faq__icon" %}</summary>
@@ -194,7 +182,6 @@
       <h2 class="closing__title" id="closing-title"><span>{% translate "Less claim." %}</span> <span>{% translate "More shipped." %}</span></h2>
       <div class="closing__action">
         {% include "pages/_sign_in.html" with label=create_label next=new_url size="lg" %}
-        <p class="label">{% translate "Free · GitHub account required" %}</p>
       </div>
     </div>
   </section>

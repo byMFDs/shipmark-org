@@ -15,7 +15,7 @@ Les poinçons sont calculés à partir des derniers contrôles à chaque afficha
 3. Si le dépôt appartient à votre compte GitHub personnel et n’est pas un fork, le poinçon apparaît.
 4. Dépôt d’une organisation ou d’une équipe : copiez le jeton du projet dans « Dépôt d’une organisation ou d’une équipe ? », ajoutez à la racine de la branche par défaut un fichier `.shipmark-verify` contenant uniquement ce jeton, puis cliquez de nouveau sur « Contrôler le dépôt ».
 
-Nous comparons comptes et dépôts par leurs identifiants numériques GitHub, pas par leurs noms : un renommage ne change rien, et un dépôt supprimé puis recréé sous le même nom est un autre dépôt. Nous ne lisons que des données publiques.
+Nous comparons comptes et dépôts par leurs identifiants numériques GitHub, pas par leurs noms : un renommage ne change rien, et un dépôt supprimé puis recréé sous le même nom est un autre dépôt.
 
 **Ce que nous enregistrons aussi :** la date de création du dépôt, son premier commit, combien de commits viennent de votre compte et quand ont eu lieu le premier et le dernier, et pendant combien de semaines vos commits ont modifié du code (les robots ne comptent pas). La page du projet présente ces faits sous « Ce qui a été contrôlé ». Les dates des commits sont écrites par la personne qui fait le commit : elles décrivent l’historique, elles ne le prouvent pas.
 
@@ -65,7 +65,7 @@ Un « Vérifier maintenant » manuel qui échoue ne retire jamais un poinçon : 
 - Les jetons sont aléatoires, créés pour un projet et un domaine, et jamais réutilisés.
 - Les forks ne comptent jamais, sur aucun chemin vers Repo owner.
 - Repo owner attend une courte vérification manuelle dans trois cas : le premier commit est bien plus ancien que le dépôt, le même premier commit appartient à un dépôt lié à un autre projet ici, ou GitHub n’affiche aucun commit de votre compte.
-- Les contrôles sont limités : jusqu’à 5 contrôles de domaine par tranche de 10 minutes, et le même dépôt une fois toutes les 10 minutes.
+- Vous pouvez faire jusqu’à 5 vérifications DNS infructueuses ou 5 contrôles de la balise meta en 10 minutes, et contrôler le même dépôt une fois toutes les 10 minutes.
 - Chacun peut signaler un projet qu’il pense copié ou trompeur. Les modérateurs examinent les signalements et peuvent masquer des projets.
 
 ## Ce qui est déclaré par l’auteur {#self-declared}
@@ -87,4 +87,4 @@ Les badges décrivent le rôle d’une personne sur {{ site_name }}, pas ses pro
 - **Compte officiel :** géré par l’équipe {{ site_name }}, par exemple le compte qui publie les actualités. Il n’a aucun droit particulier sur le site.
 - **Modérateur :** une personne qui aide à modérer {{ site_name }}. Les modérateurs examinent les signalements et peuvent retirer du contenu ou limiter des comptes dans des limites fixes, toujours avec un motif que la personne voit.
 
-Touchez ou cliquez sur un badge pour voir ce qu’il signifie et depuis quand la personne l’a. Les badges ne s’achètent pas et ne se demandent pas.
+Touchez ou cliquez sur un badge pour voir ce qu’il signifie et depuis quand la personne l’a.

@@ -15,7 +15,7 @@ Znaki są wyliczane z najnowszych sprawdzeń przy każdym wyświetleniu strony, 
 3. Jeśli repozytorium należy do Twojego osobistego konta GitHub i nie jest forkiem, znak się pojawi.
 4. Repozytorium organizacji lub zespołu: skopiuj token projektu z sekcji „Repozytorium organizacji lub zespołu?”, dodaj w katalogu głównym domyślnej gałęzi plik `.shipmark-verify` zawierający tylko ten token, a potem znów naciśnij „Sprawdź repozytorium”.
 
-Konta i repozytoria porównujemy po numerycznych identyfikatorach GitHuba, a nie po nazwach: zmiana nazwy niczego nie zmienia, a usunięte repozytorium utworzone ponownie pod tą samą nazwą to inne repozytorium. Czytamy tylko dane publiczne.
+Konta i repozytoria porównujemy po numerycznych identyfikatorach GitHuba, a nie po nazwach: zmiana nazwy niczego nie zmienia, a usunięte repozytorium utworzone ponownie pod tą samą nazwą to inne repozytorium.
 
 **Co jeszcze zapisujemy:** kiedy utworzono repozytorium, jego pierwszy commit, ile commitów pochodzi z Twojego konta i kiedy powstał pierwszy i ostatni, oraz w ilu tygodniach Twoje commity zmieniały kod (boty się nie liczą). Strona projektu pokazuje te fakty w sekcji „Co sprawdzono”. Daty commitów wpisuje ten, kto robi commit, więc opisują historię, ale jej nie dowodzą.
 
@@ -65,7 +65,7 @@ Nieudane ręczne „Zweryfikuj teraz” nigdy nie odbiera znaku: możesz po pros
 - Tokeny są losowe, tworzone dla jednego projektu i jednej domeny i nigdy nie są używane ponownie.
 - Forki nigdy się nie liczą, na żadnej drodze do Repo owner.
 - Repo owner czeka na krótki ręczny przegląd w trzech przypadkach: pierwszy commit jest dużo starszy niż repozytorium, ten sam pierwszy commit ma repozytorium powiązane z innym projektem tutaj albo GitHub nie pokazuje żadnego commitu z Twojego konta.
-- Liczba sprawdzeń jest ograniczona: do 5 sprawdzeń domeny na 10 minut, a to samo repozytorium raz na 10 minut.
+- W ciągu 10 minut możesz wykonać do 5 nieudanych weryfikacji DNS lub 5 weryfikacji metatagu. To samo repozytorium możesz sprawdzać raz na 10 minut.
 - Każdy może zgłosić projekt, który uważa za skopiowany lub wprowadzający w błąd. Moderatorzy rozpatrują zgłoszenia i mogą ukryć projekt.
 
 ## Co jest deklaracją autora {#self-declared}
@@ -87,4 +87,4 @@ Plakietki opisują rolę osoby w {{ site_name }}, a nie jej projekty. Przyznają
 - **Konto oficjalne:** prowadzone przez zespół {{ site_name }}, na przykład konto publikujące aktualności. Nie ma specjalnych uprawnień w serwisie.
 - **Moderator:** osoba, która pomaga moderować {{ site_name }}. Moderatorzy rozpatrują zgłoszenia i mogą usuwać treści lub ograniczać konta w ustalonych granicach, zawsze z powodem widocznym dla danej osoby.
 
-Dotknij lub kliknij plakietkę, aby zobaczyć, co oznacza i od kiedy dana osoba ją ma. Plakietek nie można kupić ani o nie poprosić.
+Dotknij lub kliknij plakietkę, aby zobaczyć, co oznacza i od kiedy dana osoba ją ma.

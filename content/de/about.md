@@ -19,12 +19,6 @@ Wir prüfen drei Tatsachen: den Besitz eines öffentlichen GitHub-Repositorys (o
 
 Die Prüfungen belegen nicht, wer den Code geschrieben hat, wie viel KI verwendet wurde oder wie gut und sicher ein Projekt ist. Beschreibung, verwendete KI-Werkzeuge und die Entstehungsgeschichte stammen vom Autor und sind als „selbst angegeben“ gekennzeichnet.
 
-## Grundsätze {#principles}
-
-- **Nachweis statt Behauptung.** Ein Zeichen gibt es für eine Prüfung, nicht für ein Häkchen, und es verschwindet, wenn die Tatsache nicht mehr stimmt. Prüfungen und Zeichen werden nie kostenpflichtig.
-- **Privatsphäre.** Bei der Anmeldung fragen wir GitHub nur nach deinem öffentlichen Profil und deiner E-Mail-Adresse, nie nach Zugriff auf deinen Code. Deine E-Mail-Adresse wird nirgends angezeigt. Du kannst jederzeit deine Daten herunterladen und dein Konto löschen.
-- **Keine Tracker.** Keine Werbung, keine Analysedienste Dritter, keine Tracking-Cookies. Schriften liefern wir selbst aus, nicht über einen fremden Dienst.
-
 ## Kontakt {#contact}
 
 Bei Fragen oder für Hilfe nutze die Seite [Support](/support/) oder schreibe an [{{ contact_email }}](mailto:{{ contact_email }}).

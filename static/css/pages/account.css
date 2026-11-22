@@ -24,25 +24,6 @@
 .auth > p { max-width: none; }
 .auth__actions { display: flex; flex-wrap: wrap; gap: var(--s-3); }
 
-/* What sign-in asks GitHub for (ticks) and what it does not (lock): a short list above the button. */
-.auth__scopes {
-  display: grid;
-  gap: var(--s-2);
-  margin: 0;
-  padding: var(--s-3) var(--s-4);
-  list-style: none;
-  background: var(--field);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-field);
-  font-size: var(--fs--1);
-}
-
-.auth__scope { display: flex; gap: var(--s-2); align-items: baseline; }
-.auth__scope .icon { flex: none; width: 1rem; height: 1rem; transform: translateY(0.15em); }
-.auth__yes { color: var(--accent-text); }
-.auth__no { color: var(--text); }
-.auth__scope--no { font-weight: 600; }
-
 .auth__legal a { color: inherit; }
 
 /* ---------- Settings and account deletion (a .sheet of panels) ---------- */

@@ -19,12 +19,6 @@ Nous contrôlons trois faits : la propriété d’un dépôt GitHub public (ou l
 
 Les contrôles n’établissent pas qui a écrit le code, quelle part d’IA a été utilisée, ni la qualité ou la sécurité d’un projet. La description, les outils d’IA utilisés et l’histoire du projet viennent de l’auteur et sont signalés comme « déclaré par l’auteur ».
 
-## Principes {#principles}
-
-- **La preuve plutôt que les déclarations.** Un poinçon s’obtient par un contrôle, pas par une case à cocher, et disparaît quand le fait n’est plus vrai. Les contrôles et les poinçons ne seront jamais payants.
-- **Vie privée.** À la connexion, nous ne demandons à GitHub que votre profil public et votre adresse e-mail, jamais l’accès à votre code. Votre e-mail n’est affiché nulle part. Vous pouvez télécharger vos données et supprimer votre compte à tout moment.
-- **Aucun traceur.** Pas de publicité, pas d’analyse tierce, pas de cookies de suivi. Les polices sont servies par nous, pas par un service externe.
-
 ## Contact {#contact}
 
 Pour toute question ou demande d’aide, utilisez la page [Assistance](/support/) ou écrivez à [{{ contact_email }}](mailto:{{ contact_email }}).

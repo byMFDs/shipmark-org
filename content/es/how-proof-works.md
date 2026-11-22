@@ -15,7 +15,7 @@ Los sellos se calculan a partir de las últimas comprobaciones cada vez que se m
 3. Si el repositorio pertenece a tu cuenta personal de GitHub y no es un fork, aparece el sello.
 4. Repositorio de una organización o un equipo: copia el token del proyecto en «¿Repositorio de una organización o un equipo?», añade en la raíz de la rama principal un archivo `.shipmark-verify` que contenga solo ese token y vuelve a pulsar «Comprobar repositorio».
 
-Comparamos cuentas y repositorios por los identificadores numéricos de GitHub, no por los nombres: cambiar el nombre no cambia nada, y un repositorio borrado que se vuelve a crear con el mismo nombre es otro repositorio. Solo leemos datos públicos.
+Comparamos cuentas y repositorios por los identificadores numéricos de GitHub, no por los nombres: cambiar el nombre no cambia nada, y un repositorio borrado que se vuelve a crear con el mismo nombre es otro repositorio.
 
 **Qué más registramos:** cuándo se creó el repositorio, su primer commit, cuántos commits vienen de tu cuenta y cuándo se hicieron el primero y el último, y en cuántas semanas tus commits cambiaron código (los bots no cuentan). La página del proyecto muestra estos datos en «Qué se comprobó». Las fechas de los commits las escribe quien hace el commit, así que describen la historia, pero no la demuestran.
 
@@ -65,7 +65,7 @@ Un «Verificar ahora» manual que falla nunca retira un sello: quizá solo está
 - Los tokens son aleatorios, se crean para un proyecto y un dominio y nunca se reutilizan.
 - Los forks nunca cuentan, por ningún camino hacia Repo owner.
 - Repo owner espera una breve revisión manual en tres casos: el primer commit es mucho más antiguo que el repositorio, el mismo primer commit pertenece a un repositorio vinculado a otro proyecto de aquí, o GitHub no muestra commits de tu cuenta.
-- Las comprobaciones tienen límite: hasta 5 comprobaciones de dominio cada 10 minutos y el mismo repositorio una vez cada 10 minutos.
+- Puedes hacer hasta 5 comprobaciones de DNS fallidas o 5 de la metaetiqueta en 10 minutos, y comprobar el mismo repositorio una vez cada 10 minutos.
 - Cualquiera puede denunciar un proyecto que crea copiado o engañoso. Los moderadores revisan las denuncias y pueden ocultar proyectos.
 
 ## Qué es declarado por el autor {#self-declared}
@@ -87,4 +87,4 @@ Las insignias describen el papel de una persona en {{ site_name }}, no sus proye
 - **Cuenta oficial:** la gestiona el equipo de {{ site_name }}, por ejemplo la cuenta que publica noticias. No tiene permisos especiales en el sitio.
 - **Moderador:** una persona que ayuda a moderar {{ site_name }}. Los moderadores revisan denuncias y pueden retirar contenido o limitar cuentas dentro de límites fijos, siempre con un motivo que la persona ve.
 
-Toca o haz clic en una insignia para ver qué significa y desde cuándo la tiene esa persona. Las insignias no se pueden comprar ni solicitar.
+Toca o haz clic en una insignia para ver qué significa y desde cuándo la tiene esa persona.

@@ -110,25 +110,17 @@
   color: var(--muted);
 }
 
-/* ---------- "Verification is always free": a separate row, a card with a lime left edge ---------- */
-.free-note {
-  display: flex;
-  gap: var(--s-3);
-  margin: 0 0 var(--s-5);
-  padding: var(--s-4);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--accent);
-  border-radius: var(--radius-field);
-  max-width: var(--measure);
-}
-.free-note .icon { flex: none; width: var(--icon-s); height: var(--icon-s); margin-top: 0.3em; color: var(--accent-text); }
-
-/* ---------- Comparison table: fits at 360px, the first column wraps ---------- */
+/* Let translated comparison rows fit inside the card at phone widths. */
 .pricing__compare { margin-bottom: var(--s-6); }
 .compare { width: 100%; border-collapse: collapse; font-size: var(--fs--1); }
 .compare th,
-.compare td { padding: var(--s-2) var(--s-2); border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+.compare td {
+  padding: var(--s-2) var(--s-1);
+  border-top: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
 .compare thead th {
   border-top: 0;
   font-family: var(--font-mono);

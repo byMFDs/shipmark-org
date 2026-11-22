@@ -2,14 +2,13 @@
 {% load i18n static ui %}
 
 {% block title %}{% translate "Pricing" %} · {{ brand.SITE_NAME }}{% endblock %}
-{% block meta_description %}{% translate "Shipmark is free: checks, hallmarks and your public portfolio. Pro adds longer insights, more pinned projects, profile accents and a portfolio PDF." %}{% endblock %}
+{% block meta_description %}{% translate "Compare profile and portfolio tools for Free and Pro." %}{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{% static 'css/pages/billing.css' %}">{% endblock %}
 
 {% block content %}
   <div class="container shell pricing">
     <header class="page-head">
       <h1>{% translate "Pricing" %}</h1>
-      <p class="lede">{% translate "Proof is free and stays free. Pro adds tools for showing your work." %}</p>
     </header>
 
     {% if offer %}
@@ -72,9 +71,6 @@
         </section>
       </div>
 
-      {# What is always free, in its own row, so nobody thinks proof can be bought. #}
-      <p class="free-note">{% icon "check" %}<span><strong>{% translate "Verification is always free." %}</strong> {% translate "Checks, hallmarks, their dates, your place in Discover and Builders, ranking and the Contact button are the same for everyone. Pro never buys proof or attention." %}</span></p>
-
       {# Comparison table: feature, Free, Pro. #}
       <section class="record pricing__compare" aria-labelledby="compare-title">
         <div class="record__head"><h2 class="label" id="compare-title">{% translate "Free and Pro, side by side" %}</h2></div>
@@ -94,10 +90,10 @@
       </section>
     {% else %}
       {# The state without an active plan with confirmed prices. #}
-      <section class="empty empty--plain"><p class="empty__text">{% translate "Pro is not on sale right now. Everything that proves your work stays free." %}</p></section>
+      <section class="empty empty--plain"><p class="empty__text">{% translate "Pro is currently unavailable." %}</p></section>
     {% endif %}
 
-    {# Common questions: cancelling, refunds, data after it ends, payment safety, receipts. #}
+    {# Explain cancellation, refunds, plan expiry and receipts. #}
     <section class="qa" aria-labelledby="faq-title">
       <h2 id="faq-title">{% translate "Questions" %}</h2>
       <details class="qa__item"><summary class="qa__q">{% translate "How do I cancel?" %}{% icon "chevron-down" "qa__icon" %}</summary>
@@ -105,9 +101,7 @@
       <details class="qa__item"><summary class="qa__q">{% translate "Can I get a refund?" %}{% icon "chevron-down" "qa__icon" %}</summary>
         <p class="qa__a">{% translate "Write to us through the support form. Refund rules are in the Terms; a full refund ends Pro at once." %} <a href="{% url 'pages:legal' 'terms' %}#pro">{% translate "Terms" %}</a></p></details>
       <details class="qa__item"><summary class="qa__q">{% translate "What happens to my data when Pro ends?" %}{% icon "chevron-down" "qa__icon" %}</summary>
-        <p class="qa__a">{% blocktranslate with days=grace_days %}Nothing is deleted. Projects pinned beyond three are hidden from your profile and come back when you subscribe again; your accent returns to the standard one. If a payment fails, Pro stays for {{ days }} days while the card is retried.{% endblocktranslate %}</p></details>
-      <details class="qa__item"><summary class="qa__q">{% translate "Is paying safe?" %}{% icon "chevron-down" "qa__icon" %}</summary>
-        <p class="qa__a">{% translate "You pay on the payment provider's own page. Your card details never reach Shipmark; we only learn that the subscription is active." %}</p></details>
+        <p class="qa__a">{% blocktranslate with days=grace_days trimmed %}Your profile shows up to three pinned projects and uses the standard accent. If a payment fails, Pro stays on for {{ days }} days while the provider retries.{% endblocktranslate %}</p></details>
       <details class="qa__item"><summary class="qa__q">{% translate "Do I get an invoice or receipt?" %}{% icon "chevron-down" "qa__icon" %}</summary>
         <p class="qa__a">{% translate "Find invoices and receipts in the billing portal (Settings → Billing → Manage subscription)." %}</p></details>
     </section>
