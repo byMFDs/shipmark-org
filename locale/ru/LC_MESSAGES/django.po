@@ -8120,3 +8120,10 @@ msgstr "Этот репозиторий приватный. Проверять �
 #: verification/repo.py:365 verification/repo.py:626
 msgid "This repository is already linked to another project."
 msgstr "Этот репозиторий уже привязан к другому проекту."
+
+#, python-format
+msgid "Found TXT values: %(values)s"
+msgstr "Найденные значения TXT: %(values)s"
+
+msgid "Up to 5 unsuccessful DNS checks or 5 meta tag checks per 10 minutes."
+msgstr "До 5 неудачных проверок DNS или 5 проверок метатега за 10 минут."

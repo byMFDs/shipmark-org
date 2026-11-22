@@ -13,6 +13,11 @@ import time
 from django.core.cache import cache
 
 
+# Check whether the current count has reached the limit without adding a call.
+def rate_limit_reached(name, key, limit):
+    return cache.get(f"rl:{name}:{key}", 0) >= limit
+
+
 def is_limited(name, key, limit, window):
     """Count a call; True when the limit for the window is exceeded.
 

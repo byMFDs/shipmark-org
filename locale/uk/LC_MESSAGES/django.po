@@ -8199,3 +8199,10 @@ msgstr "Цей репозиторій приватний. Перевіряти �
 #: verification/repo.py:365 verification/repo.py:626
 msgid "This repository is already linked to another project."
 msgstr "Цей репозиторій уже прив'язано до іншого проєкту."
+
+#, python-format
+msgid "Found TXT values: %(values)s"
+msgstr "Знайдені значення TXT: %(values)s"
+
+msgid "Up to 5 unsuccessful DNS checks or 5 meta tag checks per 10 minutes."
+msgstr "До 5 невдалих перевірок DNS або 5 перевірок метатега за 10 хвилин."

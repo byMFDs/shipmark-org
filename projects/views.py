@@ -28,7 +28,7 @@ from moderation.pages import write_blocked_message
 from moderation.visibility import banned
 from pages import og
 
-from config.ratelimit import claim_cooldown, cooldown_left, is_limited, limited_for, release_cooldown
+from config.ratelimit import claim_cooldown, cooldown_left, is_limited, limited_for, rate_limit_reached, release_cooldown
 from verification import domain as domains
 from verification.models import DomainVerification
 from social.queries import like_state, project_rows, published_projects
@@ -307,6 +307,7 @@ def _domain_context(project, row):
         "domain_needs_confirm": bool(row and row.status == DomainVerification.Status.VERIFIED and not live),
         "domain_error": domains.error_message(row.last_error) if row else "",
         "domain_shared": domains.error_message("shared_host") if row and domains.is_shared_host(row.domain) else "",
+        "domain_dns_host": row.domain_key if row else "",
         "domain_record": domains.record_value(row.token) if row else "",
         "domain_meta": domains.meta_tag(row.token) if row else "",
         "domain_home": domains.homepage_url(project, row.domain) if row else "",
@@ -323,6 +324,12 @@ def domain_verify(request, project):
      "Verify now". Plain POST redirects back; fetch() with Accept: application/json gets JSON."""
     wants_json = "application/json" in request.headers.get("Accept", "")
     row = domains.verification_for(project, create=True)
+    method = request.POST.get("method")
+    if method not in DomainVerification.Method.values:
+        method = DomainVerification.Method.DNS
+    scope = f"domain_verify:{method}"
+    user_scope = f"{scope}:user"
+    user_id = request.user.pk
     ok, status = False, 200
     if not project.live_url:
         message = domains.error_message("no_url")
@@ -330,18 +337,27 @@ def domain_verify(request, project):
         message = domains.error_message("bad_host")
     elif domains.is_shared_host(row.domain):  # before the rate limit: no request is made for it
         message = domains.error_message("shared_host")
-    elif (is_limited("domain_verify", project.pk, limit=5, window=600)
-          or is_limited("domain_verify_user", request.user.pk, limit=30, window=3600)):
+    elif (rate_limit_reached(scope, project.pk, limit=5)
+          or rate_limit_reached(user_scope, user_id, limit=30)
+          or claim_cooldown("domain_verify_in_flight", user_id, seconds=30)):
         message, status = _("Too many checks. Wait a few minutes, then verify again."), 429
     else:
         was_verified = row.status == DomainVerification.Status.VERIFIED
         try:
-            domains.verify(row, request.POST.get("method", ""), actor=request.user)
+            if method == DomainVerification.Method.META:
+                is_limited(scope, project.pk, limit=5, window=600)
+                is_limited(user_scope, user_id, limit=30, window=3600)
+            domains.verify(row, method, actor=request.user)
         except domains.DomainCheckError as exc:
             message = exc.message
+            if method == DomainVerification.Method.DNS and exc.code in domains.DNS_FAILURES:
+                is_limited(scope, project.pk, limit=5, window=600)
+                is_limited(user_scope, user_id, limit=30, window=3600)
         else:
             ok = True
             message = _("Verified. Your domain is confirmed again.") if was_verified else _("Verified. You earned Domain verified.")
+        finally:
+            release_cooldown("domain_verify_in_flight", user_id)
 
     if wants_json:
         html = render_to_string("projects/_domain_status.html", {"project": project, **_domain_context(project, row)},

@@ -159,6 +159,38 @@ class DnsMethodTests(DomainTestCase):
         with fake_dns({"www.example.com": [f'"shipmark-verify={self.row.token}"']}):
             check_dns("www.example.com", self.row.token)
 
+    # Normalize the hostname and hex token while keeping the token boundary.
+    def test_normalized_idn_and_hex(self):
+        record = domain.record_value(self.row.token.upper())
+        with fake_dns({"xn--bcher-kva.de": ["v=spf1 -all", f"'{record}'"]}):
+            check_dns("WWW.Bücher.DE.:8443", self.row.token)
+        with fake_dns({"example.com": [record + "a", "shipmark-verify=" + record]}), self.assertRaises(DomainCheckError):
+            check_dns("example.com", self.row.token)
+
+    # Try the second public resolver and the system resolver after stale or timed-out answers.
+    def test_resolver_falls_back_after_stale_answers(self):
+        servers = []
+
+        # Simulate an outdated public answer followed by a timeout and a fresh system answer.
+        def resolve(resolver, name, rdtype, **kwargs):
+            servers.append(resolver.nameservers[0])
+            if len(servers) == 1:
+                return txt("other")
+            if len(servers) == 2:
+                raise dns.exception.Timeout()
+            return txt(domain.record_value(self.row.token))
+
+        with patch.object(dns.resolver.Resolver, "resolve", resolve):
+            check_dns("example.com", self.row.token)
+        self.assertEqual(servers, [*domain.PUBLIC_DNS, dns.resolver.Resolver().nameservers[0]])
+
+    # Limit the example values displayed to the project owner.
+    def test_wrong_txt_shows_short_examples(self):
+        records = ["x" * 50, '"quoted"', "third", "fourth"]
+        with fake_dns({"example.com": records}), self.assertRaises(DomainCheckError) as error:
+            check_dns("example.com", self.row.token)
+        self.assertEqual(error.exception.samples, ("x" * 40, '"quoted"', "third"))
+
     # Confirm clear codes for different failures.
     def test_failures_have_clear_codes(self):
         cases = {
@@ -192,7 +224,7 @@ class MetaMethodTests(DomainTestCase):
     """The meta tag method."""
     # Check the meta tag in the home page HTML.
     def test_meta_tag_on_the_homepage(self):
-        html = f'<html><head><META name="Shipmark-Verify" content="{self.row.token}"/></head></html>'
+        html = f"<html><head><META CONTENT='{self.row.token}' NAME='Shipmark-Verify'/></head></html>"
         patcher, fetch = fake_fetch(page(html, url="https://www.example.com/"))
         with patcher:
             self.assertTrue(verify(self.row, "meta"))
@@ -375,8 +407,11 @@ class ViewTests(DomainTestCase):
 
     # Confirm the instructions on the edit page.
     def test_edit_page_shows_instructions(self):
-        response = self.client.get(reverse("projects:edit", args=["ann", self.project.slug]))
-        self.assertContains(response, f"shipmark-verify={self.row.token}")
+        edit_url = reverse("projects:edit", args=["ann", self.project.slug])
+        for _ in range(2):
+            response = self.client.get(edit_url)
+            self.assertContains(response, f"shipmark-verify={self.row.token}")
+        self.assertContains(response, 'id="dns-name">example.com</code>')
         self.assertContains(response, f'&lt;meta name=&quot;shipmark-verify&quot; content=&quot;{self.row.token}&quot;&gt;')
         self.assertContains(response, "Verify now")
 
@@ -401,6 +436,20 @@ class ViewTests(DomainTestCase):
             data = self.client.post(self.url, {"method": "dns"}, HTTP_ACCEPT="application/json").json()
         self.assertFalse(data["ok"])
         self.assertIn("No TXT records", data["message"])
+
+    # Retry a failed DNS check with fresh answers and keep timeouts out of the limit.
+    def test_retry_reads_new_txt_and_timeouts_do_not_count(self):
+        with fake_dns({"example.com": dns.exception.Timeout, "www.example.com": dns.exception.Timeout}):
+            for _ in range(6):
+                response = self.client.post(self.url, {"method": "dns"}, HTTP_ACCEPT="application/json")
+                self.assertEqual(response.status_code, 200)
+                self.assertIn("DNS did not answer", response.json()["message"])
+        with fake_dns({"example.com": ["v=spf1 -all"]}):
+            response = self.client.post(self.url, {"method": "dns"}, HTTP_ACCEPT="application/json")
+            self.assertIn("Found TXT values: v=spf1 -all", response.json()["message"])
+        with self.good_dns:
+            response = self.client.post(self.url, {"method": "dns"}, HTTP_ACCEPT="application/json")
+        self.assertTrue(response.json()["ok"])
 
     # Use up the domain check limit.
     def test_rate_limited(self):

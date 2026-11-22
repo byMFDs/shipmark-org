@@ -3,8 +3,8 @@
 Domain verification: the Live hallmark (internal project notes section 2).
 
 The owner proves control of the live URL's domain in one of two ways:
-- DNS: a TXT record "shipmark-verify=<token>" on the exact host (for www.example.com
-  a record on example.com counts too, because www is ignored when comparing domains);
+- DNS: a TXT record "shipmark-verify=<token>" on the domain without www. An existing
+  TXT record on the exact www host still counts.
 - Meta: <meta name="shipmark-verify" content="<token>"> on the homepage, fetched with safe_fetch.
 
 A failed manual check never removes Live: the owner may simply be trying the other method.
@@ -12,9 +12,11 @@ Removal happens in `reverify` (run by the `reverify_domains` cron command), and 
 """
 import ipaddress
 import logging
+import re
 import secrets
 from datetime import timedelta
 from html.parser import HTMLParser
+from time import monotonic
 from urllib.parse import urlsplit
 
 import dns.exception
@@ -34,6 +36,7 @@ logger = logging.getLogger(__name__)
 
 TOKEN_NAME = branding.VERIFY_TOKEN_NAME
 DNS_TIMEOUT = 5.0
+PUBLIC_DNS = ("1.1.1.1", "8.8.8.8")
 REVERIFY_AFTER = timedelta(days=30)
 LIVE_MAX_AGE = timedelta(days=35)  # Live counts only if confirmed within this time (proof.py)
 
@@ -58,21 +61,28 @@ MESSAGES = {
     "meta_missing": _("The page loaded, but the meta tag was not found in it."),
     "meta_wrong": _("The meta tag was found, but its token does not match. Copy it again."),
 }
+
+DNS_FAILURES = {"dns_nxdomain", "dns_no_txt", "dns_wrong_txt"}
 # Problems on our side or a short outage: they never remove a hallmark by themselves.
 TEMPORARY = {"dns_unavailable", "unreachable", "server_error"}
 
 
 class DomainCheckError(Exception):
     """The domain check failed; code says why."""
-    # Keep the failure code.
-    def __init__(self, code):
+    # Keep the failure code and a short sample for the owner.
+    def __init__(self, code, values=()):
         super().__init__(code)
         self.code = code
+        self.samples = tuple(value[:40] for value in values[:3])
 
     # The readable message for the failure code.
     @property
     def message(self):
-        return str(MESSAGES.get(self.code, MESSAGES["unreachable"]))
+        message = str(MESSAGES.get(self.code, MESSAGES["unreachable"]))
+        if self.samples:
+            examples = _("Found TXT values: %(values)s") % {"values": ", ".join(self.samples)}
+            return f"{message} {examples}"
+        return message
 
     # Whether the failure may go away on its own (so we retry).
     @property
@@ -190,38 +200,69 @@ def taken_by_other(row):
 
 # ---------- Checks ----------
 
-def _txt_values(name):
-    """TXT records of a name through DNS."""
-    resolver = dns.resolver.Resolver()
-    try:
-        answer = resolver.resolve(name, "TXT", lifetime=DNS_TIMEOUT, search=False)
-    except dns.resolver.NXDOMAIN as exc:
-        raise DomainCheckError("dns_nxdomain") from exc
-    except dns.resolver.NoAnswer:
-        return []
-    except (dns.exception.Timeout, dns.resolver.NoNameservers, dns.exception.DNSException) as exc:
-        raise DomainCheckError("dns_unavailable") from exc
-    # A long TXT value arrives split into 255-byte pieces: join them back.
-    return [b"".join(rdata.strings).decode("utf-8", errors="replace").strip() for rdata in answer]
+# Read live TXT answers and keep trying if an earlier resolver has stale records.
+def _txt_values(name, matches=None, lifetime=DNS_TIMEOUT):
+    values = {}
+    no_answer = missing_domain = False
+    deadline = monotonic() + lifetime
+    servers = (*PUBLIC_DNS, None)
+    for index, server in enumerate(servers):
+        # Share the deadline so one unreachable server leaves time for the others.
+        budget = (deadline - monotonic()) / (len(servers) - index)
+        if budget <= 0:
+            break
+        try:
+            resolver = dns.resolver.Resolver(configure=server is None)
+            if server:
+                resolver.nameservers = [server]
+            answer = resolver.resolve(name, "TXT", lifetime=budget, search=False)
+        except dns.resolver.NXDOMAIN:
+            missing_domain = True
+        except dns.resolver.NoAnswer:
+            no_answer = True
+        except dns.exception.DNSException:
+            continue
+        else:
+            no_answer = True
+            for rdata in answer:
+                # A long TXT value can arrive in several byte strings.
+                value = b"".join(rdata.strings).decode("utf-8", errors="ignore").strip()
+                values[value] = None
+            if values and (matches is None or any(map(matches, values))):
+                break
+    if values or no_answer:
+        return list(values)
+    raise DomainCheckError("dns_nxdomain" if missing_domain else "dns_unavailable")
 
 
 def check_dns(host, token):
     """Look for the token in the domain's TXT record."""
-    names = [host] + ([host[4:]] if host.startswith("www.") else [])
-    expected = record_value(token)
-    found_any, last_error = False, None
+    host = host_from_url(f"https://{host}")
+    if host is None:
+        raise DomainCheckError("bad_host")
+    key = domain_key(host)
+    names = (key,) if host == key else (key, host)
+    token_pattern = re.escape(token)
+    if re.fullmatch(r"[0-9a-fA-F]+", token):
+        token_pattern = f"(?i:{token_pattern})"
+    matches = re.compile(rf"(?<![\w=-]){TOKEN_NAME}={token_pattern}(?![\w-])").search
+    values = {}
+    failures = set()
     for name in names:
         try:
-            values = _txt_values(name)
+            records = _txt_values(name, matches, lifetime=DNS_TIMEOUT / len(names))
         except DomainCheckError as exc:
-            last_error = exc
+            failures.add(exc.code)
             continue
-        found_any = found_any or bool(values)
-        if any(value.strip('"') == expected for value in values):
+        if any(map(matches, records)):
             return
-    if found_any:
-        raise DomainCheckError("dns_wrong_txt")
-    raise last_error or DomainCheckError("dns_no_txt")
+        values.update(dict.fromkeys(records))
+        failures.add("dns_no_txt")
+    if "dns_unavailable" in failures:
+        raise DomainCheckError("dns_unavailable")
+    if values:
+        raise DomainCheckError("dns_wrong_txt", list(values))
+    raise DomainCheckError("dns_no_txt" if "dns_no_txt" in failures else "dns_nxdomain")
 
 
 class _MetaFinder(HTMLParser):

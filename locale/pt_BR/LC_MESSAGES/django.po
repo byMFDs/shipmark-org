@@ -8145,3 +8145,10 @@ msgstr ""
 #: verification/repo.py:365 verification/repo.py:626
 msgid "This repository is already linked to another project."
 msgstr "Este repositório já está vinculado a outro projeto."
+
+#, python-format
+msgid "Found TXT values: %(values)s"
+msgstr "Valores TXT encontrados: %(values)s"
+
+msgid "Up to 5 unsuccessful DNS checks or 5 meta tag checks per 10 minutes."
+msgstr "Até 5 verificações de DNS sem sucesso ou 5 verificações da metatag em 10 minutos."
