@@ -47,3 +47,6 @@ docs/details/
 
 # Screenshots made by scripts/screens.py (local only)
 .upgrade-screens/
+
+# Archived notes from the upgrade
+docs/upgrade/
