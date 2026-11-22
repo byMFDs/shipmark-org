@@ -2719,14 +2719,15 @@ html:not(.js) .toasts:not(:empty) {
 .pro-hint .icon { flex: none; width: var(--icon-s); height: var(--icon-s); margin-top: 0.2em; }
 .pro-hint a { color: var(--text); font-weight: 500; }
 
-/* The "Pro" mark next to the owner's name: a small outlined mono pill, not lime (it is not proof). */
+/* Show Pro membership with a small purple pill next to the name. */
 .pro-badge {
   display: inline-flex;
   align-items: center;
   margin-left: var(--s-2);
   padding: 0 var(--s-2);
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--pro);
   border-radius: var(--radius-pill);
+  background: var(--pro);
   font-family: var(--font-mono);
   font-size: var(--fs--2);
   font-weight: 400;
@@ -2734,5 +2735,5 @@ html:not(.js) .toasts:not(:empty) {
   letter-spacing: var(--track-label);
   text-transform: uppercase;
   vertical-align: middle;
-  color: var(--muted);
+  color: var(--pro-text);
 }

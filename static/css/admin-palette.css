@@ -4,9 +4,6 @@
    fields --sm-field, hairlines --sm-line, control edges --sm-line-strong (3:1). Lime marks the primary actions and the
    current menu item, always with ink text. Corners: cards 14px, everything else 8px (BORDER_RADIUS in settings). */
 
-/* Load the shared action colours for Unfold and custom admin controls. */
-@import url("tokens.css");
-
 /* Light admin theme. */
 :root {
   --color-white: #FFFFFF;

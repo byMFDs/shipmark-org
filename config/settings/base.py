@@ -410,7 +410,8 @@ UNFOLD = {
     "SHOW_VIEW_ON_SITE": True,
     "BORDER_RADIUS": "8px",  # fields and buttons, as on the site (tokens.css --radius-field); cards get 14px in admin-palette.css
     # Palette-only admin styles (light and graphite dark, the site's tokens); no behaviour or template changes.
-    "STYLES": [lambda request: static("css/admin-palette.css")],
+    # Load the shared action colours before applying the admin styles.
+    "STYLES": [lambda request: static("css/tokens.css"), lambda request: static("css/admin-palette.css")],
     "COLORS": {
         # One scale for both themes, light to dark: the site's paper, hairline and muted tones, then the graphite
         # levels of the dark theme (900 surface, 950 page). admin-palette.css maps the roles on top of it.

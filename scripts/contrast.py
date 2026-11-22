@@ -87,6 +87,7 @@ def pairs(theme, t, brand, band_bg):
         ("text", "on-danger", t["on-danger"], "danger-hover", t["danger-hover"], 4.5),
         ("text", "danger-text", t["danger-text"], "danger-tint", t["danger-tint"], 4.5),
         ("text", "warn-text", t["warn-text"], "warn-bg", t["warn-bg"], 4.5),
+        ("text", "pro-text", t["pro-text"], "pro", t["pro"], 4.5),
         ("text", "paper", t["paper"], "text", t["text"], 4.5),
         # Fixed brand colours: illustrations of other products and the README badge picture (landing).
         ("text", "fixed", brand["brand-paper"], "fixed", brand["brand-rule"], 4.5),
@@ -100,7 +101,7 @@ def pairs(theme, t, brand, band_bg):
         ("text", "shimmer label", t["on-accent"], "shimmer/accent-hover", over((243, 246, 247, 0.5), t["accent-hover"]), 4.5),
     ]
     for bg in LAYERS:
-        for edge in ("line-strong", "danger", "warn"):
+        for edge in ("line-strong", "danger", "warn", "pro"):
             rows.append(("ui", edge, t[edge], bg, t[bg], 3.0))
     for edge, bg in (("danger", "danger-tint"), ("warn", "warn-bg")):
         rows.append(("ui", edge, t[edge], bg, t[bg], 3.0))

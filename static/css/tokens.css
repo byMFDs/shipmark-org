@@ -128,6 +128,9 @@
   --warn: #9A6200;
   --warn-bg: #FFF1D3;
   --warn-text: #7B4B00;
+  /* Purple and white identify the Pro badge. */
+  --pro: #6D28D9;
+  --pro-text: #FFFFFF;
   --focus: #C7F36B;
   --signal: #79D9D2;
   --focus-edge: #071C1E;
@@ -186,6 +189,9 @@
   --warn: #E0A526;
   --warn-bg: #382C15;
   --warn-text: #F4C45A;
+  /* Purple and white identify the Pro badge. */
+  --pro: #864BEF;
+  --pro-text: #FFFFFF;
   --focus: #C7F36B;
   --signal: #79D9D2;
   --focus-edge: #071C1E;
@@ -241,6 +247,9 @@
     --warn: #E0A526;
     --warn-bg: #382C15;
     --warn-text: #F4C45A;
+    /* Purple and white identify the Pro badge. */
+    --pro: #864BEF;
+    --pro-text: #FFFFFF;
     --focus: #C7F36B;
     --signal: #79D9D2;
     --focus-edge: #071C1E;
