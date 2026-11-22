@@ -485,10 +485,6 @@ msgstr "Abzeichen"
 msgid "Website"
 msgstr "Website"
 
-#: accounts/models.py:165
-msgid "GitHub"
-msgstr "GitHub"
-
 #: accounts/models.py:166
 msgid "X"
 msgstr "X"
@@ -4175,14 +4171,6 @@ msgstr ""
 #: templates/accounts/settings.html:119
 msgid "Up to 10, separated by commas."
 msgstr "Bis zu 10, durch Kommas getrennt."
-
-#: templates/accounts/settings.html:127
-msgid ""
-"Up to 6. Addresses must start with http:// or https://. GitHub, X, LinkedIn "
-"and Telegram links must point to those sites."
-msgstr ""
-"Bis zu 6. Adressen müssen mit http:// oder https:// beginnen. Links für "
-"GitHub, X, LinkedIn und Telegram müssen auf diese Seiten zeigen."
 
 #: templates/accounts/settings.html:132
 #, python-format
@@ -8075,3 +8063,15 @@ msgstr "Über den Abmeldelink in einer E-Mail kannst du die jeweilige Kategorie 
 #: templates/insights/insights.html:14
 msgid "Weekly totals of views and clicks."
 msgstr "Wochensummen für Aufrufe und Klicks."
+
+#: accounts/links.py:75
+msgid "Your GitHub profile is already linked automatically."
+msgstr "Dein GitHub-Profil ist bereits automatisch verknüpft."
+
+#: templates/accounts/settings.html:138
+msgid ""
+"Add up to 6 links. Your GitHub profile is added automatically. Use “Other” "
+"for a different GitHub account."
+msgstr ""
+"Füge bis zu 6 Links hinzu. Dein GitHub-Profil wird automatisch hinzugefügt. "
+"Wähle „Sonstige“ für ein anderes GitHub-Konto."

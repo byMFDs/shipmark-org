@@ -58,7 +58,8 @@
           {% endfor %}
         </section>
 
-        {% if links %}<p class="portfolio-sheet__links mono">{% for link in links %}{{ link.url|link_text }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+        {# Use the same short link labels in the printable portfolio. #}
+        {% if links %}<p class="portfolio-sheet__links mono">{% for link in links %}{{ link.url|link_text:link.kind }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
         <footer class="portfolio-sheet__foot mono">{% blocktranslate with site=brand.SITE_DOMAIN date=generated|date:"DATE_FORMAT" %}Hallmarks are checked facts, re-checked by {{ site }}. Printed {{ date }}.{% endblocktranslate %}</footer>
       </article>
     {% else %}

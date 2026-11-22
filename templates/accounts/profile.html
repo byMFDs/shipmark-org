@@ -34,12 +34,17 @@
             {% if person.location %}<li class="chip with-icon">{% icon "map-pin" %}<span>{{ person.location }}</span></li>{% endif %}
             <li class="chip muted">{% blocktranslate with date=person.date_joined|date:"F Y" %}Joined {{ date }}{% endblocktranslate %}</li>
           </ul>
+          {# Put the GitHub account used at sign-in before the person's own links. #}
           {% if links or person.github_login %}
             <ul class="profile-head__links">
+              {% if person.github_login %}
+                {% with github_url="https://github.com/"|add:person.github_login %}
+                  <li><a class="with-icon" href="{{ github_url }}" title="{{ github_url }}" rel="noopener">{% icon "github" %}<span class="profile-head__link-label">{{ person.github_login }}</span></a></li>
+                {% endwith %}
+              {% endif %}
               {% for link in links %}
-                <li><a class="with-icon" href="{{ link.url }}" rel="nofollow ugc noopener" title="{{ link.get_kind_display }}">{% icon link.kind|link_icon %}<span>{{ link.url|link_text }}</span><span class="visually-hidden"> ({{ link.get_kind_display }})</span></a></li>
+                <li><a class="with-icon" href="{{ link.url }}" title="{{ link.url }}" rel="nofollow ugc noopener">{% icon link.kind|link_icon:link.url %}<span class="profile-head__link-label">{{ link.url|link_text:link.kind }}</span></a></li>
               {% endfor %}
-              {% if person.github_login %}<li><a class="with-icon" href="https://github.com/{{ person.github_login }}" rel="noopener">{% icon "github" %}<span>{{ person.github_login }}</span></a></li>{% endif %}
             </ul>
           {% endif %}
           {# The main actions stay in one row. #}

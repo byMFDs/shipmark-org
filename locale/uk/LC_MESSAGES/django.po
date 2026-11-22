@@ -486,10 +486,6 @@ msgstr "бейджі"
 msgid "Website"
 msgstr "Вебсайт"
 
-#: accounts/models.py:165
-msgid "GitHub"
-msgstr "GitHub"
-
 #: accounts/models.py:166
 msgid "X"
 msgstr "X"
@@ -4167,14 +4163,6 @@ msgstr "Додайте статус або спеціалізацію, щоб з
 #: templates/accounts/settings.html:119
 msgid "Up to 10, separated by commas."
 msgstr "До 10, через кому."
-
-#: templates/accounts/settings.html:127
-msgid ""
-"Up to 6. Addresses must start with http:// or https://. GitHub, X, LinkedIn "
-"and Telegram links must point to those sites."
-msgstr ""
-"До 6. Адреси мають починатися з http:// або https://. Посилання GitHub, X, "
-"LinkedIn і Telegram мають вести на ці сайти."
 
 #: templates/accounts/settings.html:132
 #, python-format
@@ -8044,3 +8032,15 @@ msgstr "Щоб вимкнути цю категорію листів, скори
 #: templates/insights/insights.html:14
 msgid "Weekly totals of views and clicks."
 msgstr "Тижневі підсумки переглядів і переходів."
+
+#: accounts/links.py:75
+msgid "Your GitHub profile is already linked automatically."
+msgstr "Посилання на ваш профіль GitHub уже додано автоматично."
+
+#: templates/accounts/settings.html:138
+msgid ""
+"Add up to 6 links. Your GitHub profile is added automatically. Use “Other” "
+"for a different GitHub account."
+msgstr ""
+"Додайте до 6 посилань. Посилання на ваш профіль GitHub додається "
+"автоматично. Для іншого акаунта GitHub виберіть «Інше»."

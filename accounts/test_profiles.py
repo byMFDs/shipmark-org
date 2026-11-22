@@ -26,7 +26,7 @@ from verification.net import FetchError, FetchResult
 from .avatars import GITHUB_AVATAR_HOSTS
 from .deletion import delete_account
 from .export import build_export
-from .links import clean_link
+from .links import clean_link, display_url, profile_link_icon
 from .models import PinnedProject, ProfileLink, User
 
 GITHUB_PICTURE = "https://avatars.githubusercontent.com/u/4242?v=4"
@@ -426,14 +426,13 @@ class LinkTests(ProfileTestCase):
     """Profile links."""
     # Confirm the address rules for each link kind.
     def test_kind_rules(self):
-        good = [("github", "https://github.com/ana"), ("github", "https://www.github.com/ana"),
+        good = [("other", "https://github.com/ana"), ("other", "https://www.github.com/ana"),
                 ("x", "https://x.com/ana"), ("x", "https://twitter.com/ana"),
                 ("linkedin", "https://uk.linkedin.com/in/ana"), ("telegram", "https://t.me/ana"),
                 ("website", "https://ana.example/path?x=1"), ("other", "http://example.org")]
         for kind, url in good:
             self.assertEqual(clean_link(kind, url), url)
-        bad = [("github", "https://evil.example/ana"), ("github", "https://github.com.evil.example/ana"),
-               ("github", "https://notgithub.com/ana"), ("x", "https://x.com.evil.example/"),
+        bad = [("x", "https://x.com.evil.example/"),
                ("linkedin", "https://example.com/linkedin.com"), ("website", "javascript:alert(1)"),
                ("website", "ftp://example.com"), ("website", "https://user:pw@example.com"),
                ("website", "https://localhost"), ("website", "data:text/html,hi"), ("website", "https://a b.example")]
@@ -444,13 +443,6 @@ class LinkTests(ProfileTestCase):
     # Reject domains that look like known services.
     def test_lookalike_hosts_are_rejected_for_every_fixed_kind(self):
         bad = {
-            "github": [
-                "https://github.com.evil.example/ana", "https://evilgithub.com/ana", "https://github.com@evil.example/ana",
-                "https://GITHUB.COM.EVIL.EXAMPLE/ana", "https://GitHub.com.Evil.example/ana",
-                "https://xn--githb-hqa.com/ana", "https://g\u0456thub.com/ana",  # punycode, and a Cyrillic i
-                "https://evil.example\\.github.com/ana", "https://evil.example\\@github.com/ana",
-                "https://github.com%2eevil.example/", "https://user:pw@github.com/ana", "https://github.com.evil.example",
-            ],
             "x": ["https://x.com.evil.example/a", "https://evilx.com/a", "https://notx.com/a",
                   "https://twitter.com.evil.example/a", "https://faketwitter.com/a", "https://x.com@evil.example/a"],
             "linkedin": ["https://linkedin.com.evil.example/in/a", "https://evillinkedin.com/in/a",
@@ -465,7 +457,7 @@ class LinkTests(ProfileTestCase):
 
     # Check different letter case in addresses and both X domains.
     def test_real_hosts_pass_in_any_case_and_x_accepts_both_domains(self):
-        good = [("github", "https://GitHub.com/ana"), ("github", "https://WWW.GITHUB.COM/ana"),
+        good = [("other", "https://GitHub.com/ana"), ("other", "https://WWW.GITHUB.COM/ana"),
                 ("x", "https://x.com/ana"), ("x", "https://twitter.com/ana"), ("x", "https://www.x.com/ana"),
                 ("x", "https://mobile.twitter.com/ana"), ("x", "https://X.COM/ana"),
                 ("linkedin", "https://www.linkedin.com/in/ana"), ("telegram", "https://t.me/ana")]
@@ -485,32 +477,32 @@ class LinkTests(ProfileTestCase):
 
     # Check that a form with a look-alike domain is refused.
     def test_lookalikes_are_refused_through_the_form_too(self):
-        for url in ("https://github.com.evil.example/ana", "https://evil.example\\.github.com/ana",
-                    "https://github.com@evil.example/ana", "javascript:alert(1)", "data:text/html,hi"):
-            response = self.post(link0_kind="github", link0_url=url)
+        for url in ("https://x.com.evil.example/ana", "https://evil.example\\.x.com/ana",
+                    "https://x.com@evil.example/ana", "javascript:alert(1)", "data:text/html,hi"):
+            response = self.post(link0_kind="x", link0_url=url)
             self.assertEqual(response.status_code, 200, url)
             self.assertFalse(self.ana.links.exists(), url)
 
     # Confirm saving, replacing, ordering and merging duplicates.
     def test_save_replace_order_and_dedupe(self):
-        self.post(link0_kind="website", link0_url="https://ana.example", link1_kind="github",
-                  link1_url="https://github.com/ana", link2_kind="other", link2_url="https://ANA.example",  # same as 0
+        self.post(link0_kind="website", link0_url="https://ana.example", link1_kind="other",
+                  link1_url="https://github.com/team", link2_kind="other", link2_url="https://ANA.example",  # same as 0
                   link3_kind="other", link3_url="https://blog.example")
         links = list(self.ana.links.all())
         self.assertEqual([(l.kind, l.url) for l in links],
-                         [("website", "https://ana.example"), ("github", "https://github.com/ana"),
+                         [("website", "https://ana.example"), ("other", "https://github.com/team"),
                           ("other", "https://blog.example")])
         self.assertEqual([l.order for l in links], [0, 1, 2])
-        self.post(link0_kind="github", link0_url="https://github.com/ana")
-        self.assertEqual([l.url for l in self.ana.links.all()], ["https://github.com/ana"])
+        self.post(link0_kind="other", link0_url="https://github.com/team")
+        self.assertEqual([l.url for l in self.ana.links.all()], ["https://github.com/team"])
         self.post()
         self.assertFalse(self.ana.links.exists())
 
     # Attach a wrong-domain error to the right row.
     def test_wrong_site_for_the_kind_is_an_error_on_that_row(self):
-        response = self.post(link0_kind="github", link0_url="https://evil.example/ana")
+        response = self.post(link0_kind="telegram", link0_url="https://evil.example/ana")
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "does not look like a GitHub address")
+        self.assertContains(response, "does not look like a Telegram address")
         self.assertContains(response, 'aria-invalid="true"')
         self.assertFalse(self.ana.links.exists())
 
@@ -531,6 +523,54 @@ class LinkTests(ProfileTestCase):
         page = self.client.get(self.url, {"section": "skills"})
         self.assertContains(page, "https://ana.example")
         self.assertNotContains(page, "bob-private")
+
+    # Keep only the automatic link when someone submits another spelling of their GitHub URL.
+    def test_own_github_link_is_rejected_and_type_is_hidden(self):
+        self.ana.github_login = "Ana-GH"
+        self.ana.save(update_fields=["github_login"])
+        page = self.client.get(self.url, {"section": "skills"})
+        self.assertNotContains(page, '<option value="github">')
+        for url in ("https://github.com/ANA-GH", "https://WWW.GITHUB.COM/ana-gh/?utm_source=x#top",
+                    "github.com/Ana-GH/", "https://github.com/%61na-gh"):
+            response = self.post(link0_kind="other", link0_url=url)
+            self.assertContains(response, "Your GitHub profile is already linked automatically.")
+            self.assertFalse(self.ana.links.exists())
+
+    # Show the linked account first and keep separate GitHub profiles as regular public links.
+    def test_primary_github_precedes_other_links(self):
+        self.ana.github_login = "ana-gh"
+        self.ana.save(update_fields=["github_login"])
+        self.post(link0_kind="website", link0_url="https://www.ana.example/blog/?utm_source=x",
+                  link1_kind="other", link1_url="https://github.com/shipmark-team")
+        ProfileLink.objects.create(user=self.ana, kind="other", url="https://www.github.com/ANA-GH/")
+        html = self.profile().content.decode()
+        head = html[html.index('class="profile-head__links"'):]
+        self.assertLess(head.index('href="https://github.com/ana-gh"'), head.index('href="https://www.ana.example/'))
+        self.assertIn('title="https://www.ana.example/blog/?utm_source=x"', head)
+        self.assertIn('>ana.example/blog</span>', head)
+        self.assertIn('>shipmark-team</span>', head)
+        self.assertNotIn('href="https://www.github.com/ANA-GH/"', head)
+        self.assertEqual(profile_link_icon("other", "https://www.github.com/shipmark-team"), "github")
+        for url in ("https://github.com.evil.example", "https://g\u0456thub.com", "https://evil.example\\@github.com/team"):
+            self.assertEqual(profile_link_icon("other", url), "link")
+
+    # Shorten each type of link safely, including old or international addresses.
+    def test_short_link_labels(self):
+        examples = [
+            ("other", "WWW.GitHub.com//team/project/?utm_source=x#top", "project"),
+            ("x", "https://mobile.twitter.com/@person/status/1?source=app", "@person"),
+            ("telegram", "t.me/person/#about", "@person"),
+            ("linkedin", "https://uk.linkedin.com/in/person/?trk=profile", "person"),
+            ("linkedin", "https://www.linkedin.com/company/shipmark", "linkedin.com/company/shipmark"),
+            ("website", "www.example.com//blog///?utm_medium=social#top", "example.com/blog"),
+            ("website", "https://www.example.com/" + "x" * 45, "example.com"),
+            ("other", "https://www.xn--bcher-kva.de/lesen/", "bücher.de/lesen"),
+            ("website", "https://www.bücher.de/", "bücher.de"),
+            ("other", "https://[broken", ""),
+        ]
+        for kind, url, label in examples:
+            with self.subTest(kind=kind, url=url):
+                self.assertEqual(display_url(url, kind), label)
 
 
 class SkillTests(ProfileTestCase):

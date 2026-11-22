@@ -36,7 +36,7 @@ def tag_paths(tag, argument):
         values = (getattr(branding, argument.removeprefix("brand.")),)
     elif argument == "mark.glyph":
         values = ("badge-official", "badge-moderator")
-    elif argument == "link.kind|link_icon":
+    elif argument == "link.kind|link_icon:link.url":
         values = link_icons()
     else:
         raise ValueError(f"cannot resolve {tag} {argument}")

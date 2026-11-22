@@ -135,7 +135,7 @@
 
           <section class="panel stack" aria-labelledby="links-title">
             <h2 id="links-title">{% translate "Links" %}</h2>
-            <p class="field__hint">{% translate "Up to 6. Addresses must start with http:// or https://. GitHub, X, LinkedIn and Telegram links must point to those sites." %}</p>
+            <p class="field__hint">{% translate "Add up to 6 links. Your GitHub profile is added automatically. Use “Other” for a different GitHub account." %}</p>
             <div class="link-rows">
               <div class="link-rows__head" aria-hidden="true"><span class="label">{% translate "Kind" %}</span><span class="label">{% translate "Address" %}</span></div>
               {% for kind, url in form.link_rows %}

@@ -156,13 +156,12 @@ class UserBadge(models.Model):
 class ProfileLink(models.Model):
     """A link in the profile (up to six).
 
-    Up to 6 links on a profile. http(s) only; GitHub, X, LinkedIn and Telegram must point to their own sites
+    Up to 6 links on a profile. http(s) only; X, LinkedIn and Telegram must point to their own sites
     (accounts/links.py), so an icon never leads somewhere else. Shown with rel="nofollow ugc noopener"."""
 
     # List the allowed record types.
     class Kind(models.TextChoices):
         WEBSITE = "website", _("Website")
-        GITHUB = "github", _("GitHub")
         X = "x", _("X")
         LINKEDIN = "linkedin", _("LinkedIn")
         TELEGRAM = "telegram", _("Telegram")

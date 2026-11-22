@@ -341,7 +341,7 @@ class SettingsForm(StyledFormMixin, forms.ModelForm):
             if not url:
                 continue
             try:
-                url = clean_link(kind, url)
+                url = clean_link(kind, url, user.github_login)
             except ValidationError as error:
                 self.add_error(f"link{i}_url", error)
                 continue

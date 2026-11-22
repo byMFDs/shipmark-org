@@ -57,7 +57,7 @@
 .profile-meta li { display: flex; align-items: center; gap: var(--s-1); min-width: 0; overflow-wrap: anywhere; }
 .profile-meta .icon { width: var(--icon-s); height: var(--icon-s); color: var(--muted); }
 
-
+/* Wrap whole links on small screens and shorten labels that would take up too much space. */
 .profile-head__links {
   display: flex;
   flex-wrap: wrap;
@@ -69,9 +69,15 @@
 }
 
 .profile-head__links { align-items: center; }
-.profile-head__links li { display: flex; align-items: center; min-height: var(--control-h); }
-.profile-head__links a,
-.profile-head__links li { overflow-wrap: anywhere; }
+.profile-head__links li { display: flex; align-items: center; min-height: var(--control-h); max-width: 100%; }
+.profile-head__links a { min-width: 0; max-width: 100%; }
+.profile-head__links .icon { flex: none; }
+.profile-head__link-label {
+  overflow: hidden;
+  max-width: 24ch;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .profile-head .with-icon { display: inline-flex; align-items: center; gap: var(--s-1); }
 
 @media (pointer: coarse) {

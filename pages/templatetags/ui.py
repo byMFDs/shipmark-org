@@ -220,24 +220,21 @@ def log_html(text):
     return mark_safe(render_log_markdown(text))  # nh3-cleaned inside render_log_markdown
 
 
-# The icon for a profile link type.
+# Use the link's type and domain to choose the icon.
 @register.filter
-def link_icon(kind):
-    """The icon for a profile link type.
+def link_icon(kind, url):
+    from accounts.links import profile_link_icon
 
-    Icon name for a profile link kind."""
-    from accounts.links import ICONS
-
-    return ICONS.get(kind, "link")
+    return profile_link_icon(kind, url)
 
 
 # A short link address for display.
 @register.filter
-def link_text(url):
+def link_text(url, kind=None):
     """A short link address for display."""
     from accounts.links import display_url
 
-    return display_url(url)
+    return display_url(url, kind)
 
 
 # The person's status name ("Open to work") or "".
