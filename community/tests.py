@@ -1,6 +1,5 @@
 """Community backend: the flag, reading, posting rules, abuse cases, moderation, deletion and export."""
 import re
-import tempfile
 from datetime import timedelta
 from io import StringIO
 from unittest import mock
@@ -22,12 +21,11 @@ from accounts.models import User
 from accounts.system import system_user
 from moderation import decisions, sanctions
 from moderation.models import AuditLog, Notice, Report, Sanction
-from projects.tests import image_file, make_user
+from projects.tests import image_file, isolate_media, make_user
 
 from . import limits, ranking, services
 from .models import Board, CommunityImage, Reply, ReplyNotification, Thread, Vote
 
-TEMP_MEDIA = tempfile.mkdtemp(prefix="shipmark-test-community-")
 REASON = "Advertising in every post, against the rules."
 
 
@@ -47,11 +45,12 @@ def stored(image):
     return default_storage.exists(image.image.name), default_storage.exists(image.thumb.name)
 
 
-@override_settings(MEDIA_ROOT=TEMP_MEDIA, COMMUNITY_ENABLED=True)
+@override_settings(COMMUNITY_ENABLED=True)
 class CommunityTestCase(TestCase):
     """Shared data for the community tests."""
     # Prepare a board, people with different roles and a thread.
     def setUp(self):
+        isolate_media(self)
         cache.clear()
         self.board = Board.objects.get(slug="help")
         self.ann = old_user("ann")

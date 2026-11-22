@@ -372,6 +372,8 @@ class NoindexTests(TestCase):
         self.assertIn("noindex", self.client.get("/sitemap.xml")["X-Robots-Tag"])
 
 
+# Serve source icons so the redirect works in a clean checkout.
+@override_settings(WHITENOISE_USE_FINDERS=True, STATIC_ROOT=None)
 class IconPathTests(TestCase):
     """Icons at the addresses search engines ask for."""
     # Check the standard site icon addresses.

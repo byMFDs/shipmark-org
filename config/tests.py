@@ -50,11 +50,8 @@ class UserModelTests(TestCase):
 
 # ---------- Security headers and production settings (task 19) ----------
 
-import os
 import re
-import subprocess
 import sys
-from pathlib import Path
 
 from django.core.cache import cache
 from django.test import Client, override_settings
@@ -155,20 +152,13 @@ class ProductionSettingsTests(SimpleTestCase):
     """Prod settings and check --deploy."""
     # Run a management command with isolated production variables.
     def _manage(self, *args, **extra):
-        env = {k: v for k, v in os.environ.items() if k not in ("ADMIN_URL", "DEBUG")}
-        env.update({"DJANGO_SETTINGS_MODULE": "config.settings.prod", "SECRET_KEY": PROD_SECRET,
-                    "BAN_HASH_KEY": "ban-only-" + "zyxwvutsrqponmlkjihgfedcba9876543210" * 2,
-                    "DATABASE_URL": "sqlite:////tmp/unused.sqlite3", "ADMIN_URL": "staff-4f8k2/",
-                    "ALLOWED_HOSTS": "example.com", "LOG_DIR": str(settings.LOG_DIR), **S3_ENV, **extra})
-        env = {k: v for k, v in env.items() if v is not None}  # a None value removes the variable
-        # Keep the checkout's private .env out of a test that deliberately removes environment variables.
-        bootstrap = (
-            "import runpy; from unittest.mock import patch; "
-            "guard = patch('environ.Env.read_env'); guard.start(); "
-            "runpy.run_path('manage.py', run_name='__main__')"
-        )
-        return subprocess.run([sys.executable, "-c", bootstrap, *args], cwd=Path(settings.BASE_DIR), env=env,
-                              capture_output=True, text=True)
+        from config.test_runner import run_isolated_python
+
+        env = {"DJANGO_SETTINGS_MODULE": "config.settings.prod", "SECRET_KEY": PROD_SECRET,
+               "BAN_HASH_KEY": "ban-only-" + "zyxwvutsrqponmlkjihgfedcba9876543210" * 2,
+               "DATABASE_URL": "sqlite://:memory:", "ADMIN_URL": "staff-4f8k2/",
+               "ALLOWED_HOSTS": "example.com", "LOG_DIR": str(settings.LOG_DIR), **S3_ENV, **extra}
+        return run_isolated_python("import runpy; runpy.run_path('manage.py', run_name='__main__')", *args, **env)
 
     # Check there are no warnings with the full configuration.
     def test_check_deploy_has_no_warnings(self):

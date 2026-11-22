@@ -1,6 +1,5 @@
 """Check that visitors and signed-in people see features only when they are available."""
 import json
-import os
 import re
 from datetime import timedelta
 from unittest.mock import patch
@@ -44,16 +43,16 @@ def billing_trace(html, language):
 class ConfigFlagTests(SimpleTestCase):
     # Only the documented affirmative values turn a feature on.
     def test_recognized_flag_values(self):
-        from config.settings.base import env_flag
+        from config.settings.base import env, env_flag
 
         name = "SHIPMARK_TEST_PUBLIC_FLAG"
-        with patch.dict(os.environ, {}, clear=True):
+        with patch.object(env, "ENVIRON", {}):
             self.assertFalse(env_flag(name))
             for value in ("true", "True", "TRUE", "1", " yes "):
-                with self.subTest(value=value), patch.dict(os.environ, {name: value}):
+                with self.subTest(value=value), patch.dict(env.ENVIRON, {name: value}):
                     self.assertTrue(env_flag(name))
             for value in ("", "0", "on", "y", "2", "enabled", "false"):
-                with self.subTest(value=value), patch.dict(os.environ, {name: value}):
+                with self.subTest(value=value), patch.dict(env.ENVIRON, {name: value}):
                     self.assertFalse(env_flag(name))
 
 

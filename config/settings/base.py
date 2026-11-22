@@ -1,6 +1,5 @@
-"""Settings shared by every environment; values come from .env.
-
-Settings shared by all environments. Values come from .env vars (see .env.example)."""
+"""Load shared settings from Config Vars or use isolated defaults for local tests."""
+import os
 import sys
 import tempfile
 from datetime import timedelta
@@ -10,9 +9,14 @@ import environ
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
+TESTING = sys.argv[1:2] == ["test"]
 env = environ.Env()
-# Load .env if present. Real environment variables win over the file.
-environ.Env.read_env(BASE_DIR / ".env")
+if TESTING and os.environ.get("DJANGO_SETTINGS_MODULE") == "config.settings.dev":
+    # Use safe defaults even when local flags or service credentials are set.
+    env.ENVIRON = {"DATABASE_URL": os.environ["DATABASE_URL"]} if "DATABASE_URL" in os.environ else {}
+else:
+    # Real environment variables take priority over the local file.
+    environ.Env.read_env(BASE_DIR / ".env")
 
 # Enable a feature only for one of the documented affirmative values.
 def env_flag(name):
@@ -123,8 +127,9 @@ CSRF_FAILURE_VIEW = "config.errors.csrf_failure"
 
 # Error log files (config/errorlog.py): errors.jsonl and notfound.jsonl, 5 MB x 5 each. Read with
 # `python manage.py show_errors`. Tests write to a temporary folder, never to the project.
-TESTING = sys.argv[1:2] == ["test"]
-LOG_DIR = Path(tempfile.mkdtemp(prefix="shipmark-test-logs-")) if TESTING else Path(env.str("LOG_DIR", default=str(BASE_DIR / "logs")))
+_test_directory = tempfile.TemporaryDirectory(prefix="shipmark-tests-") if TESTING else None
+_test_root = Path(_test_directory.name) if _test_directory else None
+LOG_DIR = _test_root / "logs" if TESTING else Path(env.str("LOG_DIR", default=str(BASE_DIR / "logs")))
 from config.jsonlog import logging_config  # noqa: E402
 
 # Development: only the files (Django's own console output stays as it is). prod.py adds JSON on stdout.
@@ -283,14 +288,14 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
-STATIC_ROOT = BASE_DIR / "staticfiles"
+STATIC_ROOT = None if TESTING else BASE_DIR / "staticfiles"
 MEDIA_URL = "media/"
-MEDIA_ROOT = BASE_DIR / "media"
+MEDIA_ROOT = _test_root / "media" if TESTING else BASE_DIR / "media"
 
 # Support attachments: a PRIVATE folder, never under MEDIA_ROOT and never served by URL (support/storage.py).
 # Staff download them through an authenticated view. To use a private S3 prefix instead, change only
 # STORAGES["support"] (docs/DEPLOY_NOTES.md).
-SUPPORT_ROOT = (Path(tempfile.mkdtemp(prefix="shipmark-test-support-")) if TESTING
+SUPPORT_ROOT = (_test_root / "support" if TESTING
                 else Path(env.str("SUPPORT_ROOT", default=str(BASE_DIR / "private" / "support"))))
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},

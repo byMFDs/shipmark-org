@@ -1,12 +1,9 @@
 """Exercise real commits and verified cleanup backups on disposable SQLite and media."""
-import os
-from pathlib import Path
-import subprocess
-import sys
 import tempfile
 
-from django.conf import settings
 from django.test import SimpleTestCase
+
+from config.test_runner import run_isolated_python
 
 
 # Run the test data cleanup in a separate process against its own SQLite file.
@@ -14,7 +11,7 @@ class StandaloneCleanupTests(SimpleTestCase):
     # Test: committed cleanup backup and conflict.
     def test_committed_cleanup_backup_and_conflict(self):
         with tempfile.TemporaryDirectory(prefix="shipmark-testdata-") as root:
-            env = {**os.environ, "DJANGO_SETTINGS_MODULE": "config.settings.dev",
+            env = {"DJANGO_SETTINGS_MODULE": "config.settings.dev",
                    "DATABASE_URL": f"sqlite:///{root}/db.sqlite3", "DEBUG": "true",
                    "SITE_URL": "http://localhost:8000", "LOG_DIR": f"{root}/logs",
                    "TESTDATA_SCRATCH": root}
@@ -71,6 +68,5 @@ with sqlite3.connect(Path(cleaned["backup"]) / "db.sqlite3") as saved:
 assert run("clean", "--all")["counts"] == {}
 print("Standalone SQLite lifecycle and verified backup passed")
 '''
-            result = subprocess.run([sys.executable, "-c", script], cwd=settings.BASE_DIR,
-                                    env=env, capture_output=True, text=True, timeout=90)
+            result = run_isolated_python(script, **env)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

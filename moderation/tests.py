@@ -1,8 +1,4 @@
 # Tests for admin access, the admin address, suspension, AuditLog and reports.
-import os
-import subprocess
-import sys
-from pathlib import Path
 from unittest import mock
 
 from django.conf import settings
@@ -132,17 +128,9 @@ class AdminUrlTests(TestCase):
 
     # Load production settings with a test path.
     def _import_prod(self, admin_url):
-        from config.tests import S3_ENV
+        from config.tests import ProductionSettingsTests
 
-        env = {k: v for k, v in os.environ.items() if k != "ADMIN_URL"}
-        env.update({"DJANGO_SETTINGS_MODULE": "config.settings.prod", "SECRET_KEY": "admin-test-only-" + "abcdefghijklmnopqrstuvwxyz0123456789" * 2,
-                    "BAN_HASH_KEY": "b" * 50, "DATABASE_URL": "sqlite:////tmp/unused.sqlite3", **S3_ENV})
-        if admin_url is not None:
-            env["ADMIN_URL"] = admin_url
-        return subprocess.run(
-            [sys.executable, "-c", "import django.conf; django.conf.settings.ADMIN_URL"],
-            cwd=Path(settings.BASE_DIR), env=env, capture_output=True, text=True,
-        )
+        return ProductionSettingsTests._manage(self, "check", ADMIN_URL=admin_url)
 
     # Check that the default admin path is not allowed.
     def test_production_refuses_the_default_address(self):

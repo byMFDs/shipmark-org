@@ -10,6 +10,10 @@ BAN_HASH_KEY = BAN_HASH_KEY or "dev-insecure-ban-hash-key-do-not-use-in-producti
 
 SITE_URL = SITE_URL or "http://localhost:8000"  # noqa: F405
 
+if TESTING:  # noqa: F405
+    # Fast hashing keeps disposable test accounts cheap, with the same dev settings identity.
+    PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
+
 if not ALLOWED_HOSTS:  # noqa: F405
     ALLOWED_HOSTS = ["localhost", "127.0.0.1", "[::1]"]
 
