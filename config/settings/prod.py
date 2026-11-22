@@ -32,6 +32,8 @@ if len(BAN_HASH_KEY) < 32 or BAN_HASH_KEY == SECRET_KEY or BAN_HASH_KEY.startswi
 # PostgreSQL: DATABASE_URL=postgres://USER:PASSWORD@HOST:5432/DBNAME
 # Connections stay open for 60 s between requests (saves a reconnect per request); a dead one is detected
 # and replaced before use (e.g. after a database restart).
+if not env.str("DATABASE_URL", default="").strip():  # noqa: F405
+    raise ImproperlyConfigured("DATABASE_URL is required in production. Set it to the Heroku Postgres URL.")
 DATABASES = {"default": {**env.db("DATABASE_URL"), "CONN_MAX_AGE": 60, "CONN_HEALTH_CHECKS": True}}  # noqa: F405
 
 # Canonical public address (embed snippets, Open Graph, canonical links). Must be https.

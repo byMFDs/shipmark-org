@@ -69,6 +69,7 @@ heroku pg:backups:info <backup> -a <app>
 
 | Дія | Назва | Значення і навіщо |
 |---|---|---|
+| Встановити | `DJANGO_SETTINGS_MODULE` | `config.settings.prod` для Heroku Scheduler, збірки та ручних команд |
 | Додати | `BILLING_ENABLED` | `false`, перший реліз без підписок |
 | Додати | `EMAIL_NOTIFICATIONS_ENABLED` | `false`, перший реліз без листів учасникам |
 | Додати | `GITHUB_API_TOKEN` | Токен GitHub для читання публічних даних, без зайвих прав. Потрібен регулярним перевіркам репозиторіїв |
@@ -110,7 +111,9 @@ git push origin main
 У Dashboard → Deploy перевір, що підключено правильний GitHub-репозиторій і гілку `main`. З автодеплоєм дочекайся
 результату в Activity. Для ручного деплою вибери `main` у **Manual deploy** і натисни **Deploy Branch**.
 Heroku Python buildpack збирає CSS, JavaScript і шрифти через `collectstatic`. Змінна `DISABLE_COLLECTSTATIC` має
-бути відсутня. Потім `release` з `Procfile` виконує `python manage.py migrate --noinput` перед запуском нових web dynos.
+бути відсутня. Потім `release` з `Procfile` виконує `python manage.py migrate --noinput --settings=config.settings.prod`
+перед запуском нових web dynos. Схема `main` оновлюється автоматично, без попередньої ручної міграції. Формат токенів
+і чинні підтвердження доменів зберігаються.
 Перевір підсумок збірки й міграцій в Activity або через `heroku releases:output <release> -a <app>`.
 [GitHub deploy](https://devcenter.heroku.com/articles/github-integration), [Django assets](https://devcenter.heroku.com/articles/django-assets), [Release phase](https://devcenter.heroku.com/articles/release-phase)
 
@@ -222,16 +225,16 @@ Set them in the real environment or in `/srv/shipmark/.env` (gitignored; real va
 
 | Variable | Required in prod | Meaning |
 |---|---|---|
-| `DJANGO_SETTINGS_MODULE` | yes (`config.settings.prod`) | `wsgi.py` defaults to prod, but `manage.py` defaults to **dev**, so cron and shell commands must set it |
+| `DJANGO_SETTINGS_MODULE` | yes (`config.settings.prod`) | Gunicorn and the Procfile release use production settings by default. Set this for Scheduler, build and shell commands because local `manage.py` defaults to dev |
 | `SECRET_KEY` | yes | Signs sessions and CSRF tokens. `python -c "import secrets; print(secrets.token_urlsafe(50))"` |
 | `SECRET_KEY_FALLBACKS` | no | Old keys while rotating (see below) |
 | `BAN_HASH_KEY` | yes | Key for the ban-evasion hash. `python -c "import secrets; print(secrets.token_urlsafe(50))"`, at least 32 characters, not the `SECRET_KEY`. **Never rotate it while a ban is active** (see "BAN_HASH_KEY" below) |
 | `DATABASE_URL` | yes | `postgres://USER:PASSWORD@HOST:5432/DBNAME` (percent-encode special characters in the password) |
-| `ALLOWED_HOSTS` | yes | Comma-separated host names, e.g. `example.com,www.example.com` |
-| `CSRF_TRUSTED_ORIGINS` | yes | With scheme, e.g. `https://example.com` |
+| `ALLOWED_HOSTS` | for extra hosts | Additional comma-separated host names. Production includes `shipmark.org` and `www.shipmark.org` |
+| `CSRF_TRUSTED_ORIGINS` | for extra origins | Additional origins with the scheme. Production includes the HTTPS origins for both Shipmark domains |
 | `SITE_URL` | no | Public address used in embed snippets, Open Graph, canonical links and the data export. Default `https://shipmark.org` (from `SITE_DOMAIN`); must be https. Dev default `http://localhost:8000` |
 | `ADMIN_URL` | yes | Private admin address, e.g. `staff-4f8k2/`. `admin/` is refused at startup |
-| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | yes | OAuth App. Callback URL: `https://YOUR.DOMAIN/accounts/github/login/callback/` |
+| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | for GitHub sign-in | OAuth App. Without both values the sign-in page reports that GitHub is unconfigured. Callback URL: `https://YOUR.DOMAIN/accounts/github/login/callback/` |
 | `GITHUB_API_TOKEN` | **yes** (for `reverify_repos`) | Fine-grained or classic token with **no scopes** (public data only). Lifts GitHub's limit from 60 to 5000 requests/hour. One repo check costs up to ~10 requests, so without it the weekly re-check of repositories stops at the limit after a handful of repos (nothing breaks: it continues next run) |
 | `AWS_STORAGE_BUCKET_NAME`, `AWS_S3_REGION_NAME`, `AWS_S3_ENDPOINT_URL` | yes | Private S3-compatible bucket, region, HTTPS origin; no disk fallback in production |
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | yes | Bucket-scoped credentials; not committed. Both media and support prefixes deny anonymous access |

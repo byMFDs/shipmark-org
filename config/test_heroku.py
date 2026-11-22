@@ -85,6 +85,14 @@ class HerokuSettingsTests(SimpleTestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("django.db.backends.postgresql test_database localhost", result.stdout)
 
+    # Stop startup with a clear message when there is no database URL.
+    def test_missing_database_url_stops_startup(self):
+        for value in (None, "", "  "):
+            with self.subTest(value=value):
+                result = self.probe(DATABASE_URL=value)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("DATABASE_URL is required in production", result.stderr)
+
     # A leftover Heroku variable does not open the test data tools.
     def test_production_ignores_test_data_opt_in(self):
         result = self.probe(
@@ -107,4 +115,4 @@ class HerokuSettingsTests(SimpleTestCase):
             self.assertEqual(runpy.run_path("gunicorn.conf.py")["bind"], "0.0.0.0:43210")
         procfile = (Path(settings.BASE_DIR) / "Procfile").read_text()
         self.assertIn("web: gunicorn config.wsgi", procfile)
-        self.assertIn("release: python manage.py migrate --noinput", procfile)
+        self.assertIn("release: python manage.py migrate --noinput --settings=config.settings.prod", procfile)
