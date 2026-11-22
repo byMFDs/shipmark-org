@@ -16,6 +16,9 @@ python manage.py test --settings=config.settings.dev --parallel 1
 `collectstatic` не потрібен. Якщо в оболонці задано `DATABASE_URL`, Django використовує його для окремої тестової
 бази. Для паралельного запуску замініть `--parallel 1` на `--parallel 4`.
 
+`python scripts/check_static_links.py` перевіряє наявність локальних ресурсів із шаблонів і CSS. Для битого
+посилання команда друкує шлях до джерела й номер рядка та завершується з помилкою.
+
 ## 1. Запуск (дві команди)
 
 ```bash
