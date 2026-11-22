@@ -8194,3 +8194,6 @@ msgstr "Do 5 nieudanych weryfikacji DNS lub 5 weryfikacji metatagu w ciągu 10 m
 
 msgid "To control Community with the COMMUNITY_ENABLED Config Var, leave Follow the environment selected."
 msgstr "Aby sterować społecznością przez zmienną konfiguracyjną COMMUNITY_ENABLED, pozostaw opcję Zgodnie ze środowiskiem."
+
+msgid "Charcoal"
+msgstr "Grafitowy"

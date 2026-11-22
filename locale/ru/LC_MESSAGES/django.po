@@ -8130,3 +8130,6 @@ msgstr "До 5 неудачных проверок DNS или 5 проверок
 
 msgid "To control Community with the COMMUNITY_ENABLED Config Var, leave Follow the environment selected."
 msgstr "Чтобы управлять сообществом через переменную конфигурации COMMUNITY_ENABLED, оставьте вариант «По настройкам окружения»."
+
+msgid "Charcoal"
+msgstr "Угольный"

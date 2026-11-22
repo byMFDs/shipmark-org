@@ -147,7 +147,7 @@ class SettingsForm(StyledFormMixin, forms.ModelForm):
         queryset=Project.objects.none(), required=False, widget=forms.CheckboxSelectMultiple,
         label=_("Pinned projects"),
     )
-    # Pro: the profile's accent palette. Shown only with billing on; saved only for people who have Pro.
+    # Show a standard accent and paid palettes only while billing is on.
     profile_accent = forms.ChoiceField(
         required=False, label=_("Profile accent"), widget=forms.RadioSelect,
         help_text=_("Colours the top of your profile card, your avatar ring and your links. Only on your profile."),
@@ -192,7 +192,7 @@ class SettingsForm(StyledFormMixin, forms.ModelForm):
             self.fields[name].widget.attrs["class"] = "input input--file"
         for name in ("use_github_avatar", "remove_avatar", "remove_cover"):
             self.fields[name].widget.attrs["class"] = "checkbox"
-        self.fields["pinned"].widget.attrs["class"] = "checkbox"
+        self.fields["pinned"].widget.attrs["class"] = "visually-hidden"
         self.fields["skills_text"].widget.attrs["class"] = "input"
         # A new, unsaved account (the admin's test-user form) owns nothing yet; Django refuses to filter by it.
         self.fields["pinned"].queryset = (Project.objects.filter(owner=user, status=Project.Status.PUBLISHED).order_by("name")
@@ -200,15 +200,18 @@ class SettingsForm(StyledFormMixin, forms.ModelForm):
         self.fields["pinned"].label_from_instance = lambda project: project.name
         self.pin_limit = pinned_limit(user) if user.pk else FREE_PINS
         self.pro_pins = PRO_PINS
-        self.fields["profile_accent"].choices = [("", _("Standard")), *User.Accent.choices]
-        self.fields["profile_accent"].initial = user.profile_accent
         self.can_accent = bool(user.pk) and can_use(user, PROFILE_ACCENTS)
         from billing.flags import enabled as billing_enabled
 
         if not billing_enabled():
             del self.fields["profile_accent"]  # no trace of Pro while billing is off
-        elif not self.can_accent:
-            self.fields["profile_accent"].disabled = True
+        else:
+            accent = self.fields["profile_accent"]
+            accent.choices = [("", _("Standard")), *(
+                (key, _("Charcoal") if key == User.Accent.INK else label) for key, label in User.Accent.choices
+            )]
+            accent.initial = user.profile_accent if self.can_accent else ""
+            accent.widget.attrs["class"] = "visually-hidden"
         self.has_github_picture = bool(github_avatar_url(user)) if user.pk else False
         if not self.has_github_picture:
             del self.fields["use_github_avatar"]
@@ -283,10 +286,14 @@ class SettingsForm(StyledFormMixin, forms.ModelForm):
             raise ValidationError(_("Pin at most 3 projects."))
         raise ValidationError(_("Pin at most %(n)s projects.") % {"n": self.pin_limit})
 
-    # Profile accent: Pro only; without Pro the saved one stays (it comes back with Pro).
+    # Reject a paid accent without access and keep the old choice when it was not editable.
     def clean_profile_accent(self):
-        value = self.cleaned_data.get("profile_accent") or ""
-        return value if self.can_accent else self.instance.profile_accent
+        value = self.cleaned_data["profile_accent"]
+        if value and not self.can_accent:
+            raise ValidationError(_("Available with Pro"), code="locked")
+        if self.can_accent and self.add_prefix("profile_accent") in self.data:
+            return value
+        return self.instance.profile_accent
 
     # Pass an uploaded picture through the shared image pipeline.
     def _image(self, field, cleaner, limit_name):

@@ -8251,3 +8251,6 @@ msgstr "Bis zu 5 erfolglose DNS-Prüfungen oder 5 Meta-Tag-Prüfungen in 10 Minu
 
 msgid "To control Community with the COMMUNITY_ENABLED Config Var, leave Follow the environment selected."
 msgstr "Wenn die Config Var COMMUNITY_ENABLED die Community steuern soll, lass „Umgebung verwenden“ ausgewählt."
+
+msgid "Charcoal"
+msgstr "Anthrazit"

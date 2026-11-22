@@ -64,6 +64,17 @@ class BillingOffTests(TestCase):
         call_command("billing_maintenance")
         provider.assert_not_called()
 
+    # Keep the picker out of the profile form and ignore a posted paid accent when billing is off.
+    def test_accent_is_hidden_with_billing_off(self):
+        user = make_user("accent-off", profile_accent="teal")
+        self.client.force_login(user)
+        settings_url = reverse("accounts:settings")
+        self.assertNotContains(self.client.get(settings_url), "accent-title")
+        self.assertRedirects(self.client.post(settings_url, {"section": "profile", "profile_accent": "lime"}),
+                             settings_url)
+        user.refresh_from_db()
+        self.assertEqual(user.profile_accent, "teal")
+
 
 # Exercise fake through the same URLs, signatures, models and templates as a real payment.
 @override_settings(DEBUG=True, BILLING_ENABLED=True, BILLING_PROVIDER="fake", EMAIL_NOTIFICATIONS_ENABLED=True)
@@ -89,6 +100,27 @@ class FakeBillingTests(TestCase):
         response = self.client.get(reverse("billing:pricing"), {"period": period})
         self.assertContains(response, "/pricing/")
         return self.client.post(reverse("billing:checkout"), {"offer": response.context["offer"]["token"]})
+
+    # Give free accounts a link for each locked card and reject a forced choice on the server.
+    def test_free_profile_accent_cards_are_locked(self):
+        url = reverse("accounts:settings")
+        response = self.client.get(url)
+        self.assertContains(response, 'type="radio" name="profile_accent"', count=1)
+        self.assertContains(response, 'class="settings-choice settings-choice--locked" href="/pricing/"', count=5)
+        response = self.client.post(url, {"section": "profile", "profile_accent": "lime"})
+        self.assertFormError(response.context["form"], "profile_accent", "Available with Pro")
+        self.owner.refresh_from_db()
+        self.assertEqual(self.owner.profile_accent, "")
+
+    # Save a paid palette and allow the owner to return to the standard accent.
+    def test_pro_profile_accent_can_be_saved_and_cleared(self):
+        services.grant_manual(self.owner, self.plan, timezone.now() + timedelta(days=3), "", None)
+        url = reverse("accounts:settings")
+        self.assertContains(self.client.get(url), 'type="radio" name="profile_accent"', count=6)
+        for selected in ("ink", ""):
+            self.assertRedirects(self.client.post(url, {"section": "profile", "profile_accent": selected}), url)
+            self.owner.refresh_from_db()
+            self.assertEqual(self.owner.profile_accent, selected)
 
     # Check the price, a repeated POST, delayed confirmation, renewal, cancellation and emails.
     def test_fake_purchase_lifecycle_from_browser(self):

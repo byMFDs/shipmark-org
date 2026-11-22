@@ -8261,3 +8261,6 @@ msgstr "Jusqu’à 5 vérifications DNS infructueuses ou 5 vérifications de la 
 
 msgid "To control Community with the COMMUNITY_ENABLED Config Var, leave Follow the environment selected."
 msgstr "Pour gérer la communauté avec la variable de configuration COMMUNITY_ENABLED, laissez Suivre l’environnement sélectionné."
+
+msgid "Charcoal"
+msgstr "Anthracite"

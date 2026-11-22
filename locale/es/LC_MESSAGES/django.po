@@ -8181,3 +8181,6 @@ msgstr "Hasta 5 comprobaciones de DNS fallidas o 5 comprobaciones de la metaetiq
 
 msgid "To control Community with the COMMUNITY_ENABLED Config Var, leave Follow the environment selected."
 msgstr "Para controlar la comunidad con la variable de configuración COMMUNITY_ENABLED, deja seleccionada la opción Seguir el entorno."
+
+msgid "Charcoal"
+msgstr "Carbón"
