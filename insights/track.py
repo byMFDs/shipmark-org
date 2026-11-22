@@ -1,6 +1,6 @@
 """Counting events for owner insights: who does not count, daily dedup in the cache, atomic increment.
 
-Privacy rules (owner insights):
+Privacy rules for visitor counts:
 - The database gets only +1 on an aggregated counter (insights/models.py).
 - One person counts once a day per event and object. The check is a salted HMAC kept in the cache only, until the
   end of the UTC day. The salt is derived from SECRET_KEY and the date, so it changes every day and yesterday's keys

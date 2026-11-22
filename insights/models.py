@@ -1,6 +1,6 @@
 """Aggregated counters: event kind, profile or project, week, count. Nothing about visitors.
 
-Only aggregated counters live in the database (owner insights): which event, whose profile
+Only aggregated counters live in the database: which event, whose profile
 or which project, which ISO week (stored as the date of its Monday, UTC) and how many. No IP address, user agent,
 cookie, visitor id or hash is ever stored here; one-visit-a-day deduplication lives in the cache only
 (insights/track.py).

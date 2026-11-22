@@ -128,8 +128,8 @@ heroku run "python manage.py check --deploy" -a <app>
 `createcachetable` можна виконувати повторно. Таблиця потрібна для лімітів, дедуплікації статистики й кешу.
 `backfill_hallmarks` відновлює дати штампів зі старих перевірок і AuditLog. Повторний запуск безпечний.
 Якщо в старих картках відсутні мініатюри, запусти `heroku run "python manage.py make_thumbs" -a <app>`.
-Дані для часток комітів оновить запланований `reverify_repos`. Опис проєкту Shipmark і готовий текст новини є в
-[нотатці про запуск](upgrade/content/news-launch.md).
+Дані для часток комітів оновить запланований `reverify_repos`. Текст новини й інструкцію з оновлення опису
+проєкту збережені в локальному архіві `~/shipmark-archive-2026-11-22/docs/upgrade/content/news-launch.md`.
 
 ### 6. Звір Heroku Scheduler
 
