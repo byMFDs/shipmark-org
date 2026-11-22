@@ -17,7 +17,7 @@
             <div class="shot__actions">
               <button class="btn btn--quiet" type="submit" form="shot-move-{{ shot.pk }}" name="direction" value="up"{% if forloop.first %} disabled{% endif %}>{% translate "Move up" %}</button>
               <button class="btn btn--quiet" type="submit" form="shot-move-{{ shot.pk }}" name="direction" value="down"{% if forloop.last %} disabled{% endif %}>{% translate "Move down" %}</button>
-              <button class="btn btn--danger" type="submit" form="shot-delete-{{ shot.pk }}">{% translate "Remove" %}</button>
+              <button class="btn btn--danger-ghost" type="submit" form="shot-delete-{{ shot.pk }}">{% translate "Remove" %}</button>
             </div>
           </div>
         </li>

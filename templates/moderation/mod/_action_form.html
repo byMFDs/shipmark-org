@@ -9,7 +9,8 @@
   {% include "includes/form_errors.html" %}
   <fieldset class="field fieldset">
     <legend class="field__label">{{ form.action.label }}</legend>
-    <div class="mod-form__choices">{% for radio in form.action %}<label class="check" for="{{ radio.id_for_label }}">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}</div>
+    {# Mark decisions that remove public content or clear profile fields. #}
+    <div class="mod-form__choices">{% for radio in form.action %}<label class="check{% if radio.data.value == "remove_project" or radio.data.value == "remove_thread" or radio.data.value == "remove_reply" or radio.data.value == "clear_profile" %} check--danger{% endif %}" for="{{ radio.id_for_label }}">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}</div>
     {% for error in form.action.errors %}<p class="field__error">{% icon "alert" %}<span>{{ error }}</span></p>{% endfor %}
   </fieldset>
   {% if form.category %}{% include "includes/form_field.html" with field=form.category %}{% endif %}
@@ -17,7 +18,7 @@
   {% if form.fields %}
     <fieldset class="field fieldset">
       <legend class="field__label">{{ form.fields.label }} <span class="muted">({% translate "for Clear profile fields" %})</span></legend>
-      <div class="mod-form__choices">{% for box in form.fields %}<label class="check" for="{{ box.id_for_label }}">{{ box.tag }}<span>{{ box.choice_label }}</span></label>{% endfor %}</div>
+      <div class="mod-form__choices">{% for box in form.fields %}<label class="check check--danger" for="{{ box.id_for_label }}">{{ box.tag }}<span>{{ box.choice_label }}</span></label>{% endfor %}</div>
       {% for error in form.fields.errors %}<p class="field__error">{% icon "alert" %}<span>{{ error }}</span></p>{% endfor %}
     </fieldset>
   {% endif %}

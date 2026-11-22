@@ -24,7 +24,7 @@
           <button class="btn btn--secondary" type="submit" name="action" value="fail">{% translate "Payment fails" %}</button>
           <button class="btn btn--secondary" type="submit" name="action" value="recover">{% translate "Payment recovers" %}</button>
           <button class="btn btn--secondary" type="submit" name="action" value="end">{% translate "Subscription ends now" %}</button>
-          <button class="btn btn--danger" type="submit" name="action" value="refund">{% translate "Full refund" %}</button>
+          <button class="btn btn--secondary" type="submit" name="action" value="refund">{% translate "Full refund" %}</button>
         </form>
       {% elif not pending %}
         <p class="muted">{% translate "No live test subscription. Start one on the Pricing page." %}</p>

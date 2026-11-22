@@ -1,8 +1,11 @@
 /* Admin (django-unfold) colours, corners and motion from the same palette as the site: light and graphite dark themes. */
 /* Colour, corner and motion overrides for the installed admin theme. No layout, type or behaviour changes.
-   Values mirror static/css/tokens.css (the admin does not load the site's CSS): page --sm-paper, cards --sm-surface,
+   Values mirror the site palette: page --sm-paper, cards --sm-surface,
    fields --sm-field, hairlines --sm-line, control edges --sm-line-strong (3:1). Lime marks the primary actions and the
    current menu item, always with ink text. Corners: cards 14px, everything else 8px (BORDER_RADIUS in settings). */
+
+/* Load the shared action colours for Unfold and custom admin controls. */
+@import url("tokens.css");
 
 /* Light admin theme. */
 :root {
@@ -358,3 +361,48 @@ html.dark [class*="dark:bg-primary-"] { background-color: var(--sm-lime) !import
 button:disabled, input:disabled, select:disabled, textarea:disabled, [aria-disabled="true"] { opacity: 1; }
 
 .bg-black { background-color: var(--sm-raised) !important; }
+
+/* Share red styles across admin delete links, confirmations and inline removal controls. */
+:is(.btn--danger-ghost, a.bg-red-600) {
+  background-color: var(--sm-surface) !important;
+  border-color: var(--danger) !important;
+  color: var(--danger-text) !important;
+}
+:is(.btn--danger-ghost, a.bg-red-600):is(:hover, :focus-visible) {
+  background-color: var(--danger-tint) !important;
+}
+:is(.btn--danger, .delete-confirmation button.bg-red-600) {
+  background-color: var(--danger-bg) !important;
+  border-color: var(--danger) !important;
+  color: var(--on-danger) !important;
+}
+:is(.btn--danger, .delete-confirmation button.bg-red-600):is(:hover, :focus-visible) {
+  background-color: var(--danger-hover) !important;
+}
+:is(.btn--danger, .btn--danger-ghost, a.bg-red-600, .delete-confirmation button.bg-red-600):focus-visible,
+.form-row label:has(input.delete:focus-visible) {
+  outline: 2px solid var(--danger);
+  outline-offset: 2px;
+}
+.form-row :is(label:has(input.delete), .delete-template) > .text-red-600 { color: var(--danger-text) !important; }
+.form-row :is(label:has(input.delete), .delete-template):is(:hover, :focus-within) {
+  background-color: var(--danger-tint) !important;
+}
+
+/* Colour destructive choices and the run button in the admin action menu. */
+#changelist-actions option:is([value="delete_selected"], [value="remove_selected_test_data"], [value="purge"],
+  [value="clear_contact"], [value="revoke"], [value="block"], [value="revoke_live"],
+  [value="block_domain"], [value="revoke_manual"]) {
+  background-color: var(--sm-surface);
+  color: var(--danger-text) !important;
+}
+#changelist-actions:has(option:checked:is([value="delete_selected"], [value="remove_selected_test_data"],
+  [value="purge"], [value="clear_contact"], [value="revoke"], [value="block"], [value="revoke_live"],
+  [value="block_domain"], [value="revoke_manual"])) button[name="index"] {
+  --action-fill: var(--danger-bg);
+  background-color: var(--action-fill) !important;
+  color: var(--on-danger) !important;
+}
+#changelist-actions button[name="index"]:is(:hover, :focus-visible) {
+  --danger-bg: var(--danger-hover);
+}

@@ -8,7 +8,7 @@
 <ul>{% for model, count in result.counts.items %}<li>{{ model }}: {{ count }}</li>{% empty %}<li>{% translate "Nothing to delete." %}</li>{% endfor %}</ul>
 <ul>{% for obj in result.objects %}<li>{{ obj.model }} #{{ obj.id }} — {{ obj.text }}</li>{% endfor %}</ul>
 <ul>{% for file in result.files %}<li>{% blocktranslate %}File: {{ file }}{% endblocktranslate %}</li>{% endfor %}</ul>
-<form method="post">{% csrf_token %}<input type="hidden" name="selection" value="{{ selection }}"><button class="bg-primary-600 text-white rounded-default px-3 py-2 my-4" type="submit" name="confirm" value="yes">{% translate "Confirm deletion" %}</button></form>
+<form method="post">{% csrf_token %}<input type="hidden" name="selection" value="{{ selection }}"><button class="btn--danger border rounded-default px-3 py-2 my-4" type="submit" name="confirm" value="yes">{% translate "Confirm deletion" %}</button></form>
 {% endif %}
 <a href="../">{% translate "Go back" %}</a>
 {% endblock %}

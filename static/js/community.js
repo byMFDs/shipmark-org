@@ -13,6 +13,8 @@ function renderVote(form, voted, score) {
   const button = form.querySelector(".vote__button");
   const count = form.querySelector("[data-vote-count]");
   button.setAttribute("aria-pressed", String(voted));
+  button.classList.toggle("btn--danger-ghost", voted);
+  button.classList.toggle("btn--secondary", !voted);
   button.setAttribute("aria-label", voted ? button.dataset.labelOn : button.dataset.labelOff);
   form.querySelector("input[name=value]").value = voted ? "0" : "1";
   if (score !== null && score !== undefined) count.textContent = String(score);

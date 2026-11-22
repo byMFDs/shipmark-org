@@ -21,7 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 TOKENS = ROOT / "static" / "css" / "tokens.css"
 LAYERS = ("paper", "surface", "raised", "field")
-TEXT_ROLES = ("text", "muted", "accent-text", "danger")
+TEXT_ROLES = ("text", "muted", "accent-text", "danger", "danger-text", "warn-text")
 
 
 # Return the declarations of the first rule whose selector starts with the given text.
@@ -83,8 +83,10 @@ def pairs(theme, t, brand, band_bg):
         ("text", "proof", t["proof"], "proof-bg", t["proof-bg"], 4.5),
         ("text", "on-accent", t["on-accent"], "accent", t["accent"], 4.5),
         ("text", "on-accent", t["on-accent"], "accent-hover", t["accent-hover"], 4.5),
-        ("text", "on-danger", t["on-danger"], "danger", t["danger"], 4.5),
+        ("text", "on-danger", t["on-danger"], "danger-bg", t["danger-bg"], 4.5),
         ("text", "on-danger", t["on-danger"], "danger-hover", t["danger-hover"], 4.5),
+        ("text", "danger-text", t["danger-text"], "danger-tint", t["danger-tint"], 4.5),
+        ("text", "warn-text", t["warn-text"], "warn-bg", t["warn-bg"], 4.5),
         ("text", "paper", t["paper"], "text", t["text"], 4.5),
         # Fixed brand colours: illustrations of other products and the README badge picture (landing).
         ("text", "fixed", brand["brand-paper"], "fixed", brand["brand-rule"], 4.5),
@@ -98,7 +100,10 @@ def pairs(theme, t, brand, band_bg):
         ("text", "shimmer label", t["on-accent"], "shimmer/accent-hover", over((243, 246, 247, 0.5), t["accent-hover"]), 4.5),
     ]
     for bg in LAYERS:
-        rows.append(("ui", "line-strong", t["line-strong"], bg, t[bg], 3.0))
+        for edge in ("line-strong", "danger", "warn"):
+            rows.append(("ui", edge, t[edge], bg, t[bg], 3.0))
+    for edge, bg in (("danger", "danger-tint"), ("warn", "warn-bg")):
+        rows.append(("ui", edge, t[edge], bg, t[bg], 3.0))
     ring = "focus-edge" if theme == "light" else "focus"
     for bg in ("paper", "surface", "raised"):
         rows.append(("ui", ring, t[ring], bg, t[bg], 3.0))

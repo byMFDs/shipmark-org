@@ -60,10 +60,11 @@ function armComposer(composer) {
       if (canEdit) {
         const remove = document.createElement("button");
         remove.type = "button";
-        remove.className = "btn btn--quiet btn--icon";
+        remove.className = "btn btn--danger-ghost btn--icon";
         remove.setAttribute("aria-label", `${list.dataset.remove || "Remove"}: ${file.name}`);
         const icon = composer.querySelector("template[data-close-icon]")?.content.firstElementChild;
         if (icon) remove.append(icon.cloneNode(true));
+        // Drop this image and return focus to the file picker.
         remove.addEventListener("click", () => {
           files.splice(index, 1);
           setFiles(input, files);

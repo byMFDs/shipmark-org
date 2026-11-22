@@ -49,7 +49,7 @@
           <p>{% blocktranslate with username=user.username %}To confirm, type your username: <strong class="mono">{{ username }}</strong>{% endblocktranslate %}</p>
           {% include "includes/form_field.html" with field=form.confirm %}
           <div class="auth__actions">
-            <button class="btn btn--danger-solid" type="submit">{% translate "Delete my account" %}</button>
+            <button class="btn btn--danger" type="submit">{% translate "Delete my account" %}</button>
             <a class="btn btn--quiet" href="{% url 'accounts:settings' %}">{% translate "Cancel" %}</a>
           </div>
         </form>

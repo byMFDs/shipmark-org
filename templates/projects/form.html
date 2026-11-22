@@ -159,7 +159,7 @@
         <section class="panel stack" aria-labelledby="delete-title">
           <h2 id="delete-title">{% translate "Delete project" %}</h2>
           <p class="muted">{% translate "This removes the project and its screenshots for good." %}</p>
-          <div><a class="btn btn--danger" href="{% url 'projects:delete' project.owner.username project.slug %}">{% translate "Delete project" %}</a></div>
+          <div><a class="btn btn--danger-ghost" href="{% url 'projects:delete' project.owner.username project.slug %}">{% translate "Delete project" %}</a></div>
         </section>
       {% endif %}
       </div>

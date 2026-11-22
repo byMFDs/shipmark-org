@@ -71,11 +71,11 @@
             <h2 id="pic-title">{% translate "Picture and cover" %}</h2>
             {% include "includes/form_field.html" with field=form.avatar_file %}
             {% if form.use_github_avatar %}{% include "includes/form_field.html" with field=form.use_github_avatar %}{% endif %}
-            {% if user.avatar %}{% include "includes/form_field.html" with field=form.remove_avatar %}{% endif %}
+            {% if user.avatar %}{% include "includes/form_field.html" with field=form.remove_avatar destructive=True %}{% endif %}
             {% include "includes/form_field.html" with field=form.cover_file %}
             {% if user.cover %}
               <div class="settings-cover"><img src="{{ user.cover.url }}" width="1500" height="500" alt="{% translate 'Your current cover image' %}" loading="lazy"></div>
-              {% include "includes/form_field.html" with field=form.remove_cover %}
+              {% include "includes/form_field.html" with field=form.remove_cover destructive=True %}
             {% endif %}
           </section>
 
@@ -205,19 +205,20 @@
           <div><a class="btn btn--secondary" href="{% url 'account_logout' %}">{% translate "Sign out" %}</a></div>
         </section>
 
-        <section class="panel stack">
+        {# Amber marks the data export. #}
+        <section class="panel panel--warn stack">
           <h2>{% translate "Your data" %}</h2>
           <p>{% translate "One file (JSON) with your profile, projects, build log, likes and follows." %}</p>
           <form method="post" action="{% url 'accounts:export' %}" data-no-busy>
             {% csrf_token %}
-            <button class="btn btn--secondary" type="submit">{% translate "Download my data" %}</button>
+            <button class="btn btn--warn" type="submit">{% translate "Download my data" %}</button>
           </form>
         </section>
 
         <section class="panel panel--danger stack">
           <h2>{% translate "Delete account" %}</h2>
           <p>{% translate "Removes your profile and all your projects." %}</p>
-          <div><a class="btn btn--danger" href="{% url 'accounts:delete' %}">{% translate "Delete account" %}</a></div>
+          <div><a class="btn btn--danger-ghost" href="{% url 'accounts:delete' %}">{% translate "Delete account" %}</a></div>
         </section>
         {% endif %}
       </div>

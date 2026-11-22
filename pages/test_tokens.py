@@ -54,8 +54,8 @@ class TokenTests(SimpleTestCase):
                 self.assertGreaterEqual(contrast(t["proof"], t["proof-bg"]), 4.5)
             with self.subTest(theme=theme, pair="on-accent on accent"):
                 self.assertGreaterEqual(contrast(t["on-accent"], t["accent"]), 4.5)
-            with self.subTest(theme=theme, pair="on-danger on danger"):
-                self.assertGreaterEqual(contrast(t["on-danger"], t["danger"]), 4.5)
+            with self.subTest(theme=theme, pair="on-danger on danger-bg"):
+                self.assertGreaterEqual(contrast(t["on-danger"], t["danger-bg"]), 4.5)
 
     # Confirm the contrast of field edges and focus of 3 to 1 or higher.
     def test_control_edges_and_focus_are_at_least_3_to_1(self):

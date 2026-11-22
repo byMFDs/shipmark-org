@@ -38,7 +38,7 @@
           {% elif project.status == "published" %}
             <form method="post" action="{% url 'projects:unpublish' person.username project.slug %}">{% csrf_token %}<button class="btn btn--secondary" type="submit">{% translate "Unpublish project" %}</button></form>
           {% endif %}
-          <a class="btn btn--danger" href="{% url 'projects:delete' person.username project.slug %}">{% translate "Delete project" %}</a>
+          <a class="btn btn--danger-ghost" href="{% url 'projects:delete' person.username project.slug %}">{% translate "Delete project" %}</a>
         </div>
       </div>
     {% endif %}
