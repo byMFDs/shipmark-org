@@ -11,13 +11,13 @@ htmlcov/
 venv/
 
 # Secrets and local config
-.env
+.env*
+!.env.example
+!.env.local.example
 
 # Django
-db.sqlite3
-db.sqlite3-journal
-db-upgrade.sqlite3
-db-upgrade.sqlite3-*
+*.sqlite3
+*.sqlite3-*
 media/
 private/
 staticfiles/
@@ -26,9 +26,16 @@ staticfiles/
 .idea/
 .vscode/
 .DS_Store
+*.bak
+*.orig
+*.rej
+*.tmp
+*~
+*.swp
 
 # Error logs (LOG_DIR)
 logs/
+*.log
 .test-data-backups/
 docs/promts/
 docs/prompts/
@@ -40,7 +47,3 @@ docs/details/
 
 # Screenshots made by scripts/screens.py (local only)
 .upgrade-screens/
-
-# Local demo environment and database.
-.env.local
-db-local-demo.sqlite3*
