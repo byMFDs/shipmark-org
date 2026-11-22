@@ -1,8 +1,8 @@
-{# Каркас кожної сторінки спільноти: дошки, сторінка, панель правил. #}{% extends "base.html" %}
+{# The frame of every community page: boards, page, rules panel. #}{% extends "base.html" %}
 {% load i18n static ui %}
 {% comment %} Every community page: boards on the left (from 72em), the page in the middle, a panel on the right. One column on
    phones, where the boards fold above the content. Layout classes come from feed.css (shared, not changed here). {% endcomment %}
-{% block styles %}<link rel="stylesheet" href="{% static 'css/pages/feed.css' %}"><link rel="stylesheet" href="{% static 'css/pages/community.css' %}">{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/lightbox.css' %}"><link rel="stylesheet" href="{% static 'css/pages/feed.css' %}"><link rel="stylesheet" href="{% static 'css/pages/community.css' %}">{% endblock %}
 
 {% block content %}
   <div class="container shell feed community">
@@ -22,7 +22,7 @@
       </aside>
     </div>
   </div>
-  {% include "community/_lightbox.html" %}
+  {% include "includes/_lightbox.html" %}
 {% endblock %}
 
 {% block scripts %}

@@ -1,4 +1,4 @@
-{# Сторінка видалення акаунта з підтвердженням іменем користувача. #}{% extends "base.html" %}
+{# Account deletion page with confirmation by username. #}{% extends "base.html" %}
 {% load i18n static ui %}
 
 {% block title %}{% translate "Delete account" %} · {{ brand.SITE_NAME }}{% endblock %}
@@ -11,7 +11,7 @@
     <div class="sheet">
       <header class="sheet__intro">
         <h1>{% translate "Delete account" %}</h1>
-        <p><strong>{% translate "This cannot be undone." %}</strong> {% translate "We cannot restore a deleted account, not even on request." %}</p>
+        <p><strong>{% translate "This cannot be undone." %}</strong></p>
       </header>
 
       <div class="sheet__body">
@@ -49,7 +49,7 @@
           <p>{% blocktranslate with username=user.username %}To confirm, type your username: <strong class="mono">{{ username }}</strong>{% endblocktranslate %}</p>
           {% include "includes/form_field.html" with field=form.confirm %}
           <div class="auth__actions">
-            <button class="btn btn--danger-solid" type="submit">{% translate "Delete my account" %}</button>
+            <button class="btn btn--danger" type="submit">{% translate "Delete my account" %}</button>
             <a class="btn btn--quiet" href="{% url 'accounts:settings' %}">{% translate "Cancel" %}</a>
           </div>
         </form>

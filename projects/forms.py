@@ -1,4 +1,4 @@
-"""Форми проєкту й журналу збірки."""
+"""Forms for projects and the build log."""
 import re
 from urllib.parse import urlsplit
 
@@ -20,27 +20,32 @@ MAX_TAGS = 5
 REPO_RE = re.compile(r"^[A-Za-z0-9_.-]{1,39}/[A-Za-z0-9_.-]{1,100}$")
 
 
+# A field for choosing several pictures.
 class MultipleImageInput(forms.FileInput):
-    """Поле вибору кількох картинок."""
+    """A field for choosing several pictures."""
     allow_multiple_selected = True
 
 
+# Several files from one input; returns a list.
 class ScreenshotsField(forms.FileField):
-    """Кілька файлів з одного input; повертає список.
+    """Several files from one input; returns a list.
 
     Several files from one <input type=file multiple>. Returns a list (empty when nothing was chosen)."""
 
+    # Prepare a choice of several allowed formats.
     def __init__(self, **kwargs):
         kwargs.setdefault("widget", MultipleImageInput(attrs={"accept": "image/png,image/jpeg,image/webp"}))
         super().__init__(**kwargs)
 
+    # Check every chosen file.
     def clean(self, data, initial=None):
         files = data if isinstance(data, (list, tuple)) else [data]
         return [super(ScreenshotsField, self).clean(f, initial) for f in files if f]
 
 
+# Creating and editing a project (the view sets the status and owner).
 class ProjectForm(StyledFormMixin, forms.ModelForm):
-    """Створення й редагування проєкту (статус і власника задають view).
+    """Creating and editing a project (the view sets the status and owner).
 
     Create/edit. Status, slug and owner are not here: they are set by views, never by the user.
 
@@ -58,16 +63,23 @@ class ProjectForm(StyledFormMixin, forms.ModelForm):
         help_text=_("Up to 4 images in total, PNG, JPEG or WebP, 5 MB each. You can choose several at once. The first one is the cover."),
     )
 
+    # Describe the field order and limits.
     class Meta:
         model = Project
-        fields = ["name", "tagline", "description", "live_url", "repo_full_name", "built_with"]
+        fields = ["name", "tagline", "description", "live_url", "repo_full_name", "built_with",
+                  "problem", "ai_usage", "hardest_part", "build_time", "build_time_unit"]
         widgets = {
             "description": forms.Textarea(attrs={"rows": 10, "maxlength": 5000}),
             "built_with": forms.CheckboxSelectMultiple,
+            "problem": forms.Textarea(attrs={"rows": 3}),
+            "ai_usage": forms.Textarea(attrs={"rows": 4}),
+            "hardest_part": forms.Textarea(attrs={"rows": 3}),
         }
         labels = {
             "name": _("Name"), "tagline": _("Tagline"), "description": _("Description"),
             "repo_full_name": _("GitHub repository"),
+            "problem": _("Problem"), "ai_usage": _("How AI was used"), "hardest_part": _("Hardest part"),
+            "build_time": _("Build time"), "build_time_unit": _("Unit"),
         }
         help_texts = {
             "tagline": _("One line, up to 120 characters."),
@@ -77,6 +89,7 @@ class ProjectForm(StyledFormMixin, forms.ModelForm):
             "built_with": _("Self-declared: we do not check this."),
         }
 
+    # Prepare fields, hints and existing tags.
     def __init__(self, *args, existing_screenshots=0, **kwargs):
         super().__init__(*args, **kwargs)
         self.existing_screenshots = existing_screenshots
@@ -87,15 +100,35 @@ class ProjectForm(StyledFormMixin, forms.ModelForm):
         self.fields["tags_text"].widget.attrs["class"] = "input"
         if self.instance.pk:
             self.fields["tags_text"].initial = ", ".join(t.name for t in self.instance.tags.all())
+        for name in ("tagline", "description", "problem", "ai_usage", "hardest_part"):
+            field = self.fields[name]
+            field.widget.attrs.update({"maxlength": field.max_length, "data-character-count": ""})
 
+    # Check the number and the time unit together before saving.
+    def clean(self):
+        data = super().clean()
+        if "build_time" not in data or "build_time_unit" not in data:
+            return data
+        value, unit = data["build_time"], data["build_time_unit"]
+        if value is None and unit:
+            self.add_error("build_time", _("Enter how long the project took."))
+        elif value is not None and not unit:
+            self.add_error("build_time_unit", _("Choose hours or days."))
+        elif value is not None and value > (8760 if unit == Project.BuildTimeUnit.HOURS else 365):
+            self.add_error("build_time", _("Enter at most 8,760 hours or 365 days."))
+        return data
+
+    # Normalise spaces in the name.
     def clean_name(self):
         return " ".join(self.cleaned_data["name"].split())
 
+    # Reduce the tagline to one line.
     def clean_tagline(self):
         return " ".join(self.cleaned_data["tagline"].split())
 
+    # Only an http(s) site address.
     def clean_live_url(self):
-        """Лише http(s)-адреса сайту."""
+        """Only an http(s) site address."""
         url = self.cleaned_data["live_url"]
         if not url:
             return url
@@ -105,8 +138,9 @@ class ProjectForm(StyledFormMixin, forms.ModelForm):
             raise ValidationError(_("Enter a public web address, like https://example.com."))
         return url
 
+    # Normalise "owner/repository" and check the format.
     def clean_repo_full_name(self):
-        """Нормалізує «власник/репозиторій» і перевіряє формат."""
+        """Normalise "owner/repository" and check the format."""
         value = self.cleaned_data["repo_full_name"].strip()
         for prefix in ("https://github.com/", "http://github.com/", "https://www.github.com/", "github.com/"):
             if value.lower().startswith(prefix):
@@ -117,8 +151,9 @@ class ProjectForm(StyledFormMixin, forms.ModelForm):
             raise ValidationError(_("Use the form owner/name, for example octocat/hello-world."))
         return value
 
+    # Re-encoded pictures; the view checks the count again.
     def clean_screenshots(self):
-        """Перекодовані картинки; кількість ще раз перевіряє view.
+        """Re-encoded pictures; the view checks the count again.
 
         A list of re-encoded images (ContentFile). The view checks the count again under a lock."""
         files = self.cleaned_data["screenshots"]
@@ -144,8 +179,9 @@ class ProjectForm(StyledFormMixin, forms.ModelForm):
             raise ValidationError(errors)
         return images
 
+    # Check tags and tools after the main validation.
     def _post_clean(self):
-        """Перевіряє теги й інструменти після основної валідації."""
+        """Check tags and tools after the main validation."""
         super()._post_clean()
         # A browser cannot keep a chosen file after a failed submit, so say what happened and what to do.
         if self._errors and self.cleaned_data.get("screenshots") and "screenshots" not in self._errors:
@@ -154,11 +190,13 @@ class ProjectForm(StyledFormMixin, forms.ModelForm):
                 code="not_saved",
             ))
 
+    # Parse tag names and check how many there are.
     def clean_tags_text(self):
         return parse_tag_names(self.cleaned_data["tags_text"], MAX_TAGS, _("Use at most 5 tags."))
 
+    # Save the project with its owner, slug, tags and tools.
     def save(self, owner=None):
-        """Зберігає проєкт з власником, slug, тегами й інструментами."""
+        """Save the project with its owner, slug, tags and tools."""
         project = super().save(commit=False)
         if owner is not None:
             project.owner = owner
@@ -190,8 +228,9 @@ class ProjectForm(StyledFormMixin, forms.ModelForm):
         return project
 
 
+# Build log entry form.
 class BuildLogForm(StyledFormMixin, forms.Form):
-    """Форма запису журналу збірки."""
+    """Build log entry form."""
     text = forms.CharField(
         max_length=MAX_LOG_LENGTH, strip=True, label=_("What changed?"),
         help_text=_("Up to 500 characters. **Bold**, *italic*, [links](https://…) and `code` work."),
@@ -203,19 +242,22 @@ class BuildLogForm(StyledFormMixin, forms.Form):
         help_text=_("Marks this entry as Launched and sets the project's launch date to today. Only one per project."),
     )
 
+    # Remember the project for the new entry.
     def __init__(self, *args, project, **kwargs):
         super().__init__(*args, **kwargs)
         self.project = project
 
+    # The "launch" mark can be used only once.
     def clean_is_launch(self):
-        """Позначка «запуск» можлива лише один раз."""
+        """The "launch" mark can be used only once."""
         is_launch = self.cleaned_data["is_launch"]
         if is_launch and self.project.log_entries.filter(kind=BuildLogEntry.Kind.LAUNCH).exists():
             raise ValidationError(_("This project already has a launch entry. Delete it first to mark another one."))
         return is_launch
 
+    # Create the entry; a launch also sets the launch date.
     def save(self):
-        """Створює запис; запуск також ставить дату запуску.
+        """Create the entry; a launch also sets the launch date.
 
         Creates the entry. A launch entry also sets Project.launched_at, in the same transaction."""
         kind = BuildLogEntry.Kind.LAUNCH if self.cleaned_data["is_launch"] else BuildLogEntry.Kind.UPDATE

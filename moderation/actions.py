@@ -1,4 +1,4 @@
-"""Дії модерації для адмінки: приховати проєкт, призупинити людину, закрити скаргу.
+"""Moderation actions for the admin: hide a project, suspend a person, close a report.
 
 Moderation decisions, in one place. The admin actions, the admin forms and the tests all use these.
 
@@ -14,7 +14,7 @@ from .models import Report
 
 
 def hide_project(project, actor):
-    """Приховує проєкт і пише в AuditLog."""
+    """Hide a project and write to the AuditLog."""
     if project.status == Project.Status.HIDDEN:
         return False
     previous = project.status
@@ -25,7 +25,7 @@ def hide_project(project, actor):
 
 
 def unhide_project(project, actor):
-    """Повертає проєкт у публікацію або в чернетку.
+    """Return a project to published or to draft.
 
     Back to published when the project was ever launched, otherwise back to a draft."""
     if project.status != Project.Status.HIDDEN:
@@ -37,7 +37,7 @@ def unhide_project(project, actor):
 
 
 def suspend_user(user, actor):
-    """Призупиняє людину й пише в AuditLog."""
+    """Suspend a person and write to the AuditLog."""
     if user.is_suspended:
         return False
     user.is_suspended = True
@@ -47,7 +47,7 @@ def suspend_user(user, actor):
 
 
 def unsuspend_user(user, actor):
-    """Знімає призупинення й пише в AuditLog."""
+    """Lift a suspension and write to the AuditLog."""
     if not user.is_suspended:
         return False
     user.is_suspended = False
@@ -57,7 +57,7 @@ def unsuspend_user(user, actor):
 
 
 def resolve_report(report, actor):
-    """Закриває скаргу як вирішену."""
+    """Close a report as resolved."""
     if not report.is_open:
         return False
     report.status = Report.Status.RESOLVED

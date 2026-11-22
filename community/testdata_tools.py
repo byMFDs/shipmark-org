@@ -1,4 +1,4 @@
-"""Ручні тестові акаунти й дописи з адмінки: доступ, реєстр, серверні перевірки.
+"""Manual test accounts and posts from the admin: access, registry, server-side checks.
 
 Hand-made test data from the admin section "Test data" (community/admin_testdata.py).
 
@@ -51,10 +51,11 @@ def tools_enabled():
 
 
 def can_use(user):
-    """Доступ до розділу: лише активний суперкористувач і лише з увімкненими інструментами."""
+    """Access to the section: only an active superuser, and only with the tools switched on."""
     return bool(getattr(user, "is_authenticated", False) and user.is_active and user.is_superuser and tools_enabled())
 
 
+# Show the Test data section in the admin sidebar only to people who may use it.
 def sidebar_permission(request):
     return can_use(request.user)
 
@@ -62,40 +63,43 @@ def sidebar_permission(request):
 # ---------- Registry ----------
 
 def label(model_or_obj):
-    """Мітка конкретної моделі (не проксі): так її читає testdata.dataset_objects."""
+    """The label of the concrete model (not a proxy): this is how testdata.dataset_objects reads it."""
     model = model_or_obj if isinstance(model_or_obj, type) else type(model_or_obj)
     return model._meta.concrete_model._meta.label_lower
 
 
+# Ids of the registered test objects of one model.
 def registered_ids(model):
     return TestDataObject.objects.filter(model_label=label(model)).values("object_id")
 
 
 def admin_run():
-    """Запуск, у якому реєструється все створене в адмінці."""
+    """The run in which everything created in the admin is registered."""
     dataset, _created = TestDataSet.objects.get_or_create(name=ADMIN_DATASET, defaults={"seed": 0})
     run = dataset.runs.filter(mode=ADMIN_MODE).order_by("created_at").first()
     return run or TestDataRun.objects.create(dataset=dataset, mode=ADMIN_MODE)
 
 
 def run_of(user):
-    """Запуск, у якому зареєстрована тестова людина (її профіль і файли йдуть туди ж)."""
+    """The run in which a test person is registered (their profile and files go there too)."""
     row = TestDataObject.objects.filter(model_label=USER_LABEL, object_id=user.pk).select_related("run").first()
     return row.run if row else None
 
 
+# Record an object in the test data registry once.
 def register(obj, run):
     TestDataObject.objects.get_or_create(model_label=label(obj), object_id=obj.pk, defaults={"run": run})
     return obj
 
 
 def register_file(name, run, storage=default_storage):
-    """Реєструє файл із контрольною сумою, як це робить генератор."""
+    """Register a file with a checksum, as the generator does."""
     with storage.open(name, "rb") as handle:
         digest = hashlib.sha256(handle.read()).hexdigest()
     TestDataFile.objects.update_or_create(name=name, defaults={"run": run, "sha256": digest, "pending_delete": False})
 
 
+# Forget a file that is no longer part of the test data.
 def forget_file(name):
     if name:
         TestDataFile.objects.filter(name=name).delete()
@@ -104,7 +108,7 @@ def forget_file(name):
 # ---------- Who is a test account ----------
 
 def test_users():
-    """Лише зареєстровані тестові акаунти, які досі синтетичні.
+    """Only registered test accounts that are still synthetic.
 
     Registered accounts that still look synthetic (the same marks protect_user checks). Real people, staff,
     badge holders and the system account can never be in this list, whatever the registry says."""
@@ -117,7 +121,7 @@ def test_users():
 
 
 def require_test_user(user):
-    """Серверна перевірка автора чи профілю; помилка — ValidationError.
+    """Server-side check of an author or profile; an error raises ValidationError.
 
     Raises ValidationError unless `user` is a registered test account that is still synthetic. Reads the row
     from the database again, so a value changed in the form or the URL cannot get through."""
@@ -133,16 +137,18 @@ def require_test_user(user):
     return fresh
 
 
+# Registered test threads.
 def test_threads():
     return Thread.objects.filter(pk__in=registered_ids(Thread))
 
 
+# Registered test replies.
 def test_replies():
     return Reply.objects.filter(pk__in=registered_ids(Reply))
 
 
 def require_test_post(post):
-    """Тема чи відповідь має бути зареєстрованою й від тестового автора."""
+    """A thread or reply must be registered and come from a test author."""
     model = Thread if isinstance(post, Thread) else Reply
     if not post.pk or not TestDataObject.objects.filter(model_label=label(model), object_id=post.pk).exists():
         raise ValidationError(_("Only test posts can be changed here."), code="not_test")
@@ -154,7 +160,7 @@ def require_test_post(post):
 # ---------- Accounts ----------
 
 def prepare_new_user(user):
-    """Поля нового тестового акаунта, яких немає у формі.
+    """Fields of a new test account that are not in the form.
 
     No password (nobody can sign in), a reserved example address, no roles. Terms are recorded as accepted
     so the account behaves like a normal signed-up one on the site."""
@@ -166,7 +172,7 @@ def prepare_new_user(user):
 
 
 def sync_profile(user, old_files=()):
-    """Після збереження профілю: реєструє посилання, навички й нові файли, забуває замінені.
+    """After the profile is saved: register links, skills and new files, forget replaced ones.
 
     Links and skills are replaced as a whole by the settings form, so their registry rows are rebuilt; picture
     files keep a checksum, and the replaced file's row goes (the file itself is deleted after commit)."""
@@ -188,7 +194,7 @@ def sync_profile(user, old_files=()):
 # ---------- Posts ----------
 
 def _register_images(post, run):
-    """Реєструє картинки допису та обидва їхні файли."""
+    """Register a post's pictures and both of their files."""
     field = "thread" if isinstance(post, Thread) else "reply"
     for image in CommunityImage.objects.filter(**{field: post}):
         register(image, run)
@@ -197,7 +203,7 @@ def _register_images(post, run):
 
 
 def create_thread(author, board, title, body, images=()):
-    """Тема від тестового автора через звичайний сервіс сайту."""
+    """A thread from a test author through the site's normal service."""
     with transaction.atomic():
         testdata.lock_database()
         author = require_test_user(author)
@@ -212,7 +218,7 @@ def create_thread(author, board, title, body, images=()):
 
 
 def create_reply(author, thread, parent=None, body="", images=()):
-    """Відповідь від тестового автора; лише в тестовій темі й під тестовою відповіддю.
+    """A reply from a test author; only in a test thread and under a test reply.
 
     Through community.services.create_reply: depth limit, reply_count, last activity and the notification are the
     site's own. The thread and the parent must be test posts, so a test reply never lands under a real
@@ -240,7 +246,7 @@ def create_reply(author, thread, parent=None, body="", images=()):
 
 
 def edit_thread(thread, title, body):
-    """Змінює текст (і заголовок у дозволений час) лише тестової теми."""
+    """Change the text (and the title while allowed) of a test thread only."""
     with transaction.atomic():
         testdata.lock_database()
         thread = Thread.objects.select_related("author").get(pk=thread.pk)
@@ -249,7 +255,7 @@ def edit_thread(thread, title, body):
 
 
 def edit_reply(reply, body):
-    """Змінює текст лише тестової відповіді."""
+    """Change the text of a test reply only."""
     with transaction.atomic():
         testdata.lock_database()
         reply = Reply.objects.select_related("author").get(pk=reply.pk)

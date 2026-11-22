@@ -3,6 +3,221 @@
 Launch hosting is Heroku with managed PostgreSQL and S3-compatible object storage. The generic Linux examples below are historical operational references; Heroku steps are in `docs/DEPLOY_CHECKLIST.md`. Production uploads use S3; the disk/nginx examples below apply only to historical single-server deployments.
 Paths assume the app lives in `/srv/shipmark` with its virtualenv in `.venv`; change them to yours.
 
+## Реліз upgrade
+
+У командах заміни `<app>` на назву застосунку Heroku, `<backup>` на номер бекапу на кшталт `b123`, а `<release>` на
+номер релізу на кшталт `v42`. Перший реліз залишає `BILLING_ENABLED=false`, `COMMUNITY_ENABLED=false` та
+`EMAIL_NOTIFICATIONS_ENABLED=false`.
+
+### Як вмикати й вимикати Pro і Спільноту
+
+У Heroku Dashboard відкрий **Settings → Reveal Config Vars** або виконай
+`heroku config:set BILLING_ENABLED=true -a <app>` чи `heroku config:set COMMUNITY_ENABLED=true -a <app>`.
+Для вимкнення вистав `false`. Heroku сам перезапустить dyno. Допустимі значення для ввімкнення — `true`, `1`
+і `yes`, з будь-яким регістром та зовнішніми пробілами. Відсутня змінна й решта значень вимикають функцію.
+У **Site → Site settings → Community** залиш **Follow the environment**, щоб діяв Config Var. Явні **On** і
+**Off** мають пріоритет. Для Pro спочатку налаштуй платіжного провайдера за розділом Billing нижче.
+
+### 1. Перевір локально перед злиттям
+
+Увійди у віртуальне середовище та перевір гілку. Для локальної перевірки потрібна окрема база `db-upgrade.sqlite3`.
+
+```bash
+git switch upgrade
+git status --short --branch
+source .venv/bin/activate
+pip install -r requirements/dev.txt -r requirements/prod.txt
+export DJANGO_SETTINGS_MODULE=config.settings.dev
+export DATABASE_URL=sqlite:///db-upgrade.sqlite3
+export BILLING_ENABLED=false COMMUNITY_ENABLED=false EMAIL_NOTIFICATIONS_ENABLED=false
+python manage.py migrate --noinput
+python manage.py check
+python manage.py makemigrations --check --dry-run
+python manage.py test --parallel
+python scripts/check_comments.py      # 0 коментарів кирилицею і 0 функцій без коментаря
+python scripts/crawl.py               # усі внутрішні посилання для гостя (8 мов), учасника й адміна: 0 проблем
+python manage.py runserver
+```
+
+Відкрий `http://localhost:8000/`, перевір головну, Discover, Builders та профіль. Заверши сервер через `Ctrl+C`.
+Повна ручна перевірка всіх функцій на окремому демосайті (без GitHub, з fake-оплатою й console-поштою) — у
+[LOCAL_TESTING.md](LOCAL_TESTING.md): `python manage.py setup_local_demo --settings=config.settings.demo`.
+Для звірки з Heroku подивись основну версію в `heroku pg:info -a <app>`. Прогін має охопити такий самий PostgreSQL
+локально або на staging. Для бази з рецепта нижче достатньо `DATABASE_URL=postgres://… python manage.py test`.
+
+### 2. Зроби бекап Heroku Postgres
+
+У Dashboard → Activity або `heroku releases -a <app>` запиши номер поточного робочого релізу. Увімкни maintenance
+і призупини заплановані jobs до завершення міграцій, щоб стара версія не створювала профілі й проєкти за нової схеми.
+
+```bash
+heroku maintenance:on -a <app>
+```
+
+```bash
+heroku pg:backups:capture -a <app>
+heroku pg:backups -a <app>
+heroku pg:backups:info <backup> -a <app>
+```
+
+Перевір, що цей бекап має статус `Completed`, ненульовий розмір і щойно зроблену дату. Збережи його номер і звір,
+що правила зберігання резервних копій R2 охоплюють той самий період. [Heroku PGBackups](https://devcenter.heroku.com/articles/heroku-postgres-backups)
+
+### 3. Звір Config Vars до деплою
+
+Відкрий Dashboard → Settings → Config Vars. Зберігай секретні значення в Heroku та у своєму сховищі секретів.
+
+| Дія | Назва | Значення і навіщо |
+|---|---|---|
+| Встановити | `DJANGO_SETTINGS_MODULE` | `config.settings.prod` для Heroku Scheduler, збірки та ручних команд |
+| Додати | `BILLING_ENABLED` | `false`, перший реліз без підписок |
+| Додати | `EMAIL_NOTIFICATIONS_ENABLED` | `false`, перший реліз без листів учасникам |
+| Додати | `GITHUB_API_TOKEN` | Токен GitHub для читання публічних даних, без зайвих прав. Потрібен регулярним перевіркам репозиторіїв |
+| Додати за потреби | `TRUSTED_PROXY_COUNT` | `1` для самого роутера Heroku. Якщо Cloudflare тільки DNS, значення теж `1` |
+| Додати за потреби | `PUBLIC_VERIFIED_COUNT_MIN` | `9` за замовчуванням. Поріг показу лічильника перевірених проєктів |
+| Додати за потреби | `LEGAL_OPERATOR_NAME`, `LEGAL_CONTACT_EMAIL` | Підтверджена назва оператора і службова адреса для Privacy та Terms, наприклад `Shipmark` і адреса з `config/branding.py` |
+| Додати, якщо потрібне сповіщення про підтримку | `SUPPORT_INBOX_EMAIL`, `DEFAULT_FROM_EMAIL`, `EMAIL_PROVIDER` та параметри API або SMTP | Службова пошта. Прапорець листів учасникам не керує сповіщенням команді |
+| Змінити, якщо відрізняється | `CLIENT_IP_HEADER` | `HTTP_X_FORWARDED_FOR`, щоб різні відвідувачі мали окремі ліміти |
+| Залишити | `ADMIN_URL` | Чинний приватний шлях із `/` у кінці, наприклад `staff-4f8k2/` |
+| Залишити | `ALLOWED_HOSTS` | `shipmark.org,www.shipmark.org` і поточний Heroku hostname, якщо відкриваєш застосунок за ним |
+| Залишити | `CSRF_TRUSTED_ORIGINS` | `https://shipmark.org,https://www.shipmark.org`. Додай `https://<app>.herokuapp.com` лише якщо користуєшся ним напряму |
+| Залишити | `AWS_ACCESS_KEY_ID` | Чинний R2 key ID з правами на приватний bucket |
+| Залишити | `AWS_SECRET_ACCESS_KEY` | Чинний секрет того самого ключа |
+| Залишити | `AWS_S3_ENDPOINT_URL` | Чинний HTTPS endpoint виду `https://<account>.r2.cloudflarestorage.com`, без шляху |
+| Залишити | `AWS_S3_REGION_NAME` | `auto` для R2 |
+| Залишити | `AWS_STORAGE_BUCKET_NAME` | Назва поточного приватного bucket |
+| Залишити | `BAN_HASH_KEY` | Чинний ключ. Заміна робить старі бан-хеші непридатними |
+| Встановити | `COMMUNITY_ENABLED` | `false` для першого релізу. У **Site → Site settings** вистав **Follow the environment**, щоб змінна керувала спільнотою |
+| Залишити | `DATABASE_URL` | URL, який задає Heroku Postgres |
+| Залишити | `DJANGO_SETTINGS_MODULE` | `config.settings.prod` |
+| Залишити | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | Чинна OAuth-пара. Callback `https://shipmark.org/accounts/github/login/callback/` |
+| Залишити | `SECRET_KEY` | Чинний ключ, щоб зберегти підписи й сесії |
+| Залишити | `SITE_URL` | `https://shipmark.org` |
+| Видалити | `TEST_DATA_ADMIN_ENABLED` | Production примусово вимикає створення синтетичних даних |
+| Видалити, якщо лишилися | `PUBLIC_USER_COUNT_MIN`, `LEGAL_OWNER_NAME`, `STRIPE_PRICE_ID`, `PADDLE_PRICE_ID` | Старі назви. Нові ID цін зберігаються в тарифі |
+
+Решта доступних змінних описана в [`.env.example`](../.env.example). Параметри провайдерів додай у момент налаштування
+відповідної функції. Heroku встановлює `PORT` самостійно.
+
+### 4. Злий гілку й дочекайся деплою
+
+```bash
+git switch main
+git pull --ff-only origin main
+git merge --no-ff upgrade
+git push origin main
+```
+
+У Dashboard → Deploy перевір, що підключено правильний GitHub-репозиторій і гілку `main`. З автодеплоєм дочекайся
+результату в Activity. Для ручного деплою вибери `main` у **Manual deploy** і натисни **Deploy Branch**.
+Heroku Python buildpack збирає CSS, JavaScript і шрифти через `collectstatic`. Змінна `DISABLE_COLLECTSTATIC` має
+бути відсутня. Потім `release` з `Procfile` виконує `python manage.py migrate --noinput --settings=config.settings.prod`
+перед запуском нових web dynos. Схема `main` оновлюється автоматично, без попередньої ручної міграції. Формат токенів
+і чинні підтвердження доменів зберігаються.
+Перевір підсумок збірки й міграцій в Activity або через `heroku releases:output <release> -a <app>`.
+[GitHub deploy](https://devcenter.heroku.com/articles/github-integration), [Django assets](https://devcenter.heroku.com/articles/django-assets), [Release phase](https://devcenter.heroku.com/articles/release-phase)
+
+### 5. Виконай одноразові команди
+
+```bash
+heroku run "python manage.py createcachetable" -a <app>
+heroku run "python manage.py backfill_hallmarks" -a <app>
+heroku run "python manage.py check --deploy" -a <app>
+```
+
+`createcachetable` можна виконувати повторно. Таблиця потрібна для лімітів, дедуплікації статистики й кешу.
+`backfill_hallmarks` відновлює дати штампів зі старих перевірок і AuditLog. Повторний запуск безпечний.
+Якщо в старих картках відсутні мініатюри, запусти `heroku run "python manage.py make_thumbs" -a <app>`.
+Дані для часток комітів оновить запланований `reverify_repos`. Текст новини й інструкцію з оновлення опису
+проєкту збережені в локальному архіві `~/shipmark-archive-2026-11-22/docs/upgrade/content/news-launch.md`.
+
+### 6. Звір Heroku Scheduler
+
+Зайди в Dashboard → Resources → Heroku Scheduler. Щоденні jobs рознеси по часу UTC.
+
+| Команда | Розклад | Навіщо |
+|---|---|---|
+| `python manage.py check_uptime` | Кожні 10 хвилин | Вибирає проєкти, для яких настав час перевірки, і прибирає старі виміри |
+| `python manage.py reverify_domains` | Щодня о 04:30 | Перевіряє прострочені підтвердження доменів |
+| `python manage.py reverify_repos` | Щодня о 04:45 | Перевіряє репозиторії і доповнює дані комітів |
+| `python manage.py prune_bans` | Щодня о 04:15 | Прибирає хеші завершених блокувань |
+| `python manage.py community_daily` | Щодня о 05:00 | Перераховує голоси і прибирає старі сповіщення Community |
+| `python manage.py prune_support` | Щодня о 05:30 | Видаляє старі закриті звернення, вкладення і прострочені рядки кешу |
+| `python manage.py send_email_queue` | Кожні 10 хвилин | Надсилає чергу листів. З вимкненою поштою завершується одразу |
+| `python manage.py send_weekly_digest` | Щодня о 07:00 | Готує дайджест із понеділка до середи й щоденні зведення підписників. З вимкненою поштою завершується одразу |
+| `python manage.py prune_insights` | Щодня о 06:00 | Видаляє лічильники, старші за 104 тижні |
+| `python manage.py billing_maintenance` | Щодня о 06:30 | Звіряє стан підписок і незавершених оплат. З вимкненим Billing завершується одразу |
+
+Видали дублікати й застарілі задачі, наприклад `refresh_builder_scores`, якщо її додавали за гілкою `update`.
+`backfill_hallmarks`, `createcachetable`, `make_thumbs` і тестові команди мають одноразовий або ручний запуск.
+[Розклад Heroku Scheduler](https://devcenter.heroku.com/articles/scheduler)
+
+### 7. Перевір Cloudflare R2
+
+Новий bucket і публічний доступ не потрібні. Застосунок записує OG PNG у `media/og/` у поточному приватному bucket,
+а канонічний URL віддає PNG через Django після перевірки видимості. Чинний ключ має дозволяти читати, записувати,
+перелічувати й видаляти об'єкти в цьому bucket. PDF створює браузер через друк.
+
+### 8. Перевір production
+
+1. Після `check --deploy` і одноразових команд вимкни maintenance (`heroku maintenance:off -a <app>`) та віднови jobs.
+   Відкрий `/`, `/explore/`, `/builders/`, `/how-proof-works/`, `/news/`, `/legal/terms/`, `/legal/privacy/` та `/legal/cookies/`.
+   У мобільному браузері перевір меню, теми і перший екран головної. Відсутня сторінка має показати оформлену 404.
+   Перемкни мову у футері на «Русский» і назад: сторінки й юридичні тексти перекладені. Браузер, що просить лише
+   російську, без явного вибору бачить англійську (так задумано: `ru` вмикає лише сама людина).
+2. Увійди через GitHub. Прийми нову версію Умов і перевір For You, профіль, Settings і Insights. Відкрий
+   `/pricing/`, `/settings/billing/`, `/settings/portfolio/` і `/settings/notifications/` та звір 404. Перевір, що у футері
+   та sitemap немає Pricing.
+3. Створи чернетку, перевір її в приватному вікні та опублікуй тестовий проєкт. Завантаж скриншот і відкрий його з
+   картки та сторінки проєкту. Перевір збережену адресу Visit live, Proof, SVG-бейдж і Contact, якщо власник його додав.
+4. Відкрий публічне посилання на проєкт у Telegram. Назва, короткий опис і PNG мають відповідати цьому проєкту.
+   Якщо Telegram показує старий вигляд, спершу звір `og:image` в HTML і HTTP-відповідь PNG без входу.
+5. Перевір приватний `ADMIN_URL`, списки Users і Projects, чергу Featured і аудит. У `/support/` надішли тестове
+   звернення без таємних даних. Відкрий його в адмінці та перевір Scheduler і журнали після запуску jobs.
+
+Оновлені Умови мають версію `2026-11-21`. Повторна згода потрібна тим, хто раніше прийняв іншу версію.
+Документи мають пройти юридичну перевірку перед оприлюдненням.
+Якщо сповіщення підтримки свідомо вимкнені, `support.W001` означає, що звернення видно тільки в адмінці.
+`support.W002` і `support.W003` попереджають про локальний SMTP та адресу відправника за замовчуванням.
+
+### 9. Відкат
+
+Увімкни maintenance, зупини заплановані jobs і визнач останній робочий реліз через `heroku releases -a <app>`.
+`heroku rollback <release> -a <app>` повертає код і Config Vars. Ця дія залишає базу й об'єкти R2 у їхньому поточному
+стані. Перед запуском старого коду віднови сумісну схему, інакше старі форми можуть падати при створенні записів.
+Для тривалого виправлення підготуй окремий коміт у `main`. [Heroku Releases](https://devcenter.heroku.com/articles/releases#rollback)
+
+- Нові міграції додаткові. Для переходу на стару схему спершу зроби актуальний бекап і перевір зворотні міграції на
+  копії. `accounts.0009_hiring_profile` технічно зворотна, але об'єднує `hiring` із порожнім статусом. Відкат схеми
+  втрачає цей поділ, нові поля й нові таблиці, зокрема історію штампів, Insights, Email і Billing. Зворотні команди
+  запускай до `heroku rollback`, з активним релізом `upgrade`, який ще містить нові файли міграцій. Для кожного
+  рядка з таблиці нижче спочатку переглянь план через `migrate <app label> <ціль> --plan`. Потім виконай
+  `heroku run "python manage.py migrate <app label> <ціль> --noinput" -a <app>` у тому ж порядку.
+- Для точного відновлення стану до релізу увімкни maintenance, зупини Scheduler та інші запити на запис і за можливості
+  віднови бекап в окрему базу для перевірки. Команда `heroku pg:backups:restore <backup> DATABASE_URL -a <app>`
+  **заміщує діючу базу**. Записи після бекапу зникнуть. Звір також `DATABASE_URL` після rollback і файли R2, на які
+  посилається відновлена база. Коли старий код і дані перевірені, віднови jobs і виконай `heroku maintenance:off -a <app>`.
+  [Відновлення Heroku PGBackups](https://devcenter.heroku.com/articles/heroku-postgres-backups#restore-a-backup)
+
+| Складова Django | Ціль для відкату до схеми `main` перед `upgrade` |
+|---|---|
+| `billing` | `zero` |
+| `emails` | `zero` |
+| `insights` | `zero` |
+| `pages` | `zero` |
+| `verification` | `0010` |
+| `projects` | `0006` |
+| `accounts` | `0008` |
+
+### 10. Увімкни інтеграції окремими релізами
+
+1. Для пошти налаштуй домен і надішли тестовий лист за розділом [Email](#email-провайдер-dns-сповіщення-й-дайджест).
+   Після доставки ввімкни `EMAIL_NOTIFICATIONS_ENABLED=true`. Перевір підтвердження адреси, відписку, роботу черги та
+   приймання події відмови.
+2. Для підписок спершу виконай повний сценарій на Stripe test mode або Paddle sandbox за розділом [Billing](#billing-shipmark-pro).
+   Звір валюту, суму, підписаний вебхук, доступ після оплати і скасування. Після перевірки ціни, податків і текстів
+   налаштуй live-ключі та ввімкни `BILLING_ENABLED=true` окремою зміною.
+
 ## Environment variables
 
 Set them in the real environment or in `/srv/shipmark/.env` (gitignored; real variables win over the file).
@@ -10,31 +225,49 @@ Set them in the real environment or in `/srv/shipmark/.env` (gitignored; real va
 
 | Variable | Required in prod | Meaning |
 |---|---|---|
-| `DJANGO_SETTINGS_MODULE` | yes (`config.settings.prod`) | `wsgi.py` defaults to prod, but `manage.py` defaults to **dev**, so cron and shell commands must set it |
+| `DJANGO_SETTINGS_MODULE` | yes (`config.settings.prod`) | Gunicorn and the Procfile release use production settings by default. Set this for Scheduler, build and shell commands because local `manage.py` defaults to dev |
 | `SECRET_KEY` | yes | Signs sessions and CSRF tokens. `python -c "import secrets; print(secrets.token_urlsafe(50))"` |
 | `SECRET_KEY_FALLBACKS` | no | Old keys while rotating (see below) |
 | `BAN_HASH_KEY` | yes | Key for the ban-evasion hash. `python -c "import secrets; print(secrets.token_urlsafe(50))"`, at least 32 characters, not the `SECRET_KEY`. **Never rotate it while a ban is active** (see "BAN_HASH_KEY" below) |
 | `DATABASE_URL` | yes | `postgres://USER:PASSWORD@HOST:5432/DBNAME` (percent-encode special characters in the password) |
-| `ALLOWED_HOSTS` | yes | Comma-separated host names, e.g. `example.com,www.example.com` |
-| `CSRF_TRUSTED_ORIGINS` | yes | With scheme, e.g. `https://example.com` |
+| `ALLOWED_HOSTS` | for extra hosts | Additional comma-separated host names. Production includes `shipmark.org` and `www.shipmark.org` |
+| `CSRF_TRUSTED_ORIGINS` | for extra origins | Additional origins with the scheme. Production includes the HTTPS origins for both Shipmark domains |
 | `SITE_URL` | no | Public address used in embed snippets, Open Graph, canonical links and the data export. Default `https://shipmark.org` (from `SITE_DOMAIN`); must be https. Dev default `http://localhost:8000` |
 | `ADMIN_URL` | yes | Private admin address, e.g. `staff-4f8k2/`. `admin/` is refused at startup |
-| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | yes | OAuth App. Callback URL: `https://YOUR.DOMAIN/accounts/github/login/callback/` |
+| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | for GitHub sign-in | OAuth App. Without both values the sign-in page reports that GitHub is unconfigured. Callback URL: `https://YOUR.DOMAIN/accounts/github/login/callback/` |
 | `GITHUB_API_TOKEN` | **yes** (for `reverify_repos`) | Fine-grained or classic token with **no scopes** (public data only). Lifts GitHub's limit from 60 to 5000 requests/hour. One repo check costs up to ~10 requests, so without it the weekly re-check of repositories stops at the limit after a handful of repos (nothing breaks: it continues next run) |
 | `AWS_STORAGE_BUCKET_NAME`, `AWS_S3_REGION_NAME`, `AWS_S3_ENDPOINT_URL` | yes | Private S3-compatible bucket, region, HTTPS origin; no disk fallback in production |
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | yes | Bucket-scoped credentials; not committed. Both media and support prefixes deny anonymous access |
-| `MEDIA_ROOT` | dev only | Local uploads; production uses the required S3 configuration below |
 | `SUPPORT_INBOX_EMAIL` | no | Where the notice about each support message goes. Empty: no email, messages wait in the admin inbox |
-| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, `DEFAULT_FROM_EMAIL` | with `SUPPORT_INBOX_EMAIL` | SMTP for that notice (Gmail: see "Support inbox"). Prod uses the SMTP backend; dev prints emails in the terminal |
+| `EMAIL_PROVIDER` | no | `resend`, `brevo`, `postmark`, `sendgrid` (API via django-anymail), `smtp` or `console`. Empty: SMTP in prod, terminal in dev (as before). See "Email" |
+| `EMAIL_API_KEY` | with an API provider | The provider's API key (Resend `re_...`, Brevo `xkeysib-...`, Postmark server token, SendGrid `SG....`) |
+| `DEFAULT_FROM_EMAIL` | yes when sending | Sender with a name, e.g. `Shipmark <hello@shipmark.org>`, on a domain the provider verified |
+| `EMAIL_NOTIFICATIONS_ENABLED` | no | `true` turns on emails to members (project status, new followers, weekly digest) and the Notifications settings. Default **false**: nothing is queued or sent to members, no email settings on the site. The support notice does not depend on it |
+| `ANYMAIL_WEBHOOK_SECRET` | no | `user:password` for the bounce/complaint webhook (`/email/webhooks/<provider>/tracking/`). Empty: no webhook route |
+| `RESEND_WEBHOOK_SIGNING_SECRET` | with Resend webhook | The dashboard signing secret (`whsec_...`). The app verifies the raw body and timestamp |
+| `SENDGRID_TRACKING_WEBHOOK_VERIFICATION_KEY` | with SendGrid webhook | The public verification key for signed event delivery |
+| `BILLING_ENABLED`, `BILLING_PROVIDER` | no | Default `false`, `stripe`. Select `stripe` or `paddle` in production. `fake` works in local `DEBUG` only. See Billing below |
+| `BILLING_CURRENCY`, `BILLING_GRACE_DAYS` | no | Defaults `usd`, `7`. Starting currency for new plans and days of access after a failed payment |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | with Stripe | API key and signing secret for the correct environment |
+| `STRIPE_AUTOMATIC_TAX` | when using Stripe Tax | Default `false`. Set `true` after configuring tax registrations. Synchronized prices use inclusive tax behavior |
+| `PADDLE_API_KEY`, `PADDLE_WEBHOOK_SECRET` | with Paddle | Billing API key and signing secret for the correct environment |
+| `PADDLE_ENVIRONMENT`, `PADDLE_CHECKOUT_URL` | with Paddle | `sandbox` (default) or `production`, plus the Paddle Hosted Checkout launch URL |
+| `LEGAL_REFUND_POLICY_TEXT` | no | Markdown override for the refund paragraph. Empty uses `content/<lang>/_refund-policy.md` |
+| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS` | with `EMAIL_PROVIDER=smtp` (or empty in prod) | SMTP (Gmail: see "Support inbox"). Prod uses the SMTP backend when `EMAIL_PROVIDER` is empty; dev prints emails in the terminal |
 | `SUPPORT_ROOT` | dev only | Private local attachments, outside MEDIA_ROOT; production uses the private S3 `support/` prefix |
-| `CLIENT_IP_HEADER` | recommended | Direct trusted Heroku router: `HTTP_X_FORWARDED_FOR` (rightmost appended address, verify the chain). Historical nginx: overwritten `HTTP_X_REAL_IP`. Without explicit trust only REMOTE_ADDR is used |
-| `PUBLIC_USER_COUNT_MIN` | no | Hide "<n> people joined" in the header until there are more accounts than this. Default 0 |
-| `COMMUNITY_ENABLED` | no | `true` switches the community on (`/community/`, the header link). Default **false** in prod: every community route is 404. See "Community: switching it on" |
+| `CLIENT_IP_HEADER` | **yes on Heroku** | `HTTP_X_FORWARDED_FOR`. The router appends the real address, so the rightmost entry is trusted and a value a client writes on the left is ignored (`support/antispam.client_ip`). Empty: `REMOTE_ADDR` only (safe, but behind the router every visitor shares one rate limit; `check --deploy` warns `config.W001`). Historical nginx: overwritten `HTTP_X_REAL_IP` |
+| `TRUSTED_PROXY_COUNT` | no | Proxies of your own that append to `X-Forwarded-For`. Default 1 (Heroku router). The client is that many entries from the right; a shorter chain or a value that is not an IP falls back to `REMOTE_ADDR` |
+| `PUBLIC_VERIFIED_COUNT_MIN` | no | "<n> verified projects" in the header appears only once at least this many published projects have an earned hallmark. Default 9 |
+| `LEGAL_OPERATOR_NAME` | before launch | Who runs the site, as Privacy and Terms name it (a person or a company). Default `Shipmark`. Nowhere else on the site; the footer says only "© <year> Shipmark" |
+| `LEGAL_CONTACT_EMAIL` | no | Address for privacy and legal requests in Privacy and Terms. Default `CONTACT_EMAIL` from `config/branding.py` |
+| `COMMUNITY_ENABLED` | no | `true` switches the community on (`/community/`, the header link). Default **false** in prod: every community route is 404. The admin's **Site → Site settings** overrides it (On / Off) without a deploy; "Follow the environment" (default) uses this variable. See "Community: switching it on" |
 | `SECURE_HSTS_SECONDS` | no | Default 3600. Raise to 31536000 after HTTPS has worked for a few days |
 | `SECURE_HSTS_INCLUDE_SUBDOMAINS`, `SECURE_HSTS_PRELOAD` | no | Default true |
 | `LOG_LEVEL` | no | Default `INFO` |
 | `LOG_DIR` | no | Folder for `errors.jsonl` and `notfound.jsonl`. Default `<project>/logs`. Must be writable by the gunicorn user |
 | `GUNICORN_BIND`, `WEB_CONCURRENCY` | no | Without PORT: loopback default. With Heroku PORT: `0.0.0.0` on that port, overriding GUNICORN_BIND; 3 workers by default |
+| `PORT` | set by Heroku | The port the router assigns the web dyno |
+| `TEST_DATA_ADMIN_ENABLED` | dev only | Lets local superusers manage synthetic data. Production forces this off |
 | `DEBUG` | no | Ignored in prod (always off) |
 
 ## Each release
@@ -230,6 +463,15 @@ DJANGO_SETTINGS_MODULE=config.settings.prod
 # Support: once a day. Deletes closed support messages older than 12 months, with their attachment files.
 30 5 * * *    cd /srv/shipmark && .venv/bin/python manage.py prune_support >> /var/log/shipmark/support.log 2>&1
 
+# Email queue (only with EMAIL_NOTIFICATIONS_ENABLED; harmless without): every 10 minutes.
+*/10 * * * *  cd /srv/shipmark && flock -n /tmp/shipmark-mail.lock .venv/bin/python manage.py send_email_queue >> /var/log/shipmark/mail.log 2>&1
+
+# Weekly digest (Monday, catches up until Wednesday) and daily new-follower summaries: once a day.
+0 7 * * *     cd /srv/shipmark && .venv/bin/python manage.py send_weekly_digest >> /var/log/shipmark/mail.log 2>&1
+
+# Owner insights: once a day. Deletes weekly counters older than 104 weeks.
+20 5 * * *    cd /srv/shipmark && .venv/bin/python manage.py prune_insights >> /var/log/shipmark/insights.log 2>&1
+
 # Community: once a day. Recounts scores and reply counts (votes of suspended or banned accounts stop counting)
 # and deletes reply notifications older than 90 days (the privacy page promises it). Safe with the flag off.
 0 5 * * *     cd /srv/shipmark && flock -n /tmp/shipmark-community.lock .venv/bin/python manage.py community_daily >> /var/log/shipmark/community.log 2>&1
@@ -360,6 +602,127 @@ and they keep matching through `SECRET_KEY` / `SECRET_KEY_FALLBACKS` until they 
 without a fallback before then. When the command reports "No old-scheme hashes left", `SECRET_KEY` has nothing to do
 with bans any more. **Do not roll the migration back after `rehash_bans`:** converted rows only match with this code.
 
+## Email (провайдер, DNS, сповіщення й дайджест)
+
+Один механізм для всіх листів: сповіщення підтримки команді (`support/notify.py`) і, коли
+`EMAIL_NOTIFICATIONS_ENABLED=true`, листи учасникам (`emails/`). Листи учасникам ніколи не надсилаються прямо в
+запиті: події додають рядок у чергу `EmailOutbox`, а `send_email_queue` надсилає з повторними спробами.
+
+### 1. Провайдер (на прикладі Resend і Brevo)
+
+- **Resend:** зареєструйся, *Domains → Add domain* → `shipmark.org` (регіон ближче до серверів). Resend покаже записи
+  DNS. *API Keys → Create* з правом *Sending access* на цей домен. Інструкція: https://resend.com/docs (розділ *Domains*)
+- **Brevo:** *Senders, Domains & Dedicated IPs → Domains → Add a domain* → `shipmark.org`, додай показані записи,
+  потім *SMTP & API → API Keys → Generate*. Інструкція: https://help.brevo.com (стаття *Authenticate your domain with Brevo*)
+- Postmark і SendGrid підключаються так само (`EMAIL_PROVIDER=postmark` / `sendgrid`).
+
+### 2. DNS для shipmark.org (загально; точні значення бере з панелі провайдера)
+
+| Запис | Навіщо | Як виглядає |
+|---|---|---|
+| **SPF** (TXT на `shipmark.org` або піддомені, який дасть провайдер) | дозволяє провайдеру надсилати від імені домену | `v=spf1 include:<домен провайдера> ~all`. Якщо SPF уже є (наприклад, для пошти на домені), **додай** `include:` у той самий запис: два SPF-записи ламають перевірку |
+| **DKIM** (TXT або CNAME, ім'я на кшталт `resend._domainkey`) | підпис листів ключем провайдера | значення копіюєш з панелі як є |
+| **DMARC** (TXT на `_dmarc.shipmark.org`) | що робити з листами, які не пройшли SPF/DKIM | почни з `v=DMARC1; p=none; rua=mailto:<твоя адреса>`; через 2–4 тижні без проблем — `p=quarantine` |
+| Return-path / bounce (MX або CNAME, якщо провайдер просить) | відмови повертаються провайдеру | як у панелі |
+
+Після додавання записів натисни *Verify* у панелі провайдера (DNS оновлюється від кількох хвилин до кількох годин).
+
+### 3. Config Vars на Heroku
+
+```
+EMAIL_PROVIDER=resend                       # або brevo
+EMAIL_API_KEY=<ключ з панелі>
+DEFAULT_FROM_EMAIL=Shipmark <hello@shipmark.org>
+SUPPORT_INBOX_EMAIL=<скринька команди>      # як і раніше, для сповіщень підтримки
+EMAIL_NOTIFICATIONS_ENABLED=true            # лише коли домен підтверджено й тестовий лист дійшов
+ANYMAIL_WEBHOOK_SECRET=<user>:<довгий-випадковий-пароль>   # лише для відмов і скарг
+RESEND_WEBHOOK_SIGNING_SECRET=<whsec_...>                  # для вебхука Resend
+```
+
+Без `EMAIL_PROVIDER` усе працює як раніше (SMTP з `EMAIL_HOST`...).
+
+### 4. Вебхук відмов і скарг (необов'язково, рекомендовано)
+
+У панелі провайдера додай webhook для подій bounce / complaint (Resend: *Webhooks → Add endpoint*, події
+`email.bounced`, `email.complained`; Brevo: *Transactional → Settings → Webhook*, події *Hard bounce*, *Spam*):
+
+```
+https://<user>:<пароль>@shipmark.org/email/webhooks/resend/tracking/     # або /brevo/tracking/
+```
+
+`<user>:<пароль>` — те саме значення, що в `ANYMAIL_WEBHOOK_SECRET`. Resend додатково потребує
+`RESEND_WEBHOOK_SIGNING_SECRET` зі сторінки вебхука. Для SendGrid додай `SENDGRID_TRACKING_WEBHOOK_VERIFICATION_KEY`
+із налаштувань підписаного Event Webhook. Для Brevo і Postmark автентифікацію виконує Basic auth через HTTPS.
+Маршрут приймає лише POST до 256 КіБ. Жорстка відмова або скарга позначає адресу недоставною: листи на неї
+припиняються, людина бачить це в *Settings → Notifications* і може вказати іншу адресу.
+[Resend signing](https://resend.com/docs/webhooks/verify-webhooks-requests)
+
+### 5. Heroku Scheduler
+
+| Команда | Частота | Що робить |
+|---|---|---|
+| `python manage.py send_email_queue` | кожні 10 хвилин | Надсилає листи з черги; помилки — повтор через 5, 10, 20, 40 хв, після 5 спроб лист у стані Failed (адмінка → Retry sending) |
+| `python manage.py send_weekly_digest` | щодня (наприклад, 07:00 UTC) | У понеділок (до середи наздоганяє пропущений запуск) ставить у чергу дайджест за минулий тиждень — один на людину на тиждень; щодня — зведення нових підписників (не частіше разу на добу) |
+| `python manage.py prune_insights` | щодня | Видаляє тижневі лічильники статистики, старші за 104 тижні |
+
+З `EMAIL_NOTIFICATIONS_ENABLED=false` перші дві команди нічого не роблять (їх можна додати заздалегідь).
+
+### 6. Перевірка
+
+1. Адмінка → **Email & insights → Email queue → Send test email**: лист іде на адресу твого адмін-акаунта одразу,
+   результат (або помилка провайдера) показується зверху. Те саме з терміналу: `python manage.py send_test_email --to <адреса>`.
+2. `python manage.py check` не показує `support.W00N` (наприклад, «EMAIL_PROVIDER resend needs EMAIL_API_KEY»).
+3. Увімкни `EMAIL_NOTIFICATIONS_ENABLED`, у *Settings → Notifications* увімкни дайджест і запусти
+   `python manage.py send_weekly_digest --force`, потім `send_email_queue`. Відкрий лист: посилання «Unsubscribe»
+   працює без входу, у Gmail є кнопка «Відписатися» (заголовок `List-Unsubscribe`).
+4. На головній адмінки рядок «Emails sent, last 7 days / Email errors / Undeliverable addresses».
+
+## Billing (Shipmark Pro)
+
+### 1. Прогнати локально з fake
+
+1. Активуй `.venv`, встанови `requirements/dev.txt` і вибери окрему локальну SQLite.
+
+   ```bash
+   export DATABASE_URL=sqlite:///db-upgrade.sqlite3
+   export DEBUG=true BILLING_ENABLED=true BILLING_PROVIDER=fake
+   export SITE_URL=http://localhost:8000
+   python manage.py migrate
+   python manage.py seed_fake_billing
+   python manage.py runserver localhost:8000
+   ```
+
+2. Увійди тестовим акаунтом і відкрий **Pricing** у футері. Перемкни місяць і рік, звір суму й натисни Get Pro. `seed_fake_billing` створює демонстраційні ціни USD 9.99 і USD 99.90 (свої можна задати як `--month 4.99 --year 49.90`). Існуючі суми можна редагувати в адмінці.
+3. Вибери **Pay (webhook later)**. Сторінка подяки чекає. Відкрий **Settings → Billing → Manage subscription**, достав відкладений вебхук і перевір активний Pro. Тестовий портал також імітує збій, успішний повтор, поновлення, скасування й повне повернення.
+4. У **Billing → Billing events → Webhook health** перевір доставку. Для перевірки листів додай `EMAIL_NOTIFICATIONS_ENABLED=true` і `EMAIL_PROVIDER=console`, після зміни стану запусти `python manage.py send_email_queue`. Зупини локальний сервер після перевірки.
+
+### 2. Підготувати Stripe у тестовому середовищі
+
+1. У Stripe Sandbox створи або вибери окремий акаунт для перевірки. Задай `STRIPE_SECRET_KEY` із цього середовища. Налаштуй Customer Portal, де клієнти можуть бачити рахунки, оновлювати спосіб оплати і скасовувати наприкінці періоду. Вимкни в порталі зміну плану й кількості. Увімкни потрібні квитанції в Stripe. [Налаштування Customer Portal](https://docs.stripe.com/customer-management/configure-portal)
+2. Додай webhook destination на `https://<host>/billing/webhook/stripe/`. Скопіюй його signing secret у `STRIPE_WEBHOOK_SECRET`. Події: `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `customer.subscription.paused`, `customer.subscription.resumed`, `invoice.payment_failed`, `charge.refunded`. [Вебхуки Stripe](https://docs.stripe.com/webhooks)
+3. Shipmark створює ціни з включеним податком і вимикає Adaptive Pricing та промокоди для сесії. Якщо завдання збирати податки підтверджено для твого акаунта, налаштуй Stripe Tax та реєстрації, потім увімкни `STRIPE_AUTOMATIC_TAX=true`. [Stripe Tax у Checkout](https://docs.stripe.com/tax/checkout)
+
+### 3. Або підготувати Paddle Billing у sandbox
+
+1. Створи API-ключ у sandbox з доступом читати/створювати/оновлювати ціни й продукти, створювати/читати/скасовувати транзакції, читати/скасовувати підписки, створювати сесію клієнтського порталу і читати Checkout settings та Currency conversions. Задай `PADDLE_API_KEY` і `PADDLE_ENVIRONMENT=sandbox`. [Ключі й дозволи Paddle](https://developer.paddle.com/api-reference/about/permissions/)
+2. У Paddle налаштуй обов’язковий Default payment link для API транзакцій. Для кнопки Shipmark створи окремий **Hosted Checkout**. У ньому вкажи Redirect URL `https://<host>/billing/thanks/` і скопіюй Paddle URL `/checkout/...` у `PADDLE_CHECKOUT_URL`. У live доступ до Hosted Checkout потребує окремого погодження Paddle. [Default payment link](https://developer.paddle.com/build/transactions/default-payment-link/) · [Hosted Checkout і параметр transaction_id](https://developer.paddle.com/paddle-js/about/hosted-checkout/)
+3. Вимкни конвертацію в інші валюти, введення промокодів і автоматичні знижки повторного залучення для цього checkout. Shipmark задає ціну з включеним податком, фіксованою кількістю 1, без регіональних цін і пробного періоду. Checkout звіряє валюту й суму транзакції з Pricing. [Налаштування Paddle](https://developer.paddle.com/api-reference/settings/)
+4. Створи Notification destination на `https://<host>/billing/webhook/paddle/`. Скопіюй секрет у `PADDLE_WEBHOOK_SECRET`. Події: `transaction.completed`, `transaction.payment_failed`, усі `subscription.created`, `subscription.activated`, `subscription.updated`, `subscription.canceled`, `subscription.past_due`, `subscription.paused`, `subscription.resumed`, `subscription.trialing` і `adjustment.created`, `adjustment.updated`.
+
+### 4. Додати ціни й перевірити до ввімкнення продажів
+
+1. У тестовому середовищі застосуй міграції, заповни Config Vars обраного провайдера і вистав `BILLING_ENABLED=true`. Провайдер, його ключі, вебхук, база та checkout мають належати одному середовищу. На бойовому сайті тримай `BILLING_ENABLED=false` до завершення цієї перевірки.
+2. Як суперкористувач відкрий **Billing → Plans → Add plan**. Введи code `pro`, назву, ISO-валюту, місячну й річну ціну звичайним числом, наприклад `9.99` або `9,99` (у базі й у провайдера це 999 центів). Почни з вимкненого **Active**. Збереження створює ціни й читає їх назад. `*_PRICE_ID` в env не потрібні. Підтверджені місячний і річний ID зберігаються в Plan.
+3. Звір поля **Confirmed by the provider** і **Provider price ids**. Дія **Sync prices from provider** читає чинні ціни. Дія **Push prices to the provider** повторює створення після збою. Зміна понад утричі потребує позначки-підтвердження. Активуй тариф після звірки. Нова ціна діє для нових оплат. Підписки продовжуються на своїх цінах.
+4. Для обох періодів порівняй валюту та повну суму на Pricing, екрані провайдера й квитанції. Перевір кілька країн, якщо продажі міжнародні. Кредит на рахунку клієнта може зменшувати залишок до оплати в провайдера. Перевір тестову оплату, доставку вебхука, Billing, портал, скасування, повтор доставки, повернення й видалення тестового акаунта. У **Billing events** переглянь останній час і помилки. Тіло вебхука і реквізити картки Shipmark не зберігає.
+5. Для live повтори налаштування з live-ключами і live-вебхуком. Визнач комерційні ціни, перевір податки й затвердь юридичні тексти та строки повернення. Після цього ввімкни Billing і активуй контрольований тариф. `fake` і тестові ключі використовуй лише в окремому середовищі.
+
+### 5. Супровід
+
+- У Heroku Scheduler додай `python manage.py billing_maintenance` **щодня**. Команда завершує прострочені доступи й звіряє прострочені стани з API. Нормальний шлях оновлення підписки — підписаний вебхук. Для помилок обробки переглянь `Billing events` і повтори доставку з панелі провайдера.
+- Для тимчасової зупинки **нових продажів** вимкни Active на тарифі. Вебхуки, наявні клієнти і портал тоді продовжують працювати. `BILLING_ENABLED=false` приховує Billing навіть для наявних клієнтів і повертає 404 на вебхуки. Самі поновлення в Stripe чи Paddle контролюються там. Якщо вимикаєш Billing, спершу закрий незавершені оплати й визнач, що має статися з поновленнями провайдера.
+- Перевір перед релізом `manage.py check`, `makemigrations --check --dry-run` і повні тести. `python scripts/screens.py after-part-7 --widths 360,390,768,1440` використовує fake та окрему SQLite. Для перевірки прихованого Billing додай `--billing-off` і вибери іншу папку результатів.
+
 ## Support inbox (форма підтримки і пошта)
 
 Повідомлення з `/support/` завжди зберігаються в адмінці (розділ Support → Inbox). Лист на пошту — лише
@@ -453,8 +816,13 @@ Gmail обмежує ~500 листів на добу; для сповіщень 
 
 ## Community: switching it on
 
-The community ships switched off (`COMMUNITY_ENABLED` unset = false): no link, every `/community/` route is 404, and
-no community code runs on a request. Export and account deletion handle community rows either way.
+The community ships switched off (`COMMUNITY_ENABLED` unset = false): no link, and every `/community/` route is 404.
+Export keeps saved community records without links while the feature is off. Account deletion handles them either way.
+
+Two switches, one answer (`community.flags.enabled()`): the admin's **Site → Site settings → Community** (superusers
+only) has three choices. **On** and **Off** win over the environment and take effect on the next request in every
+worker, with no deploy or restart; **Follow the environment** (the default, also when the row was never saved) uses
+`COMMUNITY_ENABLED`. Every change is written to the Audit log (`admin.site_settings.community`, old and new value).
 
 1. Back up the database and the media folder (section "Backups"); community pictures go into the same media backup,
    under `MEDIA_ROOT/community/`, so nothing new is needed there.
@@ -465,13 +833,15 @@ no community code runs on a request. Export and account deletion handle communit
    the board, `--force` for a new one). It works with the flag still off, so you can check it in the admin first.
    Optionally `manage.py seed_launch_content` (idempotent, `--dry-run` to preview): five discussion starters from the
    same official account, written as the team, so the first visitors do not meet an empty forum. No other account is used.
-5. Set `COMMUNITY_ENABLED=true` in `.env` and restart gunicorn. Open `/community/`, post a thread with a picture from a
+5. Choose **On** in the admin's Site settings (or set `COMMUNITY_ENABLED=true` in the Config Vars and keep the admin
+   on "Follow the environment"). Open `/community/`, post a thread with a picture from a
    second account, reply with text or an image, report it and handle the report in `/mod/`.
 6. The proxy's upload limit (`client_max_body_size 25m`) already covers a thread with 4 pictures of 5 MB.
 7. The Terms changed for the community (`TERMS_VERSION` 2026-11-13): signed-in people accept them again on their next
    visit. Have the community parts of Terms and Privacy reviewed with the rest before enabling the feature.
 
-To switch it off again, unset the variable and restart: posts stay in the database and come back when it is on.
+To switch it off again, choose **Off** in Site settings (or unset the variable while the admin follows the environment):
+posts stay in the database and come back when it is on.
 `seed_community` (demo content) refuses to run without `DEBUG`; never copy a development database with demo
 accounts (`demo-*`) to production.
 
@@ -494,7 +864,7 @@ Accounts and secrets
 - [ ] After a few days on HTTPS: `SECURE_HSTS_SECONDS=31536000`. Do not use hstspreload.org until you are sure.
 
 Content and law
-- [ ] `config/branding.py`: real site name, `CONTACT_EMAIL`, `LEGAL_OWNER_NAME`; logo files in `static/brand/` replaced.
+- [ ] `config/branding.py`: real site name and `CONTACT_EMAIL`; Config Vars `LEGAL_OPERATOR_NAME` and `LEGAL_CONTACT_EMAIL` set (Privacy and Terms); logo files in `static/brand/` replaced.
 - [ ] Privacy, terms and cookies texts reviewed by a lawyer. Verify the approved proxy access-log retention (see
       `docs/DATA_INVENTORY.md`): the approved launch policy is the short Heroku log stream (up to approximately one week), no drain/add-on, Cloudflare DNS-only, and 14-day retention for every backup copy. The texts were updated on 2026-11-12 (profile data, pictures,
       moderator access, appeals, language cookie) without bumping `TERMS_VERSION`, because the site is not public yet.

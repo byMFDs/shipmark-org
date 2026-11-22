@@ -1,0 +1,16 @@
+{# Admin: confirm a test email to the administrator's address (POST with CSRF). #}{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block content %}
+  <div class="flex flex-col gap-4 max-w-2xl">
+    <p>{% translate "One plain test email is sent right away with the site's email settings." %}</p>
+    <dl class="flex flex-col gap-2">
+      <div><dt class="font-semibold">{% translate "To" %}</dt><dd>{% if to %}{{ to }}{% else %}{% translate "Your admin account has no email address. Add one to your user first." %}{% endif %}</dd></div>
+      <div><dt class="font-semibold">{% translate "From" %}</dt><dd>{{ from_email }}</dd></div>
+      <div><dt class="font-semibold">{% translate "Backend" %}</dt><dd><code>{{ backend }}</code></dd></div>
+    </dl>
+    {% if to %}
+      <form method="post">{% csrf_token %}<button type="submit" class="bg-primary-600 font-medium px-3 py-2 rounded-default text-white">{% translate "Send test email" %}</button></form>
+    {% endif %}
+  </div>
+{% endblock %}

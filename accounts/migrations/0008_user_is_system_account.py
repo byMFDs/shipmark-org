@@ -1,14 +1,15 @@
-"""Стабільна ознака системного акаунта замість перевірки за username."""
+"""A stable flag for the system account instead of checking the username."""
 from django.db import migrations, models
 from django.db.models import Q
 
 
 def mark_system_account(apps, schema_editor):
-    """Позначає акаунт, створений міграцією 0005 (username "shipmark", без пароля, неактивний)."""
+    """Mark the account created by migration 0005 (username "shipmark", no password, inactive)."""
     User = apps.get_model("accounts", "User")
     User.objects.filter(username="shipmark", is_active=False).update(is_system_account=True)
 
 
+# Add the is_system_account flag and mark the existing system account.
 class Migration(migrations.Migration):
 
     dependencies = [

@@ -1,9 +1,10 @@
-{# Markdown-сторінка (про нас, як працюють докази, юридичні). #}{% extends "base.html" %}
+{# A Markdown page (about, legal): the title and description from content/<lang>/<slug>.md. #}{% extends "base.html" %}
 {% load i18n static %}
 
 {% block title %}{% if page.title %}{{ page.title }} · {% endif %}{{ brand.SITE_NAME }}{% endblock %}
-
+{% block og_title %}{% if page.title %}{{ page.title }} · {% endif %}{{ brand.SITE_NAME }}{% endblock %}
 {% block meta_description %}{{ page.description|default:brand.TAGLINE }}{% endblock %}
+{% block og_description %}{{ page.description|default:brand.TAGLINE }}{% endblock %}
 
 {% block styles %}<link rel="stylesheet" href="{% static 'css/pages/content.css' %}">{% endblock %}
 

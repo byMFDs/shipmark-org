@@ -1,0 +1,13 @@
+{# Completion progress and actions available only to the owner. #}{% load i18n %}
+{% if completion %}
+  <details class="panel profile-completion">
+    <summary><span>{% translate "Complete your profile" %}</span><span class="mono">{{ completed }}/{{ completion|length }}</span></summary>
+    <progress aria-label="{% translate 'Complete your profile' %}" value="{{ completed }}" max="{{ completion|length }}"></progress>
+    <ul>
+      {% for label, done, target in completion %}
+        <li><a href="{{ target }}">{{ label }}</a>{% if done %} <span aria-label="{% translate 'Completed' %}">✓</span>{% endif %}</li>
+      {% endfor %}
+    </ul>
+    <form method="post" action="{% url 'accounts:dismiss_completion' %}">{% csrf_token %}<button type="submit" class="btn btn--quiet">{% translate "Dismiss" %}</button></form>
+  </details>
+{% endif %}

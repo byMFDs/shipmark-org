@@ -1,0 +1,8 @@
+{# Текст листа: нові підписники. #}{% extends "emails/mail/base.txt" %}{% load i18n %}{% block content %}{{ subject }}
+
+{% blocktranslate count n=total %}{{ n }} person started following you.{% plural %}{{ n }} people started following you.{% endblocktranslate %}
+{% for person in followers %}
+- {{ person.name }} (@{{ person.username }}): {{ person.url }}{% endfor %}
+{% if more %}{% blocktranslate count n=more %}And {{ n }} more.{% plural %}And {{ n }} more.{% endblocktranslate %}
+{% endif %}
+{% translate "Open your profile" %}: {{ profile_url }}{% endblock %}

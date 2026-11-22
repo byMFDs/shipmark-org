@@ -1,4 +1,4 @@
-// Анімації: пауза циклів поза екраном і у фоні, поява при прокрутці, лічба чисел.
+// Animations: pause loops off screen and in the background, reveal on scroll, count numbers.
 // Ambient motion helpers (styles in css/motion.css).
 // - [data-loop]: loops inside run only while the block is on screen (.is-inview).
 // - [data-reveal]: children fade in once when the block scrolls into view (.is-revealed).
@@ -6,7 +6,7 @@
 // Without this script nothing loops and nothing is hidden.
 
 const root = document.documentElement;
-// Apply the existing halo style to every button using the site's inline GitHub icon.
+// Add the ring to buttons with the GitHub mark.
 document.querySelectorAll('.btn:has(svg path[d^="M6.766 11.328"])').forEach((el) => el.classList.add("btn--halo"));
 const primary = document.querySelector(".btn--halo-idle.btn--primary") || document.querySelector("#main .btn--primary");
 if (primary) {
@@ -17,7 +17,7 @@ if (primary) {
   primary.append(sweep);
 }
 const loops = document.querySelectorAll(".btn[data-loop]");
-// Every section enters once; legacy reveal hooks inside it share that entrance.
+// Run one reveal of a section and its inner items.
 const sections = [...document.querySelectorAll("#main section")];
 const reveals = [...sections, ...[...document.querySelectorAll("[data-reveal]")].filter((el) =>
   !sections.some((section) => section.contains(el)))];
@@ -33,6 +33,7 @@ reveals.forEach((el) => {
 });
 
 root.classList.toggle("is-paused", document.hidden);
+// Pause motion while the tab is hidden.
 document.addEventListener("visibilitychange", () => {
   root.classList.toggle("is-paused", document.hidden);
 });
@@ -41,11 +42,13 @@ if (!("IntersectionObserver" in window)) {
   // No observer: leave the shimmer static.
   reveals.forEach((el) => el.classList.add("is-revealed"));
 } else {
+  // Pause loops outside the visible area.
   const loopObserver = new IntersectionObserver((entries) => {
     entries.forEach((entry) => entry.target.classList.toggle("is-inview", entry.isIntersecting));
   }, { threshold: 0.1 });
   loops.forEach((el) => loopObserver.observe(el));
 
+  // Show a section once, when it first appears.
   const revealObserver = new IntersectionObserver((entries, observer) => {
     entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
@@ -61,11 +64,13 @@ if (!("IntersectionObserver" in window)) {
 const counters = document.querySelectorAll("[data-count]");
 const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+// Animate a profile total once.
 function countUp(el) {
   const target = Number.parseInt(el.textContent.trim(), 10);
   if (!Number.isInteger(target) || target <= 0 || String(target) !== el.textContent.trim()) return;
   const start = performance.now();
   const duration = 700;
+  // Smoothly update the number only until another action changes it.
   const step = (now) => {
     const t = calm.matches ? 1 : Math.min(1, (now - start) / duration);
     const eased = 1 - (1 - t) ** 3;
@@ -79,6 +84,7 @@ function countUp(el) {
 }
 
 if (!calm.matches && counters.length && "IntersectionObserver" in window) {
+  // Start the count when the number appears on screen.
   const countObserver = new IntersectionObserver((entries, observer) => {
     entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
@@ -87,6 +93,28 @@ if (!calm.matches && counters.length && "IntersectionObserver" in window) {
     });
   }, { threshold: 0.6 });
   counters.forEach((el) => countObserver.observe(el));
+}
+
+// Stamp strike: each earned stamp is "struck" once, when it first appears on screen.
+// Earned hallmark stamps (.stamp.is-earned) are struck once when they first come into view: html.motion-stamps hides
+// the ones still waiting (motion.css), .is-stamped plays the strike. Stamps in one row follow each other 60 ms apart.
+// Reduced motion or no IntersectionObserver: nothing is hidden, nothing plays.
+const stamps = [...document.querySelectorAll(".stamp.is-earned")];
+if (stamps.length && !calm.matches && "IntersectionObserver" in window) {
+  stamps.forEach((stamp) => {
+    const row = stamp.parentElement ? [...stamp.parentElement.querySelectorAll(":scope > .stamp.is-earned")] : [];
+    stamp.style.setProperty("--stamp-at", `${Math.max(0, row.indexOf(stamp)) * 60}ms`);
+  });
+  // Strike an earned stamp when it is first shown.
+  const stampObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("is-stamped");
+      observer.unobserve(entry.target);
+    });
+  }, { threshold: 0.4 });
+  stamps.forEach((stamp) => stampObserver.observe(stamp));
+  root.classList.add("motion-stamps");
 }
 
 // Direction is presentation-only: never intercept links, submit forms, or fetch anything.
@@ -98,6 +126,7 @@ try {
     root.classList.add("motion-arrival");
   }
 } catch (e) {}
+// Remember the direction of a move for the tab animation.
 document.addEventListener("click", (event) => {
   if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   const link = event.target.closest("a[href]");
@@ -111,7 +140,7 @@ document.addEventListener("click", (event) => {
   try { sessionStorage.setItem("motion-direction", current >= 0 && next < current ? "back" : "forward"); } catch (e) {}
 });
 
-// Existing launch nodes pulse once; watch only inserted timeline nodes after an inline post.
+// Mark a launch entry when it first appears in the visible part of the log.
 const timelineObserver = "IntersectionObserver" in window ? new IntersectionObserver((entries, observer) => {
     entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
@@ -119,6 +148,7 @@ const timelineObserver = "IntersectionObserver" in window ? new IntersectionObse
       observer.unobserve(entry.target);
     });
   }, { threshold: 0.5 }) : null;
+// Start watching launch entries that have not been shown yet.
 function observeTimeline(scope) {
   if (!timelineObserver) return;
   scope.querySelectorAll(".log-entry--launch:not(.motion-node-seen)").forEach((node) => timelineObserver.observe(node));

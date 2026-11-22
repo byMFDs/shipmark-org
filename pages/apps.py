@@ -1,8 +1,8 @@
-"""Конфігурація застосунку pages."""
+"""Configuration of the pages app."""
 from django.apps import AppConfig
 
 
 class PagesConfig(AppConfig):
-    """Застосунок pages: лендинг, Discover, контентні сторінки, теги шаблонів."""
+    """The pages app: landing, Discover, content pages, template tags."""
     default_auto_field = 'django.db.models.BigAutoField'
     name = 'pages'

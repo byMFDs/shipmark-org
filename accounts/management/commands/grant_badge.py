@@ -1,4 +1,4 @@
-"""Команда grant_badge: видати або зняти бейдж official чи moderator.
+"""The grant_badge command: grant or remove the official or moderator badge.
 
 python manage.py grant_badge <username> <official|moderator> [--note "..."] [--revoke]
 
@@ -13,9 +13,10 @@ from accounts.models import UserBadge
 
 
 class Command(BaseCommand):
-    """Видає або знімає бейдж користувачу з консолі."""
+    """Grant or remove a user's badge from the console."""
     help = "Grant or revoke the official or moderator badge."
 
+    # Read the username, the badge kind and an optional note from the command line.
     def add_arguments(self, parser):
         parser.add_argument("username")
         parser.add_argument("kind", choices=UserBadge.Kind.values)
@@ -23,7 +24,7 @@ class Command(BaseCommand):
         parser.add_argument("--revoke", action="store_true", help="Remove the badge instead.")
 
     def handle(self, username, kind, note, revoke, **options):
-        """Знаходить людину й видає або знімає бейдж."""
+        """Find the person and grant or remove the badge."""
         try:
             user = get_user_model().objects.get(username=username.strip().lower())
         except get_user_model().DoesNotExist:

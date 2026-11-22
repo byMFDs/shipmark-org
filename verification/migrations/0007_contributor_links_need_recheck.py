@@ -9,6 +9,7 @@ from django.db import migrations
 ACTION = "hallmark.authored.needs_recheck"
 
 
+# Send contributor-only links to a re-check and log it.
 def mark(apps, schema_editor):
     RepoLink = apps.get_model("verification", "RepoLink")
     AuditLog = apps.get_model("moderation", "AuditLog")
@@ -23,11 +24,13 @@ def mark(apps, schema_editor):
         )
 
 
+# Undo: those links earn by commit count again.
 def unmark(apps, schema_editor):
     # Back to the old rules: those links earn by commit count again. AuditLog entries stay (history).
     apps.get_model("verification", "RepoLink").objects.filter(is_owner=False, review_state="needs_recheck").update(review_state="")
 
 
+# Mark contributor links for a re-check.
 class Migration(migrations.Migration):
     dependencies = [
         ("verification", "0006_repolink_facts_and_review"),

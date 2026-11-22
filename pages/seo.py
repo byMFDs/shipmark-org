@@ -1,4 +1,4 @@
-"""SEO: robots.txt, sitemap.xml, JSON-LD і заголовки noindex.
+"""SEO: robots.txt, sitemap.xml, JSON-LD and noindex headers.
 
 Search engine helpers. Nothing here ranks a page: it only tells crawlers what is public, what is not, and what
 each public page is.
@@ -17,8 +17,9 @@ from django.templatetags.static import static
 from django.utils.html import escape
 from django.views.decorators.cache import cache_control
 
+from community import flags as community_flags
 from config import branding
-from config.robots import ROBOTS_DISALLOW
+from config.robots import COMMUNITY_DISALLOW, ROBOTS_DISALLOW
 from config.site import absolute_url
 
 from .sitemaps import SITEMAPS
@@ -27,19 +28,21 @@ MAX_SITEMAP_URLS = 50_000  # the sitemaps protocol limit for one file
 
 
 def robots_txt(request):
-    """/robots.txt: публічні сторінки дозволені, службові ні, з посиланням на sitemap."""
+    """/robots.txt: public pages allowed, service pages not, with a link to the sitemap."""
     lines = ["User-agent: *", "Allow: /"]
     lines += [f"Disallow: {path}" for path in ROBOTS_DISALLOW]
+    if community_flags.enabled():
+        lines += [f"Disallow: {path}" for path in COMMUNITY_DISALLOW]
     lines += ["", f"Sitemap: {absolute_url('/sitemap.xml')}", ""]
     response = HttpResponse("\n".join(lines), content_type="text/plain; charset=utf-8")
-    response["Cache-Control"] = "public, max-age=3600"
+    response["Cache-Control"] = "public, no-cache"
     return response
 
 
 @x_robots_tag
-@cache_control(public=True, max_age=3600)
+@cache_control(public=True, no_cache=True)
 def sitemap_xml(request):
-    """/sitemap.xml: усі публічні сторінки одним файлом (до 50 000 адрес)."""
+    """/sitemap.xml: every public page in one file (up to 50,000 addresses)."""
     urls = []
     for sitemap_class in SITEMAPS.values():
         urls.extend(sitemap_class().get_urls())
@@ -49,7 +52,7 @@ def sitemap_xml(request):
 # ---------- JSON-LD ----------
 
 def json_ld(data):
-    """JSON для <script type="application/ld+json"> без символів, що можуть закрити тег.
+    """JSON for <script type="application/ld+json"> without characters that could close the tag.
 
     Serialized so the text can never contain "</script>" or HTML (same escaping as Django's json_script)."""
     text = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
@@ -57,7 +60,7 @@ def json_ld(data):
 
 
 def organization_ld():
-    """Дані Organization: назва, адреса, логотип; sameAs лише якщо є посилання."""
+    """Organization data: name, address, logo; sameAs only if there are links."""
     data = {
         "@type": "Organization",
         "name": branding.SITE_NAME,
@@ -71,17 +74,17 @@ def organization_ld():
 
 
 def website_ld():
-    """Дані WebSite: назва й адреса. Без SearchAction: пошукові сторінки закриті в robots.txt."""
+    """WebSite data: name and address. No SearchAction: search pages are closed in robots.txt."""
     return {"@type": "WebSite", "name": branding.SITE_NAME, "url": absolute_url("/")}
 
 
 def home_graph():
-    """Organization і WebSite в одному @graph для головної сторінки."""
+    """Organization and WebSite in one @graph for the home page."""
     return {"@context": "https://schema.org", "@graph": [organization_ld(), website_ld()]}
 
 
 def breadcrumb_ld(crumbs):
-    """BreadcrumbList зі списку (назва, шлях). Перший елемент — головна."""
+    """BreadcrumbList from a list of (name, path). The first item is the home page."""
     return {
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",

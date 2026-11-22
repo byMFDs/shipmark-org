@@ -1,4 +1,4 @@
-"""Перевірки S-логотипа, растрових експортів і знака модератора."""
+"""Checks of the S logo, raster exports and the moderator mark."""
 import re
 import hashlib
 import io
@@ -17,13 +17,15 @@ from pages.brand_icons import apple_touch_icon, favicon_ico, favicon_png, mark_p
 S_PATH_SHA256 = "182eb40cf6529d541be5f055d69e8d7907500b44e86d65511fb6a20ab24f84fb"
 
 
+# Read a static file.
 def read(path, mode="r"):
     with open(finders.find(path), mode, **({} if "b" in mode else {"encoding": "utf-8"})) as fh:
         return fh.read()
 
 
 class BrandFilesTests(SimpleTestCase):
-    """Файли бренду на місці й узгоджені."""
+    """Brand files are in place and consistent."""
+    # Test: every svg uses the traced s.
     def test_every_svg_uses_the_traced_s(self):
         self.assertEqual(hashlib.sha256(mark_path().encode()).hexdigest(), S_PATH_SHA256)
         for path in (branding.LOGO, branding.LOGO_MARK, branding.LOGO_DARK, branding.LOGO_MARK_DARK):
@@ -36,6 +38,7 @@ class BrandFilesTests(SimpleTestCase):
         self.assertEqual(read(branding.APPLE_TOUCH_ICON, "rb"), apple_touch_icon())
         self.assertEqual(read("brand/favicon.png", "rb"), favicon_png())
 
+    # Test: raster sizes and corner colour.
     def test_raster_sizes_and_corner_colour(self):
         for name, expected in (("brand/favicon.png", (32, 32)), (branding.APPLE_TOUCH_ICON, (180, 180)),
                                (branding.OG_DEFAULT_IMAGE, (1200, 630))):
@@ -48,12 +51,14 @@ class BrandFilesTests(SimpleTestCase):
                 else:
                     self.assertLess(corner[3], 255)  # rounded: at 32 px the corner pixel is only partly covered
 
+    # Test: overlapping outlined letters use nonzero fill.
     def test_overlapping_outlined_letters_use_nonzero_fill(self):
         # Two overlapping contours with the same winding stay filled (e.g. the h stem and shoulder).
         mask = path_mask("M0 0H8V8H0ZM4 0H12V8H4Z", (12, 8), 1)
         self.assertEqual(mask.getpixel((6, 4)), 255)
         self.assertEqual(mask.getpixel((2, 4)), 255)
 
+    # Test: moderator is the red shield and official stays blue.
     def test_moderator_is_the_red_shield_and_official_stays_blue(self):
         moderator = ET.fromstring(read("icons/badge-moderator.svg"))
         official = ET.fromstring(read("icons/badge-official.svg"))
@@ -68,7 +73,8 @@ class BrandFilesTests(SimpleTestCase):
 
 
 class IconLinksTests(TestCase):
-    """Посилання на іконки в head."""
+    """Icon links in the head."""
+    # Test: pages link icons with a content version.
     def test_pages_link_icons_with_a_content_version(self):
         html = self.client.get("/").content.decode()
         for path in (branding.FAVICON_ICO, branding.APPLE_TOUCH_ICON, "brand/favicon.png"):
@@ -77,16 +83,19 @@ class IconLinksTests(TestCase):
         self.assertNotIn("corner", html)
         self.assertNotIn("favicon.svg", html)
 
+    # Test: admin tab icon is the png.
     def test_admin_tab_icon_is_the_png(self):
         response = self.client.get(reverse("admin:login"))
         self.assertContains(response, "brand/favicon.png")
         self.assertNotContains(response, "favicon.svg")
 
+    # Test: favicon ico redirects to the static file.
     def test_favicon_ico_redirects_to_the_static_file(self):
         response = self.client.get("/favicon.ico")
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response["Location"], f"/static/{branding.FAVICON_ICO}")
 
+    # Test: SITE_URL defaults to localhost in development.
     def test_site_url_defaults(self):
         self.assertEqual(settings.SITE_URL, "http://localhost:8000")
         from config.tests import ProductionSettingsTests
@@ -99,7 +108,8 @@ class IconLinksTests(TestCase):
 
 
 class BrandMarkupTests(TestCase):
-    """Нові знаки присутні в хедері, футері й бейджі без зміни поповера."""
+    """The new marks appear in the header, footer and badge without changing the popover."""
+    # Test: header and footer inline the current s mark.
     def test_header_and_footer_inline_the_current_s_mark(self):
         html = self.client.get("/").content.decode()
         for tag in ("header", "footer"):
@@ -108,6 +118,7 @@ class BrandMarkupTests(TestCase):
                 self.assertIn(f'd="{mark_path()}"', part)
                 self.assertIn('class="logo-word"', part)
 
+    # Test: moderator button uses the new svg and keeps popover hooks.
     def test_moderator_button_uses_the_new_svg_and_keeps_popover_hooks(self):
         from accounts import badges
         from projects.tests import make_user

@@ -1,4 +1,4 @@
-"""SVG-бейджі для README і сайтів.
+"""SVG badges for READMEs and websites.
 
 Embeddable SVG badges (README / site badges).
 
@@ -16,13 +16,16 @@ import re
 import unicodedata
 from functools import lru_cache
 
+from django.conf import settings
 from django.contrib.staticfiles import finders
 from django.utils.html import escape
+from django.utils.translation import get_language, ngettext
 
 from config import branding
 from pages.templatetags.ui import hallmark_geometry
 
 HEIGHT = 28
+RADIUS = HEIGHT / 4
 PAD = 10
 GAP = 8
 MARK_SIZE = 14
@@ -45,11 +48,13 @@ HALLMARK_LABELS = {"authored": "Repo owner", "live": "Domain verified", "steady"
 _UNSAFE = re.compile("[\x00-\x1f\x7f-\x9f​-‏‪-‮⁦-⁩﻿￾￿]")
 
 
+# Format a coordinate for SVG.
 def _n(value):
     text = f"{value:.2f}".rstrip("0").rstrip(".")
     return text or "0"
 
 
+# Remove control characters and extra spaces from a label.
 def clean_text(text):
     text = unicodedata.normalize("NFC", _UNSAFE.sub("", str(text))).strip()
     return re.sub(r"\s+", " ", text)
@@ -61,8 +66,9 @@ _NARROW = set("il.,:;|'!1jIft()[]-/\\` ")
 _WIDE = set("mwMW@%")
 
 
+# Character width in em for estimating text length.
 def _char_em(ch):
-    """Ширина символу в em для оцінки довжини тексту."""
+    """Character width in em for estimating text length."""
     if ch in _NARROW:
         return 0.32
     if ch in _WIDE:
@@ -76,12 +82,14 @@ def _char_em(ch):
     return 0.57
 
 
+# Estimate the width of a label.
 def text_width(text, size=FONT_SIZE, bold=False):
     return sum(_char_em(ch) for ch in text) * size * (1.06 if bold else 1.0)
 
 
+# Cut text with an ellipsis if it is too long.
 def fit_text(text, max_width, bold=False):
-    """Обрізає текст з трикрапкою, якщо він задовгий.
+    """Cut text with an ellipsis if it is too long.
 
     Cut `text` with an ellipsis when it would be wider than `max_width`."""
     if text_width(text, bold=bold) <= max_width:
@@ -97,9 +105,10 @@ def fit_text(text, max_width, bold=False):
 
 # ---------- Site mark ----------
 
+# The site mark from the logo-mark file for the badge.
 @lru_cache(maxsize=1)
 def _site_mark():
-    """Знак сайту з файлу logo-mark для бейджа.
+    """The site mark from the logo-mark file for the badge.
 
     (viewBox size, path data) read from the logo-mark file, so replacing the file rebrands the badge."""
     try:
@@ -116,22 +125,26 @@ def _site_mark():
 
 # ---------- Layout ----------
 
+# Assemble SVG parts from left to right.
 class _Badge:
-    """Збирає частини SVG зліва направо.
+    """Assemble SVG parts from left to right.
 
     Collects SVG pieces left to right. Call `finish()` for the document."""
 
+    # Prepare the parts of a new SVG.
     def __init__(self, title):
         self.title = title
         self.parts = []
         self.x = 0.0
         self.halves = []  # (x, width, fill): backgrounds, drawn first
 
+    # Add the background for the next SVG part.
     def background(self, width, fill):
         self.halves.append((self.x, width, fill))
 
+    # Add a text block.
     def text(self, x, text, fill, bold=False):
-        """Додає текстовий блок."""
+        """Add a text block."""
         width = text_width(text, bold=bold)
         self.parts.append(
             f'<text x="{_n(x)}" y="18" fill="{fill}" font-weight="{600 if bold else 500}" '
@@ -139,8 +152,9 @@ class _Badge:
         )
         return width
 
+    # Dark left half: the mark and the site name.
     def site_half(self):
-        """Темна ліва половина: знак і назва сайту.
+        """Dark left half: the mark and the site name.
 
         Dark left half: site mark and the site name."""
         size, path = _site_mark()
@@ -154,30 +168,36 @@ class _Badge:
         self.text(text_x, name, PLATE, bold=True)
         self.x = text_x + width + PAD
 
+    # Clip all the badge pieces to one rounded shape and draw the border just inside it.
     def finish(self):
-        """Готовий SVG-документ."""
+        """The finished SVG document."""
         total = _n(self.x)
         backgrounds = "".join(
             f'<rect x="{_n(x)}" width="{_n(w)}" height="{HEIGHT}" fill="{fill}"/>' for x, w, fill in self.halves
         )
+        # The stroke is half a pixel inside the clip, so their outer curves line up.
+        clip_radius, stroke_radius = _n(RADIUS), _n(RADIUS - 0.5)
         return (
             '<?xml version="1.0" encoding="UTF-8"?>\n'
             f'<svg xmlns="http://www.w3.org/2000/svg" width="{total}" height="{HEIGHT}" viewBox="0 0 {total} {HEIGHT}" '
             f'role="img" aria-label="{escape(self.title)}" font-family="{FONT_STACK}" font-size="{FONT_SIZE}">'
             f'<title>{escape(self.title)}</title>'
-            f'<clipPath id="r"><rect width="{total}" height="{HEIGHT}"/></clipPath>'
+            f'<clipPath id="r"><rect width="{total}" height="{HEIGHT}" rx="{clip_radius}"/></clipPath>'
             f'<g clip-path="url(#r)"><rect width="{total}" height="{HEIGHT}" fill="{PLATE}"/>{backgrounds}{"".join(self.parts)}</g>'
-            f'<rect x=".5" y=".5" width="{_n(self.x - 1)}" height="{HEIGHT - 1}" fill="none" stroke="{LINE}"/>'
+            f'<rect x=".5" y=".5" width="{_n(self.x - 1)}" height="{HEIGHT - 1}" rx="{stroke_radius}" '
+            f'fill="none" stroke="{LINE}"/>'
             '</svg>\n'
         )
 
 
+# Choose the label form for a number.
 def _plural(count, one, many):
     return f"{count} {one if count == 1 else many}"
 
 
+# Project badge: name and earned marks.
 def project_badge(name, earned_kinds):
-    """Бейдж проєкту: назва й зароблені марки.
+    """Project badge: name and earned marks.
 
     Badge for one project: site mark, project name, one stamp per earned hallmark."""
     name = clean_text(name) or "Project"
@@ -206,13 +226,21 @@ def project_badge(name, earned_kinds):
     return badge.finish()
 
 
-def profile_badge(username, hallmark_count):
-    """Бейдж профілю: @ім'я й кількість марок.
+# Profile badge: @name and the number of marks.
+def profile_badge(username, hallmark_count, *, builder=None):
+    """Profile badge: @name and the number of marks.
 
     Badge for a profile: site mark, @username, number of hallmarks over published projects."""
     username = clean_text(username)
     site = clean_text(branding.SITE_NAME)
     count_text = _plural(hallmark_count, "hallmark", "hallmarks")
+    if builder is not None:
+        verified, weeks = builder
+        count_text = ngettext(
+            "%(verified)s verified · %(weeks)s week shipping",
+            "%(verified)s verified · %(weeks)s weeks shipping",
+            weeks,
+        ) % {"verified": verified, "weeks": weeks}
     badge = _Badge(f"{site}: @{username}, {count_text}")
     badge.site_half()
     x = badge.x + PAD
@@ -224,8 +252,61 @@ def profile_badge(username, hallmark_count):
     return badge.finish()
 
 
+# Extra profile badge styles (Pro): compact, dark, streak. The basic badges stay free.
+PRO_STYLES = ("compact", "dark", "streak")
+
+
+# A profile badge in one of the Pro styles; text is escaped the same way as in the classic ones.
+def styled_profile_badge(username, style, *, verified, weeks):
+    """compact: the mark and "N verified" only; dark: the builder badge on a dark plate (for dark READMEs);
+    streak: @username and the shipping streak. Same escaping, sizes and fixed colours as the classic badges."""
+    username = clean_text(username)
+    site = clean_text(branding.SITE_NAME)
+    verified_text = _plural(verified, "verified project", "verified projects")
+    weeks_text = _plural(weeks, "week shipping", "weeks shipping")
+    if style == "compact":
+        badge = _Badge(f"{site}: @{username}, {verified_text}")
+        size, path = _site_mark()
+        badge.parts.append(f'<path transform="translate({PAD} {_n((HEIGHT - MARK_SIZE) / 2)}) scale({_n(MARK_SIZE / size)})" '
+                           f'fill="{PLATE}" fill-rule="evenodd" d="{escape(path)}"/>')
+        badge.background(PAD + MARK_SIZE + PAD, GRAPHITE)
+        x = PAD + MARK_SIZE + PAD
+        text = f"{verified} verified"
+        width = text_width(text, bold=True)
+        badge.halves.append((x, width + 2 * PAD, INK))
+        badge.text(x + PAD, text, PLATE, bold=True)
+        badge.x = x + width + 2 * PAD
+        return badge.finish()
+    if style == "dark":
+        badge = _Badge(f"{site}: @{username}, {verified_text}, {weeks_text}")
+        size, path = _site_mark()
+        name = clean_text(branding.SITE_NAME)
+        badge.parts.append(f'<path transform="translate({PAD} {_n((HEIGHT - MARK_SIZE) / 2)}) scale({_n(MARK_SIZE / size)})" '
+                           f'fill="{INK}" fill-rule="evenodd" d="{escape(path)}"/>')
+        text_x = PAD + MARK_SIZE + 6
+        width = text_width(name, bold=True)
+        badge.text(text_x, name, GRAPHITE, bold=True)
+        x = text_x + width + PAD + PAD
+        x += badge.text(x, fit_text(f"@{username}", MAX_NAME_WIDTH, bold=True), STEEL, bold=True) + PAD
+        text = f"{verified} verified · {weeks} wk"
+        width = text_width(text, bold=True)
+        badge.text(x, text, INK, bold=True)
+        badge.x = x + width + PAD
+        return badge.finish()
+    badge = _Badge(f"{site}: @{username}, {weeks_text}")
+    badge.site_half()
+    x = badge.x + PAD
+    x += badge.text(x, fit_text(f"@{username}", MAX_NAME_WIDTH, bold=True), GRAPHITE, bold=True) + PAD
+    width = text_width(weeks_text, bold=True)
+    badge.halves.append((x, width + 2 * PAD, STEEL))
+    badge.text(x + PAD, weeks_text, PLATE, bold=True)
+    badge.x = x + width + 2 * PAD
+    return badge.finish()
+
+
+# A neutral badge that does not say why the project is not visible.
 def not_found_badge():
-    """Нейтральний бейдж, який не каже, чому проєкту не видно.
+    """A neutral badge that does not say why the project is not visible.
 
     Neutral badge for unknown, draft, hidden and suspended alike: it says nothing about which."""
     badge = _Badge(f"{clean_text(branding.SITE_NAME)}: not found")
@@ -238,8 +319,9 @@ def not_found_badge():
 
 # ---------- Embed snippets ----------
 
-def embed_snippets(person, project=None):
-    """Markdown і HTML для вставки бейджа.
+# Markdown and HTML for embedding the badge.
+def embed_snippets(person, project=None, *, style=""):
+    """Markdown and HTML for embedding the badge.
 
     Markdown and HTML snippets plus the badge URL, for the "Embed badge" panel.
 
@@ -252,6 +334,13 @@ def embed_snippets(person, project=None):
     site = clean_text(branding.SITE_NAME)
     if project is None:
         badge_path = reverse("projects:badge_profile", args=[person.username])
+        if style in PRO_STYLES:
+            badge_path += f"?style={style}"
+        elif style == "builder":
+            badge_path += "?style=builder"
+            language = get_language()
+            if language in dict(settings.LANGUAGES) and language != "en":
+                badge_path += f"&lang={language}"
         page_path = reverse("accounts:profile", args=[person.username])
         alt = f"{site}: @{person.username}"
     else:

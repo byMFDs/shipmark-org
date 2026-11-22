@@ -1,4 +1,4 @@
-"""Простий ліміт частоти на кеші.
+"""A simple cache-based rate limit.
 
 Tiny cache-based rate limit (internal project notes section 6).
 
@@ -13,8 +13,13 @@ import time
 from django.core.cache import cache
 
 
+# Check whether the current count has reached the limit without adding a call.
+def rate_limit_reached(name, key, limit):
+    return cache.get(f"rl:{name}:{key}", 0) >= limit
+
+
 def is_limited(name, key, limit, window):
-    """Рахує виклик; True, коли ліміт за вікно перевищено.
+    """Count a call; True when the limit for the window is exceeded.
 
     Counts this call and returns True once it goes over `limit` within `window` seconds."""
     cache_key = f"rl:{name}:{key}"
@@ -29,12 +34,13 @@ def is_limited(name, key, limit, window):
 
 # ---------- Cooldowns and limits that can say how long to wait ----------
 
+# Whole seconds left until a moment (at least 1).
 def _seconds_left(until):
     return max(1, math.ceil(until - time.time()))
 
 
 def claim_cooldown(name, key, seconds):
-    """Починає паузу або повертає, скільки секунд лишилось.
+    """Start a pause, or return how many seconds are left.
 
     Start a cooldown and return 0, or return the seconds left of the one already running.
 
@@ -48,19 +54,20 @@ def claim_cooldown(name, key, seconds):
 
 
 def cooldown_left(name, key):
-    """Скільки секунд лишилось у паузі (лише читає).
+    """How many seconds are left in the pause (read only).
 
     Seconds left of a running cooldown, or 0. Reads only, starts nothing."""
     until = cache.get(f"cd:{name}:{key}")
     return _seconds_left(until) if until else 0
 
 
+# End a cooldown early.
 def release_cooldown(name, key):
     cache.delete(f"cd:{name}:{key}")
 
 
 def limited_for(name, key, limit, window):
-    """Як is_limited, але повертає секунди до кінця вікна.
+    """Like is_limited, but returns the seconds until the window ends.
 
     Like is_limited (and counts the same way), but returns 0 when allowed, else the seconds until the window ends."""
     until_key = f"rl:{name}:{key}:until"

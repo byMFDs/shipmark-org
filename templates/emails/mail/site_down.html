@@ -1,0 +1,8 @@
+{# Email: the project's site did not respond for several checks in a row. #}{% extends "emails/mail/base.html" %}{% load i18n %}
+{% block content %}
+{% include "emails/mail/_title.html" with title=subject %}
+<p style="margin:0 0 12px;">{% blocktranslate count n=failures with domain=domain %}{{ domain }} did not answer the last check.{% plural %}{{ domain }} did not answer the last {{ n }} checks in a row.{% endblocktranslate %}</p>
+<p class="muted" style="margin:0 0 12px;color:#20383A;">{% blocktranslate with since=down_since|date:"j M Y, H:i" %}First failed check: {{ since }} UTC.{% endblocktranslate %}{% if status_code %} {% blocktranslate with code=status_code %}Last answer: HTTP {{ code }}.{% endblocktranslate %}{% endif %}</p>
+<p style="margin:0 0 12px;">{% blocktranslate with days=window_days %}Long downtime lowers your {{ days }}-day uptime and can cost the Steady mark. We will write again when the site answers.{% endblocktranslate %}</p>
+{% translate "Open the project" as label %}{% include "emails/mail/_button.html" with url=project_url label=label %}
+{% endblock %}

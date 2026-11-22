@@ -1,4 +1,4 @@
-"""Команда show_errors: читає файли журналу помилок.
+"""The show_errors command: reads the error log files.
 
 Read the error log files written by config/errorlog.py.
 
@@ -21,7 +21,7 @@ from config.errorlog import BACKUP_COUNT, ERRORS_FILE, NOTFOUND_FILE
 
 
 def read_lines(name):
-    """Усі записи файлу журналу, старі спершу.
+    """Every record of a log file, oldest first.
 
     All records of a log file, oldest first (rotated copies first). Broken lines are skipped."""
     base = settings.LOG_DIR / name
@@ -42,7 +42,7 @@ def read_lines(name):
 
 
 def group_key(record):
-    """Ключ групи для запису журналу."""
+    """Group key for a log record."""
     if record.get("exception"):
         return record["exception"]
     status = record.get("status")
@@ -50,9 +50,10 @@ def group_key(record):
 
 
 class Command(BaseCommand):
-    """Команда show_errors: останні помилки, підсумок або 404."""
+    """The show_errors command: latest errors, a summary or 404s."""
     help = "Show recent errors from the JSON error log, grouped by exception."
 
+    # Read the options: how many records, a summary or 404s.
     def add_arguments(self, parser):
         parser.add_argument("--last", type=int, default=20, help="How many recent records to read (default 20).")
         parser.add_argument("--summary", action="store_true", help="One line per exception type.")
@@ -60,7 +61,7 @@ class Command(BaseCommand):
         parser.add_argument("--notfound", action="store_true", help="Show 404s (notfound.jsonl) by path.")
 
     def handle(self, *args, **options):
-        """Обирає режим показу."""
+        """Choose the display mode."""
         last = max(1, options["last"])
         if options["notfound"]:
             return self.show_notfound(last)
@@ -73,7 +74,7 @@ class Command(BaseCommand):
         self.show_recent(records[-last:], options["full"])
 
     def show_recent(self, records, with_traceback):
-        """Останні помилки, згруповані за типом."""
+        """Latest errors, grouped by type."""
         groups = OrderedDict()
         for record in reversed(records):  # newest group first
             groups.setdefault(group_key(record), []).append(record)
@@ -94,7 +95,7 @@ class Command(BaseCommand):
             self.stdout.write("")
 
     def show_summary(self, records):
-        """Підсумок помилок за типами."""
+        """Summary of errors by type."""
         groups = OrderedDict()
         for record in records:
             groups.setdefault(group_key(record), []).append(record)
@@ -107,7 +108,7 @@ class Command(BaseCommand):
             self.stdout.write("       " + ", ".join(f"{path} ×{n}" for path, n in paths))
 
     def show_notfound(self, last):
-        """Останні 404."""
+        """Latest 404s."""
         records = read_lines(NOTFOUND_FILE)
         if not records:
             self.stdout.write(f"No 404s logged in {settings.LOG_DIR / NOTFOUND_FILE}.")

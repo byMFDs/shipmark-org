@@ -35,10 +35,12 @@ from .tests import GITHUB_DATA
 from .usernames import RESERVED_USERNAMES, looks_official, validate_display_name, validate_username
 
 
+# Create an account for the badge checks.
 def make_user(username, **extra):
     return User.objects.create_user(username=username, password="x", **extra)
 
 
+# Prepare a staff member with every permission of this model.
 def staff_with_all_badge_perms(username="clerk"):
     """Staff who has every Django permission on users and badges, but is not a superuser."""
     staff = make_user(username, is_staff=True)
@@ -47,10 +49,12 @@ def staff_with_all_badge_perms(username="clerk"):
 
 
 class RoleTests(TestCase):
-    """Ролі: хто може модерувати й видавати бейджі."""
+    """Roles: who can moderate and grant badges."""
+    # Create a member for the role checks.
     def setUp(self):
         self.ana = make_user("ana")
 
+    # Check where moderator rights come from.
     def test_moderation_comes_from_the_badge_not_from_staff(self):
         staff = make_user("clerk", is_staff=True)
         self.assertFalse(roles.can_moderate(staff))
@@ -59,23 +63,27 @@ class RoleTests(TestCase):
         self.assertTrue(roles.can_moderate(self.ana))
         self.assertTrue(roles.can_moderate(User.objects.create_superuser("boss", "b@example.com", "pw")))
 
+    # Confirm that the team badge gives no rights.
     def test_official_badge_gives_no_permissions(self):
         badges.grant(self.ana, UserBadge.Kind.OFFICIAL)
         self.assertTrue(roles.is_official(self.ana))
         self.assertFalse(roles.can_moderate(self.ana))
         self.assertFalse(roles.can_manage_badges(self.ana))
 
+    # Check the limits of an inactive moderator.
     def test_inactive_moderator_cannot_moderate(self):
         badges.grant(self.ana, UserBadge.Kind.MODERATOR)
         self.ana.is_active = False
         self.assertFalse(roles.can_moderate(self.ana))
 
+    # Confirm revoking on the same object.
     def test_revoke_takes_effect_on_the_same_object(self):
         badges.grant(self.ana, UserBadge.Kind.MODERATOR)
         self.assertTrue(roles.can_moderate(self.ana))
         badges.revoke(self.ana, UserBadge.Kind.MODERATOR)
         self.assertFalse(roles.can_moderate(self.ana))
 
+    # Check one audit entry for granting and one for revoking.
     def test_grant_and_revoke_are_logged_once(self):
         boss = User.objects.create_superuser("boss", "b@example.com", "pw")
         self.assertIsNotNone(badges.grant(self.ana, "moderator", actor=boss, note="trial"))
@@ -85,6 +93,7 @@ class RoleTests(TestCase):
         log = list(AuditLog.objects.filter(target_id=str(self.ana.pk)).values_list("action", "actor", "metadata__kind"))
         self.assertEqual(sorted(log), [("badge.granted", boss.pk, "moderator"), ("badge.revoked", boss.pk, "moderator")])
 
+    # Check the roles of a guest.
     def test_anonymous_has_no_roles(self):
         from django.contrib.auth.models import AnonymousUser
         anon = AnonymousUser()
@@ -93,12 +102,14 @@ class RoleTests(TestCase):
 
 
 class BadgeAdminTests(TestCase):
-    """Бейджі в адмінці: права й записи в AuditLog."""
+    """Badges in the admin: permissions and AuditLog entries."""
+    # Prepare an administrator and a member.
     def setUp(self):
         self.boss = User.objects.create_superuser("boss", "b@example.com", "pw")
         self.ana = make_user("ana")
         self.add_url = reverse("admin:accounts_userbadge_add")
 
+    # Check that a superuser grants a badge through the admin, with an audit entry.
     def test_superuser_grants_in_the_admin_and_it_is_logged(self):
         self.client.force_login(self.boss)
         response = self.client.post(self.add_url, {"user": self.ana.pk, "kind": "moderator", "note": "helps out"})
@@ -111,6 +122,7 @@ class BadgeAdminTests(TestCase):
         self.assertFalse(UserBadge.objects.filter(user=self.ana).exists())
         self.assertTrue(AuditLog.objects.filter(action="badge.revoked", actor=self.boss).exists())
 
+    # Check that a badge cannot be changed even with staff permissions.
     def test_staff_with_every_permission_still_cannot_change_badges(self):
         staff = staff_with_all_badge_perms()
         self.client.force_login(staff)
@@ -123,6 +135,7 @@ class BadgeAdminTests(TestCase):
         self.assertFalse(UserBadge.objects.filter(user=staff).exists())
         self.assertTrue(UserBadge.objects.filter(pk=badge.pk).exists())
 
+    # Check that staff see badges read-only.
     def test_user_inline_is_read_only_for_staff(self):
         request = RequestFactory().get("/")
         inline = UserBadgeInline(User, site)
@@ -134,6 +147,7 @@ class BadgeAdminTests(TestCase):
         request.user = self.boss
         self.assertTrue(inline.has_add_permission(request))
 
+    # Check that nobody can raise their own rights.
     def test_staff_cannot_make_themselves_superuser(self):
         request = RequestFactory().get("/")
         request.user = staff_with_all_badge_perms()
@@ -145,7 +159,8 @@ class BadgeAdminTests(TestCase):
 
 
 class GrantBadgeCommandTests(TestCase):
-    """Команда grant_badge."""
+    """The grant_badge command."""
+    # Grant and revoke a badge with the command.
     def test_grant_and_revoke(self):
         ana = make_user("ana")
         out = StringIO()
@@ -158,6 +173,7 @@ class GrantBadgeCommandTests(TestCase):
         self.assertFalse(UserBadge.objects.filter(user=ana).exists())
         self.assertEqual(AuditLog.objects.filter(metadata__via="command").count(), 2)
 
+    # Check the command errors for an unknown account and badge kind.
     def test_unknown_user_and_kind(self):
         with self.assertRaises(CommandError):
             call_command("grant_badge", "nobody", "official")
@@ -167,7 +183,8 @@ class GrantBadgeCommandTests(TestCase):
 
 
 class SystemAccountTests(TestCase):
-    """Системний акаунт shipmark."""
+    """The shipmark system account."""
+    # Confirm the system author and the official badge after the migration.
     def test_created_by_migration_with_the_official_badge(self):
         account = system_user()
         self.assertEqual(account.username, SYSTEM_USERNAME)
@@ -176,6 +193,7 @@ class SystemAccountTests(TestCase):
         self.assertFalse(account.has_usable_password())
         self.assertFalse(account.is_active)
 
+    # Check that nobody can sign in to the system account.
     def test_nobody_can_sign_in_as_it(self):
         self.assertIsNone(authenticate(username=SYSTEM_USERNAME, password=""))
         self.assertFalse(self.client.login(username=SYSTEM_USERNAME, password=""))
@@ -185,13 +203,15 @@ class SystemAccountTests(TestCase):
 
 
 class NameRuleTests(TestCase):
-    """Зарезервовані імена користувача та відображувані імена."""
+    """Reserved usernames and display names."""
+    # Confirm the new reserved names.
     def test_new_reserved_usernames(self):
         for name in ("shipmark", "official", "moderator", "mod", "support", "team", "staff", "news", "admin"):
             self.assertIn(name, RESERVED_USERNAMES)
             with self.assertRaises(ValidationError):
                 validate_username(name)
 
+    # Check names that look official.
     def test_official_looking_display_names(self):
         for name in ("Shipmark", "  SHIPMARK ", "Shipmark Team", "shipmark-official", "Official Shipmark",
                      "Ｓｈｉｐｍａｒｋ", "Shipmark   Support"):
@@ -199,6 +219,7 @@ class NameRuleTests(TestCase):
         for name in ("Shipmark fan", "Ship Marker", "Alice", "", "Shipmarks"):
             self.assertFalse(looks_official(name), name)
 
+    # Check the limits on official names for ordinary accounts.
     def test_only_official_accounts_may_use_them(self):
         ana = make_user("ana")
         with self.assertRaises(ValidationError):
@@ -206,6 +227,7 @@ class NameRuleTests(TestCase):
         badges.grant(ana, UserBadge.Kind.OFFICIAL)
         validate_display_name("Shipmark Team", ana)  # no error
 
+    # Reject a reserved name in the settings form.
     def test_settings_form_refuses_it(self):
         ana = make_user("ana", display_name="Ana")
         form = SettingsForm({"display_name": "shipmark official", "bio": "", "website": "", "preferred_language": ""},
@@ -216,6 +238,7 @@ class NameRuleTests(TestCase):
             self.assertFalse(form.is_valid())
             self.assertIn("reserved for official", form.errors["display_name"][0])
 
+    # Check that an official name coming from GitHub is filtered out.
     def test_github_name_is_not_carried_over(self):
         request = RequestFactory().post("/signup/")
         SessionMiddleware(lambda r: None).process_request(request)
@@ -225,13 +248,17 @@ class NameRuleTests(TestCase):
 
 
 class BadgeDisplayTests(TestCase):
-    """Показ бейджів біля імен на сторінках."""
+    """Badges shown next to names on pages."""
+    # Prepare people, projects and different badges.
     def setUp(self):
         self.ana = make_user("ana", display_name="Ana")
         self.project = make_project(self.ana, name="Quillbox")
         badges.grant(self.ana, UserBadge.Kind.OFFICIAL)
 
+    # Confirm the badge appears in the profile, the project and lists.
     def test_profile_project_page_and_lists(self):
+        for name in ("Second box", "Third box"):  # the landing lists recent projects only from three on
+            make_project(self.ana, name=name)
         for url in (reverse("accounts:profile", args=["ana"]), self.project.get_absolute_url(),
                     reverse("pages:explore"), reverse("social:feed") + "?tab=latest", reverse("pages:landing")):
             with self.subTest(url=url):
@@ -240,6 +267,7 @@ class BadgeDisplayTests(TestCase):
                 self.assertContains(response, 'data-badge="official"')
                 self.assertContains(response, 'aria-label="Verified account"')
 
+    # Confirm the moderator mark and the plain name of other members.
     def test_moderator_label_and_nothing_for_others(self):
         badges.grant(self.ana, UserBadge.Kind.MODERATOR)
         response = self.client.get(reverse("accounts:profile", args=["ana"]))
@@ -249,12 +277,15 @@ class BadgeDisplayTests(TestCase):
         response = self.client.get(reverse("accounts:profile", args=["bob"]))
         self.assertNotContains(response, "user-mark")
 
+    # Check your own badge in the account menu.
     def test_account_menu_shows_my_badge(self):
         self.client.force_login(self.ana)
         response = self.client.get(reverse("accounts:settings"))
         self.assertContains(response, "user-mark--official", count=2)  # desktop menu and phone menu
 
+    # Pin a constant number of queries for badges in rows.
     def test_badges_do_not_add_a_query_per_row(self):
+        # Count the Discover queries for comparison.
         def explore_queries():
             with CaptureQueriesContext(connection) as ctx:
                 self.client.get(reverse("pages:explore"))
@@ -269,23 +300,27 @@ class BadgeDisplayTests(TestCase):
 
 
 class BadgeComponentTests(TestCase):
-    """Один компонент бейджа: кнопка, підказка, спільна панель з датою.
+    """One badge component: button, tooltip, shared panel with the date.
 
     One component for every badge: a labelled button, a tooltip, and the shared panel with the real date."""
 
+    # Prepare accounts for checking how badges look.
     def setUp(self):
         self.ana = make_user("ana", display_name="Ana")
         self.project = make_project(self.ana, name="Quillbox")
 
+    # Grant a test badge of the given kind.
     def grant(self, kind, when):
         badges.grant(self.ana, kind)
         UserBadge.objects.filter(user=self.ana, kind=kind).update(granted_at=when)
 
+    # Collect the badge buttons from the page.
     def buttons(self, html):
         return re.findall(r'<button type="button" class="user-mark user-mark--(\w+) user-mark--(\w)" data-badge="(\w+)" '
                           r'data-since="([^"]*)" data-tip="([^"]*)" aria-label="([^"]*)" aria-haspopup="dialog" '
                           r'aria-expanded="false">', html)
 
+    # Confirm the shared rosette and the different colours of the two roles.
     def test_official_and_moderator_reuse_the_same_rosette_with_different_colours(self):
         icons = []
         for kind in ("official", "moderator"):
@@ -323,6 +358,7 @@ class BadgeComponentTests(TestCase):
         self.assertNotIn('<use', moderator_button)
         self.assertNotIn('color="#E0245E"', moderator_button)
 
+    # Confirm the name, icon and real date of each kind.
     def test_each_kind_renders_with_its_label_glyph_and_the_real_date(self):
         official = timezone.make_aware(datetime(2025, 3, 3, 12, 0))
         moderator = timezone.make_aware(datetime(2026, 1, 20, 9, 30))
@@ -337,6 +373,7 @@ class BadgeComponentTests(TestCase):
         self.assertIn("March 3, 2025", found["official"][0])  # the date it was granted, not today
         self.assertIn('class="icon"', html)
 
+    # Confirm the date format in the page language.
     def test_the_date_is_in_the_page_language(self):
         self.grant(UserBadge.Kind.OFFICIAL, timezone.make_aware(datetime(2025, 3, 3, 12, 0)))
         self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "uk"
@@ -346,6 +383,7 @@ class BadgeComponentTests(TestCase):
         self.assertIn("березня", since)
         self.assertNotIn("Verified since", since)
 
+    # Check one shared explanation panel with a link.
     def test_one_shared_panel_per_page_with_both_texts_and_the_how_link(self):
         self.grant(UserBadge.Kind.OFFICIAL, timezone.now())
         html = self.client.get(reverse("accounts:profile", args=["ana"])).content.decode()
@@ -359,6 +397,7 @@ class BadgeComponentTests(TestCase):
         self.assertIn("js/badges.js", html)
         self.assertIn('role="dialog"', html)
 
+    # Confirm badge sizes for several components.
     def test_size_variants(self):
         self.grant(UserBadge.Kind.OFFICIAL, timezone.now())
         render = Template("{% load ui %}{% user_marks person 's' %}|{% user_marks person 'xl' %}").render(
@@ -367,6 +406,7 @@ class BadgeComponentTests(TestCase):
         self.assertIn("user-mark--s", small)
         self.assertIn("user-mark--m", fallback)  # an unknown size falls back to the default
 
+    # Check that ordinary members have no badges.
     def test_ordinary_people_get_no_badge_anywhere(self):
         bob = make_user("bob")
         make_project(bob, name="Plainbox")
@@ -375,6 +415,7 @@ class BadgeComponentTests(TestCase):
             with self.subTest(url=url):
                 self.assertEqual(self.buttons(self.client.get(url).content.decode()), [])
 
+    # Confirm the badge explanations in every language.
     def test_how_proof_works_explains_badges_in_every_language(self):
         for code, _name in settings.LANGUAGES:
             self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = code

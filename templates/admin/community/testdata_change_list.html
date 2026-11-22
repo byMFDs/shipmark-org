@@ -1,5 +1,7 @@
+{# Test data list in the admin: adds a button that cleans up the whole local test set. #}
 {% extends "admin/change_list.html" %}
+{% load i18n %}
 {% block object-tools-items %}
 {{ block.super }}
-<a class="border border-base-200 rounded-default px-3 py-2 dark:border-base-700" href="{{ testdata_cleanup_url }}">Очистити весь тестовий набір…</a>
+<a class="btn--danger-ghost border rounded-default px-3 py-2" href="{{ testdata_cleanup_url }}">{% translate "Clean up the whole test set…" %}</a>
 {% endblock %}

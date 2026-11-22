@@ -1,0 +1,82 @@
+{# The shared project card for the home page, feed, directory, profile and picks. #}{% load i18n ui %}
+<article class="card project-card project-card--{{ variant|default:'default' }}{% if variant == 'hero' %} proof-card{% elif variant != 'related' %} project-card--list{% endif %}">
+  {# The title link also covers this preview, so the image needs no second link. #}
+  {% if variant != "hero" %}
+    <div class="project-card__cover" aria-hidden="true">
+      {% with cover=project.cover %}
+        {% if cover %}<img src="{{ cover.list_image.url }}" width="{{ cover.list_width }}" height="{{ cover.list_height }}" alt="" loading="lazy" decoding="async">
+        {% else %}<span class="project-card__initial" aria-hidden="true">{{ project.name|slice:":1"|upper }}</span>{% endif %}
+      {% endwith %}
+    </div>
+  {% endif %}
+  <div class="project-card__body">
+    {# Give the title and short labels room to share a line in lists. #}
+    <div class="project-card__heading">
+      {% if project.featured_at and project.is_published or weekly or variant == "hero" %}
+        <p class="project-card__eyebrow label">
+          {% if project.featured_at and project.is_published %}<span class="project-card__featured">{% translate "Featured" %}</span>{% endif %}
+          {% if weekly %}<span>{% if project.week_launched %}{% translate "Launched" %}{% else %}{% translate "Updated" %}{% endif %}</span>{% endif %}
+          {% if variant == "hero" %}<span>{% translate "Verified project" %}</span>{% endif %}
+        </p>
+      {% endif %}
+      {# The heading names the link that opens this project. #}
+      {% if variant == "hero" %}<h2 class="project-card__title"><a class="project-card__link" href="{{ project.get_absolute_url }}">{{ project.name }}</a></h2>
+      {% else %}<h3 class="project-card__title"><a class="project-card__link" href="{{ project.get_absolute_url }}">{{ project.name }}</a></h3>{% endif %}
+    </div>
+    <p class="project-card__tagline">{{ project.tagline }}</p>
+    {# Keep the author's identity together and leave space beside it for Follow. #}
+    <div class="project-card__by">
+      {% user_avatar project.owner 24 %}
+      <div class="project-card__byline">
+        <a href="{% url 'accounts:profile' project.owner.username %}">{{ project.owner.display_name|default:project.owner.username }}</a>{% user_marks project.owner "s" %}
+        {% if feed_card %}<span class="muted project-card__meta">@{{ project.owner.username }} · <time datetime="{{ project.event_at|date:'c' }}" title="{{ project.event_at|date:'DATETIME_FORMAT' }}">{{ project.event_at|ago }}</time></span>{% endif %}
+      </div>
+      {% if feed_card %}{% include "social/_follow.html" with person=project.owner following=project.owner_followed %}{% endif %}
+    </div>
+    {# Fit stamps and tools on shared rows while keeping the tools labeled. #}
+    {% with tools=project.built_with.all|slice:":3" %}
+      {% if project.hallmarks.earned_count or tools %}
+        <div class="project-card__details">
+          {# Show the proof this project has earned. #}
+          {% if project.hallmarks.earned_count %}
+            <div class="project-card__marks{% if variant == 'hero' %} proof-card__stamps{% endif %}" role="group" aria-label="{% translate 'Proof' %}">{% for h in project.hallmarks %}{% if h.earned %}{% hallmark_stamp h.kind "compact" %}{% endif %}{% endfor %}</div>
+          {% endif %}
+          {# Show the tools the author chose to list. #}
+          {% if tools %}
+            <div class="project-card__tools">
+              <ul class="chip-list" aria-label="{% translate 'Built with (self-declared)' %}">{% for tool in tools %}<li class="chip">{{ tool.name }}</li>{% endfor %}</ul>
+              <span class="muted label">{% translate "self-declared" %}</span>
+            </div>
+          {% endif %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% if variant == "hero" %}
+      {# Check facts for the large card on the home page. #}
+      <dl class="checks">
+        {% if hero_facts.repo %}<div class="checks__row"><dt>{% translate "Repository" %}</dt><dd>{{ hero_facts.repo }}{% icon "check" "checks__ok" %}</dd></div>{% endif %}
+        {% if hero_facts.domain %}<div class="checks__row"><dt>{% translate "Domain" %}</dt><dd>{{ hero_facts.domain }}{% icon "check" "checks__ok" %}</dd></div>{% endif %}
+        {% if hero_facts.uptime is not None %}<div class="checks__row"><dt>{% translate "30-day uptime" %}</dt><dd class="numeric">{{ hero_facts.uptime|floatformat:"-1" }}%</dd></div>{% endif %}
+      </dl>
+    {% endif %}
+    {% if feed_card and project.update_text %}
+      {# A short latest log entry in the feed. #}
+      <div class="feed-card__update">
+        <p class="label">{% translate "Latest update" %} · <time datetime="{{ project.update_at|date:'c' }}">{{ project.update_at|ago }}</time></p>
+        <div class="feed-card__update-text">{{ project.update_text|log_html }}</div>
+      </div>
+    {% endif %}
+    {# Like, and a way to the published site or to editing a draft. #}
+    <footer class="project-card__actions">
+      {% if project.is_published %}
+        {% if with_like %}{% include "social/_like.html" with count=project.like_count liked=project.liked show_zero=True %}
+        {% else %}<span class="muted">{% blocktranslate count n=project.like_count trimmed %}{{ n }} like{% plural %}{{ n }} likes{% endblocktranslate %}</span>{% endif %}
+        {% include "projects/_visit_live.html" %}
+        {% if feed_card %}{% moderate_menu project=project %}{% endif %}
+      {% else %}
+        <span class="muted">{{ project.get_status_display }}</span>
+        <a class="btn btn--secondary btn--sm" href="{% url 'projects:edit' project.owner.username project.slug %}">{% translate "Edit project" %}</a>
+      {% endif %}
+    </footer>
+  </div>
+</article>

@@ -1,0 +1,17 @@
+{# Shows earned stamps and their dates, grouped by project. #}{% load i18n ui %}
+<section class="proof-wall" aria-labelledby="proof-title">
+  <h2 id="proof-title">{% translate "Proof wall" %}</h2>
+  {% for project, marks in proof_groups %}
+    <article class="panel proof-wall__project">
+      <h3><a href="{{ project.get_absolute_url }}">{{ project.name }}</a></h3>
+      <ul class="profile-stamps">
+        {% for mark in marks %}<li>{% hallmark_stamp mark.kind "full" True mark.first mark.confirmed %}</li>{% endfor %}
+      </ul>
+    </article>
+  {% empty %}
+    <div class="empty">
+      <p class="empty__text">{% translate "No hallmarks earned yet. Verify a repository or a live domain to earn the first stamp." %}</p>
+      <a class="btn btn--secondary" href="{% url 'pages:how_proof_works' %}">{% translate "How proof works" %}</a>
+    </div>
+  {% endfor %}
+</section>

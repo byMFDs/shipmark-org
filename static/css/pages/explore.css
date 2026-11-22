@@ -1,7 +1,7 @@
-/* Стилі Discover: вкладки, фільтри, результати, пошук людей. */
-/* Explore: a filter record above a list of rows (row styles come from feed.css). Mobile first. */
+/* Discover styles: tabs, filters, results, people search. */
+/* Discover: filters, project cards and builder cards. */
 
-/* Phones: one column. 30em: two columns. 64em: search full width, then one row of four selects. */
+/* Project filters form a grid that fits the screen width. */
 .explore-filters__grid {
   display: grid;
   gap: var(--s-4);
@@ -24,7 +24,7 @@
   .explore-filters__actions { grid-column: 1 / -1; }
 }
 
-@media (min-width: 64em) {
+@media (min-width: 48em) {
   .explore-filters__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; }
 }
 
@@ -32,54 +32,68 @@
 .explore__list { margin-top: var(--s-3); }
 .explore .empty { margin-top: var(--s-5); }
 
-/* ---------- Tabs: Projects / People ---------- */
+/* Discover tabs and directory messages. */
 .explore-tabs { margin-bottom: var(--s-5); }
-
-/* ---------- People ----------
-   The search record: the field and the button on one line from 30em (bottoms aligned), the hint below both. Each result is a row: avatar, then name, @username, headline and counts, then the action. On phones the
-   action moves under the text (no squeezed buttons at 360px). */
-.people-search__row {
-  display: grid;
-  gap: var(--s-3);
-  padding: 0 var(--s-5) var(--s-5);
-}
-
-.people-search__hint { margin: 0; }
-
-@media (min-width: 30em) {
-  .people-search__row { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
-  .people-search__hint { grid-column: 1 / -1; }
-}
 
 .people__state { margin-top: var(--s-5); }
 
-.person-row {
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
-  column-gap: var(--s-4);
+/* Directory search and filters on a phone and a large screen. */
+.builders-filters { padding: var(--s-4); display: grid; gap: var(--s-3); min-width: 0; }
+.builders-filters__search { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--s-2); }
+.builders-filters__label { justify-self: start; cursor: pointer; }
+.builders-filters__toggle:focus-visible + label { outline: 2px solid var(--focus); outline-offset: 2px; }
+.builders-filters__options { display: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
+.builders-filters__toggle:checked ~ .builders-filters__options { display: grid; }
+.builders-filters__checks { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); align-items: center; }
+@media (min-width: 48em) {
+  .builders-filters__toggle, .builders-filters__label { display: none; }
+  .builders-filters__options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
-.person-row__avatar { display: block; line-height: 0; }
-.person-row__body { display: grid; gap: var(--s-1); min-width: 0; }
-.person-row__body p { margin: 0; }
-.person-row .plate-row__name { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
-.person-row__handle { font-size: var(--fs--1); overflow-wrap: anywhere; }
-.person-row__meta { font-size: var(--fs--1); }
+/* Equal card height with separate interactive actions. */
+.builders-grid {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4);
+  padding: 0; margin: var(--s-5) 0; list-style: none;
+}
+.builder-card {
+  position: relative; display: flex; flex-direction: column; gap: var(--s-3);
+  min-width: 0; padding: var(--s-4);
+}
+.builder-card__identity, .builder-card__actions { display: flex; align-items: center; gap: var(--s-2); }
+.builder-card__name { min-width: 0; }
+.builder-card__name h2 { font-size: var(--fs-h3); display: flex; align-items: center; gap: var(--s-1); }
+.builder-card__name h2 a, .builder-card__name p { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.builder-card__name p, .builder-card__proof p { margin: 0; font-size: var(--fs--1); }
+.builder-card__link::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-card); }
+.builder-card__name .user-mark, .builder-card__actions > a, .builder-card__actions > form { position: relative; z-index: 1; }
+.builder-card__headline {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  overflow-wrap: anywhere; margin: 0;
+}
+.builder-card__pills { display: flex; flex-wrap: wrap; gap: var(--s-1); list-style: none; margin: 0; padding: 0; }
+.builder-card__pills .chip { max-width: 100%; overflow-wrap: anywhere; }
+.builder-card__proof { display: grid; gap: var(--s-2); margin-top: auto; }
+.builder-card__actions { flex-wrap: wrap; }
+@media (min-width: 40em) { .builders-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 64em) { .builders-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
-.person-row__action {
-  grid-column: 2;
-  display: flex;
-  align-items: center;
-  margin-top: var(--s-2);
+/* Give more room to the name of the chosen filter option. */
+.builders-filters__options .select { padding-inline: var(--s-2) 1.375rem; }
+.builders-filters__options .select-wrap > .icon { inset-inline-end: .4rem; width: .75rem; }
+
+/* Leave room for longer specialization and sort names on a small screen. */
+@media (max-width: 25em) {
+  .builders-filters__options { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
 }
 
-.person-row__you {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--control-h);
-}
+/* Switch the search panel and the picks on a narrow screen. */
+.explore-filters-desktop { display: none; }
+.explore-filters-mobile summary { list-style: none; display: inline-flex; margin-bottom: var(--s-3); }
+.explore-filters-mobile summary::-webkit-details-marker { display: none; }
+.explore-featured { margin-block: var(--s-5) var(--s-6); }
+.explore-featured h2 { margin-bottom: var(--s-3); }
 
-@media (min-width: 40em) {
-  .person-row { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
-  .person-row__action { grid-column: auto; margin-top: 0; }
+@media (min-width: 48em) {
+  .explore-filters-desktop { display: block; }
+  .explore-filters-mobile { display: none; }
 }

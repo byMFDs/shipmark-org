@@ -37,7 +37,8 @@ REASON = "Spam links in every update, against the rules."
 
 
 class ModTestCase(TestCase):
-    """Спільні дані для тестів /mod/."""
+    """Shared data for the /mod/ tests."""
+    # Prepare a superuser, a moderator, people, a project and a report.
     def setUp(self):
         cache.clear()
         self.boss = User.objects.create_superuser("boss", "boss@example.com", "pw")
@@ -52,14 +53,17 @@ class ModTestCase(TestCase):
             reason=Report.Reason.SPAM, details="Only ads.",
         )
 
+    # Send a decision for a report as a moderator.
     def act(self, data, report=None, as_user=None):
         self.client.force_login(as_user or self.mira)
         url = reverse("moderation:report_detail", args=[(report or self.report).pk])
         return self.client.post(url, data)
 
+    # Form data for a mute of the given length.
     def mute_data(self, length=7, unit="days", **extra):
         return {"action": "mute", "reason": REASON, "length": length, "unit": unit, **extra}
 
+    # Reload the user from the database.
     def fresh(self, user):
         return User.objects.get(pk=user.pk)
 
@@ -67,7 +71,8 @@ class ModTestCase(TestCase):
 # ---------- Access ----------
 
 class AccessTests(ModTestCase):
-    """Хто бачить /mod/."""
+    """Who sees /mod/."""
+    # Test: only moderators and superusers see mod.
     def test_only_moderators_and_superusers_see_mod(self):
         urls = [reverse("moderation:queue"), reverse("moderation:report_detail", args=[self.report.pk]),
                 reverse("moderation:act_project", args=[self.project.pk]), reverse("moderation:act_user", args=["ana"])]
@@ -84,6 +89,7 @@ class AccessTests(ModTestCase):
             for url in urls:
                 self.assertEqual(self.client.get(url).status_code, 200, (person, url))
 
+    # Test: account menu shows the open count to moderators only.
     def test_account_menu_shows_the_open_count_to_moderators_only(self):
         self.client.force_login(self.mira)
         response = self.client.get(reverse("pages:explore"))
@@ -92,6 +98,7 @@ class AccessTests(ModTestCase):
         self.client.force_login(self.bob)
         self.assertNotContains(self.client.get(reverse("pages:explore")), reverse("moderation:queue"))
 
+    # Test: opening a report marks it in review.
     def test_opening_a_report_marks_it_in_review(self):
         self.client.force_login(self.mira)
         self.client.get(reverse("moderation:report_detail", args=[self.report.pk]))
@@ -99,9 +106,11 @@ class AccessTests(ModTestCase):
         self.assertEqual(self.report.status, Report.Status.IN_REVIEW)
         self.assertTrue(AuditLog.objects.filter(action="moderation.report.in_review", actor=self.mira).exists())
 
+    # Test: queue filters and constant queries.
     def test_queue_filters_and_constant_queries(self):
         self.client.force_login(self.mira)
 
+        # Count the queries of the report queue.
         def count(params):
             with CaptureQueriesContext(connection) as ctx:
                 response = self.client.get(reverse("moderation:queue"), params)
@@ -122,7 +131,8 @@ class AccessTests(ModTestCase):
 # ---------- Decisions ----------
 
 class DecisionTests(ModTestCase):
-    """Рішення модератора."""
+    """Moderator decisions."""
+    # Test: every decision needs a written reason.
     def test_every_decision_needs_a_written_reason(self):
         for data in ({"action": "dismiss", "reason": ""}, {"action": "dismiss", "reason": "no"}):
             response = self.act(data)
@@ -131,6 +141,7 @@ class DecisionTests(ModTestCase):
         self.report.refresh_from_db()
         self.assertTrue(self.report.is_open)
 
+    # Test: dismiss tells the reporter with the reason.
     def test_dismiss_tells_the_reporter_with_the_reason(self):
         response = self.act({"action": "dismiss", "reason": "The links are part of the product."})
         self.assertRedirects(response, reverse("moderation:queue"), fetch_redirect_response=False)
@@ -140,6 +151,7 @@ class DecisionTests(ModTestCase):
         self.assertEqual((notice.kind, notice.reason), ("report_dismissed", "The links are part of the product."))
         self.assertTrue(AuditLog.objects.filter(action="moderation.report.dismissed", actor=self.mira).exists())
 
+    # Test: a moderator removes a project.
     def test_remove_project(self):
         self.act({"action": "remove_project", "reason": REASON})
         self.project.refresh_from_db()
@@ -163,6 +175,7 @@ class DecisionTests(ModTestCase):
             self.client.post(reverse("projects:delete", args=["ana", self.project.slug]))  # owner may delete
         self.assertFalse(Project.objects.filter(pk=self.project.pk).exists())
 
+    # Test: restore and purge are superuser only.
     def test_restore_and_purge_are_superuser_only(self):
         decisions.remove_project(self.project, self.mira, REASON)
         with self.assertRaises(PermissionDenied):
@@ -185,6 +198,7 @@ class DecisionTests(ModTestCase):
         self.assertFalse(Project.objects.filter(pk=self.project.pk).exists())
         self.assertTrue(AuditLog.objects.filter(action="moderation.project.purged").exists())
 
+    # Test: a moderator clears profile fields.
     def test_clear_profile_fields(self):
         report = Report.objects.create(reporter=self.bob, target_user=self.ana, target_owner=self.ana,
                                        target_repr="ana", reason="inappropriate")
@@ -200,6 +214,7 @@ class DecisionTests(ModTestCase):
             reporter=self.bob, target_user=self.ana, target_repr="ana", reason="spam"))
         self.assertContains(response, "Choose at least one field.")
 
+    # Test: mute within the limit.
     def test_mute_within_the_limit(self):
         self.act(self.mute_data(7, "days"))
         mute = Sanction.objects.get(user=self.ana)
@@ -207,6 +222,7 @@ class DecisionTests(ModTestCase):
         self.assertAlmostEqual((mute.expires_at - mute.starts_at).total_seconds(), 7 * 86400, delta=2)
         self.assertTrue(AuditLog.objects.filter(action="moderation.mute.issued", actor=self.mira).exists())
 
+    # Test: moderators cannot mute or ban longer than allowed.
     def test_moderator_limits(self):
         for data, message in (
             (self.mute_data(8, "days"), "mute for at most 7 days"),
@@ -221,6 +237,7 @@ class DecisionTests(ModTestCase):
         self.act({"action": "ban", "reason": REASON, "length": 14, "unit": "days"})
         self.assertEqual(Sanction.objects.get().kind, "ban")
 
+    # Test: superuser has no limit and may issue permanent.
     def test_superuser_has_no_limit_and_may_issue_permanent(self):
         self.act({"action": "ban", "reason": REASON, "permanent": "on"}, as_user=self.boss)
         self.assertIsNone(Sanction.objects.get(user=self.ana).expires_at)
@@ -229,7 +246,8 @@ class DecisionTests(ModTestCase):
 # ---------- Guardrails ----------
 
 class GuardrailTests(ModTestCase):
-    """Захищені акаунти й межі прав."""
+    """Protected accounts and the limits of rights."""
+    # Test: moderator cannot touch protected accounts.
     def test_moderator_cannot_touch_protected_accounts(self):
         other_mod = make_user("otto")
         badges.grant(other_mod, "moderator")
@@ -248,6 +266,7 @@ class GuardrailTests(ModTestCase):
         with self.assertRaises(PermissionDenied):
             sanctions.issue(system_user(), "ban", REASON, self.boss, length=timedelta(days=1))
 
+    # Create an official account, another moderator and a superuser for the protection checks.
     def protected_accounts(self):
         official = make_user("teamacc")
         badges.grant(official, "official")
@@ -255,6 +274,7 @@ class GuardrailTests(ModTestCase):
         badges.grant(other_mod, "moderator")
         return {"superuser": self.boss, "official": official, "moderator": other_mod, "self": self.mira}
 
+    # Test: moderator cannot remove projects or clear profiles of protected accounts.
     def test_moderator_cannot_remove_projects_or_clear_profiles_of_protected_accounts(self):
         for label, owner in self.protected_accounts().items():
             project = make_project(owner, name=f"Of {label}")
@@ -265,6 +285,7 @@ class GuardrailTests(ModTestCase):
             project.refresh_from_db()
             self.assertEqual(project.status, Project.Status.PUBLISHED, label)
 
+    # Test: forged actions cannot get around the protection.
     def test_forged_actions_cannot_get_around_the_protection(self):
         self.client.force_login(self.mira)
         for label, owner in self.protected_accounts().items():
@@ -285,6 +306,7 @@ class GuardrailTests(ModTestCase):
             self.assertTrue(report.is_open, label)  # nothing was decided
         self.assertFalse(Notice.objects.filter(kind="project_removed").exists())
 
+    # Test: report about a protected account can only be dismissed.
     def test_report_about_a_protected_account_can_only_be_dismissed(self):
         official = make_user("teamacc")
         badges.grant(official, "official")
@@ -297,6 +319,7 @@ class GuardrailTests(ModTestCase):
         report.refresh_from_db()
         self.assertEqual(report.status, Report.Status.DISMISSED)
 
+    # Test: moderator cannot escalate in the admin.
     def test_moderator_cannot_escalate_in_the_admin(self):
         sanction = Sanction.objects.create(user=self.ana, kind="mute", reason="x",
                                            expires_at=timezone.now() + timedelta(days=1))
@@ -309,6 +332,7 @@ class GuardrailTests(ModTestCase):
         self.assertIsNone(sanction.revoked_at)
         self.assertFalse(self.fresh(self.mira).is_superuser)
 
+    # Test: rate limit on moderator actions.
     def test_rate_limit_on_moderator_actions(self):
         from django.conf import settings
         from config.ratelimit import is_limited
@@ -318,10 +342,12 @@ class GuardrailTests(ModTestCase):
         self.assertContains(response, "Too many moderation actions")
         self.assertFalse(Sanction.objects.exists())
 
+    # Test: superuser cannot sanction themselves.
     def test_superuser_cannot_sanction_themselves(self):
         with self.assertRaises(PermissionDenied):
             sanctions.issue(self.boss, "mute", REASON, self.boss, length=timedelta(days=1))
 
+    # Test: a muted moderator cannot moderate.
     def test_a_muted_moderator_cannot_moderate(self):
         sanctions.issue(self.mira, "mute", REASON, self.boss, length=timedelta(days=1))
         response = self.act(self.mute_data())
@@ -332,13 +358,15 @@ class GuardrailTests(ModTestCase):
 # ---------- Mute ----------
 
 class MuteTests(ModTestCase):
-    """Приглушення."""
+    """Mutes."""
+    # Prepare an active mute.
     def setUp(self):
         super().setUp()
         self.mute = sanctions.issue(self.ana, "mute", REASON, self.mira, length=timedelta(days=2))
         self.entry = BuildLogEntry.objects.create(project=self.project, text="hello")
         self.client.force_login(self.ana)
 
+    # Test: muted user cannot write.
     def test_muted_user_cannot_write(self):
         u, s = "ana", self.project.slug
         other = make_project(self.bob, name="Other")
@@ -366,6 +394,7 @@ class MuteTests(ModTestCase):
         self.assertEqual(self.project.screenshots.count(), 0)
         self.assertFalse(Report.objects.filter(reporter=self.ana).exists())
 
+    # Test: muted user can read settings export and delete.
     def test_muted_user_can_read_settings_export_and_delete(self):
         self.assertEqual(self.client.get(reverse("pages:explore")).status_code, 200)
         response = self.client.post(reverse("accounts:settings"), {"display_name": "Ana B", "headline": "Changed",
@@ -380,17 +409,20 @@ class MuteTests(ModTestCase):
         self.client.post(reverse("accounts:delete"), {"confirm": "ana"})
         self.assertFalse(User.objects.filter(username="ana").exists())
 
+    # Test: the banner says why and until when.
     def test_the_banner_says_why_and_until_when(self):
         response = self.client.get(reverse("pages:explore"))
         self.assertContains(response, "Your account is muted until")
         self.assertContains(response, REASON)
         self.assertContains(response, branding.CONTACT_EMAIL)
 
+    # Test: mute does not hide projects.
     def test_mute_does_not_hide_projects(self):
         self.client.logout()
         self.assertEqual(self.client.get(self.project.get_absolute_url()).status_code, 200)
         self.assertContains(self.client.get(reverse("pages:explore")), "Quillbox")
 
+    # Test: mute ends by itself.
     def test_mute_ends_by_itself(self):
         Sanction.objects.filter(pk=self.mute.pk).update(starts_at=timezone.now() - timedelta(days=5), expires_at=timezone.now() - timedelta(seconds=1))
         response = self.client.post(reverse("social:follow", args=["bob"]))
@@ -400,6 +432,7 @@ class MuteTests(ModTestCase):
 
 # ---------- Ban ----------
 
+# A request that looks like the GitHub sign-in callback.
 def social_request():
     request = RequestFactory().get("/accounts/github/login/callback/")
     SessionMiddleware(lambda r: None).process_request(request)
@@ -407,19 +440,23 @@ def social_request():
     return request
 
 
+# A GitHub sign-in for the user with the given GitHub id.
 def github_login(user, uid):
     return SocialLogin(user=user, account=SocialAccount(provider="github", uid=uid, user=user if user.pk else None))
 
 
 class BanTests(ModTestCase):
-    """Бани."""
+    """Bans."""
+    # Link the person to a GitHub id.
     def setUp(self):
         super().setUp()
         SocialAccount.objects.create(user=self.ana, provider="github", uid="4242", extra_data={"login": "ana"})
 
+    # Ban the person for some days.
     def ban(self, days=3):
         return sanctions.issue(self.ana, "ban", REASON, self.mira, length=timedelta(days=days))
 
+    # Test: ban ends the active session.
     def test_ban_ends_the_active_session(self):
         self.client.force_login(self.ana)
         self.assertEqual(self.client.get(reverse("accounts:settings")).status_code, 200)
@@ -432,6 +469,7 @@ class BanTests(ModTestCase):
         self.assertNotIn("_auth_user_id", self.client.session)
         self.assertEqual(self.client.get(reverse("accounts:settings")).status_code, 302)  # signed out now
 
+    # Test: banned users projects and profile are hidden.
     def test_banned_users_projects_and_profile_are_hidden(self):
         self.ban()
         for url in (self.project.get_absolute_url(), reverse("accounts:profile", args=["ana"])):
@@ -441,6 +479,7 @@ class BanTests(ModTestCase):
         badge = self.client.get(reverse("projects:badge_project", args=["ana", self.project.slug]))
         self.assertNotContains(badge, "Quillbox")
 
+    # Test: banned user cannot sign in.
     def test_banned_user_cannot_sign_in(self):
         self.ban()
         with self.assertRaises(ImmediateHttpResponse) as caught:
@@ -448,6 +487,7 @@ class BanTests(ModTestCase):
         self.assertEqual(caught.exception.response.status_code, 403)
         self.assertIn(REASON, caught.exception.response.content.decode())
 
+    # Test: deleting the account does not end the ban.
     def test_deleting_the_account_does_not_end_the_ban(self):
         self.ban()
         row = BannedIdentity.objects.get()
@@ -461,6 +501,7 @@ class BanTests(ModTestCase):
         self.assertIn(REASON, caught.exception.response.content.decode())
         SocialAccountAdapter().pre_social_login(social_request(), github_login(User(username="carl"), "777"))
 
+    # Test: hash is kept only while the ban lasts.
     def test_hash_is_kept_only_while_the_ban_lasts(self):
         ban = self.ban()
         sanctions.revoke(ban, self.boss)
@@ -473,6 +514,7 @@ class BanTests(ModTestCase):
         self.assertIn("Deleted 1", out.getvalue())
         self.assertIsNone(bans.find("4242"))
 
+    # Test: revoking a ban in the admin deletes its hash at once.
     def test_revoking_a_ban_in_the_admin_deletes_its_hash_at_once(self):
         ban = self.ban()
         self.assertEqual(BannedIdentity.objects.count(), 1)
@@ -484,6 +526,7 @@ class BanTests(ModTestCase):
         self.assertFalse(BannedIdentity.objects.exists())
         self.assertIsNone(bans.find("4242"))
 
+    # Test: prune keeps running bans and permanent ones.
     def test_prune_keeps_running_bans_and_permanent_ones(self):
         running = self.ban(days=3)
         permanent = sanctions.issue(self.ana, "ban", REASON, self.boss, length=None)
@@ -495,6 +538,7 @@ class BanTests(ModTestCase):
         self.assertEqual(out.getvalue().count("Deleted 1"), 1)
         self.assertEqual({row.sanction_id for row in BannedIdentity.objects.all()}, {running.pk, permanent.pk})
 
+    # Test: ban ends by itself.
     def test_ban_ends_by_itself(self):
         ban = self.ban()
         Sanction.objects.filter(pk=ban.pk).update(starts_at=timezone.now() - timedelta(days=5), expires_at=timezone.now() - timedelta(seconds=1))
@@ -509,23 +553,27 @@ def expected_hash(uid, key=None):
                     hashlib.sha256).hexdigest()
 
 
+# A ban hash made the old way (from SECRET_KEY).
 def legacy_hash(uid, secret=None):
     return salted_hmac("shipmark.moderation.banned-identity", f"github:{uid}", secret=secret or settings.SECRET_KEY,
                        algorithm="sha256").hexdigest()
 
 
 class BanHashKeyTests(ModTestCase):
-    """Хеш бану використовує BAN_HASH_KEY.
+    """The ban hash uses BAN_HASH_KEY.
 
     The ban hash uses its own key (BAN_HASH_KEY), not SECRET_KEY."""
 
+    # Link the person to a GitHub id.
     def setUp(self):
         super().setUp()
         SocialAccount.objects.create(user=self.ana, provider="github", uid="4242", extra_data={"login": "ana"})
 
+    # Ban the person for three days.
     def ban(self):
         return sanctions.issue(self.ana, "ban", REASON, self.mira, length=timedelta(days=3))
 
+    # Whether a sign-up with this GitHub id is refused.
     def refuses_signup(self, uid="4242"):
         try:
             SocialAccountAdapter().pre_social_login(social_request(), github_login(User(username="newcomer"), uid))
@@ -533,6 +581,7 @@ class BanHashKeyTests(ModTestCase):
             return refused.response
         return None
 
+    # Test: hash is hmac sha256 of the id under the ban key.
     def test_hash_is_hmac_sha256_of_the_id_under_the_ban_key(self):
         self.ban()
         row = BannedIdentity.objects.get()
@@ -540,6 +589,7 @@ class BanHashKeyTests(ModTestCase):
         self.assertNotEqual(row.identity_hash, legacy_hash("4242"))
         self.assertNotIn("4242", row.identity_hash)
 
+    # Test: signup with a banned id is refused with the ban page.
     def test_signup_with_a_banned_id_is_refused_with_the_ban_page(self):
         self.ban()
         response = self.refuses_signup()
@@ -547,6 +597,7 @@ class BanHashKeyTests(ModTestCase):
         self.assertIn(REASON, response.content.decode())
         self.assertIsNone(self.refuses_signup("999"))
 
+    # Test: a wrong key does not match.
     def test_a_wrong_key_does_not_match(self):
         self.ban()
         with override_settings(BAN_HASH_KEY="a-different-ban-key-" + "y" * 40):
@@ -554,17 +605,20 @@ class BanHashKeyTests(ModTestCase):
             self.assertIsNone(self.refuses_signup())
         self.assertIsNotNone(bans.find("4242"))
 
+    # Test: secret key is not involved any more.
     def test_secret_key_is_not_involved_any_more(self):
         self.ban()
         with override_settings(SECRET_KEY="a-brand-new-secret-key-" + "x" * 40, SECRET_KEY_FALLBACKS=[]):
             self.assertIsNotNone(bans.find("4242"))
             self.assertIsNotNone(self.refuses_signup())
 
+    # Create a ban hash row in the old scheme.
     def old_row(self, uid="4242", secret=None, sanction=None):
         return BannedIdentity.objects.create(
             identity_hash=legacy_hash(uid, secret), hash_scheme="secret_key", sanction=sanction, reason=REASON,
             expires_at=timezone.now() + timedelta(days=5))
 
+    # Test: old hashes keep working until rehashed.
     def test_old_hashes_keep_working_until_rehashed(self):
         self.old_row()
         self.assertIsNotNone(bans.find("4242"))
@@ -577,12 +631,14 @@ class BanHashKeyTests(ModTestCase):
         with override_settings(SECRET_KEY="the-new-secret-key-" + "z" * 40, SECRET_KEY_FALLBACKS=[]):
             self.assertIsNone(bans.find("5555"))
 
+    # Test: new bans use the new key even when old rows exist.
     def test_new_bans_use_the_new_key_even_when_old_rows_exist(self):
         self.old_row("5555")
         self.ban()
         self.assertEqual(BannedIdentity.objects.filter(hash_scheme="ban_key").get().identity_hash, expected_hash("4242"))
         self.assertEqual(BannedIdentity.objects.filter(hash_scheme="secret_key").count(), 1)
 
+    # Test: rehash converts rows whose account exists and reports the rest.
     def test_rehash_converts_rows_whose_account_exists_and_reports_the_rest(self):
         ban = sanctions.issue(self.ana, "ban", REASON, self.mira, length=timedelta(days=3))
         BannedIdentity.objects.all().delete()
@@ -604,6 +660,7 @@ class BanHashKeyTests(ModTestCase):
         call_command("rehash_bans", stdout=StringIO())  # running it again changes nothing
         self.assertEqual(BannedIdentity.objects.filter(hash_scheme="ban_key").count(), 1)
 
+    # Test: rehash never converts on a guess.
     def test_rehash_never_converts_on_a_guess(self):
         ban = sanctions.issue(self.ana, "ban", REASON, self.mira, length=timedelta(days=3))
         BannedIdentity.objects.all().delete()
@@ -613,6 +670,7 @@ class BanHashKeyTests(ModTestCase):
         row.refresh_from_db()
         self.assertEqual((row.hash_scheme, row.identity_hash), ("secret_key", "f" * 64))
 
+    # Test: when nothing is left the command says so.
     def test_when_nothing_is_left_the_command_says_so(self):
         self.ban()
         out = StringIO()
@@ -623,7 +681,8 @@ class BanHashKeyTests(ModTestCase):
 # ---------- The reporter stays anonymous ----------
 
 class ReporterPrivacyTests(ModTestCase):
-    """Автор скарги лишається прихованим."""
+    """The author of a report stays hidden."""
+    # Test: reporter is never shown to the reported person.
     def test_reporter_is_never_shown_to_the_reported_person(self):
         decisions.remove_project(self.project, self.mira, REASON, report=self.report)
         sanctions.issue(self.ana, "mute", REASON, self.mira, length=timedelta(days=1), report=self.report)
@@ -644,7 +703,8 @@ class ReporterPrivacyTests(ModTestCase):
 # ---------- Moderate while browsing, reports on log entries ----------
 
 class BrowseTests(ModTestCase):
-    """«Модерувати» під час перегляду."""
+    """The "Moderate" button while browsing."""
+    # Test: menu only for moderators and never on own things.
     def test_menu_only_for_moderators_and_never_on_own_things(self):
         act = reverse("moderation:act_project", args=[self.project.pk])
         self.client.force_login(self.mira)
@@ -657,6 +717,7 @@ class BrowseTests(ModTestCase):
         self.client.force_login(self.bob)
         self.assertNotContains(self.client.get(self.project.get_absolute_url()), act)
 
+    # Test: acting while browsing links the open report.
     def test_acting_while_browsing_links_the_open_report(self):
         self.client.force_login(self.mira)
         url = reverse("moderation:act_project", args=[self.project.pk])
@@ -665,6 +726,7 @@ class BrowseTests(ModTestCase):
         self.assertEqual(self.report.status, Report.Status.RESOLVED)
         self.assertEqual(Report.objects.count(), 1)  # no second history
 
+    # Test: acting without a report creates one.
     def test_acting_without_a_report_creates_one(self):
         self.report.delete()
         self.client.force_login(self.mira)
@@ -673,6 +735,7 @@ class BrowseTests(ModTestCase):
         self.assertEqual((report.source, report.reporter, report.status), ("moderator", self.mira, "resolved"))
         self.assertEqual(Sanction.objects.get().report, report)
 
+    # Test: report a build log entry.
     def test_report_a_build_log_entry(self):
         entry = BuildLogEntry.objects.create(project=self.project, text="Buy followers here")
         url = reverse("moderation:report_log_entry", args=["ana", self.project.slug, entry.pk])
@@ -690,7 +753,8 @@ class BrowseTests(ModTestCase):
 
 
 class NoticeTests(ModTestCase):
-    """Повідомлення про рішення."""
+    """Decision notices."""
+    # Test: notice is dismissed only by its owner.
     def test_notice_is_dismissed_only_by_its_owner(self):
         decisions.dismiss(self.report, self.mira, "Nothing against the rules.")
         notice = Notice.objects.get(user=self.bob)

@@ -1,4 +1,4 @@
-{# Створення й редагування проєкту з перевірками репозиторію й домену. #}{% extends "base.html" %}
+{# Creating and editing a project with repository and domain checks. #}{% extends "base.html" %}
 {% load i18n static ui %}
 
 {% block title %}{% if project %}{% translate "Edit project" %}{% else %}{% translate "New project" %}{% endif %} · {{ brand.SITE_NAME }}{% endblock %}
@@ -18,59 +18,106 @@
       {% else %}
         <p class="muted">{% translate "It starts as a draft. Nobody sees it until you publish." %}</p>
       {% endif %}
+      {# Navigation leads to sections of one form; the data is saved together. #}
+      <nav class="project-form-nav" aria-label="{% translate 'Sections' %}">
+        <a href="#project-basics">{% translate "Basics" %}</a>
+        <a href="#screenshots">{% translate "Media" %}</a>
+        <a href="#project-story">{% translate "Story" %}</a>
+        <a href="#project-tools">{% translate "Built with & time" %}</a>
+        <a href="#project-publish">{% translate "Publish" %}</a>
+      </nav>
       </header>
 
       <div class="sheet__body">
 
-      <form method="post" enctype="multipart/form-data" class="panel stack" id="project-form" novalidate data-project-form data-preview-url="{% url 'projects:preview' %}"
+      <form method="post" enctype="multipart/form-data" class="project-form stack" id="project-form" novalidate data-project-form data-preview-url="{% url 'projects:preview' %}"
             data-unsaved="{% translate "You chose images but did not upload them yet. Press Save first, or press this button again to continue without them." %}">
         {% csrf_token %}
         {% include "includes/form_errors.html" %}
-        {% include "includes/form_field.html" with field=form.name %}
-        {% include "includes/form_field.html" with field=form.tagline %}
+        {# Project name, tags and addresses. #}
+        <section class="panel stack" id="project-basics" aria-labelledby="project-basics-title">
+          <h2 id="project-basics-title">{% translate "Basics" %}</h2>
+          {% include "includes/form_field.html" with field=form.name %}
+          {% include "includes/form_field.html" with field=form.tagline %}
+          {% include "includes/form_field.html" with field=form.live_url %}
+          {% include "includes/form_field.html" with field=form.repo_full_name %}
+          {% include "includes/form_field.html" with field=form.tags_text %}
+        </section>
 
-        <div class="field">
-          <label class="field__label" for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>
-          <p class="field__hint" id="{{ form.description.auto_id }}_hint">{{ form.description.help_text }}</p>
-          {{ form.description }}
-          {% if form.description.errors %}
-            <div id="{{ form.description.auto_id }}_error">
-              {% for error in form.description.errors %}<p class="field__error">{% icon "alert" %}<span>{{ error }}</span></p>{% endfor %}
+        {# Screenshots are added together with the other fields. #}
+        <section class="panel stack" aria-labelledby="project-media-title">
+          <h2 id="project-media-title">{% translate "Media" %}</h2>
+          {% include "projects/_screenshots_field.html" %}
+        </section>
+
+        {# Full description and a short case with a Markdown hint. #}
+        <section class="panel stack" id="project-story" aria-labelledby="project-story-title">
+          <h2 id="project-story-title">{% translate "Story" %}</h2>
+          <div class="field">
+            <label class="field__label" for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>
+            <p class="field__hint" id="{{ form.description.auto_id }}_hint">{{ form.description.help_text }}</p>
+            {{ form.description }}
+            {% if form.description.errors %}
+              <div id="{{ form.description.auto_id }}_error">
+                {% for error in form.description.errors %}<p class="field__error">{% icon "alert" %}<span>{{ error }}</span></p>{% endfor %}
+              </div>
+            {% endif %}
+            <div class="needs-js">
+              <button type="button" class="btn btn--secondary" data-preview-toggle data-error="{% translate "Preview is not available right now." %}" aria-expanded="false" aria-controls="description-preview">{% translate "Preview" %}</button>
             </div>
+            <div id="description-preview" class="prose preview" data-preview hidden aria-live="polite"></div>
+          </div>
+
+          <div class="stack">
+            <h3>{% translate "How it was built" %}</h3>
+            <p class="field__hint">{% translate "Optional. Bold, italic, links and inline code work." %}</p>
+            {% include "includes/form_field.html" with field=form.problem %}
+            {% include "includes/form_field.html" with field=form.ai_usage %}
+            {% include "includes/form_field.html" with field=form.hardest_part %}
+          </div>
+        </section>
+
+        {# Self-declared tools and time. #}
+        <section class="panel stack" id="project-tools" aria-labelledby="project-tools-title">
+          <h2 id="project-tools-title">{% translate "Built with & time" %}</h2>
+          <fieldset class="field fieldset">
+            <legend class="field__label">{% translate "Built with (self-declared)" %}</legend>
+            <p class="field__hint" id="{{ form.built_with.auto_id }}_hint">{{ form.built_with.help_text }}</p>
+            <div class="tool-grid">
+              {% for checkbox in form.built_with %}
+                <label class="check" for="{{ checkbox.id_for_label }}">{{ checkbox.tag }}<span>{{ checkbox.choice_label }}</span></label>
+              {% endfor %}
+            </div>
+            {% for error in form.built_with.errors %}<p class="field__error">{% icon "alert" %}<span>{{ error }}</span></p>{% endfor %}
+          </fieldset>
+
+          <div class="project-build-time">
+            {% include "includes/form_field.html" with field=form.build_time %}
+            {% include "includes/form_field.html" with field=form.build_time_unit %}
+          </div>
+        </section>
+
+        {# Save the form, or publish the project together with the changes. #}
+        <section class="panel stack" id="project-publish" aria-labelledby="project-publish-title">
+          <h2 id="project-publish-title">{% translate "Publish" %}</h2>
+          {% if not project or project.status == "draft" %}
+            <p class="muted">{% translate "Save a draft to keep working privately, or publish when the project is ready to share." %}</p>
           {% endif %}
-          <div class="needs-js">
-            <button type="button" class="btn btn--secondary" data-preview-toggle data-error="{% translate "Preview is not available right now." %}" aria-expanded="false" aria-controls="description-preview">{% translate "Preview" %}</button>
+          <div class="project-form-actions">
+            <button class="btn {% if not project or project.status == 'draft' %}btn--secondary{% else %}btn--primary{% endif %}" type="submit">{% if not project or project.status == "draft" %}{% translate "Save draft" %}{% else %}{% translate "Save changes" %}{% endif %}</button>
+            {% if not project or project.status == "draft" %}<button class="btn btn--primary btn--halo" type="submit" name="publish" value="1">{% translate "Publish project" %}</button>{% endif %}
           </div>
-          <div id="description-preview" class="prose preview" data-preview hidden aria-live="polite"></div>
-        </div>
-
-        {% include "includes/form_field.html" with field=form.live_url %}
-        {% include "includes/form_field.html" with field=form.repo_full_name %}
-        {% include "includes/form_field.html" with field=form.tags_text %}
-
-        <fieldset class="field fieldset">
-          <legend class="field__label">{% translate "Built with (self-declared)" %}</legend>
-          <p class="field__hint" id="{{ form.built_with.auto_id }}_hint">{{ form.built_with.help_text }}</p>
-          <div class="tool-grid">
-            {% for checkbox in form.built_with %}
-              <label class="check" for="{{ checkbox.id_for_label }}">{{ checkbox.tag }}<span>{{ checkbox.choice_label }}</span></label>
-            {% endfor %}
-          </div>
-          {% for error in form.built_with.errors %}<p class="field__error">{% icon "alert" %}<span>{{ error }}</span></p>{% endfor %}
-        </fieldset>
-
-        {% include "projects/_screenshots_field.html" %}
-
-        <div><button class="btn btn--primary" type="submit">{% if project %}{% translate "Save changes" %}{% else %}{% translate "Save draft" %}{% endif %}</button></div>
+        </section>
       </form>
 
-      {# Targets of the Move/Remove buttons in the screenshots list (form="" attribute; forms cannot be nested). #}
+      {# Separate POST forms for moving and deleting screenshots. #}
       {% for shot in screenshots %}
         <form method="post" id="shot-move-{{ shot.pk }}" action="{% url 'projects:screenshot_move' project.owner.username project.slug shot.pk %}" hidden>{% csrf_token %}</form>
         <form method="post" id="shot-delete-{{ shot.pk }}" action="{% url 'projects:screenshot_delete' project.owner.username project.slug shot.pk %}" hidden>{% csrf_token %}</form>
       {% endfor %}
 
       {% if project %}
+        {# Checks of saved links and the publication state. #}
         <section class="panel stack" aria-labelledby="repo-title">
           <h2 id="repo-title">{% translate "Repository check" %}</h2>
           {% if project.repo_full_name %}
@@ -103,26 +150,16 @@
 
         {% include "projects/_domain.html" %}
 
-        <section class="panel stack" aria-labelledby="status-title">
-          <h2 id="status-title">{% translate "Visibility" %}</h2>
-          {% if project.status == "draft" %}
-            <p class="muted">{% translate "This project is a draft. Publishing makes the page public." %}</p>
-            {# Part of the main form: publishing also saves the fields and uploads chosen screenshots. #}
-            <div><button class="btn btn--primary btn--halo" type="submit" form="project-form" name="publish" value="1">{% translate "Publish project" %}</button></div>
-          {% elif project.status == "published" %}
-            <p class="muted">{% translate "This project is public." %}</p>
-            <form method="post" action="{% url 'projects:unpublish' project.owner.username project.slug %}">
-              {% csrf_token %}<button class="btn btn--secondary" type="submit">{% translate "Unpublish project" %}</button>
-            </form>
-          {% else %}
-            <p class="muted">{% translate "Moderators hid this project. Contact support if you think this is a mistake." %}</p>
-          {% endif %}
-        </section>
-
+        {% if project.status == "published" %}
+          <form method="post" action="{% url 'projects:unpublish' project.owner.username project.slug %}">
+            {% csrf_token %}<button class="btn btn--secondary" type="submit">{% translate "Unpublish project" %}</button>
+          </form>
+        {% endif %}
+        {# Deletion through a separate confirmation page. #}
         <section class="panel stack" aria-labelledby="delete-title">
           <h2 id="delete-title">{% translate "Delete project" %}</h2>
           <p class="muted">{% translate "This removes the project and its screenshots for good." %}</p>
-          <div><a class="btn btn--danger" href="{% url 'projects:delete' project.owner.username project.slug %}">{% translate "Delete project" %}</a></div>
+          <div><a class="btn btn--danger-ghost" href="{% url 'projects:delete' project.owner.username project.slug %}">{% translate "Delete project" %}</a></div>
         </section>
       {% endif %}
       </div>

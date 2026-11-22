@@ -1,30 +1,32 @@
-{# Discover: вкладки Projects і People, фільтри, список. #}{% extends "base.html" %}
+{# Discover: Projects and People tabs, filters, list. #}{% extends "base.html" %}
 {% load i18n static ui %}
 
-{% block title %}{% if tab == "people" %}{% if q %}“{{ q }}” · {% endif %}{% translate "People" %} · {% elif params.q %}“{{ params.q }}” · {% endif %}{% translate "Discover" %} · {{ brand.SITE_NAME }}{% endblock %}
+{% block title %}{% if tab == "people" %}{% if q %}“{{ q }}” · {% endif %}{% translate "Builders" %} · {% elif params.q %}“{{ params.q }}” · {% endif %}{% translate "Discover" %} · {{ brand.SITE_NAME }}{% endblock %}
 {% block og_title %}{% translate "Discover" %} · {{ brand.SITE_NAME }}{% endblock %}
 {% block og_description %}{% translate "Projects people shipped with AI tools, with verified hallmarks. Search by name, or filter by tag, tool and hallmark." %}{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{% static 'css/pages/feed.css' %}"><link rel="stylesheet" href="{% static 'css/pages/explore.css' %}">{% endblock %}
-{% block meta_description %}{% if tab == "people" %}{% translate "Find people by their username, open their profile and follow them." %}{% else %}{% translate "Projects people shipped with AI tools, with verified hallmarks. Search by name, or filter by tag, tool and hallmark." %}{% endif %}{% endblock %}
+{% block meta_description %}{% if tab == "people" %}{% translate "Find builders by their skills, availability and verified work." %}{% else %}{% translate "Projects people shipped with AI tools, with verified hallmarks. Search by name, or filter by tag, tool and hallmark." %}{% endif %}{% endblock %}
 {% block meta %}
   {% if tab == "people" or params.q or params.page > 1 or filtered or not projects %}<meta name="robots" content="noindex, follow">{% endif %}
 {% endblock %}
 
 {% block content %}
   <div class="container shell explore">
+    {# The Discover title and the active tab's description. #}
     <header class="page-head">
       <h1>{% translate "Discover" %}</h1>
       {% if tab == "people" %}
-        <p class="lede">{% translate "Find people by their username, open their profile and follow them." %}</p>
+        <p class="lede">{% translate "Find builders by their skills, availability and verified work." %}</p>
       {% else %}
         <p class="lede">{% translate "Projects people shipped with AI tools, with verified hallmarks. Search by name, or filter by tag, tool and hallmark." %}</p>
       {% endif %}
     </header>
 
+    {# Navigation between the project and builder directories. #}
     <nav class="tabs explore-tabs" aria-label="{% translate 'What to discover' %}">
       <ul class="tabs__list">
         <li><a class="tabs__link" href="{% url 'pages:explore' %}"{% if tab != "people" %} aria-current="page"{% endif %}>{% translate "Projects" %}{% if tab != "people" %}<span class="tab-mark" aria-hidden="true"></span>{% endif %}</a></li>
-        <li><a class="tabs__link" href="{% url 'pages:explore' %}?tab=people"{% if tab == "people" %} aria-current="page"{% endif %}>{% translate "People" %}{% if tab == "people" %}<span class="tab-mark" aria-hidden="true"></span>{% endif %}</a></li>
+        <li><a class="tabs__link" href="{% url 'pages:builders' %}"{% if tab == "people" %} aria-current="page"{% endif %}>{% translate "Builders" %}{% if tab == "people" %}<span class="tab-mark" aria-hidden="true"></span>{% endif %}</a></li>
       </ul>
     </nav>
 
@@ -32,66 +34,28 @@
       {% include "pages/_people.html" %}
     {% else %}
 
+    {# Project filters that work through URL parameters. #}
     {# A plain GET form: every filter ends up in the URL, so a view can be shared and works without JS. #}
-    <form class="record explore-filters" method="get" action="{% url 'pages:explore' %}" role="search" aria-label="{% translate 'Search and filter projects' %}">
-      <div class="record__head"><span class="label">{% translate "Search and filter projects" %}</span></div>
-      <div class="explore-filters__grid">
-      <div class="field explore-filters__search">
-        <label class="field__label" for="explore-q">{% translate "Search" %}</label>
-        <input class="input" type="search" id="explore-q" aria-keyshortcuts="/" name="q" value="{{ params.q }}" maxlength="100"
-               placeholder="{% translate 'Project name or tagline' %}" enterkeyhint="search" autocomplete="off">
-      </div>
+    <div class="explore-filters-desktop">{% include "pages/_project_filters.html" %}</div>
+    <details class="explore-filters-mobile"{% if filtered or filter_count %} open{% endif %}>
+      <summary class="btn btn--secondary">{% icon "chevron-down" %}{% translate "Filters" %}{% if filter_count %} <span class="label">{{ filter_count }}</span>{% endif %}</summary>
+      {% include "pages/_project_filters.html" with suffix="-mobile" %}
+    </details>
 
-      <div class="field">
-        <label class="field__label" for="explore-tag">{% translate "Tag" %}</label>
-        <span class="select-wrap">
-          <select class="select" id="explore-tag" name="tag">
-            <option value="">{% translate "Any tag" %}</option>
-            {% for tag in tags %}<option value="{{ tag.slug }}"{% if tag.slug == params.tag %} selected{% endif %}>{{ tag.name }}</option>{% endfor %}
-          </select>{% icon "chevron-down" %}
-        </span>
-      </div>
+    {# The team's picks are marked separately above the results. #}
+    {% if featured %}
+      <section class="explore-featured" aria-labelledby="featured-title">
+        <h2 id="featured-title">{% translate "Featured by the team" %}</h2>
+        <ul class="project-grid project-grid--scroll">{% for project in featured %}<li>{% include "projects/_card.html" with variant="compact" %}</li>{% endfor %}</ul>
+      </section>
+    {% endif %}
 
-      <div class="field">
-        <label class="field__label" for="explore-tool">{% translate "Built with" %}</label>
-        <span class="select-wrap">
-          <select class="select" id="explore-tool" name="tool">
-            <option value="">{% translate "Any tool" %}</option>
-            {% for tool in tools %}<option value="{{ tool.slug }}"{% if tool.slug == params.tool %} selected{% endif %}>{{ tool.name }}</option>{% endfor %}
-          </select>{% icon "chevron-down" %}
-        </span>
-      </div>
-
-      <div class="field">
-        <label class="field__label" for="explore-hallmark">{% translate "Hallmark" %}</label>
-        <span class="select-wrap">
-          <select class="select" id="explore-hallmark" name="hallmark">
-            {% for value, label in hallmarks %}<option value="{{ value }}"{% if value == params.hallmark %} selected{% endif %}>{{ label }}</option>{% endfor %}
-          </select>{% icon "chevron-down" %}
-        </span>
-      </div>
-
-      <div class="field">
-        <label class="field__label" for="explore-sort">{% translate "Sort by" %}</label>
-        <span class="select-wrap">
-          <select class="select" id="explore-sort" name="sort">
-            {% for value, label in sorts %}<option value="{{ value }}"{% if value == params.sort %} selected{% endif %}>{{ label }}</option>{% endfor %}
-          </select>{% icon "chevron-down" %}
-        </span>
-      </div>
-
-      <div class="explore-filters__actions">
-        <button class="btn btn--primary" type="submit">{% translate "Show projects" %}</button>
-        {% if filtered %}<a class="btn btn--quiet" href="{% url 'pages:explore' %}">{% translate "Clear filters" %}</a>{% endif %}
-      </div>
-      </div>
-    </form>
-
+    {# Project filter results and pages. #}
     <p class="label explore__count">{% blocktranslate count n=total trimmed %}{{ n }} project{% plural %}{{ n }} projects{% endblocktranslate %}{% if params.sort == "proven" %} · {% translate "most hallmarks first, then newest" %}{% endif %}</p>
 
     {% if projects %}
-      <ul class="plate-list explore__list">
-        {% for project in projects %}{% include "pages/_project_row.html" with with_like=True %}{% endfor %}
+      <ul class="project-grid explore__list">
+        {% for project in projects %}<li>{% include "projects/_card.html" with with_like=True %}</li>{% endfor %}
       </ul>
       {% if params.page > 1 or has_next %}
         <nav class="pager" aria-label="{% translate 'Pages' %}">

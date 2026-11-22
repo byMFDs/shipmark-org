@@ -21,10 +21,12 @@ from config.errorlog import ERRORS_FILE, NOTFOUND_FILE, JsonLinesFileHandler, No
 SECRET = "sk_live_7f3a9c2e5b1d4f8a6c0e9b2d7a5f3c1e"
 
 
+# A view that fails with a message full of private data.
 def boom(request):
     raise RuntimeError(f"database password={SECRET} for alice@example.com from 203.0.113.9")
 
 
+# A view that is always forbidden.
 def forbidden(request):
     raise PermissionDenied
 
@@ -43,6 +45,7 @@ DEBUG_LEAKS = ("Traceback", "You're seeing this error", "DEBUG = True", "technic
                "RuntimeError", SECRET, "settings.py", "Request Method")
 
 
+# The JSON records written to a log file.
 def log_lines(name):
     file = settings.LOG_DIR / name
     if not file.is_file():
@@ -50,6 +53,7 @@ def log_lines(name):
     return [json.loads(line) for line in file.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
+# Empty the log files before a test.
 def clear_logs():
     for name in (ERRORS_FILE, NOTFOUND_FILE):
         file = settings.LOG_DIR / name
@@ -59,12 +63,13 @@ def clear_logs():
 
 
 class OwnLogDir:
-    """Кожен клас пише й читає власну папку журналу.
+    """Each class writes and reads its own log folder.
 
     Each class writes and reads its own log folder. `manage.py test --parallel` forks workers that share
     settings.LOG_DIR, so a 403 from a test in another worker landed in this class's errors.jsonl, or this class's
     clear_logs() wiped another worker's lines (the run then crashed with "cannot pickle 'traceback' object")."""
 
+    # Point the log handlers to a temporary folder for this class.
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -78,6 +83,7 @@ class OwnLogDir:
                 cls._moved.append((handler, handler.baseFilename))
                 handler.baseFilename = str(folder / Path(handler.baseFilename).name)
 
+    # Put the log handlers back and remove the temporary folder.
     @classmethod
     def tearDownClass(cls):
         for handler, original in cls._moved:
@@ -89,16 +95,19 @@ class OwnLogDir:
 
 @override_settings(DEBUG=False, ROOT_URLCONF="config.test_errors")
 class ErrorPagesTests(OwnLogDir, TestCase):
-    """Сторінки помилок у production-режимі."""
+    """Error pages in production mode."""
+    # Start each test with empty logs and a client that shows error pages.
     def setUp(self):
         clear_logs()
         self.client = Client(raise_request_exception=False)
 
+    # Check that an error page shows no debug details.
     def assertNoLeaks(self, response):
         html = response.content.decode()
         for text in DEBUG_LEAKS:
             self.assertNotIn(text, html)
 
+    # Test: 500 is the custom page with a reference and no debug info.
     def test_500_is_the_custom_page_with_a_reference_and_no_debug_info(self):
         response = self.client.get("/_test/boom/?token=abc")
         self.assertEqual(response.status_code, 500)
@@ -110,6 +119,7 @@ class ErrorPagesTests(OwnLogDir, TestCase):
         self.assertNotIn("{#", html)  # template comments never leak
         self.assertNoLeaks(response)
 
+    # Test: 404 is the custom page not the url list.
     def test_404_is_the_custom_page_not_the_url_list(self):
         response = self.client.get("/no-such-page/")
         self.assertEqual(response.status_code, 404)
@@ -117,6 +127,7 @@ class ErrorPagesTests(OwnLogDir, TestCase):
         self.assertContains(response, 'class="site-header', status_code=404)
         self.assertNoLeaks(response)
 
+    # Test: 403 shows a reference.
     def test_403_shows_a_reference(self):
         response = self.client.get("/_test/forbidden/")
         self.assertEqual(response.status_code, 403)
@@ -124,6 +135,7 @@ class ErrorPagesTests(OwnLogDir, TestCase):
         self.assertContains(response, response["X-Request-ID"], status_code=403)
         self.assertNoLeaks(response)
 
+    # Test: csrf failure is the custom page.
     def test_csrf_failure_is_the_custom_page(self):
         response = Client(enforce_csrf_checks=True).post("/i18n/set-language/", {"language": "uk"})
         self.assertEqual(response.status_code, 403)
@@ -132,12 +144,14 @@ class ErrorPagesTests(OwnLogDir, TestCase):
         self.assertNotContains(response, "CSRF cookie", status_code=403)  # the reason is logged, not shown
         self.assertNoLeaks(response)
 
+    # Test: 400 for a bad host is the custom page.
     def test_400_for_a_bad_host_is_the_custom_page(self):
         response = self.client.get("/", HTTP_HOST="evil.test")
         self.assertEqual(response.status_code, 400)
         self.assertContains(response, "Something was wrong with that request", status_code=400)
         self.assertNotContains(response, "ALLOWED_HOSTS", status_code=400)
 
+    # Test: error pages are translated.
     def test_error_pages_are_translated(self):
         response = self.client.get("/no-such-page/", headers={"Accept-Language": "uk"})
         self.assertNotContains(response, "Page not found", status_code=404)
@@ -145,17 +159,20 @@ class ErrorPagesTests(OwnLogDir, TestCase):
         self.assertIn('lang="uk"', response.content.decode())
         self.assertNotIn("Something broke on our side", response.content.decode())
 
+    # Test: back link only to this site.
     def test_back_link_only_to_this_site(self):
         html = self.client.get("/no-such-page/", HTTP_REFERER="http://testserver/explore/").content.decode()
         self.assertIn('href="http://testserver/explore/" data-back', html)
         html = self.client.get("/no-such-page/", HTTP_REFERER="https://evil.test/").content.decode()
         self.assertNotIn("evil.test", html)
 
+    # Test: every response has a short random request id.
     def test_every_response_has_a_short_random_request_id(self):
         first, second = self.client.get("/"), self.client.get("/")
         self.assertRegex(first["X-Request-ID"], r"^[0-9a-f]{8}$")
         self.assertNotEqual(first["X-Request-ID"], second["X-Request-ID"])
 
+    # Test: previews exist only in debug.
     def test_previews_exist_only_in_debug(self):
         self.assertEqual(self.client.get("/_dev/errors/500/").status_code, 404)
         with override_settings(DEBUG=True):
@@ -169,11 +186,13 @@ class ErrorPagesTests(OwnLogDir, TestCase):
 
 @override_settings(DEBUG=False, ROOT_URLCONF="config.test_errors")
 class ErrorLogTests(OwnLogDir, TestCase):
-    """Файли журналу помилок і що в них потрапляє."""
+    """Error log files and what goes into them."""
+    # Start each test with empty logs and a client that shows error pages.
     def setUp(self):
         clear_logs()
         self.client = Client(raise_request_exception=False)
 
+    # Test: unhandled exception is one json line with the listed fields.
     def test_unhandled_exception_is_one_json_line_with_the_listed_fields(self):
         response = self.client.get("/_test/boom/?token=abc")
         [line] = log_lines(ERRORS_FILE)
@@ -186,6 +205,7 @@ class ErrorLogTests(OwnLogDir, TestCase):
         self.assertIn("in boom", line["traceback"])
         self.assertEqual(log_lines(NOTFOUND_FILE), [])
 
+    # Test: private data is never written.
     def test_private_data_is_never_written(self):
         self.client.get(
             f"/_test/boom/?token={SECRET}&email=bob@example.com&code=oauthcode123",
@@ -200,11 +220,13 @@ class ErrorLogTests(OwnLogDir, TestCase):
             self.assertNotIn(private, written)
         self.assertIn("password=[redacted]", written)
 
+    # Test: usernames in paths are masked.
     def test_usernames_in_paths_are_masked(self):
         self.client.get("/u/alice/secret-project/")
         [line] = log_lines(NOTFOUND_FILE)
         self.assertEqual(line["path"], "/u/[user]/secret-project/")
 
+    # Test: 404s go to their own file once per minute per path.
     def test_404s_go_to_their_own_file_once_per_minute_per_path(self):
         for _ in range(3):
             self.client.get("/wp-login.php")
@@ -213,6 +235,7 @@ class ErrorLogTests(OwnLogDir, TestCase):
         self.assertEqual(set(log_lines(NOTFOUND_FILE)[0]), {"timestamp", "level", "request_id", "method", "path", "status"})
         self.assertEqual(log_lines(ERRORS_FILE), [])
 
+    # Test: 403 and csrf failures are logged.
     def test_403_and_csrf_failures_are_logged(self):
         self.client.get("/_test/forbidden/")
         Client(enforce_csrf_checks=True).post("/i18n/set-language/", {"language": "uk"})
@@ -220,11 +243,13 @@ class ErrorLogTests(OwnLogDir, TestCase):
         self.assertEqual([line["status"] for line in lines], [403, 403])
         self.assertIn("CSRF", lines[1]["message"])
 
+    # Test: ordinary responses and 400s are not logged.
     def test_ordinary_responses_and_400s_are_not_logged(self):
         self.client.get("/")
         self.client.get("/", HTTP_HOST="evil.test")
         self.assertEqual(log_lines(ERRORS_FILE), [])
 
+    # Test: errors outside a request are logged.
     def test_errors_outside_a_request_are_logged(self):
         logging.getLogger("verification").error("cron failed for https://x.test/?key=1")
         [line] = log_lines(ERRORS_FILE)
@@ -233,7 +258,8 @@ class ErrorLogTests(OwnLogDir, TestCase):
 
 
 class ScrubTests(SimpleTestCase):
-    """Прибирання приватних даних з журналу."""
+    """Removing private data from the log."""
+    # Test: secrets, addresses and names are removed from log text.
     def test_scrub(self):
         cases = {
             "SECRET_KEY = 'abc123def'": "SECRET_KEY = '[redacted]'",
@@ -251,20 +277,24 @@ class ScrubTests(SimpleTestCase):
 
 
 class ShowErrorsCommandTests(OwnLogDir, SimpleTestCase):
-    """Команда show_errors."""
+    """The show_errors command."""
+    # Start each test with empty logs.
     def setUp(self):
         clear_logs()
 
+    # Write records into a log file.
     def write(self, name, records):
         with (settings.LOG_DIR / name).open("a", encoding="utf-8") as fh:
             for record in records:
                 fh.write(json.dumps(record) + "\n")
 
+    # Run show_errors and return what it printed.
     def run_command(self, *args):
         out = io.StringIO()
         call_command("show_errors", *args, stdout=out, no_color=True)
         return out.getvalue()
 
+    # Test: groups by exception and summarises.
     def test_groups_by_exception_and_summarises(self):
         base = {"level": "ERROR", "method": "GET", "status": 500, "view": "v", "message": "m", "traceback": "Traceback..."}
         self.write(ERRORS_FILE, [
@@ -283,6 +313,7 @@ class ShowErrorsCommandTests(OwnLogDir, SimpleTestCase):
         self.assertIn("/a/ ×2", summary)
         self.assertIn("Traceback...", self.run_command("--full"))
 
+    # Test: empty log and notfound.
     def test_empty_log_and_notfound(self):
         self.assertIn("No errors logged", self.run_command())
         self.write(NOTFOUND_FILE, [{"timestamp": "2026-11-11T10:00:00", "path": "/x/"}, {"timestamp": "2026-11-11T10:05:00", "path": "/x/"}])
@@ -290,7 +321,8 @@ class ShowErrorsCommandTests(OwnLogDir, SimpleTestCase):
 
 
 class ProductionErrorSettingsTests(SimpleTestCase):
-    """Налаштування журналу в production."""
+    """Log settings in production."""
+    # Test: production forces debug off and uses the custom views.
     def test_production_forces_debug_off_and_uses_the_custom_views(self):
         from config.tests import ProductionSettingsTests
 

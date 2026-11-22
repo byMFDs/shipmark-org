@@ -1,4 +1,4 @@
-// Перевірка домену: інструкції обраного способу й «Перевірити зараз» без перезавантаження.
+// Domain check: instructions for the chosen method and "Check now" without reloading.
 // Domain verification on the project editor.
 // - Shows only the instructions of the chosen method (without JS both are visible).
 // - "Verify now" sends the form with fetch() and updates the status in place.
@@ -15,6 +15,7 @@ if (form && status) {
   const button = form.querySelector("button[type=submit]");
   const csrf = form.querySelector("input[name=csrfmiddlewaretoken]").value;
 
+  // Show the instructions for the chosen check method.
   function showChosen() {
     const chosen = form.querySelector("input[name=method]:checked")?.value;
     panels.forEach((panel) => { panel.hidden = panel.dataset.methodPanel !== chosen; });

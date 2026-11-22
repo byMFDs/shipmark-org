@@ -1,0 +1,5 @@
+{# Текст листа: Steady втрачено. #}{% extends "emails/mail/base.txt" %}{% load i18n %}{% block content %}{{ subject }}
+
+{% blocktranslate with percent=steady_percent days=window_days %}Fewer than {{ percent }}% of uptime checks succeeded over the last {{ days }} days, so the mark came off. It returns by itself once the site has answered steadily again.{% endblocktranslate %}
+
+{% translate "Open the project" %}: {{ project_url }}{% endblock %}

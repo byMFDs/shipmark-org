@@ -1,14 +1,14 @@
 # Nutzungsbedingungen
 
-Zuletzt aktualisiert am 14. November 2026 (Version {{ terms_version }}).
+Zuletzt aktualisiert am 21. November 2026 (Version {{ terms_version }}).
 
 Übersetzung zur Orientierung; maßgeblich ist die englische Fassung.
 
-Diese Bedingungen sind die Vereinbarung zwischen dir und {{ legal_owner_name }}, der {{ site_name }} betreibt. Mit der Erstellung eines Kontos akzeptierst du sie. Fragen: [{{ contact_email }}](mailto:{{ contact_email }}).
+Diese Bedingungen sind die Vereinbarung zwischen dir und dem Betreiber von {{ site_name }} (Betreiber: **{{ legal_operator_name }}**). Mit der Erstellung eines Kontos akzeptierst du sie. Fragen: [{{ legal_contact_email }}](mailto:{{ legal_contact_email }}).
 
 ## Was {{ site_name }} ist {#service}
 
-Ein öffentlicher Ort, um veröffentlichte Software zu zeigen, mit Prüfzeichen, die wir selbst prüfen: Repo owner (GitHub-Repository), Domain verified (Kontrolle über die Domain) und Steady (Uptime). Wie jede Prüfung funktioniert, steht unter [So funktioniert der Nachweis](/how-proof-works/). Der Dienst ist kostenlos.
+Ein öffentlicher Ort, um veröffentlichte Software zu zeigen, mit Prüfzeichen, die wir selbst prüfen: Repo owner (GitHub-Repository), Domain verified (Kontrolle über die Domain) und Steady (Uptime). Wie jede Prüfung funktioniert, steht unter [So funktioniert der Nachweis](/how-proof-works/). Veröffentlichungen, Prüfungen und das öffentliche Verzeichnis sind kostenlos.
 
 ## Dein Konto {#account}
 
@@ -64,6 +64,8 @@ Jede Entscheidung kommt mit einem Grund, den du siehst. Über längere oder daue
 ## Support {#support}
 
 Du kannst uns über das [Support-Formular](/support/) schreiben. Wir lesen jede Nachricht, können aber nicht versprechen, auf jede zu antworten. Schick keine Passwörter, Schlüssel oder privaten Daten anderer. Spam, Drohungen oder Belästigung über das Formular behandeln wir wie jeden anderen Missbrauch der Seite. Wie wir mit deiner Nachricht umgehen, steht in der [Datenschutzerklärung](/legal/privacy/#support).
+
+{{ billing_terms }}
 
 ## Beendigung {#ending}
 

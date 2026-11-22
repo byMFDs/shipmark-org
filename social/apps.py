@@ -1,8 +1,8 @@
-"""Конфігурація застосунку social."""
+"""Configuration of the social app."""
 from django.apps import AppConfig
 
 
 class SocialConfig(AppConfig):
-    """Застосунок social: підписки, вподобання, стрічка."""
+    """The social app: follows, likes, feed."""
     default_auto_field = 'django.db.models.BigAutoField'
     name = 'social'

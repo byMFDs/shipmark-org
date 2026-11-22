@@ -1,4 +1,4 @@
-"""Сповіщення в застосунку про відповіді.
+"""In-app notifications about replies.
 
 In-app reply notifications: "someone replied to your thread / to your reply". No email, no push.
 
@@ -14,7 +14,7 @@ from .models import ReplyNotification
 
 
 def recipient_for(thread, answered):
-    """Кому сповіщати про відповідь.
+    """Who to notify about a reply.
 
     Who hears about a reply: the author of the reply being answered, else the thread's author.
     `answered` is the reply the person clicked "Reply" on (before the depth limit moves it up a level)."""
@@ -24,7 +24,7 @@ def recipient_for(thread, answered):
 
 
 def notify(reply, recipient, kind):
-    """Створює сповіщення (не собі й не видаленим акаунтам).
+    """Create a notification (not to yourself and not to deleted accounts).
 
     Nobody is told about their own reply, and a deleted or deactivated account is told nothing."""
     if recipient is None or recipient.pk == reply.author_id or not recipient.is_active:
@@ -40,7 +40,7 @@ def notify(reply, recipient, kind):
 
 
 def inbox(user):
-    """Сповіщення людини, нові спершу."""
+    """A person's notifications, newest first."""
     return (
         ReplyNotification.objects.visible().filter(recipient=user)
         .select_related("reply__author", "reply__thread").order_by("-created_at", "-pk")
@@ -48,7 +48,7 @@ def inbox(user):
 
 
 def mark_all_read(user):
-    """Позначає всі сповіщення прочитаними."""
+    """Mark all notifications as read."""
     now = timezone.now()
     ReplyNotification.objects.filter(recipient=user, read_at__isnull=True).update(read_at=now)
     if user.community_notified_at is not None:
@@ -57,7 +57,7 @@ def mark_all_read(user):
 
 
 def prune(now=None):
-    """Видаляє сповіщення, старші за термін зберігання.
+    """Delete notifications older than the retention period.
 
     Delete notifications older than the retention period. Returns how many."""
     cutoff = (now or timezone.now()) - limits.NOTIFICATION_RETENTION

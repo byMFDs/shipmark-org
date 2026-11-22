@@ -1,4 +1,4 @@
-"""Журнал у stdout: один JSON на рядок (production).
+"""Log to stdout: one JSON per line (production).
 
 One-line JSON log records on stdout (production). Standard library only.
 
@@ -13,9 +13,9 @@ from config.errorlog import MAX_TRACEBACK, scrub
 
 
 class JsonFormatter(logging.Formatter):
-    """Форматує запис журналу як один рядок JSON."""
+    """Format a log record as one JSON line."""
     def format(self, record):
-        """Збирає поля запису в JSON."""
+        """Collect the record fields into JSON."""
         data = {
             "time": datetime.fromtimestamp(record.created, tz=timezone.utc).isoformat(timespec="milliseconds"),
             "level": record.levelname,
@@ -34,7 +34,7 @@ class JsonFormatter(logging.Formatter):
 
 
 def logging_config(level="INFO", log_dir=None, stdout=True):
-    """dictConfig: JSON у stdout і, за потреби, файли помилок.
+    """dictConfig: JSON to stdout and, when needed, error files.
 
     dictConfig: JSON lines on stdout, plus the error files in `log_dir` (config/errorlog.py) when given.
 

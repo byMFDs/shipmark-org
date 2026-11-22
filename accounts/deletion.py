@@ -1,10 +1,13 @@
-"""Видалення акаунта назавжди: проєкти, файли, спільнота, підтримка, запис в AuditLog.
+"""Delete an account forever: projects, files, community, support, plus an AuditLog entry.
 
 Account deletion (internal project notes section 12). Irreversible.
 
 Deleting the User row cascades to: projects (with screenshots and their files, build log,
-repository link, domain verifications, uptime checks, likes on them), the user's likes and follows,
-the GitHub account link and stored email addresses. The username is free again afterwards.
+repository link and commit counts, domain verifications, uptime checks, hallmark history, likes on them),
+build stories, development times and editorial selections are removed with the projects. Cached sharing PNGs are
+removed after commit by the project and user deletion signals. The user's likes and follows,
+the GitHub account link and stored email addresses, owner-insight counters, email settings, queued emails and the
+digest log. The username is free again afterwards.
 
 Kept, without the person: reports they made (reporter emptied), reports about them or their
 projects (the target becomes empty; the readable name stays for moderation), AuditLog entries.
@@ -15,7 +18,13 @@ all of the person's replies stay with their text and no author (shown as "[delet
 
 Support: the person's messages are deleted with their attachment files, also the ones sent while signed out from
 the account's email address.
+
+Shipmark Pro: a live subscription is cancelled at the payment provider FIRST (immediately, nothing renews). If the
+provider refuses, nothing is deleted (billing.providers.base.ProviderError reaches the view), so nobody keeps being
+charged for a deleted account. The subscription rows and the customer link go with the user row; billing events keep
+only provider ids and outcomes (no person). The provider keeps its own invoices as the law requires.
 """
+from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.db.models import Exists, F, OuterRef
 
@@ -25,8 +34,9 @@ from moderation.models import AuditLog, Report
 from support.models import SupportMessage
 
 
+# Remove the person's community posts; return the numbers for the AuditLog.
 def _clear_community(user):
-    """Прибирає дописи людини в спільноті; повертає числа для AuditLog.
+    """Remove the person's community posts; return the numbers for the AuditLog.
 
     Returns the numbers for the AuditLog entry. The rows that stay lose their author when the user row goes
     (SET_NULL)."""
@@ -46,8 +56,9 @@ def _clear_community(user):
     }
 
 
+# Delete the person's support messages together with their attachments.
 def _clear_support(user):
-    """Видаляє звернення людини в підтримку разом із вкладеннями.
+    """Delete the person's support messages together with their attachments.
 
     Deletes the person's support messages (attachment files go with them, support/signals.py). Returns the count."""
     messages = SupportMessage.objects.filter(user=user)
@@ -61,11 +72,16 @@ def _clear_support(user):
     return count
 
 
+# Delete the user and everything they own; return the AuditLog entry.
 def delete_account(user):
-    """Видаляє користувача й усе, що йому належить; повертає запис AuditLog.
+    """Delete the user and everything they own; return the AuditLog entry.
 
     Delete `user` and everything they own. Returns the AuditLog entry."""
+    from billing.services import cancel_for_deletion
+
     with transaction.atomic():
+        get_user_model().objects.select_for_update().get(pk=user.pk)
+        cancelled = cancel_for_deletion(user)  # A provider error leaves the account in place.
         user_id = user.pk
         project_count = user.projects.count()
         anonymized = Report.objects.filter(reporter=user).update(reporter=None)
@@ -79,7 +95,7 @@ def delete_account(user):
             target_id=str(user_id),
             target_repr=f"deleted user #{user_id}",
             metadata={"projects_deleted": project_count, "reports_anonymized": anonymized,
-                      "support_messages_deleted": support, **community},
+                      "support_messages_deleted": support, "subscriptions_cancelled": cancelled, **community},
         )
         user.delete()
     return entry

@@ -1,4 +1,4 @@
-"""Моделі спільноти: дошки, теми, відповіді (три рівні), картинки, голоси, сповіщення.
+"""Community models: boards, threads, replies (three levels), pictures, votes, notifications.
 
 Community: boards, threads, replies (three levels), images, upvotes.
 
@@ -25,7 +25,7 @@ from . import limits, stickers
 
 
 class TestDataSet(models.Model):
-    """Ідентифікатор приватного тестового набору й позиція в локальному корпусі."""
+    """The id of the private test set and the position in the local corpus."""
     name = models.SlugField(max_length=60, unique=True)
     seed = models.IntegerField(default=7)
     profile_cursor = models.PositiveIntegerField(default=0)
@@ -33,7 +33,7 @@ class TestDataSet(models.Model):
 
 
 class TestDataRun(models.Model):
-    """Окремий явний запуск генератора, збережений для звіту."""
+    """A separate explicit generator run, saved for the report."""
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     dataset = models.ForeignKey(TestDataSet, on_delete=models.CASCADE, related_name="runs")
     mode = models.CharField(max_length=20)
@@ -41,17 +41,18 @@ class TestDataRun(models.Model):
 
 
 class TestDataObject(models.Model):
-    """Реєстр точних ID; префікси імен не визначають належність до набору."""
+    """A registry of exact IDs; name prefixes do not decide whether something belongs to the set."""
     run = models.ForeignKey(TestDataRun, on_delete=models.CASCADE, related_name="records")
     model_label = models.CharField(max_length=100)
     object_id = models.PositiveBigIntegerField()
 
+    # Each registered object appears in the test registry only once.
     class Meta:
         constraints = [models.UniqueConstraint(fields=["model_label", "object_id"], name="test_data_object_once")]
 
 
 class TestDataFile(models.Model):
-    """Файли генератора з контрольними сумами та чергою повторного видалення."""
+    """Generator files with checksums and a retry-delete queue."""
     run = models.ForeignKey(TestDataRun, on_delete=models.CASCADE, related_name="files")
     name = models.CharField(max_length=300, unique=True)
     sha256 = models.CharField(max_length=64)
@@ -59,7 +60,7 @@ class TestDataFile(models.Model):
 
 
 def visible_author(queryset, field="author"):
-    """Рядки, автор яких не призупинений і не забанений.
+    """Rows whose author is not suspended and not banned.
 
     Rows whose author (at the `field` path) is not suspended or banned. A deleted account (NULL) stays visible."""
     return queryset.filter(
@@ -67,35 +68,40 @@ def visible_author(queryset, field="author"):
 
 
 class Board(models.Model):
-    """Дошка спільноти."""
+    """A community board."""
     slug = models.SlugField(max_length=40, unique=True)
     name = models.CharField(max_length=80)
     description = models.CharField(max_length=200, blank=True)
     order = models.PositiveSmallIntegerField(default=0)
     is_active = models.BooleanField(default=True, help_text=_("Inactive boards and their threads are hidden."))
 
+    # Boards are listed by their order.
     class Meta:
         ordering = ["order", "id"]
 
+    # Return the board name.
     def __str__(self):
         return self.name
 
+    # The board name in the current language.
     @property
     def display_name(self):
         return gettext(self.name) if self.name else ""
 
+    # The board description in the current language.
     @property
     def display_description(self):
         return gettext(self.description) if self.description else ""
 
+    # The public address of the board.
     def get_absolute_url(self):
         return reverse("community:board", args=[self.slug])
 
 
 class ThreadQuerySet(models.QuerySet):
-    """Запити до тем."""
+    """Queries for threads."""
     def public(self):
-        """Теми, які може читати кожен.
+        """Threads everyone can read.
 
         What everyone may read: published or locked, on an active board, the author not hidden.
         A thread its author deleted stays only while it has replies (shown as "[deleted]")."""
@@ -104,7 +110,8 @@ class ThreadQuerySet(models.QuerySet):
 
 
 class Thread(models.Model):
-    """Тема на дошці."""
+    """A thread on a board."""
+    # Thread states: published, locked or removed.
     class Status(models.TextChoices):
         PUBLISHED = "published", _("Published")
         LOCKED = "locked", _("Locked")  # readable; only moderators reply
@@ -137,6 +144,7 @@ class Thread(models.Model):
 
     objects = ThreadQuerySet.as_manager()
 
+    # Newest first, with indexes for the list pages.
     class Meta:
         ordering = ["-created_at", "-id"]
         indexes = [
@@ -145,29 +153,36 @@ class Thread(models.Model):
             models.Index(fields=["status", "-score"], name="thread_status_top"),
         ]
 
+    # Return the thread title.
     def __str__(self):
         return self.title
 
+    # Build a slug from the title before the first save.
     def save(self, *args, **kwargs):
         if not self.slug:
             self.slug = slugify(self.title)[:60].strip("-") or "thread"
         super().save(*args, **kwargs)
 
+    # The public address of the thread.
     def get_absolute_url(self):
         return reverse("community:thread", args=[self.pk, self.slug])
 
+    # Whether the author deleted the thread.
     @property
     def is_deleted(self):
         return self.deleted_at is not None
 
+    # Whether moderators locked the thread.
     @property
     def is_locked(self):
         return self.status == self.Status.LOCKED
 
+    # Whether moderators removed the thread.
     @property
     def is_removed(self):
         return self.status == self.Status.REMOVED
 
+    # The thread text as safe HTML.
     @property
     def body_html(self):
         from .rendering import render_thread_body
@@ -176,7 +191,8 @@ class Thread(models.Model):
 
 
 class Reply(models.Model):
-    """Відповідь у темі (вкладеність до трьох рівнів)."""
+    """A reply in a thread (nested up to three levels)."""
+    # Reply states: published or removed.
     class Status(models.TextChoices):
         PUBLISHED = "published", _("Published")
         REMOVED = "removed", _("Removed")
@@ -202,6 +218,7 @@ class Reply(models.Model):
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+",
     )
 
+    # Oldest first, with an index for the reply tree and the nesting rules.
     class Meta:
         ordering = ["created_at", "id"]
         indexes = [models.Index(fields=["thread", "root", "created_at"], name="reply_thread_tree")]
@@ -209,56 +226,64 @@ class Reply(models.Model):
             models.CheckConstraint(condition=Q(depth__gte=1) & Q(depth__lte=limits.MAX_DEPTH), name="reply_depth_1_to_3"),
         ]
 
+    # A short label: the reply number and the thread title.
     def __str__(self):
         return f"#{self.pk} · {self.thread.title}"[:200]
 
+    # The thread address with an anchor to this reply.
     def get_absolute_url(self):
         return f"{self.thread.get_absolute_url()}#r{self.pk}"
 
+    # Whether the author deleted the reply.
     @property
     def is_deleted(self):
         return self.deleted_at is not None
 
+    # Whether moderators removed the reply.
     @property
     def is_removed(self):
         return self.status == self.Status.REMOVED
 
     @property
     def is_alive(self):
-        """Опублікована й не видалена відповідь.
+        """A published and not deleted reply.
 
         Published and not deleted: it counts in `reply_count`, accepts votes, replies and edits."""
         return self.status == self.Status.PUBLISHED and self.deleted_at is None
 
+    # The reply text as safe HTML.
     @property
     def body_html(self):
         from .rendering import render_reply_body
 
         return render_reply_body(self.body)
 
+    # The label of an old sticker key (always empty now).
     @property
     def sticker_label(self):
         return stickers.label(self.sticker_key)
 
 
+# A random picture path inside a year/month folder.
 def _dated(folder):
     now = timezone.now()
     return f"community/{now:%Y}/{now:%m}/{folder}{uuid.uuid4().hex}.webp"
 
 
 def image_path(instance, filename):
-    """Випадкова назва файлу картинки.
+    """A random file name for a picture.
 
     Random name: the uploaded file name is never used."""
     return _dated("")
 
 
+# A random path for a picture thumbnail.
 def thumb_path(instance, filename):
     return _dated("t/")
 
 
 class CommunityImage(models.Model):
-    """Картинка допису: копія для показу й мініатюра, обидві WebP.
+    """A post picture: a display copy and a thumbnail, both WebP.
 
     A picture on a thread or a reply: a display copy (longest side 1600) and a 640 thumbnail, both WebP,
     re-encoded by projects.images (no metadata). The files are deleted with the row (community/signals.py)."""
@@ -278,6 +303,7 @@ class CommunityImage(models.Model):
     order = models.PositiveSmallIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
 
+    # Pictures keep their order and belong to exactly one post.
     class Meta:
         ordering = ["order", "id"]
         constraints = [
@@ -287,12 +313,13 @@ class CommunityImage(models.Model):
             ),
         ]
 
+    # Return the picture file name.
     def __str__(self):
         return self.image.name
 
 
 class Vote(models.Model):
-    """Голос «за» (голосів «проти» немає).
+    """An upvote (there are no downvotes).
 
     An upvote. There are no downvotes. Not shown in the admin: nobody browses who voted for what."""
 
@@ -301,6 +328,7 @@ class Vote(models.Model):
     reply = models.ForeignKey(Reply, null=True, blank=True, on_delete=models.CASCADE, related_name="votes")
     created_at = models.DateTimeField(auto_now_add=True)
 
+    # A vote belongs to exactly one thread or one reply, once per person.
     class Meta:
         constraints = [
             models.CheckConstraint(
@@ -311,14 +339,15 @@ class Vote(models.Model):
             models.UniqueConstraint(fields=["user", "reply"], condition=Q(reply__isnull=False), name="one_vote_per_reply"),
         ]
 
+    # A short label: who voted for which post.
     def __str__(self):
         return f"{self.user_id} -> {'thread' if self.thread_id else 'reply'} {self.thread_id or self.reply_id}"
 
 
 class ReplyNotificationQuerySet(models.QuerySet):
-    """Запити до сповіщень."""
+    """Queries for notifications."""
     def visible(self):
-        """Лише сповіщення про відповіді, які ще можна прочитати.
+        """Only notifications about replies that can still be read.
 
         Only about replies that can still be read: published, not deleted, in a public thread, by an author
         who is not hidden. A notification about a reply that was removed later simply stops showing."""
@@ -329,10 +358,11 @@ class ReplyNotificationQuerySet(models.QuerySet):
 
 
 class ReplyNotification(models.Model):
-    """Сповіщення в застосунку «вам відповіли» (без пошти).
+    """An in-app "someone replied to you" notification (no email).
 
     In-app only (no email): "someone replied to your thread / your reply". One per recipient and reply."""
 
+    # Notification kinds: a reply to your thread or to your reply.
     class Kind(models.TextChoices):
         THREAD = "thread", _("Reply to your thread")
         REPLY = "reply", _("Reply to your reply")
@@ -347,6 +377,7 @@ class ReplyNotification(models.Model):
 
     objects = ReplyNotificationQuerySet.as_manager()
 
+    # Newest first, with an index for the inbox.
     class Meta:
         ordering = ["-created_at", "-id"]
         indexes = [models.Index(fields=["recipient", "-created_at"], name="notification_inbox")]
@@ -354,6 +385,7 @@ class ReplyNotification(models.Model):
             models.UniqueConstraint(fields=["recipient", "reply"], name="one_notification_per_reply"),
         ]
 
+    # A short label: recipient, kind and reply.
     def __str__(self):
         return f"{self.recipient_id}: {self.kind} {self.reply_id}"
 
@@ -363,7 +395,8 @@ class ReplyNotification(models.Model):
 # No tables: the same rows as User, Thread and Reply. Each admin lists only rows in the test-data registry.
 
 class TestAccount(User):
-    """Тестовий акаунт у розділі адмінки «Тестові дані»."""
+    """A test account in the admin's "Test data" section."""
+    # Test users shown in the admin's "Test data" section.
     class Meta:
         proxy = True
         verbose_name = _("test user")
@@ -371,7 +404,8 @@ class TestAccount(User):
 
 
 class TestThread(Thread):
-    """Тестова тема в розділі адмінки «Тестові дані»."""
+    """A test thread in the admin's "Test data" section."""
+    # Test threads shown in the admin's "Test data" section.
     class Meta:
         proxy = True
         verbose_name = _("test thread")
@@ -379,7 +413,8 @@ class TestThread(Thread):
 
 
 class TestReply(Reply):
-    """Тестова відповідь у розділі адмінки «Тестові дані»."""
+    """A test reply in the admin's "Test data" section."""
+    # Test replies shown in the admin's "Test data" section.
     class Meta:
         proxy = True
         verbose_name = _("test reply")

@@ -1,4 +1,4 @@
-"""Перевірки аптайму й марка «Steady».
+"""Uptime checks and the "Steady" mark.
 
 Uptime checks and the Steady hallmark (internal project notes section 2).
 
@@ -38,7 +38,7 @@ NO_GET_RETRY = ("timeout",)  # a site that timed out on HEAD will time out on GE
 
 @dataclass
 class Probe:
-    """Результат одного запиту до сайту."""
+    """The result of one request to the site."""
     ok: bool
     status_code: int | None
     response_ms: int | None
@@ -49,7 +49,7 @@ OTHER_HOST = "other_host"  # Probe.error: the site answered, but only after redi
 
 
 def _request(url, method):
-    """Один запит HEAD чи GET з часом відповіді."""
+    """One HEAD or GET request with its response time."""
     start = time.monotonic()
     try:
         result = safe_fetch(url, method=method, read_body=False)
@@ -59,7 +59,7 @@ def _request(url, method):
 
 
 def probe(url, expected_key=None):
-    """HEAD, а якщо не вийшло — GET.
+    """HEAD, and GET if that did not work.
 
     HEAD first; GET when HEAD gets status >= 400 or fails (many servers refuse HEAD but serve GET).
 
@@ -79,12 +79,13 @@ def probe(url, expected_key=None):
     return Probe(ok=status < 400, status_code=status, response_ms=ms)
 
 
+# Whether the project was checked in the last few hours.
 def recently_checked(project, now):
     return UptimeCheck.objects.filter(project=project, checked_at__gt=now - CHECK_EVERY).exists()
 
 
 def check_project(project, now=None):
-    """Перевіряє сайт проєкту й зберігає результат.
+    """Check the project's site and save the result.
 
     Check `project.live_url` once and store the result. None when checked less than 3 hours ago.
 
@@ -102,7 +103,7 @@ def check_project(project, now=None):
 
 
 def due_projects(now):
-    """Проєкти, які час перевірити.
+    """Projects that are due for a check.
 
     Projects with a verified domain confirmed in the last 35 days and no check in the last 3 hours.
 
@@ -122,7 +123,7 @@ def due_projects(now):
 
 
 def prune(now=None):
-    """Видаляє перевірки, старші 90 днів.
+    """Delete checks older than 90 days.
 
     Delete checks older than 90 days. Returns how many were deleted."""
     cutoff = (now or timezone.now()) - KEEP_FOR
@@ -133,7 +134,7 @@ def prune(now=None):
 # ---------- Numbers ----------
 
 def percent(ok, total):
-    """Відсоток успішних перевірок з округленням униз.
+    """Percentage of successful checks, rounded down.
 
     Share of successful checks, rounded down to one decimal: 39 of 40 -> 97.5, 2 of 3 -> 66.6.
 
@@ -145,14 +146,14 @@ def percent(ok, total):
 
 
 def steady_rule(ok, total):
-    """Щонайменше 40 перевірок і 95% успішних.
+    """At least 40 checks and 95% successful.
 
     ≥40 checks and ≥95% successful. Integer math: no float edge cases at exactly 95%."""
     return total >= STEADY_MIN_CHECKS and ok * 100 >= STEADY_MIN_PERCENT * total
 
 
 def with_uptime(queryset, now=None):
-    """Додає кількість перевірок за 30 днів.
+    """Add the number of checks over 30 days.
 
     Annotate `uptime_total` and `uptime_ok` (last 30 days). Subqueries, so other joins cannot inflate them."""
     since = (now or timezone.now()) - WINDOW
@@ -164,7 +165,7 @@ def with_uptime(queryset, now=None):
 
 
 def window_counts(project, now=None):
-    """Успішні й усі перевірки за 30 днів.
+    """Successful and all checks over 30 days.
 
     (ok, total) over the last 30 days. Uses the with_uptime() annotation when the project has it."""
     if hasattr(project, "uptime_total"):
@@ -177,7 +178,7 @@ def window_counts(project, now=None):
 
 
 def is_steady(project, now=None):
-    """Аптайм-частина марки Steady.
+    """The uptime part of the Steady mark.
 
     The uptime half of Steady. proof.py adds "and Live"."""
     return steady_rule(*window_counts(project, now))
@@ -186,7 +187,7 @@ def is_steady(project, now=None):
 # ---------- Project page ----------
 
 def bar_height(percent):
-    """Висота стовпчика дня у відсотках висоти доріжки.
+    """The height of a day's bar as a percentage of the track height.
 
     Bar height for a day's uptime percent: 90-100% is stretched over the whole track, so 99% and 100% differ
     visibly. At or below 90% (and with no data) the bar keeps a minimum height, so it never disappears."""
@@ -198,28 +199,29 @@ def bar_height(percent):
 
 @dataclass
 class Day:
-    """Один день у стовпчиках аптайму."""
+    """One day in the uptime bars."""
     date: object
     total: int = 0
     ok: int = 0
 
     @property
     def percent(self):
-        """Відсоток успішних перевірок за день або None, якщо перевірок не було."""
+        """The percentage of successful checks for a day, or None if there were no checks."""
         return percent(self.ok, self.total)
 
+    # The bar height for the day.
     @property
     def height(self):
         return bar_height(self.percent)
 
     @property
     def step(self):
-        """Висота у кроках по 5%: ім'я CSS-класу `uptime-bar--h<step>`."""
+        """Height in 5% steps: the CSS class name `uptime-bar--h<step>`."""
         return -(-self.height // BAR_STEP)
 
     @property
     def state(self):
-        """Стан дня: немає даних, усе добре, були збої."""
+        """Day state: no data, all good, there were failures."""
         if not self.total:
             return "none"
         if self.ok == self.total:
@@ -229,19 +231,20 @@ class Day:
 
 @dataclass
 class Summary:
-    """Усе для блоку аптайму на сторінці проєкту."""
+    """Everything for the uptime block on the project page."""
     ok: int
     total: int
     last_checked_at: object
     days: list = field(default_factory=list)  # 30 Day objects, oldest first, the last one is today
 
+    # The day's share of successful checks.
     @property
     def percent(self):
         return percent(self.ok, self.total)
 
     @property
     def day_counts(self):
-        """Скільки днів у кожному стані: для текстового опису стовпчиків."""
+        """How many days are in each state: for the text description of the bars."""
         counts = {"up": 0, "partial": 0, "down": 0, "none": 0}
         for day in self.days:
             counts[day.state] += 1
@@ -249,7 +252,7 @@ class Summary:
 
 
 def uptime_summary(project, now=None):
-    """Дані блоку аптайму.
+    """Uptime block data.
 
     Everything the uptime block on the project page shows. One or two queries."""
     now = now or timezone.now()

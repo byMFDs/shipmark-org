@@ -1,4 +1,4 @@
-"""Команда reverify_domains: повторна перевірка доменів (cron щодня).
+"""The reverify_domains command: re-checks domains (cron daily).
 
 Re-check verified domains not confirmed in the last 30 days. Run daily by cron.
 
@@ -15,11 +15,11 @@ from verification.models import DomainVerification
 
 
 class Command(BaseCommand):
-    """Команда reverify_domains."""
+    """The reverify_domains command."""
     help = "Re-check verified domains older than 30 days; remove Live when the proof is gone."
 
     def handle(self, *args, **options):
-        """Перевіряє домени, не підтверджені 30 днів, і рахує результати."""
+        """Check domains not confirmed for 30 days and count the results."""
         now = timezone.now()
         due = (DomainVerification.objects
                .filter(status=DomainVerification.Status.VERIFIED, last_confirmed_at__lt=now - REVERIFY_AFTER)

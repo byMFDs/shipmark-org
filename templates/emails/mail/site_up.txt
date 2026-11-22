@@ -1,0 +1,5 @@
+{# Текст листа: сайт знову працює. #}{% extends "emails/mail/base.txt" %}{% load i18n %}{% block content %}{{ subject }}
+
+{% blocktranslate with domain=domain since=down_since|date:"j M Y, H:i" %}{{ domain }} answered the latest check. It had been failing since {{ since }} UTC.{% endblocktranslate %}
+
+{% translate "Open the project" %}: {{ project_url }}{% endblock %}

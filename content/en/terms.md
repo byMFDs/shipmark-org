@@ -1,12 +1,12 @@
 # Terms of use
 
-Last updated 14 November 2026 (version {{ terms_version }}).
+Last updated 21 November 2026 (version {{ terms_version }}).
 
-These terms are the agreement between you and {{ legal_owner_name }}, who runs {{ site_name }}. By creating an account you accept them. Questions: [{{ contact_email }}](mailto:{{ contact_email }}).
+These terms are the agreement between you and the operator of {{ site_name }} (operator: **{{ legal_operator_name }}**). By creating an account you accept them. Questions: [{{ legal_contact_email }}](mailto:{{ legal_contact_email }}).
 
 ## What {{ site_name }} is {#service}
 
-A public place to show software you shipped, with hallmarks that we check ourselves: Repo owner (GitHub repository), Domain verified (domain control) and Steady (uptime). How each check works is explained on [How proof works](/how-proof-works/). The service is free.
+A public place to show software you shipped, with hallmarks that we check ourselves: Repo owner (GitHub repository), Domain verified (domain control) and Steady (uptime). How each check works is explained on [How proof works](/how-proof-works/). Publishing, proof checks and the public directory are free.
 
 ## Your account {#account}
 
@@ -62,6 +62,8 @@ Every decision comes with a reason that you see. Longer or permanent sanctions a
 ## Support {#support}
 
 You can write to us through the [support form](/support/). We read every message but cannot promise to reply to every one. Do not send passwords, keys or other people's private data. Using the form for spam, threats or harassment is treated like other abuse of the site. How we handle your message is described in the [Privacy policy](/legal/privacy/#support).
+
+{{ billing_terms }}
 
 ## Ending {#ending}
 

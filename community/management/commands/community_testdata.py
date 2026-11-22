@@ -1,4 +1,4 @@
-"""Команда керування приватним тестовим набором спільноти."""
+"""Command that manages the private community test set."""
 import json
 
 from django.core.management.base import BaseCommand, CommandError
@@ -10,11 +10,11 @@ from community.models import TestDataSet
 
 
 class Command(BaseCommand):
-    """Створює, показує та безпечно видаляє зареєстровані тестові дані."""
+    """Create, list and safely delete registered test data."""
     help = "Manage private synthetic community data (local development SQLite only)."
 
     def add_arguments(self, parser):
-        """Явні режими замість неявного наповнення під час запуску сайту."""
+        """Explicit modes instead of hidden filling while the site starts."""
         parser.add_argument("mode", choices=["users", "seed", "activity", "list", "clean", "legacy-clean"])
         parser.add_argument("--dataset", default="local-preview")
         parser.add_argument("--users", type=int, default=25)
@@ -26,7 +26,7 @@ class Command(BaseCommand):
         parser.add_argument("--backup-dir", help="Private directory for mandatory cleanup backups.")
 
     def handle(self, *args, **options):
-        """Виконує рівно один режим, виводить машинозчитуваний звіт з ID."""
+        """Run exactly one mode and print a machine-readable report with IDs."""
         mode, name = options["mode"], options["dataset"]
         try:
             validate_slug(name)

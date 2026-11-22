@@ -176,8 +176,8 @@ demo-тред та його автори залишені недоторкани
 
 ## Відновлення
 
-Початковий стан до будь-яких змін:
-`/home/mfd/shipmark/.test-data-backups/initial-state-20261116/`.
+Початковий стан до будь-яких змін збережено в
+`~/shipmark-archive-2026-11-22/.test-data-backups/initial-state-20261116/`.
 Там `db.sqlite3`, `workspace-before.tar.gz` (джерела, `.env`, початкові media,
 приватні файли й untracked документація), інвентаризація та patch користувача.
 Каталог приватний, файли 0600; у Git вони виключені. Не публікуйте архів:
@@ -195,17 +195,19 @@ git switch experiment-1
 from pathlib import Path
 import shutil, sqlite3, tarfile, uuid
 root = Path('/home/mfd/shipmark')
-saved = root / '.test-data-backups/initial-state-20261116'
+saved = Path.home() / 'shipmark-archive-2026-11-22/.test-data-backups/initial-state-20261116'
 current = root / '.test-data-backups' / ('before-restore-' + uuid.uuid4().hex)
-current.mkdir(mode=0o700)
-source = sqlite3.connect(root / 'db.sqlite3')
-copy = sqlite3.connect(current / 'db.sqlite3')
-source.backup(copy)
-source.close(); copy.close()
+current.mkdir(mode=0o700, parents=True)
+if (root / 'db.sqlite3').is_file():
+    source = sqlite3.connect(root / 'db.sqlite3')
+    copy = sqlite3.connect(current / 'db.sqlite3')
+    source.backup(copy)
+    source.close(); copy.close()
 with tarfile.open(saved / 'workspace-before.tar.gz') as archive:
     members = [m for m in archive.getmembers() if m.name.startswith('media/')]
     archive.extractall(current / 'staged', members=members, filter='data')
-shutil.move(str(root / 'media'), str(current / 'media'))
+if (root / 'media').exists():
+    shutil.move(str(root / 'media'), str(current / 'media'))
 shutil.move(str(current / 'staged/media'), str(root / 'media'))
 source = sqlite3.connect(f'file:{saved}/db.sqlite3?mode=ro', uri=True)
 target = sqlite3.connect(root / 'db.sqlite3')
@@ -254,7 +256,7 @@ PY
 
 ## Перевірки та ручний перегляд
 
-Артефакти фактичних перевірок: `.test-data-backups/validation/`.
+Артефакти фактичних перевірок збережено в `~/shipmark-archive-2026-11-22/.test-data-backups/validation/`.
 `isolated-integration.log` містить точні dry-run ID, HTTP-коди сторінок,
 результати повного циклу та шляхи перевірених backup. Успішне legacy-очищення
 там виконане **тільки на одноразовій копії**, з якої попередньо прибрали дві
@@ -266,7 +268,7 @@ PY
 Спільний partial тепер виводить badge тільки при `mod_count > 0`.
 
 Фінальний повний suite: **1253 тести, OK**, 248.869 с, процеси `spawn` з окремим
-імпортом тестів. Відтворення: `.venv/bin/python .test-data-backups/validation/spawn-tests.py`.
+імпортом тестів. Скрипт для відтворення — `spawn-tests.py` у каталозі перевірок архіву.
 Окремо пройшли 21 тест генератора/очищення, 43 цільові перевірки, міграції,
 ізольований цикл із реальними backup і `collectstatic` (249 файлів у `/tmp`,
 без зміни робочого STATIC_ROOT). Залежності не оновлювалися.
@@ -304,15 +306,12 @@ Django створює окрему тестову базу. `test_testdata_cli` 
 копією, перевірка файлів і повторний clean. База, media, логи й backup цього тесту
 розміщені в тимчасовій папці та прибираються після завершення. Робоча база не потрібна.
 
-## Адміністрування на опублікованому сайті
+## Інструменти суперкористувача в локальній адмінці
 
-`TEST_DATA_ADMIN_ENABLED=True` явно дозволяє **лише активному суперкористувачу**
-форми й очищення тестових даних при `DEBUG=False`, HTTPS і production settings.
-Значення за замовчуванням — `False`; після зміни змінної середовища перезапустіть
-процеси Django. Локальний dev-доступ залишається доступним за попередніми умовами.
-Обмеження CLI `community_testdata` на локальне середовище збережене: цей новий
-прапорець вмикає саме Django Admin. Опис «лише локально» вище стосується попередньої
-версії адмінки та більше не є обмеженням при явному ввімкненні цього прапорця.
+Production примусово вимикає цей розділ. Видаліть `TEST_DATA_ADMIN_ENABLED` зі змінних Heroku.
+Локально розділ доступний активному суперкористувачу у звичайних dev-налаштуваннях.
+`TEST_DATA_ADMIN_ENABLED=True` дає явний локальний доступ для тестів адмінки з іншим набором dev-налаштувань.
+Команда `community_testdata` працює лише з локальною SQLite і файловим сховищем.
 
 У меню **Тестові дані**:
 

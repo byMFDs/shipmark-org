@@ -1,0 +1,34 @@
+{# "Thank you" after payment: state from the database; until the webhook arrives, "Activating…" and a page refresh without JS. #}{% extends "base.html" %}
+{% load i18n static ui %}
+
+{% block title %}{% if active %}{% translate "Pro is on" %}{% else %}{% translate "Activating Pro" %}{% endif %} · {{ brand.SITE_NAME }}{% endblock %}
+{% block canonical %}{% endblock %}
+{% block meta %}<meta name="robots" content="noindex">{% if refresh_url %}<meta http-equiv="refresh" content="3;url={{ refresh_url }}">{% endif %}{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/pages/billing.css' %}">{% endblock %}
+
+{% block content %}
+  <div class="container shell shell--card">
+    <section class="panel stack thanks" aria-live="polite">
+      {% if active %}
+        <h1>{% translate "Pro is on. Thank you." %}</h1>
+        <p class="lede">{% translate "Your Pro features are ready: longer insights, more pinned projects, profile accents, the portfolio PDF and more badge styles." %}</p>
+        <div class="thanks__actions">
+          <a class="btn btn--primary" href="{% url 'billing:settings' %}">{% translate "Open Billing settings" %}</a>
+          <a class="btn btn--secondary" href="{% url 'accounts:profile' user.username %}">{% translate "View your profile" %}</a>
+        </div>
+      {% elif refresh_url %}
+        <h1>{% translate "Activating…" %}</h1>
+        <p class="lede">{% translate "This takes a few seconds: we wait for the payment provider to confirm. The page refreshes by itself." %}</p>
+        <p class="muted">{% translate "Already paid and nothing happens? Do not pay again: the confirmation can take a minute." %}</p>
+        <p><a class="btn btn--secondary" href="{{ refresh_url }}">{% translate "Check again" %}</a></p>
+      {% else %}
+        <h1>{% translate "Still waiting for the confirmation" %}</h1>
+        <p class="lede">{% translate "Pro turns on after the payment provider confirms. If you already paid, wait for confirmation before trying again." %}</p>
+        <div class="thanks__actions">
+          <a class="btn btn--secondary" href="{% url 'billing:thanks' %}">{% translate "Check again" %}</a>
+          <a class="btn btn--ghost" href="{% url 'support:form' %}">{% translate "Contact support" %}</a>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+{% endblock %}

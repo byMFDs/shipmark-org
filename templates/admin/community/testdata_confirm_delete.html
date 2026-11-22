@@ -1,12 +1,14 @@
+{# Confirmation page before test data is deleted: what will go, which files, and a final button. #}
 {% extends "admin/base_site.html" %}
+{% load i18n %}
 {% block content %}
-<p>{% if all_test_data %}Очищення всіх зареєстрованих тестових наборів.{% else %}Видалення вибраних об’єктів та їхніх зареєстрованих залежностей.{% endif %}</p>
-{% if error %}<p role="alert">Очищення заблоковано: {{ error }}</p>{% else %}
-<p>Після підтвердження ці записи та їхні файли будуть видалені. Перевірка залежностей виконається повторно.</p>
-<ul>{% for model, count in result.counts.items %}<li>{{ model }}: {{ count }}</li>{% empty %}<li>Немає записів для видалення.</li>{% endfor %}</ul>
+<p>{% if all_test_data %}{% translate "Cleaning up every registered test set." %}{% else %}{% translate "Deleting the selected objects and the records registered with them." %}{% endif %}</p>
+{% if error %}<p role="alert">{% blocktranslate %}Cleanup blocked: {{ error }}{% endblocktranslate %}</p>{% else %}
+<p>{% translate "After you confirm, these records and their files will be deleted. The links between records are checked again first." %}</p>
+<ul>{% for model, count in result.counts.items %}<li>{{ model }}: {{ count }}</li>{% empty %}<li>{% translate "Nothing to delete." %}</li>{% endfor %}</ul>
 <ul>{% for obj in result.objects %}<li>{{ obj.model }} #{{ obj.id }} — {{ obj.text }}</li>{% endfor %}</ul>
-<ul>{% for file in result.files %}<li>Файл: {{ file }}</li>{% endfor %}</ul>
-<form method="post">{% csrf_token %}<input type="hidden" name="selection" value="{{ selection }}"><button class="bg-primary-600 text-white rounded-default px-3 py-2 my-4" type="submit" name="confirm" value="yes">Підтвердити видалення</button></form>
+<ul>{% for file in result.files %}<li>{% blocktranslate %}File: {{ file }}{% endblocktranslate %}</li>{% endfor %}</ul>
+<form method="post">{% csrf_token %}<input type="hidden" name="selection" value="{{ selection }}"><button class="btn--danger border rounded-default px-3 py-2 my-4" type="submit" name="confirm" value="yes">{% translate "Confirm deletion" %}</button></form>
 {% endif %}
-<a href="../">Повернутися</a>
+<a href="../">{% translate "Go back" %}</a>
 {% endblock %}

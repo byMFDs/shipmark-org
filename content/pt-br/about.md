@@ -1,14 +1,23 @@
 # Sobre o {{ site_name }}
 
-O {{ site_name }} é um espaço público para apresentar projetos de software criados com ferramentas de IA. As páginas dos projetos reúnem descrições, capturas de tela, atualizações do desenvolvimento e marcas de verificação.
+O {{ site_name }} é um portfólio com provas verificadas para quem cria produtos com IA, e um lugar para encontrar essas pessoas.
+
+## O que é {#what}
+
+Cada projeto que você lança ganha a própria página: o que ele faz, capturas de tela, um registro curto do desenvolvimento e selos que vêm de verificações feitas por nós. Seu perfil reúne esses projetos em um único link que você pode mandar para um cliente ou empregador.
+
+## Para quem {#who-for}
+
+- **Para quem constrói** produtos de verdade com ferramentas de IA e quer mostrar coisas prontas e funcionando, não uma lista de habilidades.
+- **Para quem contrata** e procura alguém que realmente lançou algo. Para navegar, não é preciso conta.
 
 ## O que verificamos {#proof}
 
-Verificamos a propriedade ou o acesso de escrita a um repositório público do GitHub, o controle do domínio do projeto e se o site responde. As verificações e seus limites são explicados em [Como funcionam as provas](/how-proof-works/).
+Verificamos três fatos: a posse de um repositório público do GitHub (ou permissão de escrita nele), o controle do domínio do projeto e se o site continua respondendo. As regras e seus limites estão em [Como funciona a comprovação](/how-proof-works/).
 
 ## O que não verificamos {#not-verified}
 
-Essas verificações não determinam quem escreveu o código, quanto a IA foi usada nem a qualidade ou a segurança do projeto. O autor fornece a descrição e a lista de ferramentas de IA.
+As verificações não estabelecem quem escreveu o código, quanto de IA foi usado, nem a qualidade ou a segurança de um projeto. A descrição, as ferramentas de IA usadas e a história de como o projeto foi feito vêm do autor e são marcadas como “declarado pelo autor”.
 
 ## Contato {#contact}
 

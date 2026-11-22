@@ -1,15 +1,15 @@
-{# Стрічка For You: вкладки, картки, фільтри. #}{% extends "base.html" %}
+{# The For You feed: tabs, cards, filters. #}{% extends "base.html" %}
 {% load i18n static ui %}
 
-{% block title %}{% translate "For You Page" %} · {{ brand.SITE_NAME }}{% endblock %}
-{% block og_title %}{% translate "For You Page" %} · {{ brand.SITE_NAME }}{% endblock %}
-{% block styles %}<link rel="stylesheet" href="{% static 'css/pages/feed.css' %}">{% if tab == "news" %}<link rel="stylesheet" href="{% static 'css/pages/news.css' %}">{% endif %}{% endblock %}
+{% block title %}{% translate "For You" %} · {{ brand.SITE_NAME }}{% endblock %}
+{% block og_title %}{% translate "For You" %} · {{ brand.SITE_NAME }}{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/pages/feed.css' %}">{% if insight_widget %}<link rel="stylesheet" href="{% static 'css/pages/insights.css' %}">{% endif %}{% if tab == "news" %}<link rel="stylesheet" href="{% static 'css/pages/news.css' %}">{% endif %}{% endblock %}
 {% block meta_description %}{% translate 'Projects people shipped with verified proof, and official news.' %}{% endblock %}
 {% block meta %}{% if page > 1 or has_filters or tab != "foryou" %}<meta name="robots" content="noindex, follow">{% endif %}{% endblock %}
 
 {% block content %}
   <div class="container shell feed">
-    <h1 class="visually-hidden">{% translate "For You Page" %}</h1>
+    <h1 class="visually-hidden">{% translate "For You" %}</h1>
     <div class="feed-layout">
 
       <aside class="feed-nav" aria-label="{% translate 'Page menu' %}">
@@ -21,7 +21,7 @@
           <li><a class="feed-nav__link" href="{% url 'pages:explore' %}">{% translate "Discover" %}</a></li>
           {% if user.is_authenticated %}
             <li><a class="feed-nav__link" href="{% url 'accounts:profile' user.username %}">{% translate "Your profile" %}</a></li>
-            <li><a class="btn btn--secondary feed-nav__new" href="{% url 'projects:new' %}">{% icon "plus" %}{% translate "New project" %}</a></li>
+            <li><a class="btn btn--secondary btn--halo feed-nav__new" href="{% url 'projects:new' %}">{% icon "plus" %}{% translate "New project" %}</a></li>
           {% else %}
             <li><a class="btn btn--secondary btn--halo feed-nav__new" href="{% url 'account_login' %}">{% translate "Sign in with GitHub" %}</a></li>
           {% endif %}
@@ -37,19 +37,49 @@
           </ul>
         </nav>
 
+        {% if next_steps %}
+          {# A new person's first steps: the first project and the profile (social.views.next_steps). They disappear when done. #}
+          <section class="record next-steps" aria-labelledby="next-steps-title">
+            <div class="record__head"><h2 class="label" id="next-steps-title">{% translate "Next steps" %}</h2></div>
+            <ul class="next-steps__list">
+              {% if "project" in next_steps %}
+                <li class="next-steps__item">
+                  <div>
+                    <p class="next-steps__name">{% translate "Add your first project" %}</p>
+                    <p class="muted">{% translate "Link the repository and the domain. The checks start right away." %}</p>
+                  </div>
+                  <a class="btn btn--primary btn--sm btn--halo" href="{% url 'projects:new' %}">{% icon "plus" %}{% translate "New project" %}</a>
+                </li>
+              {% endif %}
+              {% if "profile" in next_steps %}
+                <li class="next-steps__item">
+                  <div>
+                    <p class="next-steps__name">{% translate "Complete your profile" %}</p>
+                    <p class="muted">{% translate "A headline and a few words about you help people decide to reach out." %}</p>
+                  </div>
+                  <a class="btn btn--secondary btn--sm" href="{% url 'accounts:settings' %}">{% translate "Edit profile" %}</a>
+                </li>
+              {% endif %}
+            </ul>
+          </section>
+        {% endif %}
+
         {% if tab == "foryou" %}
           {# Phones only: the same filters, folded. From 48em they sit in the right column. #}
           <details class="feed-filters-fold"{% if has_filters %} open{% endif %}>
-            <summary class="btn btn--secondary">{% icon "chevron-down" %}{% translate "Filters" %}</summary>
+            <summary class="btn btn--secondary">{% icon "chevron-down" %}{% translate "Filters" %}{% if filter_count %} <span class="label">{{ filter_count }}</span>{% endif %}</summary>
             {% include "social/_filters.html" with prefix="m" %}
           </details>
         {% endif %}
+
+        {# This week's launches and updates. #}
+        {% if shipped %}{% include "includes/shipped_week.html" %}{% endif %}
 
         {% if items %}
           <ul class="feed-list" data-feed-list>{% include "social/_items.html" %}</ul>
         {% elif tab == "following" %}
           <section class="empty empty--plain">
-            <h2 class="empty__title">{% translate "Nothing here yet" %}</h2>
+            <h2 class="empty__title">{% translate "No updates from people you follow yet" %}</h2>
             <p class="empty__text">{% translate "Projects and updates from people you follow show up here. Follow someone from their profile." %}</p>
             <a class="btn btn--primary" href="{{ foryou_url }}">{% translate "See projects for you" %}</a>
           </section>
@@ -80,6 +110,8 @@
       </div>
 
       <aside class="feed-side" aria-label="{% translate 'Filters, news and tips' %}">
+        {# This week's profile views (only for a signed-in person) with a link to insights. #}
+        {% if insight_widget %}{% include "insights/_widget.html" %}{% endif %}
         {% if tab == "foryou" %}
           <section class="record feed-side__filters" aria-labelledby="filters-title">
             <div class="record__head"><h2 class="label" id="filters-title">{% translate "Filters" %}</h2></div>

@@ -1,4 +1,4 @@
-"""Маршрути скарг і /mod/."""
+"""Report routes and /mod/."""
 from django.urls import path
 
 from . import mod_views, views

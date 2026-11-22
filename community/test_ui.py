@@ -25,7 +25,8 @@ def tile_attrs(html):
 
 
 class ShellTests(CommunityTestCase):
-    """Каркас сторінок спільноти."""
+    """The frame of community pages."""
+    # Test: every page uses the three column shell with boards and rules.
     def test_every_page_uses_the_three_column_shell_with_boards_and_rules(self):
         self.client.force_login(self.bob)
         reply = services.create_reply(self.ann, self.thread, body="Try the TXT record again.")
@@ -39,6 +40,7 @@ class ShellTests(CommunityTestCase):
                     self.assertContains(page, marker)
         self.assertEqual(reply.thread_id, self.thread.pk)
 
+    # Test: boards column counts public threads and marks the current board.
     def test_boards_column_counts_public_threads_and_marks_the_current_board(self):
         make_thread(self.bob, title="Second help thread")
         make_thread(self.bob, title="Removed one", status=Thread.Status.REMOVED)
@@ -49,6 +51,7 @@ class ShellTests(CommunityTestCase):
         self.assertEqual(counts["help"], 2)
         self.assertEqual(counts["off-topic"], 0)
 
+    # Test: new thread button depends on who looks.
     def test_new_thread_button_depends_on_who_looks(self):
         anonymous = self.client.get(reverse("community:home"))
         self.assertNotContains(anonymous, reverse("community:new"))
@@ -56,6 +59,7 @@ class ShellTests(CommunityTestCase):
         self.client.force_login(self.bob)
         self.assertContains(self.client.get(reverse("community:board", args=["help"])), reverse("community:new") + "?board=help")
 
+    # Test: rules page renders the markdown in every language.
     def test_rules_page_renders_the_markdown_in_every_language(self):
         page = self.client.get(reverse("community:rules"))
         self.assertContains(page, "<h1")
@@ -73,10 +77,12 @@ class ShellTests(CommunityTestCase):
         self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "uk"
         self.assertContains(self.client.get(reverse("community:rules")), "Будьте добрими")
 
+    # Test: rules page is a 404 while the flag is off.
     def test_rules_page_is_a_404_while_the_flag_is_off(self):
         with override_settings(COMMUNITY_ENABLED=False):
             self.assertEqual(self.client.get(reverse("community:rules")).status_code, 404)
 
+    # Test: sort tabs search and period links keep the right parameters.
     def test_sort_tabs_search_and_period_links_keep_the_right_parameters(self):
         page = self.client.get(reverse("community:home"), {"sort": "top", "t": "month", "q": "domain"})
         self.assertEqual(page.context["sort_urls"]["new"], "/community/?q=domain&sort=new")
@@ -84,17 +90,20 @@ class ShellTests(CommunityTestCase):
         self.assertContains(page, 'name="t" value="month"')
         self.assertContains(page, "noindex")  # filtered lists stay out of search engines
 
+    # Test: search text is escaped.
     def test_search_text_is_escaped(self):
         page = self.client.get(reverse("community:home"), {"q": "<script>alert(1)</script>"})
         self.assertNotContains(page, "<script>alert(1)")
         self.assertContains(page, "No threads match this search")
 
+    # Test: titles and names are escaped in cards.
     def test_titles_and_names_are_escaped_in_cards(self):
         make_thread(self.bob, title='<img src=x onerror=alert(1)> "quoted"')
         page = self.client.get(reverse("community:home"))
         self.assertNotContains(page, "<img src=x")
         self.assertContains(page, "&lt;img src=x onerror=alert(1)&gt;")
 
+    # Test: empty states are designed and offer the next step.
     def test_empty_states_are_designed_and_offer_the_next_step(self):
         Thread.objects.all().delete()
         anonymous = self.client.get(reverse("community:home"))
@@ -109,7 +118,8 @@ class ShellTests(CommunityTestCase):
 
 
 class LoadMoreTests(CommunityTestCase):
-    """Кнопка «Показати ще»."""
+    """The "Show more" button."""
+    # Test: threads load more returns html and the next url.
     def test_threads_load_more_returns_html_and_the_next_url(self):
         for n in range(5):
             make_thread(self.bob, title=f"Thread number {n}")
@@ -125,11 +135,13 @@ class LoadMoreTests(CommunityTestCase):
             self.assertEqual(last.json()["next_url"], "")
             self.assertEqual(last.json()["html"].count("data-feed-item"), 2)  # 6 threads (one from setUp), pages of 2
 
+    # Test: json page contains no page chrome.
     def test_json_page_contains_no_page_chrome(self):
         data = self.client.get(reverse("community:home"), headers={"Accept": "application/json"}).json()
         self.assertNotIn("<html", data["html"])
         self.assertNotIn("community-nav", data["html"])
 
+    # Test: reply load more returns branches with their replies.
     def test_reply_load_more_returns_branches_with_their_replies(self):
         with mock.patch.object(limits, "REPLIES_PER_PAGE", 2):
             tops = [services.create_reply(self.bob, self.thread, body=f"Top {n}") for n in range(3)]
@@ -143,6 +155,7 @@ class LoadMoreTests(CommunityTestCase):
             self.assertIn("Child of the first.", data["html"])
             self.assertEqual(data["next_url"], "")
 
+    # Test: hidden threads and replies never appear in json.
     def test_hidden_threads_and_replies_never_appear_in_json(self):
         mira_thread = make_thread(self.mira, title="Removed by a moderator", status=Thread.Status.REMOVED)
         reply = services.create_reply(self.bob, self.thread, body="Quietly removed text.")
@@ -154,11 +167,13 @@ class LoadMoreTests(CommunityTestCase):
 
 
 class ImageGridTests(CommunityTestCase):
-    """Сітка картинок допису."""
+    """The picture grid of a post."""
+    # Create a thread with pictures of the given sizes.
     def thread_with(self, *sizes):
         images = [_clean(size=size, name=f"{n}.png") for n, size in enumerate(sizes)]
         return services.create_thread(self.bob, self.board, "A thread with pictures", "See the pictures.", images)
 
+    # Test: grid class follows the number of images.
     def test_grid_class_follows_the_number_of_images(self):
         for count in (1, 2, 3, 4):
             thread = self.thread_with(*[(300 + n, 200) for n in range(count)])
@@ -167,6 +182,7 @@ class ImageGridTests(CommunityTestCase):
                 self.assertContains(page, f"media-grid media-grid--{count}", count=1)
                 self.assertEqual(len(tile_attrs(page.content.decode())), count)
 
+    # Test: every tile has dimensions lazy loading and alt text.
     def test_every_tile_has_dimensions_lazy_loading_and_alt_text(self):
         thread = self.thread_with((1200, 800), (800, 1200))
         html = self.client.get(thread.get_absolute_url()).content.decode()
@@ -180,6 +196,7 @@ class ImageGridTests(CommunityTestCase):
                 self.assertIn(f"Image {index} of 2", tile)
                 self.assertRegex(tile, r'srcset="[^"]+ \d+w, [^"]+ \d+w"')
 
+    # Test: unusual shapes keep dimensions and get their classes.
     def test_unusual_shapes_keep_dimensions_and_get_their_classes(self):
         wide = self.thread_with((3000, 120))
         tall = self.thread_with((90, 2800))
@@ -195,6 +212,7 @@ class ImageGridTests(CommunityTestCase):
         self.assertIn("media-grid__tile--small", tiny_tile[2])
         self.assertEqual(tiny_tile[:2], (8, 8))
 
+    # Test: list card shows one thumbnail and a count for the rest.
     def test_list_card_shows_one_thumbnail_and_a_count_for_the_rest(self):
         self.thread_with((600, 400), (600, 400), (600, 400))
         page = self.client.get(reverse("community:home"))
@@ -202,12 +220,14 @@ class ImageGridTests(CommunityTestCase):
         self.assertContains(page, "+2")
         self.assertContains(page, 'loading="lazy"')
 
+    # Test: replies show their own grid.
     def test_replies_show_their_own_grid(self):
         reply = services.create_reply(self.ann, self.thread, body="", images=[_clean(), _clean(name="b.png")])
         page = self.client.get(self.thread.get_absolute_url())
         self.assertContains(page, "media-grid--2")
         self.assertContains(page, f'id="r{reply.pk}"')
 
+    # Test: removed images are not linked.
     def test_removed_images_are_not_linked(self):
         thread = self.thread_with((300, 200))
         url = thread.images.get().image.url
@@ -218,7 +238,8 @@ class ImageGridTests(CommunityTestCase):
 
 
 class LightboxMarkupTests(CommunityTestCase):
-    """Розмітка переглядача картинок."""
+    """Markup of the picture viewer."""
+    # Test: one dialog with controls and scripts on every page.
     def test_one_dialog_with_controls_and_scripts_on_every_page(self):
         page = self.client.get(self.thread.get_absolute_url())
         html = page.content.decode()
@@ -231,12 +252,14 @@ class LightboxMarkupTests(CommunityTestCase):
             self.assertTrue(finders.find(script), script)
         self.assertRegex(html, r'<dialog class="lightbox" data-lightbox aria-label="[^"]+"')
 
+    # Test: tiles are plain links to the display copy so it works without js.
     def test_tiles_are_plain_links_to_the_display_copy_so_it_works_without_js(self):
         thread = services.create_thread(self.bob, self.board, "Pictures", "x", [_clean(), _clean(name="b.png")])
         html = self.client.get(thread.get_absolute_url()).content.decode()
         for image in thread.images.all():
             self.assertIn(f'href="{image.image.url}" data-full="{image.image.url}"', html)
 
+    # Test: buttons have labels in the page language.
     def test_buttons_have_labels_in_the_page_language(self):
         self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "de"
         html = self.client.get(self.thread.get_absolute_url()).content.decode()
@@ -245,7 +268,8 @@ class LightboxMarkupTests(CommunityTestCase):
 
 
 class RetiredStickerUITests(CommunityTestCase):
-    """Форма відповіді більше не містить вибору стікерів."""
+    """The reply form no longer has a sticker choice."""
+    # Test: signed in composer has no sticker controls.
     def test_signed_in_composer_has_no_sticker_controls(self):
         self.client.force_login(self.bob)
         page = self.client.get(self.thread.get_absolute_url())
@@ -253,6 +277,7 @@ class RetiredStickerUITests(CommunityTestCase):
             self.assertNotContains(page, marker)
         self.assertContains(page, "data-composer")
 
+    # Test: visitors and muted people get no composer.
     def test_visitors_and_muted_people_get_no_composer(self):
         self.assertNotContains(self.client.get(self.thread.get_absolute_url()), "data-reply-form")
         self.ban(self.bob, kind=Sanction.Kind.MUTE)
@@ -261,11 +286,13 @@ class RetiredStickerUITests(CommunityTestCase):
 
 
 class PostFormTests(CommunityTestCase):
-    """Форми дописів."""
+    """Post forms."""
+    # The img-src part of the response's Content-Security-Policy.
     def img_src(self, response):
         policy = response.headers.get("Content-Security-Policy", "")
         return re.search(r"img-src ([^;]*)", policy).group(1)
 
+    # Test: only pages with a composer allow blob previews.
     def test_only_pages_with_a_composer_allow_blob_previews(self):
         self.client.force_login(self.bob)
         for url in (self.thread.get_absolute_url(), reverse("community:new")):
@@ -280,12 +307,14 @@ class PostFormTests(CommunityTestCase):
         self.client.logout()
         self.assertNotIn("blob:", self.img_src(self.client.get(self.thread.get_absolute_url())))
 
+    # Test: blob does not widen any other directive.
     def test_blob_does_not_widen_any_other_directive(self):
         self.client.force_login(self.bob)
         policy = self.client.get(reverse("community:new")).headers["Content-Security-Policy"]
         self.assertEqual(policy.replace(" blob:", ""), settings.CONTENT_SECURITY_POLICY)
         self.assertNotIn("'unsafe-inline'", policy)
 
+    # Test: a failed reply keeps the text and the blob policy.
     def test_a_failed_reply_keeps_the_text_and_the_blob_policy(self):
         self.client.force_login(self.bob)
         response = self.client.post(reverse("community:reply", args=[self.thread.pk]), {"body": "x" * (limits.MAX_REPLY_BODY + 1)})
@@ -293,6 +322,7 @@ class PostFormTests(CommunityTestCase):
         self.assertIn("blob:", self.img_src(response))
         self.assertContains(response, "data-composer", status_code=400)
 
+    # Test: new thread form has the composer with four images and a board preselect.
     def test_new_thread_form_has_the_composer_with_four_images_and_a_board_preselect(self):
         self.client.force_login(self.bob)
         page = self.client.get(reverse("community:new"), {"board": "feedback"})
@@ -301,6 +331,7 @@ class PostFormTests(CommunityTestCase):
         self.assertContains(page, "Before you post")
         self.assertNotContains(page, "data-picker-open")  # no retired controls
 
+    # Test: reply form allows two images without sticker controls.
     def test_reply_form_allows_two_images_without_sticker_controls(self):
         self.client.force_login(self.bob)
         page = self.client.get(self.thread.get_absolute_url())
@@ -312,6 +343,7 @@ class PostFormTests(CommunityTestCase):
         for hook in ("data-drop", "data-file-input", "data-previews"):
             self.assertContains(page, hook)
 
+    # Test: reply to query moves the form without js.
     def test_reply_to_query_moves_the_form_without_js(self):
         reply = services.create_reply(self.ann, self.thread, body="Which record exactly?")
         self.client.force_login(self.bob)
@@ -325,7 +357,8 @@ class PostFormTests(CommunityTestCase):
 
 
 class VisibilityTests(CommunityTestCase):
-    """Хто що бачить."""
+    """Who sees what."""
+    # Test: vote control is a form for others and static for the author.
     def test_vote_control_is_a_form_for_others_and_static_for_the_author(self):
         reply = services.create_reply(self.bob, self.thread, body="Mine.")
         self.client.force_login(self.bob)
@@ -337,17 +370,20 @@ class VisibilityTests(CommunityTestCase):
         self.assertNotIn(f'action="{reverse("community:vote_thread", args=[self.thread.pk])}"', own)
         self.assertIn("vote--static", own)
 
+    # Test: voted state is pressed in lists and threads.
     def test_voted_state_is_pressed_in_lists_and_threads(self):
         self.client.force_login(self.bob)
         self.assertEqual(self.vote(self.bob, self.thread).status_code, 302)
         for url in (reverse("community:home"), self.thread.get_absolute_url()):
             self.assertContains(self.client.get(url), 'aria-pressed="true"')
 
+    # Test: anonymous sees scores but no buttons.
     def test_anonymous_sees_scores_but_no_buttons(self):
         page = self.client.get(self.thread.get_absolute_url())
         self.assertNotContains(page, "data-vote-form")
         self.assertContains(page, "vote--static")
 
+    # Test: report and edit links follow ownership.
     def test_report_and_edit_links_follow_ownership(self):
         reply = services.create_reply(self.bob, self.thread, body="A reply.")
         self.client.force_login(self.ann)
@@ -361,12 +397,14 @@ class VisibilityTests(CommunityTestCase):
         self.assertContains(page, reverse("moderation:report_thread", args=[self.thread.pk]))
         self.assertNotContains(page, reverse("community:thread_edit", args=[self.thread.pk]))
 
+    # Test: moderate menu only for moderators.
     def test_moderate_menu_only_for_moderators(self):
         self.client.force_login(self.bob)
         self.assertNotContains(self.client.get(self.thread.get_absolute_url()), reverse("moderation:act_thread", args=[self.thread.pk]))
         self.client.force_login(self.mira)
         self.assertContains(self.client.get(self.thread.get_absolute_url()), reverse("moderation:act_thread", args=[self.thread.pk]))
 
+    # Test: locked thread shows the reason and the form only to moderators.
     def test_locked_thread_shows_the_reason_and_the_form_only_to_moderators(self):
         self.assertEqual(self.act(self.mira, self.thread, "lock_thread").status_code, 302)
         self.client.force_login(self.bob)
@@ -377,6 +415,7 @@ class VisibilityTests(CommunityTestCase):
         self.client.force_login(self.mira)
         self.assertContains(self.client.get(self.thread.get_absolute_url()), "data-reply-form")
 
+    # Test: removed thread is a 404 for others and shows the reason to the author.
     def test_removed_thread_is_a_404_for_others_and_shows_the_reason_to_the_author(self):
         self.assertEqual(self.act(self.mira, self.thread, "remove_thread").status_code, 302)
         self.client.logout()
@@ -388,6 +427,7 @@ class VisibilityTests(CommunityTestCase):
         self.assertContains(page, REASON)
         self.assertContains(page, "noindex")
 
+    # Test: deleted account has no name picture or link.
     def test_deleted_account_has_no_name_picture_or_link(self):
         reply = services.create_reply(self.bob, self.thread, body="Bob was here.")
         self.bob.delete()
@@ -397,12 +437,14 @@ class VisibilityTests(CommunityTestCase):
         self.assertNotContains(page, "/u/bob/")
         self.assertContains(page, f'id="r{reply.pk}"')
 
+    # Test: thread author is marked in replies.
     def test_thread_author_is_marked_in_replies(self):
         services.create_reply(self.ann, self.thread, body="Update from the author.")
         services.create_reply(self.bob, self.thread, body="From someone else.")
         html = self.client.get(self.thread.get_absolute_url()).content.decode()
         self.assertEqual(html.count("thread-chip\">Author"), 1)
 
+    # Test: page meta for search engines.
     def test_page_meta_for_search_engines(self):
         self.assertNotContains(self.client.get(reverse("community:home")), "noindex")
         self.assertContains(self.client.get(reverse("community:home"), {"sort": "new"}), "noindex")
@@ -411,7 +453,8 @@ class VisibilityTests(CommunityTestCase):
 
 
 class ReplyTreeMarkupTests(CommunityTestCase):
-    """Розмітка дерева відповідей."""
+    """Markup of the reply tree."""
+    # Test: node counts every level below it.
     def test_node_counts_every_level_below_it(self):
         top = services.create_reply(self.bob, self.thread, body="Top.")
         child = services.create_reply(self.ann, self.thread, parent=top, body="Child.")
@@ -421,6 +464,7 @@ class ReplyTreeMarkupTests(CommunityTestCase):
         self.assertEqual(len(nodes), 1)
         self.assertEqual(nodes[0].below, 3)
 
+    # Test: collapse button points at an existing branch and is hidden until js.
     def test_collapse_button_points_at_an_existing_branch_and_is_hidden_until_js(self):
         top = services.create_reply(self.bob, self.thread, body="Top.")
         services.create_reply(self.ann, self.thread, parent=top, body="Child.")
@@ -430,6 +474,7 @@ class ReplyTreeMarkupTests(CommunityTestCase):
         self.assertIn(f'id="{button.group(1)}"', html)
         self.assertIn("Hide 1 reply", html)
 
+    # Test: permalink ids exist for every reply.
     def test_permalink_ids_exist_for_every_reply(self):
         top = services.create_reply(self.bob, self.thread, body="Top.")
         child = services.create_reply(self.ann, self.thread, parent=top, body="Child.")
@@ -439,6 +484,7 @@ class ReplyTreeMarkupTests(CommunityTestCase):
             self.assertIn(f'href="#r{reply.pk}"', html)
         self.assertEqual(child.get_absolute_url(), f"{self.thread.get_absolute_url()}#r{child.pk}")
 
+    # Test: plain post reply still works and redirects to the reply.
     def test_plain_post_reply_still_works_and_redirects_to_the_reply(self):
         response = self.reply(self.bob, body="Plain form, no JS.")
         self.assertEqual(response.status_code, 302)
@@ -446,7 +492,8 @@ class ReplyTreeMarkupTests(CommunityTestCase):
 
 
 class CommunityTranslationTests(CommunityTestCase):
-    """Переклади сторінок спільноти."""
+    """Translations of community pages."""
+    # Test: pages render in every language without untranslated markers.
     def test_pages_render_in_every_language_without_untranslated_markers(self):
         self.client.force_login(self.bob)
         services.create_reply(self.ann, self.thread, body="A reply.")
@@ -459,6 +506,7 @@ class CommunityTranslationTests(CommunityTestCase):
                     self.assertNotIn("%(", html)  # a placeholder that was never filled
                     self.assertNotIn("%%(", html)
 
+    # Test: reply to template keeps its placeholder for the script.
     def test_reply_to_template_keeps_its_placeholder_for_the_script(self):
         self.client.force_login(self.bob)
         for code in ("en", "uk", "de", "pl", "es", "fr", "pt-br"):

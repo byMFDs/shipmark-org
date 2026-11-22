@@ -1,6 +1,6 @@
 # Política de privacidad
 
-Última actualización el 14 de noviembre de 2026.
+Última actualización el 21 de noviembre de 2026.
 
 Traducción de cortesía; prevalece la versión en inglés.
 
@@ -8,8 +8,8 @@ Esta página explica qué guarda {{ site_name }} sobre ti, para qué, durante cu
 
 ## Quién es responsable {#controller}
 
-{{ site_name }} lo gestiona {{ legal_owner_name }}, que es responsable de tus datos (el «responsable del tratamiento»).
-Preguntas o solicitudes: [{{ contact_email }}](mailto:{{ contact_email }}).
+Operador de {{ site_name }} y responsable del tratamiento de tus datos: **{{ legal_operator_name }}**.
+Preguntas o solicitudes: [{{ legal_contact_email }}](mailto:{{ legal_contact_email }}).
 
 ## Qué guardamos y por qué {#data}
 
@@ -20,13 +20,15 @@ Preguntas o solicitudes: [{{ contact_email }}](mailto:{{ contact_email }}).
 
 Solo pedimos a GitHub dos permisos: `read:user` y `user:email`. A través de tu cuenta nunca obtenemos acceso a tus repositorios, ni privados ni públicos. No guardamos tu token de acceso de GitHub después de iniciar sesión. Necesitamos estos datos para crear tu cuenta y reconocerte la próxima vez (ejecución de nuestro acuerdo contigo). Tu login de GitHub se actualiza en cada inicio de sesión, así que tu perfil siempre enlaza a tu cuenta actual de GitHub.
 
-**Tu perfil.** Nombre de usuario, nombre visible, descripción breve, «Acerca de», ubicación, un estado (por ejemplo, «Abierto a trabajo»), hasta 10 habilidades, hasta 6 enlaces, hasta 3 proyectos fijados y tu idioma. Todo salvo el nombre de usuario es opcional. El nombre visible y «Acerca de» empiezan con tu nombre y tu biografía de GitHub; puedes cambiarlos o quitarlos en Ajustes. También guardamos la dirección de tu imagen de GitHub, solo para que «Usar mi imagen de GitHub» pueda copiarla; nunca se muestra. Tu nombre de usuario, nombre visible, descripción breve, «Acerca de», ubicación, estado, habilidades, enlaces, proyectos fijados, usuario de GitHub y el mes en que te uniste son **públicos**.
+**Tu perfil.** Nombre de usuario, nombre visible, descripción breve, «Acerca de», ubicación, un estado (por ejemplo, «Abierto a trabajo»), hasta 10 habilidades, hasta 6 enlaces, proyectos fijados y tu idioma. Todo salvo el nombre de usuario es opcional. El nombre visible y «Acerca de» empiezan con tu nombre y tu biografía de GitHub; puedes cambiarlos o quitarlos en Ajustes. También guardamos la dirección de tu imagen de GitHub, solo para que «Usar mi imagen de GitHub» pueda copiarla; nunca se muestra. Tu nombre de usuario, nombre visible, descripción breve, «Acerca de», ubicación, estado, habilidades, enlaces, proyectos fijados, usuario de GitHub y el mes en que te uniste son **públicos**.
 
 **Foto de perfil y portada.** Puedes subir una foto y una imagen de portada ancha, o copiar una vez tu imagen de GitHub. Cada imagen se vuelve a codificar (la foto a 512×512, la portada a 1500×500), lo que elimina metadatos ocultos como la ubicación GPS, recibe un nombre de archivo aleatorio y se guarda en nuestro almacenamiento: las páginas nunca cargan tu foto desde GitHub. Ambas son **públicas**. Cuando quitas o reemplazas una, o eliminas tu cuenta, el archivo se borra; las copias quedan en las copias de seguridad hasta 14 días. Sin foto, se muestran tus iniciales.
 
-**Tu dirección de correo.** Se guarda con tu cuenta y solo la ve nuestro equipo. Nunca se muestra en el sitio. El sitio no te envía correos (el único que envía es un aviso a nuestro equipo sobre un mensaje de soporte); usaríamos la dirección solo para contactarte sobre tu cuenta, una denuncia o un mensaje de soporte.
+**Tu dirección de correo.** Se guarda con tu cuenta y solo la ve nuestro equipo. Nunca se muestra en el sitio. Mientras las notificaciones por correo estén desactivadas en el sitio, el único correo que envía es un aviso a nuestro equipo sobre un mensaje de soporte. Cuando estén activadas, te enviamos a esta dirección (o a otra que confirmes en Ajustes → Notificaciones) los correos descritos más abajo en «Correos nuestros». También la usamos para contactarte sobre tu cuenta, una denuncia o un mensaje de soporte.
 
 **Tus proyectos.** Todo lo que introduces: nombre, lema, descripción, enlaces, etiquetas, las herramientas de IA que dices haber usado (se muestran como declaradas por el autor), capturas de pantalla y entradas del registro de desarrollo. Los proyectos publicados son públicos; los borradores solo los ven tú y nuestro equipo. Las capturas de pantalla se recodifican al subirlas, lo que elimina metadatos ocultos como los datos de la cámara o la ubicación GPS.
+
+Puedes publicar cómo creaste tu proyecto: qué problema resuelve, cómo usaste la IA, qué fue lo más difícil y cuánto tardaste. Marcamos estos datos como declarados por ti. Guardamos el número total de commits de la rama predeterminada y la fecha de comprobación para mostrar la proporción asociada con tu cuenta de GitHub. Si el equipo destaca un proyecto, registramos la selección y la fecha. Guardamos en caché imágenes para compartir, creadas a partir de datos públicos del proyecto y del perfil, y eliminamos esos archivos al borrar el proyecto o la cuenta.
 
 **Comprobaciones de la prueba.** Para conceder sellos comprobamos los hechos nosotros mismos (nuestro interés legítimo en mostrar pruebas en las que se pueda confiar):
 
@@ -85,9 +87,17 @@ Los registros de enrutamiento de nuestro proveedor de alojamiento web incluyen l
 
 **Protección contra abusos.** Para limitar los abusos contamos algunas acciones (por ejemplo, me gusta por hora) en la base de datos del sitio. Cada contador es un número asociado a tu cuenta o a un proyecto, sin dirección IP, y se aplica durante 24 horas como máximo. Después deja de usarse, pero la fila puede permanecer en la base de datos hasta que se limpie. Una excepción: cuando buscas personas sin iniciar sesión, el contador se asocia durante 10 minutos a un hash unidireccional con sal de tu dirección IP (nunca a la dirección misma). Lo que buscas nunca se guarda.
 
-**Analítica y seguimiento.** No hay: ni analítica, ni publicidad, ni scripts de seguimiento. Las fuentes se sirven desde nuestro propio servidor.
+**Publicidad y seguimiento.** No usamos publicidad ni scripts de seguimiento de terceros. Las fuentes se sirven desde nuestro servidor.
 
 **Copias de seguridad.** Cada día hacemos una copia de la base de datos y de las imágenes subidas (capturas, fotos de perfil y portadas) y guardamos cada copia 14 días. Si eliminas tu cuenta, tus datos siguen en esas copias hasta que se reemplaza la última que los contiene, como máximo 14 días después.
+**Datos para contratación.** Puedes añadir un estado profesional, una especialidad y una dirección de contacto a tu perfil público. Al indicar un estado o una especialidad, tu perfil aparece en el directorio de creadores. La dirección de contacto solo es pública si la introduces tú. Puede ser un correo electrónico o un enlace. Nunca la obtenemos de tu cuenta de GitHub.
+
+**Historial de sellos.** Guardamos las fechas de la primera obtención, la última confirmación y, cuando corresponda, la pérdida de cada sello hasta que elimines el proyecto o la cuenta. La pestaña de pruebas de tu perfil público muestra las fechas de los sellos vigentes de proyectos publicados. El historial se incluye en la exportación de tus datos.
+
+**Estadísticas para el propietario.** Para mostrarte con qué frecuencia se ven tu perfil y tus proyectos, contamos las visitas a tu perfil, las visitas a cada proyecto y los clics en «Visitar el sitio» y «Contactar». Solo guardamos totales semanales por perfil o proyecto (por ejemplo, «34 visitas al perfil en la semana 47»), nunca quién visitó: ni dirección IP, ni datos del navegador, ni cookie, ni identificador del visitante. Para que una persona cuente una vez al día, el sitio guarda en su caché hasta el final del día un hash unidireccional con sal de la dirección y el navegador del visitante (o del id de la cuenta, si ha iniciado sesión); la sal cambia cada día. No se cuentan tus propias visitas, el equipo, los buscadores y otros bots ni las vistas previas de enlaces. Solo tú ves tus números (Ajustes → Estadísticas). Las visitas las cuenta un pequeño script después de mostrar la página; sin JavaScript solo se cuentan los clics.
+
+**Correos nuestros.** Solo cuando las notificaciones por correo están activadas en el sitio, y solo como elijas en Ajustes → Notificaciones: estado del proyecto (un dominio deja de verificarse, un sitio deja de responder o vuelve a hacerlo, Steady obtenido o perdido; activado por defecto), nuevos seguidores (como mucho un correo al día; desactivado por defecto), un resumen semanal de tus números, tu racha, tus sellos y lo que publicaron las personas que sigues (desactivado por defecto) y novedades de Shipmark (desactivado por defecto). Si indicas otra dirección, le enviamos un enlace de confirmación y solo la usamos después de abrirlo. Cada correo tiene un enlace que desactiva ese tipo sin iniciar sesión. Los correos no contienen píxeles de seguimiento ni enlaces de redirección, así que no sabemos si los abres. Guardamos un registro de cada correo (tipo, dirección, estado, hora) y su texto durante 90 días para enviarlo y reintentarlo si hace falta. Si nuestro servicio de correo informa de que una dirección rebota de forma permanente o de que un correo se marcó como spam, lo anotamos y dejamos de escribir a ella. Los enlaces de confirmación caducan a los 3 días y los de baja a los 90 días. Puedes cambiar tus preferencias en Ajustes en cualquier momento.
+
 
 ## Mensajes al soporte {#support}
 
@@ -114,24 +124,28 @@ Cuando llega un mensaje, nuestro servidor envía al buzón del equipo un breve a
 - Copias de seguridad: 14 días. Una cuenta eliminada desaparece de ellas en un plazo de 14 días.
 - Archivos del registro de errores: hasta que se llenan (5 MB más 5 copias anteriores de 5 MB), luego se borran las entradas más antiguas.
 - Registros de enrutamiento del alojamiento y stdout de la aplicación: hasta aproximadamente una semana en el flujo de registros del alojamiento; sin archivo a largo plazo en el lanzamiento.
+- Estadísticas para el propietario: totales semanales durante 104 semanas; el hash que cuenta una visita al día, solo hasta el final de ese día.
+- Correos que te enviamos (tipo, dirección, estado, texto): 90 días. El registro de qué resúmenes semanales se enviaron: 1 año.
+
+{{ billing_privacy }}
 
 ## Quién más recibe datos {#recipients}
 
 - **Los proveedores de alojamiento web y base de datos gestionada** operan la aplicación y almacenan sus registros por nosotros.
 - **El almacenamiento de objetos compatible con S3** almacena las imágenes subidas y los adjuntos privados de soporte en nuestro nombre.
 - **GitHub** permite el inicio de sesión y proporciona datos de perfiles y repositorios públicos para nuestras comprobaciones. Su propia política de privacidad se aplica a tu uso de GitHub.
-- **Un servicio de correo** entrega al buzón del equipo los avisos de soporte, con el mensaje y la dirección de correo del remitente.
+- **Un proveedor de servicios de correo** entrega nuestros correos: avisos de soporte a nuestro equipo (con el mensaje y la dirección del remitente) y, cuando las notificaciones están activadas, correos para ti (tu dirección y el contenido del correo). También nos avisa cuando una dirección rebota o denuncia spam.
 - **Los servidores DNS y web de tu proyecto** reciben nuestras solicitudes de verificación. Ven la dirección de nuestro servidor, no la del visitante.
 
 No vendemos tus datos ni los compartimos con fines publicitarios.
 
 ## Tus derechos {#rights}
 
-- **Ver y descargar tus datos:** en Ajustes → «Descargar mis datos» obtienes un archivo JSON con tu perfil (con tus enlaces, habilidades, proyectos fijados y las direcciones de tu foto y tu portada), tus datos de GitHub, proyectos, registro de desarrollo, me gusta, seguimientos, las denuncias que hiciste y las decisiones de moderación y avisos sobre ti.
+- **Ver y descargar tus datos:** en Ajustes → «Descargar mis datos» obtienes un archivo JSON con tu perfil (con tus enlaces, habilidades, proyectos fijados y las direcciones de tu foto y tu portada), tus datos de GitHub, proyectos, registro de desarrollo, me gusta, seguimientos, las denuncias que hiciste y las decisiones de moderación y avisos sobre ti. También incluye tus estadísticas de propietario y tus ajustes de correo con la lista de correos que te enviamos.
 - **Corregirlos:** edita tu perfil en Ajustes y tus proyectos en sus páginas.
 - **Eliminarlos:** Ajustes → «Eliminar cuenta». Esto elimina de inmediato tu perfil, tu foto y tu portada y todos tus proyectos, me gusta y seguimientos, y no se puede deshacer. Tu nombre de usuario queda libre.
 - **Comunidad:** «Descargar mis datos» también incluye tus hilos, respuestas, las direcciones de tus imágenes, tus votos y tus avisos de respuestas. Eliminar tu cuenta elimina tus imágenes de la comunidad, tus votos, tus avisos y tus hilos sin respuestas de otras personas; el resto de tus publicaciones se queda sin tu nombre, tu foto ni tu enlace. Las imágenes de la comunidad están en las copias de seguridad diarias, como las demás subidas (14 días).
-- **Oponerte o reclamar:** escribe a [{{ contact_email }}](mailto:{{ contact_email }}). Si vives en la UE, el Reino Unido o Ucrania, también puedes reclamar ante tu autoridad de protección de datos.
+- **Oponerte o reclamar:** escribe a [{{ legal_contact_email }}](mailto:{{ legal_contact_email }}). Si vives en la UE, el Reino Unido o Ucrania, también puedes reclamar ante tu autoridad de protección de datos.
 
 ## Cookies {#cookies}
 

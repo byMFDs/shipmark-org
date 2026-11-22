@@ -1,4 +1,4 @@
-"""Видача й зняття санкцій з однаковими правилами в /mod/ і адмінці.
+"""Placing and lifting sanctions with the same rules in /mod/ and the admin.
 
 Issuing and revoking sanctions: the rules and the AuditLog entries are the same in /mod/ and the admin.
 
@@ -18,7 +18,7 @@ from .models import Sanction
 
 
 def check_target(target, actor):
-    """Чи може модератор діяти щодо цієї людини.
+    """Whether the moderator can act on this person.
 
     Raises PermissionDenied when `actor` may not act on `target` (sanction, remove, clear).
 
@@ -40,7 +40,7 @@ def check_target(target, actor):
 
 
 def check_length(kind, length, actor):
-    """Чи тривалість санкції в межах дозволеного.
+    """Whether the sanction length is within the allowed range.
 
     `length` is a timedelta, or None for permanent. Raises ValidationError outside the limits."""
     if length is None:
@@ -62,7 +62,7 @@ def check_length(kind, length, actor):
 
 
 def issue(user, kind, reason, actor, length=None, report=None, via="mod"):
-    """Видає санкцію, запам'ятовує хеш бану, пише в журнал.
+    """Place a sanction, remember the ban hash, write to the log.
 
     Checks the rules, creates the sanction, remembers a ban's GitHub hash, logs. Returns the Sanction."""
     check_target(user, actor)
@@ -78,7 +78,7 @@ def issue(user, kind, reason, actor, length=None, report=None, via="mod"):
 
 
 def on_issued(sanction, actor, via="admin"):
-    """Що робиться після видачі санкції (також з адмінки).
+    """What happens after a sanction is placed (also from the admin).
 
     Also used by the admin, which saves the row itself."""
     if sanction.kind == Sanction.Kind.BAN:
@@ -88,7 +88,7 @@ def on_issued(sanction, actor, via="admin"):
 
 
 def log_issued(sanction, actor, via="admin"):
-    """Пише видачу санкції в AuditLog."""
+    """Write a placed sanction to the AuditLog."""
     audit.log(f"moderation.{sanction.kind}.issued", sanction.user, actor=actor, via=via,
               sanction=sanction.pk, reason=sanction.reason,
               starts_at=sanction.starts_at.isoformat(),
@@ -97,7 +97,7 @@ def log_issued(sanction, actor, via="admin"):
 
 
 def log_changed(sanction, actor, fields, via="admin"):
-    """Пише зміну санкції в AuditLog."""
+    """Write a sanction change to the AuditLog."""
     bans.sync(sanction)
     forget_sanctions(sanction.user)
     audit.log(f"moderation.{sanction.kind}.changed", sanction.user, actor=actor, via=via,
@@ -106,7 +106,7 @@ def log_changed(sanction, actor, fields, via="admin"):
 
 
 def revoke(sanction, actor, via="admin"):
-    """Знімає санкцію (лише суперкористувач).
+    """Lift a sanction (superuser only).
 
     Superusers only (the admin checks). Returns True when it changed. Revoked sanctions stay as history."""
     if sanction.revoked_at is not None:

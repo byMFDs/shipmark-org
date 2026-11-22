@@ -1,4 +1,4 @@
-"""Адмінка новин: пишуть суперкористувачі й персонал з правами на новини."""
+"""News admin: superusers and staff with news permissions write here."""
 from django.contrib import admin
 from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
@@ -11,7 +11,7 @@ from .models import NewsPost
 
 @admin.register(NewsPost)
 class NewsPostAdmin(AuditedModelAdmin):
-    """Новини в адмінці з журналом публікацій.
+    """News in the admin with a publication log.
 
     Django's own model permissions decide who may write: superusers, and staff given news.add/change/
     delete_newspost (for example through a "News editors" group). Every save and delete is in AuditLog."""
@@ -25,12 +25,14 @@ class NewsPostAdmin(AuditedModelAdmin):
     fields = ("title", "slug", "body", "body_preview", "published_at", "pinned", "created_by", "created_at", "updated_at")
     readonly_fields = ("body_preview", "created_by", "created_at", "updated_at")
 
+    # Draft, scheduled or published.
     @admin.display(description=_("State"))
     def state(self, obj):
         if obj.published_at is None:
             return _("Draft")
         return _("Published") if obj.is_published() else _("Scheduled")
 
+    # A preview of the news text.
     @admin.display(description=_("Preview"))
     def body_preview(self, obj):
         if not obj.pk:
@@ -38,7 +40,7 @@ class NewsPostAdmin(AuditedModelAdmin):
         return format_html('<div class="prose">{}</div>', obj.body_html)  # body_html is sanitized by nh3
 
     def save_model(self, request, obj, form, change):
-        """Зберігає автора новини й пише публікацію чи зміну в AuditLog."""
+        """Save the news author and write the publication or change to the AuditLog."""
         was_published = bool(change and NewsPost.objects.filter(pk=obj.pk, published_at__isnull=False).exists())
         if not change:
             obj.created_by = request.user

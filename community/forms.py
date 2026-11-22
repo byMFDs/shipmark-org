@@ -1,4 +1,4 @@
-"""Форми спільноти: нова тема, відповідь, редагування."""
+"""Community forms: new thread, reply, editing."""
 from django import forms
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
@@ -16,13 +16,14 @@ from .rendering import count_links
 
 
 class BoardChoiceField(forms.ModelChoiceField):
-    """Вибір дошки з її перекладеною назвою."""
+    """Board choice with its translated name."""
+    # Show the board's translated name in the choice list.
     def label_from_instance(self, board):
         return board.display_name
 
 
 class PostFormMixin(StyledFormMixin):
-    """Спільне для тем і відповідей: картинки й обмеження для нових акаунтів.
+    """Shared by threads and replies: pictures and limits for new accounts.
 
     Shared by threads and replies: the images field, and the rules for accounts younger than 24 hours.
 
@@ -31,12 +32,13 @@ class PostFormMixin(StyledFormMixin):
 
     max_images = 0
 
+    # Remember who is posting, for the new-account limits.
     def __init__(self, *args, user, **kwargs):
         self.user = user
         super().__init__(*args, **kwargs)
 
     def clean_images(self):
-        """Нові акаунти (до 24 годин) не можуть додавати картинки."""
+        """New accounts (under 24 hours old) cannot add pictures."""
         files = self.cleaned_data.get("images") or []
         if not files:
             return []
@@ -62,6 +64,7 @@ class PostFormMixin(StyledFormMixin):
             raise ValidationError(errors)
         return images
 
+    # Add an error when a new account uses too many links.
     def check_links(self, *texts):
         if is_young(self.user) and count_links(*texts) > limits.YOUNG_MAX_LINKS:
             self.add_error("body", ValidationError(
@@ -69,7 +72,7 @@ class PostFormMixin(StyledFormMixin):
 
 
 def _body(rows, max_length):
-    """Поле тексту допису з markdown-підказкою."""
+    """Post text field with a markdown hint."""
     return forms.CharField(
         label=_("Text"), required=False, max_length=max_length, strip=True,
         widget=forms.Textarea(attrs={"rows": rows, "maxlength": max_length, "placeholder": _("Write a message...")}),
@@ -78,7 +81,7 @@ def _body(rows, max_length):
 
 
 def _images(max_images):
-    """Поле картинок допису з обмеженням кількості."""
+    """Post pictures field with a limit on the count."""
     return ScreenshotsField(
         label=_("Images"), required=False,
         help_text=ngettext(
@@ -88,7 +91,7 @@ def _images(max_images):
 
 
 class ThreadForm(PostFormMixin, forms.Form):
-    """Форма нової теми: дошка, заголовок, текст, картинки."""
+    """New thread form: board, title, text, pictures."""
     max_images = limits.MAX_THREAD_IMAGES
 
     board = BoardChoiceField(label=_("Board"), queryset=Board.objects.none(), empty_label=_("Choose a board"),
@@ -99,12 +102,13 @@ class ThreadForm(PostFormMixin, forms.Form):
     body = _body(10, limits.MAX_THREAD_BODY)
     images = _images(limits.MAX_THREAD_IMAGES)
 
+    # Offer only active boards.
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["board"].queryset = Board.objects.filter(is_active=True)
 
     def clean(self):
-        """Тема має мати текст або картинку; перевіряє ліміт посилань."""
+        """A thread must have text or a picture; checks the link limit."""
         data = super().clean()
         if not data.get("body") and not data.get("images") and "images" not in self.errors:
             self.add_error("body", _("Write something or add an image."))
@@ -113,7 +117,7 @@ class ThreadForm(PostFormMixin, forms.Form):
 
 
 class ThreadEditForm(PostFormMixin, forms.Form):
-    """Редагування теми: текст і заголовок у перші 15 хвилин.
+    """Editing a thread: text and title within the first 15 minutes.
 
     Text only. The title can change during the first 15 minutes (`title_editable`), the board and images never."""
 
@@ -121,6 +125,7 @@ class ThreadEditForm(PostFormMixin, forms.Form):
                             widget=forms.TextInput(attrs={"maxlength": limits.MAX_TITLE}))
     body = _body(10, limits.MAX_THREAD_BODY)
 
+    # Lock the title once the edit window has passed and remember whether the thread has pictures.
     def __init__(self, *args, title_editable, has_images, **kwargs):
         super().__init__(*args, **kwargs)
         self.has_images = has_images
@@ -128,7 +133,7 @@ class ThreadEditForm(PostFormMixin, forms.Form):
             del self.fields["title"]
 
     def clean(self):
-        """Тема не може лишитися порожньою; перевіряє посилання."""
+        """A thread cannot be left empty; checks the links."""
         data = super().clean()
         if not data.get("body") and not self.has_images:
             self.add_error("body", _("Write something or add an image."))
@@ -137,14 +142,14 @@ class ThreadEditForm(PostFormMixin, forms.Form):
 
 
 class ReplyForm(PostFormMixin, forms.Form):
-    """Форма відповіді: текст і картинки."""
+    """Reply form: text and pictures."""
     max_images = limits.MAX_REPLY_IMAGES
 
     body = _body(4, limits.MAX_REPLY_BODY)
     images = _images(limits.MAX_REPLY_IMAGES)
 
     def clean(self):
-        """Відповідь має мати текст або картинку; перевіряє посилання."""
+        """A reply must have text or a picture; checks the links."""
         data = super().clean()
         if not self.errors and not (data.get("body") or data.get("images")):
             self.add_error("body", _("Write something or add an image."))
@@ -153,15 +158,16 @@ class ReplyForm(PostFormMixin, forms.Form):
 
 
 class ReplyEditForm(PostFormMixin, forms.Form):
-    """Редагування відповіді (лише текст)."""
+    """Editing a reply (text only)."""
     body = _body(4, limits.MAX_REPLY_BODY)
 
+    # Remember whether the reply has pictures, so the text may be empty.
     def __init__(self, *args, has_extras, **kwargs):
         super().__init__(*args, **kwargs)
         self.has_extras = has_extras  # images: the text may then be empty
 
     def clean(self):
-        """Відповідь не може лишитися порожньою; перевіряє посилання."""
+        """A reply cannot be left empty; checks the links."""
         data = super().clean()
         if not data.get("body") and not self.has_extras:
             self.add_error("body", _("Write something or add an image."))

@@ -1,4 +1,4 @@
-"""Команда make_thumbs: створює мініатюри для скриншотів без них.
+"""The make_thumbs command: creates thumbnails for screenshots that have none.
 
 python manage.py make_thumbs: build the small list copies for screenshots that have none (once after deploy).
 
@@ -10,11 +10,11 @@ from projects.models import Screenshot
 
 
 class Command(BaseCommand):
-    """Команда make_thumbs."""
+    """The make_thumbs command."""
     help = "Create thumbnails for screenshots that do not have one."
 
     def handle(self, *args, **options):
-        """Створює відсутні мініатюри й рахує успіхи та збої."""
+        """Create missing thumbnails and count successes and failures."""
         made = failed = 0
         for shot in Screenshot.objects.filter(thumb="").iterator():
             if shot.make_thumb():

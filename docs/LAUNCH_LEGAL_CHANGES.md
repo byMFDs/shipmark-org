@@ -65,9 +65,9 @@ Wir prüfen die Eigentümerschaft oder den Schreibzugriff auf ein öffentliches 
 
 ## Wer dahintersteht {#who}
 
-{{ site_name }} wird von einer Person gebaut und betrieben: Danylo Rudenko, Solo-Entwickler. Es entsteht so wie viele Projekte hier: mit KI-Werkzeugen, und eine Person entscheidet, was gebaut wird und ob das Ergebnis taugt.
+{{ site_name }} wird von einer Person gebaut und betrieben: [імʼя оператора], Solo-Entwickler. Es entsteht so wie viele Projekte hier: mit KI-Werkzeugen, und eine Person entscheidet, was gebaut wird und ob das Ergebnis taugt.
 
-**TODO (Danylo):** Bestätige diesen Absatz und füge, wenn du willst, einen Satz über dich hinzu (wo du lebst, warum du angefangen hast).
+**TODO (розробник):** Bestätige diesen Absatz und füge, wenn du willst, einen Satz über dich hinzu (wo du lebst, warum du angefangen hast).
 
 ## Wie es weitergeht {#next}
 
@@ -79,7 +79,7 @@ Geplant nach der ersten Version, ohne feste Reihenfolge:
 - bessere Prüfung von Repositories, zum Beispiel bei Forks, und die Verknüpfung eines Repositorys mit seiner Domain;
 - was Domain verified für Projekte bedeuten soll, die keine Websites sind: Kommandozeilen-Werkzeuge, Bibliotheken, mobile Apps.
 
-**TODO (Danylo):** Prüfe vor der Veröffentlichung, ob die Liste noch zu deinen Plänen passt.
+**TODO (розробник):** Prüfe vor der Veröffentlichung, ob die Liste noch zu deinen Plänen passt.
 ```
 
 Стало:
@@ -372,9 +372,9 @@ The full rules, including how each mark can be lost, are on [How proof works](/h
 
 ## Who is behind it {#who}
 
-{{ site_name }} is built and run by one person, Danylo Rudenko, a solo builder. It is made the way many projects here are made: with AI tools, with one person deciding what gets built and checking the result.
+{{ site_name }} is built and run by one person, [імʼя оператора], a solo builder. It is made the way many projects here are made: with AI tools, with one person deciding what gets built and checking the result.
 
-**TODO (Danylo):** confirm this paragraph, and add a sentence about yourself if you want (where you are, why you started).
+**TODO (розробник):** confirm this paragraph, and add a sentence about yourself if you want (where you are, why you started).
 
 ## What is next {#next}
 
@@ -386,7 +386,7 @@ Planned after the first version, in no fixed order:
 - better repository checks, for example for forks, and linking a repository to its domain;
 - what "Domain verified" should mean for projects that are not websites: command-line tools, libraries, mobile apps.
 
-**TODO (Danylo):** check that this list still matches your plans before publishing.
+**TODO (розробник):** check that this list still matches your plans before publishing.
 ```
 
 Стало:
@@ -681,9 +681,9 @@ Las reglas completas, incluido cómo se puede perder cada sello, están en [Cóm
 
 ## Quién está detrás {#who}
 
-{{ site_name }} lo construye y lo mantiene una sola persona, Danylo Rudenko, desarrollador independiente. Está hecho como muchos proyectos de aquí: con herramientas de IA, y una persona decide qué se construye y si el resultado sirve.
+{{ site_name }} lo construye y lo mantiene una sola persona, [імʼя оператора], desarrollador independiente. Está hecho como muchos proyectos de aquí: con herramientas de IA, y una persona decide qué se construye y si el resultado sirve.
 
-**TODO (Danylo):** confirma este párrafo y, si quieres, añade una frase sobre ti (dónde estás, por qué empezaste).
+**TODO (розробник):** confirma este párrafo y, si quieres, añade una frase sobre ti (dónde estás, por qué empezaste).
 
 ## Qué viene después {#next}
 
@@ -695,7 +695,7 @@ Previsto después de la primera versión, sin un orden fijo:
 - mejores comprobaciones de repositorios, por ejemplo con forks, y vincular un repositorio con su dominio;
 - qué debería significar Domain verified para proyectos que no son webs: herramientas de línea de comandos, bibliotecas, apps móviles.
 
-**TODO (Danylo):** antes de publicar, comprueba que la lista sigue coincidiendo con tus planes.
+**TODO (розробник):** antes de publicar, comprueba que la lista sigue coincidiendo con tus planes.
 ```
 
 Стало:
@@ -1010,9 +1010,9 @@ Nous vérifions la propriété ou l’accès en écriture à un dépôt GitHub p
 
 ## Qui est derrière {#who}
 
-{{ site_name }} est construit et géré par une seule personne, Danylo Rudenko, développeur indépendant. Il est fait comme beaucoup de projets ici : avec des outils d'IA, et une personne qui décide de ce qui est construit et vérifie le résultat.
+{{ site_name }} est construit et géré par une seule personne, [імʼя оператора], développeur indépendant. Il est fait comme beaucoup de projets ici : avec des outils d'IA, et une personne qui décide de ce qui est construit et vérifie le résultat.
 
-**TODO (Danylo) :** confirme ce paragraphe et, si tu veux, ajoute une phrase sur toi (où tu es, pourquoi tu as commencé).
+**TODO (розробник) :** confirme ce paragraphe et, si tu veux, ajoute une phrase sur toi (où tu es, pourquoi tu as commencé).
 
 ## La suite {#next}
 
@@ -1024,7 +1024,7 @@ Prévu après la première version, sans ordre fixe :
 - de meilleures vérifications des dépôts, par exemple pour les forks, et le lien entre un dépôt et son domaine ;
 - ce que Domain verified doit signifier pour les projets qui ne sont pas des sites : outils en ligne de commande, bibliothèques, applications mobiles.
 
-**TODO (Danylo) :** avant publication, vérifie que la liste correspond toujours à tes plans.
+**TODO (розробник) :** avant publication, vérifie que la liste correspond toujours à tes plans.
 ```
 
 Стало:
@@ -1329,9 +1329,9 @@ Sprawdzamy własność publicznego repozytorium GitHub lub prawo zapisu w nim, k
 
 ## Kto za tym stoi {#who}
 
-{{ site_name }} tworzy i prowadzi jedna osoba, Danylo Rudenko, samodzielny twórca. Powstaje tak, jak wiele projektów tutaj: z narzędziami AI, a o tym, co budować i czy wynik jest dobry, decyduje jedna osoba.
+{{ site_name }} tworzy i prowadzi jedna osoba, [імʼя оператора], samodzielny twórca. Powstaje tak, jak wiele projektów tutaj: z narzędziami AI, a o tym, co budować i czy wynik jest dobry, decyduje jedna osoba.
 
-**TODO (Danylo):** potwierdź ten akapit i, jeśli chcesz, dodaj zdanie o sobie (skąd jesteś, dlaczego zacząłeś).
+**TODO (розробник):** potwierdź ten akapit i, jeśli chcesz, dodaj zdanie o sobie (skąd jesteś, dlaczego zacząłeś).
 
 ## Co dalej {#next}
 
@@ -1343,7 +1343,7 @@ Zaplanowane po pierwszej wersji, bez ustalonej kolejności:
 - lepsze sprawdzanie repozytoriów, na przykład forków, oraz powiązanie repozytorium z domeną;
 - co ma znaczyć Domain verified dla projektów, które nie są stronami: narzędzi wiersza poleceń, bibliotek, aplikacji mobilnych.
 
-**TODO (Danylo):** przed publikacją sprawdź, czy lista nadal zgadza się z planami.
+**TODO (розробник):** przed publikacją sprawdź, czy lista nadal zgadza się z planami.
 ```
 
 Стало:
@@ -1652,9 +1652,9 @@ Verificamos a propriedade ou o acesso de escrita a um repositório público do G
 
 ## Quem está por trás {#who}
 
-O {{ site_name }} é construído e mantido por uma pessoa, Danylo Rudenko, desenvolvedor solo. Ele é feito do mesmo jeito que muitos projetos daqui: com ferramentas de IA, e uma pessoa decide o que construir e se o resultado está bom.
+O {{ site_name }} é construído e mantido por uma pessoa, [імʼя оператора], desenvolvedor solo. Ele é feito do mesmo jeito que muitos projetos daqui: com ferramentas de IA, e uma pessoa decide o que construir e se o resultado está bom.
 
-**TODO (Danylo):** confirme este parágrafo e, se quiser, acrescente uma frase sobre você (onde está, por que começou).
+**TODO (розробник):** confirme este parágrafo e, se quiser, acrescente uma frase sobre você (onde está, por que começou).
 
 ## O que vem depois {#next}
 
@@ -1666,7 +1666,7 @@ Planejado depois da primeira versão, sem ordem definida:
 - verificações melhores de repositórios, por exemplo com forks, e ligar um repositório ao seu domínio;
 - o que Domain verified deve significar para projetos que não são sites: ferramentas de linha de comando, bibliotecas, apps móveis.
 
-**TODO (Danylo):** antes de publicar, confira se a lista ainda corresponde aos seus planos.
+**TODO (розробник):** antes de publicar, confira se a lista ainda corresponde aos seus planos.
 ```
 
 Стало:
@@ -1971,9 +1971,9 @@ GitHub показує код. LinkedIn показує заяви. {{ site_name }
 
 ## Хто за цим стоїть {#who}
 
-{{ site_name }} створює й веде одна людина — Данило Руденко, соло-розробник. Його зроблено так само, як і багато проєктів тут: з AI-інструментами, а що будувати і чи результат годиться, вирішує одна людина.
+{{ site_name }} створює й веде одна людина — [імʼя оператора], соло-розробник. Його зроблено так само, як і багато проєктів тут: з AI-інструментами, а що будувати і чи результат годиться, вирішує одна людина.
 
-**TODO (Данило):** підтвердь цей абзац і, якщо хочеш, додай речення про себе (де ти, чому почав).
+**TODO (розробник):** підтвердь цей абзац і, якщо хочеш, додай речення про себе (де ти, чому почав).
 
 ## Що далі {#next}
 
@@ -1985,7 +1985,7 @@ GitHub показує код. LinkedIn показує заяви. {{ site_name }
 - кращі перевірки репозиторіїв, наприклад для форків, і привʼязка репозиторію до домену;
 - що має означати «Домен підтверджено» для проєктів, які не є сайтами: консольних інструментів, бібліотек, мобільних застосунків.
 
-**TODO (Данило):** перед публікацією перевір, чи список досі відповідає планам.
+**TODO (розробник):** перед публікацією перевір, чи список досі відповідає планам.
 ```
 
 Стало:

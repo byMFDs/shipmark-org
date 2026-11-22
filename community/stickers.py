@@ -1,6 +1,6 @@
-"""Сумісність зі старою властивістю Reply.sticker_label без набору стікерів."""
+"""Compatibility with the old Reply.sticker_label property, without a sticker set."""
 
 
 def label(key):
-    """Повертає порожній підпис для всіх збережених ключів."""
+    """Return an empty label for every saved key."""
     return ""

@@ -1,4 +1,4 @@
-"""Порядок тем: Hot, New, Top, обчислений у SQL.
+"""Thread order: Hot, New, Top, computed in SQL.
 
 Thread order: Hot, New, Top. Computed in SQL (SQLite and PostgreSQL), no new dependency.
 
@@ -35,7 +35,7 @@ REPLY_SORTS = ("best", "new")
 
 
 def with_hot(queryset, now):
-    """Додає до тем бал «гарячості» з урахуванням віку."""
+    """Add an age-aware "hotness" score to threads."""
     decay = Case(
         *[When(created_at__gte=now - age, then=Value(factor)) for age, factor in DECAY_STEPS],
         default=Value(DECAY_OLDEST), output_field=IntegerField(),
@@ -45,7 +45,7 @@ def with_hot(queryset, now):
 
 
 def ordered(queryset, sort, window, now):
-    """Сортує теми за обраним порядком і вікном.
+    """Sort threads by the chosen order and time window.
 
     `sort` in SORTS, `window` a key of TOP_WINDOWS (used by "top" only)."""
     if sort == "new":
@@ -58,6 +58,7 @@ def ordered(queryset, sort, window, now):
     return with_hot(queryset, now).order_by("-hot", "-last_activity_at", "-pk")
 
 
+# Sort replies by newest or by score.
 def sort_replies(replies, sort):
     if sort == "new":
         return sorted(replies, key=lambda r: (r.created_at, r.pk), reverse=True)

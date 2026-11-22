@@ -1,4 +1,4 @@
-{# Підтвердження видалення проєкту. #}{% extends "base.html" %}
+{# Project deletion confirmation. #}{% extends "base.html" %}
 {% load i18n static %}
 
 {% block title %}{% translate "Delete project" %} · {{ brand.SITE_NAME }}{% endblock %}
@@ -12,7 +12,7 @@
       <p>{% blocktranslate with name=project.name %}“{{ name }}” and its screenshots will be removed for good. This cannot be undone.{% endblocktranslate %}</p>
       <form method="post" class="confirm-actions">
         {% csrf_token %}
-        <button class="btn btn--danger-solid" type="submit">{% translate "Delete project" %}</button>
+        <button class="btn btn--danger" type="submit">{% translate "Delete project" %}</button>
         <a class="btn btn--secondary" href="{% url 'projects:edit' project.owner.username project.slug %}">{% translate "Cancel" %}</a>
       </form>
     </div>

@@ -1,0 +1,18 @@
+{# Private hints about the next repository and domain check. #}{% load i18n %}
+{% if project.status == "published" or project.status == "draft" %}
+  {% url 'projects:edit' project.owner.username project.slug as edit_url %}
+  <section class="record owner-checks" aria-labelledby="owner-checks-title">
+    <div class="record__head"><h2 class="label" id="owner-checks-title">{% translate "Verification status" %}</h2></div>
+    <ul class="record__body">
+      {# The domain status leads either to the field or to the DNS and meta instructions. #}
+      <li>{% if hallmarks.live.earned %}{{ hallmarks.live.reason }}{% else %}
+        <a href="{{ edit_url }}{% if project.safe_live_url %}#domain-title{% else %}#id_live_url{% endif %}">{% translate "Verify your domain" %}</a>
+        <p class="muted">{% if project.safe_live_url %}{{ hallmarks.live.reason }}{% else %}{% translate "Add the live URL to get started." %}{% endif %}</p>
+      {% endif %}</li>
+      {# The repository result suggests the owner's next action. #}
+      <li>{% if hallmarks.authored.earned or repo_link.review_state == "needs_review" %}{{ hallmarks.authored.reason }}
+        {% elif project.repo_full_name %}<a href="{{ edit_url }}#repo-title">{% translate "Link your repository" %}</a><p class="muted">{{ hallmarks.authored.reason }}</p>
+        {% else %}<a href="{{ edit_url }}#id_repo_full_name">{% translate "Link your repository" %}</a>{% endif %}</li>
+    </ul>
+  </section>
+{% endif %}

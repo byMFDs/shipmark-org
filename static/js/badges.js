@@ -1,4 +1,4 @@
-// Бейджі official і moderator: підказка й спільна панель з датою.
+// Official and moderator badges: a tooltip and a shared panel with the date.
 // Official and moderator badges (one component: templates/includes/user_marks.html + badge_popover.html).
 // Hover, keyboard focus and tap open one shared panel filled from the badge's
 // <template>: a popover next to the badge, a bottom sheet on small screens. Escape, the close button and a click
@@ -17,10 +17,12 @@ if (panel) {
   let returningFocus = false;
   let pointerType = "";
 
+  // Cancel a pending close of the badge panel.
   function cancelClose() {
     window.clearTimeout(closeTimer);
   }
 
+  // Close the panel shortly after the pointer leaves.
   function leave() {
     cancelClose();
     closeTimer = window.setTimeout(() => {
@@ -29,6 +31,7 @@ if (panel) {
     }, 100); // Allow the pointer to cross the existing gap between the badge and panel.
   }
 
+  // Place the panel next to the badge, or as a bottom sheet on a phone.
   function place(button) {
     panel.classList.toggle("is-sheet", sheet.matches);
     if (sheet.matches) {
@@ -48,6 +51,7 @@ if (panel) {
     panel.style.setProperty("--pop-y", `${Math.round(y)}px`);
   }
 
+  // Open the panel for a badge.
   function open(button, focusPanel = false) {
     cancelClose();
     if (opener === button && !panel.hidden) {
@@ -73,6 +77,7 @@ if (panel) {
     if (focusPanel) panel.focus();
   }
 
+  // Close the panel and give focus back.
   function close(returnFocus = true) {
     cancelClose();
     if (panel.hidden) return;

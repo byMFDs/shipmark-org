@@ -23,7 +23,7 @@
 - internal project notes, internal project notes, `README.md`, `requirements/`, `.env.example`.
 - `docs/DEPLOY_NOTES.md`, `docs/EDITING.md`, `docs/DATA_INVENTORY.md`, `docs/PROGRESS.md`.
 - `config/`, `accounts/`, моделі й міграції `projects/`, `verification/`, `moderation/`, `social/`, моделі й міграції `community/`.
-- `locale/*.po` та `*.mo`: лише змінені записи; усі сім мов (`en`, `uk`, `pl`, `de`, `es`, `fr`, `pt-br`) в одному коміті. Російську не додавати.
+- `locale/*.po` та `*.mo`: лише змінені записи; усі сім мов (`en`, `uk`, `pl`, `de`, `es`, `fr`, `pt-br`) в одному коміті.
 - Не змінювати моделі, міграції, дозволи, перевірку доказів, правила відзнак, модерацію або URL; виняток — необхідні виправлення безпеки етапу 6, кожне з тестом і записом тут.
 - Етап 7 прямо дозволяє `django-storages[s3]`, `boto3` у `requirements/prod.txt` і відповідне доповнення списку залежностей internal project notes; зміни production-конфігурації лише в обсязі цього етапу.
 - Не комітити `.env`, `db.sqlite3`, `.idea/`, `logs/`, `media/`, `staticfiles/`, секрети або облікові дані.

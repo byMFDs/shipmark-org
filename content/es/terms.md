@@ -1,14 +1,14 @@
 # Términos de uso
 
-Última actualización el 14 de noviembre de 2026 (versión {{ terms_version }}).
+Última actualización el 21 de noviembre de 2026 (versión {{ terms_version }}).
 
 Traducción de cortesía; prevalece la versión en inglés.
 
-Estos términos son el acuerdo entre tú y {{ legal_owner_name }}, que gestiona {{ site_name }}. Al crear una cuenta, los aceptas. Preguntas: [{{ contact_email }}](mailto:{{ contact_email }}).
+Estos términos son el acuerdo entre tú y el operador de {{ site_name }} (operador: **{{ legal_operator_name }}**). Al crear una cuenta, los aceptas. Preguntas: [{{ legal_contact_email }}](mailto:{{ legal_contact_email }}).
 
 ## Qué es {{ site_name }} {#service}
 
-Un lugar público para mostrar el software que has publicado, con sellos que comprobamos nosotros mismos: Repo owner (repositorio de GitHub), Domain verified (control del dominio) y Steady (disponibilidad). Cómo funciona cada comprobación se explica en [Cómo funciona la verificación](/how-proof-works/). El servicio es gratuito.
+Un lugar público para mostrar el software que has publicado, con sellos que comprobamos nosotros mismos: Repo owner (repositorio de GitHub), Domain verified (control del dominio) y Steady (disponibilidad). Cómo funciona cada comprobación se explica en [Cómo funciona la verificación](/how-proof-works/). Publicar, verificar y consultar el directorio público es gratis.
 
 ## Tu cuenta {#account}
 
@@ -64,6 +64,8 @@ Cada decisión lleva un motivo que tú ves. Las sanciones más largas o permanen
 ## Soporte {#support}
 
 Puedes escribirnos con el [formulario de soporte](/support/). Leemos cada mensaje, pero no podemos prometer responder a todos. No envíes contraseñas, claves ni datos privados de otras personas. El spam, las amenazas o el acoso a través del formulario se tratan como cualquier otro abuso del sitio. Cómo tratamos tu mensaje se explica en la [Política de privacidad](/legal/privacy/#support).
+
+{{ billing_terms }}
 
 ## Cierre {#ending}
 

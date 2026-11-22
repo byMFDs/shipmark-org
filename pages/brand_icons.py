@@ -1,4 +1,4 @@
-"""Растрові іконки вкладки з артворка й зображення поширення з векторного логотипа.
+"""Raster tab icons from the artwork, and the sharing image from the vector logo.
 
 Uses Pillow only. Tab and touch icons are cut from docs/new_logo/logo.png; the share image reads the current SVG logo.
 The supported SVG paths use absolute M, L, H, V, Q, C and Z commands. Curves are sampled before supersampling.
@@ -22,13 +22,13 @@ SCALE = 16
 
 
 def mark_path():
-    """Читає контур знака з єдиного SVG-джерела."""
+    """Read the mark outline from the single SVG source."""
     root = ET.parse(finders.find(branding.LOGO_MARK)).getroot()
     return root.find("{http://www.w3.org/2000/svg}path").get("d")
 
 
 def polygons(d):
-    """Перетворює прямі та криві SVG на контури для Pillow."""
+    """Turn SVG lines and curves into outlines for Pillow."""
     shapes, points = [], []
     x = y = 0.0
     for cmd, args in re.findall(r"([A-Za-z])([^A-Za-z]*)", d):
@@ -70,7 +70,7 @@ def polygons(d):
 
 
 def path_mask(d, size, factor, origin=(0, 0), scale=SCALE):
-    """Малює маску контуру з отворами та згладженими краями."""
+    """Draw an outline mask with holes and smoothed edges."""
     big = (size[0] * scale, size[1] * scale)
     mask = Image.new("L", big, 128)
     for shape in polygons(d):
@@ -84,7 +84,7 @@ def path_mask(d, size, factor, origin=(0, 0), scale=SCALE):
 
 
 def icon_artwork():
-    """Вирізає заокруглений квадрат із білого тла джерела.
+    """Cut a rounded square out of the source's white background.
 
     Alpha is how far the blue channel falls from white (255) to the artwork green (59); the S is darker still, so
     the inside stays opaque. Edge pixels take the pure green, so no white fringe survives the cut.
@@ -98,7 +98,7 @@ def icon_artwork():
 
 
 def icon_image(size):
-    """Зменшує артворк до квадратної іконки заданого розміру.
+    """Shrink the artwork to a square icon of the given size.
 
     At 16 px the S strokes are thinner than a pixel, so their tones are pushed towards pure ink or pure green.
     """
@@ -112,14 +112,14 @@ def icon_image(size):
 
 
 def favicon_png():
-    """Експортує PNG-фавікон 32 пікселі з прозорими кутами."""
+    """Export a 32-pixel PNG favicon with transparent corners."""
     out = io.BytesIO()
     icon_image(32).save(out, format="PNG", optimize=True)
     return out.getvalue()
 
 
 def favicon_ico():
-    """Експортує фавікон у трьох розмірах ICO."""
+    """Export the favicon as an ICO in three sizes."""
     images = [icon_image(size) for size in ICO_SIZES]
     out = io.BytesIO()
     images[-1].save(out, format="ICO", sizes=[(s, s) for s in ICO_SIZES], append_images=images[:-1])
@@ -127,14 +127,14 @@ def favicon_ico():
 
 
 def apple_touch_icon():
-    """Експортує іконку для iOS із прозорими кутами."""
+    """Export the iOS icon with transparent corners."""
     out = io.BytesIO()
     icon_image(TOUCH_SIZE).save(out, format="PNG", optimize=True)
     return out.getvalue()
 
 
 def og_default_image():
-    """Експортує знак і чинний вордмарк на зеленому тлі 1200×630."""
+    """Export the mark and the current wordmark on a green 1200×630 background."""
     image = Image.new("RGB", (1200, 630), GREEN)
     root = ET.parse(finders.find(branding.LOGO)).getroot()
     _, _, width, height = [float(n) for n in root.get("viewBox").split()]

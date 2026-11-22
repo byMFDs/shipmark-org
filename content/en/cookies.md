@@ -1,8 +1,10 @@
 # Cookie policy
 
-Last updated 12 November 2026.
+Last updated 21 November 2026.
 
 {{ site_name }} uses only cookies that the site needs to work. There are no analytics, advertising or third-party cookies, so we do not ask for consent with a banner.
+
+This policy covers this website. Linked sites, including GitHub sign-in, manage their own cookies.
 
 ## Cookies we set {#list}
 

@@ -1,4 +1,4 @@
-"""Команда reverify_repos: повторна перевірка репозиторіїв (cron щодня).
+"""The reverify_repos command: re-checks repositories (cron daily).
 
 Check linked repositories again. Run daily by cron; each link is re-checked weekly (docs/DEPLOY_NOTES.md).
 
@@ -23,15 +23,16 @@ logger = logging.getLogger(__name__)
 
 
 class Command(BaseCommand):
-    """Команда reverify_repos."""
+    """The reverify_repos command."""
     help = "Re-check linked GitHub repositories by id; remove or review marks on definite changes."
 
+    # Read the options: every link, or one project.
     def add_arguments(self, parser):
         parser.add_argument("--all", action="store_true", help="Every link, not only the ones due.")
         parser.add_argument("--project", type=int, help="Only this project id.")
 
     def handle(self, *args, **options):
-        """Перевіряє посилання, яким час, і рахує результати."""
+        """Check the links that are due and count the results."""
         links = RepoLink.objects.select_related("project", "project__owner").order_by("checked_at")
         if options["project"]:
             links = links.filter(project_id=options["project"])

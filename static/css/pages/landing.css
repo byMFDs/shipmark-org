@@ -1,6 +1,9 @@
-/* Стилі лендинга: герой, зразок запису, стандарт, картки, смуги. */
-/* Landing. Mobile first: one column; from 64em the hero, and section 03, sit in two columns.
-   Motion (strike, pulse, tick strip, button shimmer, cursor, reveal) comes from motion.css. */
+/* Home page styles: hero with a verified project card, steps, marks, audiences, badge, FAQ, closing. */
+/* Landing (upgrade part 3). Mobile first: one column; from 64em the hero and the badge block sit in two columns.
+   Phone rule: the first screen (390x844) shows the header, eyebrow, headline, lede, both actions and the top of the
+   proof card; 360x640 shows at least the headline and the main action. Sections are compact on phones (small things
+   in rows, no section with one element per screen). Motion (stamp strike, button shimmer, section reveal) comes from
+   motion.css and motion.js; nothing here animates. */
 
 .inline-form { display: contents; }
 
@@ -8,100 +11,131 @@
    cannot fit wraps without a hyphen instead of widening the page. */
 .hero__title,
 .closing__title,
-.landing-section h2 {
+.landing-section__title {
   hyphens: manual;
   overflow-wrap: break-word;
 }
 
-/* Two sentences, two lines: each sentence is a span. */
-.hero__title > span,
-.closing__title > span,
-.work__text h2 > span { display: block; }
+/* ---------- Hero: eyebrow, heading, lede, two actions, small print ---------- */
 
-/* ---------- Hero ---------- */
+.hero { padding-block: var(--s-4) var(--s-4); }
 
-.hero { padding-block: var(--s-6) var(--section); }
+@media (min-width: 48em) {
+  .hero { padding-block: var(--s-6) var(--s-4); }
+}
 
 .hero__grid {
   display: grid;
-  gap: var(--s-7);
+  gap: var(--s-5);
 }
 
-/* The headline is sized by its column (container query units), so the longest word always fits. */
+/* The headline is sized by its column (container query units), so it is two lines on a 390px phone and never
+   wider than the column. */
 .hero__text {
   min-width: 0;
   container-type: inline-size;
 }
 
 .hero__title {
-  margin-top: var(--s-5);
+  margin-top: var(--s-3);
   font-family: var(--font-display);
-  font-size: var(--fs-hero);
-  font-size: clamp(2.5rem, 14cqi, 5.5rem);
+  font-size: var(--fs-h1);
+  font-size: clamp(1.875rem, 9.4cqi, 4.25rem);
   font-weight: 500;
-  line-height: 1.02;
+  line-height: 1.04;
   letter-spacing: var(--track-display);
+  max-width: 16ch;
 }
 
-.hero__lede { margin-top: var(--s-5); }
+.hero__lede { margin-top: var(--s-3); max-width: 46ch; }
 
+/* Put the hero actions in one row; longer translations wrap inside the button. */
 .hero__actions {
   display: grid;
-  justify-items: start;
-  gap: var(--s-4);
-  margin-top: var(--s-6);
+  grid-template-columns: minmax(0, 1.26fr) minmax(0, 1fr);
+  gap: var(--s-2);
+  margin-top: var(--s-5);
 }
 
-.hero__actions .btn--lg { min-width: min(15rem, 100%); justify-content: space-between; }
+.hero__actions .btn { width: 100%; }
 
-.hero__compare {
-  display: grid;
-  gap: var(--s-3) var(--s-6);
-  margin-top: var(--s-7);
-  padding-top: var(--s-5);
-  border-top: 1px solid var(--line);
-  font-size: var(--fs-1);
-  line-height: 1.4;
+@media (max-width: 29.99em) {
+  .hero__actions .btn--lg {
+    min-height: var(--control-h);
+    padding-inline: var(--s-2);
+    font-size: var(--fs--1);
+    line-height: 1.2;
+    text-align: center;
+    white-space: normal;
+  }
 }
-
-.hero__compare p { max-width: 22ch; }
 
 @media (min-width: 30em) {
-  .hero__compare { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero__actions { display: flex; flex-wrap: wrap; gap: var(--s-3); }
+  .hero__actions .btn { width: auto; }
 }
 
-/* The example record. */
-.hero__figure { min-width: 0; }
+.hero__figure { min-width: 0; margin: 0; }
 
 .hero__caption { margin-top: var(--s-3); }
 
-.specimen .record__body { display: grid; }
+@media (min-width: 64em) {
+  .hero { padding-top: var(--s-8); }
+  .hero__grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--s-6);
+    align-items: center;
+  }
+  .hero__text { grid-column: 1 / span 6; }
+  .hero__figure { grid-column: 8 / span 5; }
+  .hero__actions { margin-top: var(--s-6); }
+}
 
-.specimen__shot { margin-bottom: var(--s-5); border: 1px solid var(--line-strong); }
+/* ---------- Verified project card in the hero (a real one or "Example") ---------- */
 
-.specimen__name { font-size: var(--fs-3); }
+.proof-card__body { display: grid; gap: var(--s-2); }
 
-.specimen .plate__tagline { margin-top: var(--s-2); }
+.proof-card .record__rule { margin: var(--s-3) 0 var(--s-1); }
 
-.specimen .plate__strip { margin-top: var(--s-5); }
+.proof-card__name {
+  font-family: var(--font-display);
+  font-size: var(--fs-h2);
+  font-weight: 500;
+  line-height: var(--lh-tight);
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
 
-.specimen__declared { margin-top: var(--s-4); }
+.proof-card__name a { color: inherit; text-decoration: none; }
+.proof-card__name a:hover { text-decoration: underline; text-underline-offset: 0.15em; }
 
-.specimen__checked { color: var(--accent-text); }
+.proof-card__tagline { color: var(--muted); }
 
-/* "Repo ownership ✓   Domain control ✓ / 30-day uptime 99.9%   ● relay.example" */
+.proof-card__stamps { margin-top: var(--s-2); }
+
+.proof-card__checked { color: var(--accent-text); }
+
+.proof-card__count { color: var(--muted); }
+
+.proof-card__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-5);
+  margin-top: var(--s-1);
+}
+
+.proof-card__uptime { margin-top: var(--s-2); }
+
+/* "Repository  owner/repo ✓" / "Domain  ● relay.example ✓" / "30-day uptime  99.9%": one fact per row, the names
+   in a fixed column so the values line up. A value too long to sit beside its name (a long domain on a 360 phone)
+   moves under it whole instead of breaking in the middle of a word. */
 .checks {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--s-2) var(--s-5);
-  margin-top: var(--s-3);
+  gap: var(--s-2);
+  margin: 0;
   font-family: var(--font-mono);
   font-size: var(--fs--2);
   color: var(--muted);
-}
-
-@media (min-width: 30em) {
-  .checks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 .checks__row {
@@ -112,10 +146,15 @@
   min-width: 0;
 }
 
+.checks dt { flex: 0 0 7.5rem; }
+
 .checks dd {
   display: inline-flex;
+  flex: 1 0 auto;
   align-items: center;
   gap: var(--s-2);
+  max-width: 100%;
+  margin: 0;
   color: var(--text);
   overflow-wrap: anywhere;
 }
@@ -123,352 +162,216 @@
 .checks__ok { width: 1rem; height: 1rem; color: var(--accent-text); }
 .checks .pulse-dot { color: var(--accent-text); }
 
-.specimen__ticks { margin-top: var(--s-4); }
-
-@media (min-width: 64em) {
-  .hero { padding-top: var(--s-8); }
-  .hero__grid {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: var(--s-6);
-    align-items: start;
-  }
-  .hero__text { grid-column: 1 / span 6; }
-  .hero__figure { grid-column: 7 / span 6; }
-}
-
-/* ---------- Product illustrations (made-up screens, decorative) ---------- */
-/* Palette-based mock surfaces inherit the active theme. Every text pair
-   inside is measured for both themes in docs/PALETTE.md. */
-
-.mock {
-  /* In the light theme paper, surface and raised are one colour, so the screen gets its own tinted surface
-     (ink mixed into paper) and every inner block gets a hairline edge: nothing floats edgeless in either theme. */
-  --mock-bg: var(--preview-bg);
-  --mock-ink: var(--text);
-  --mock-soft: var(--muted);
-  --mock-card: color-mix(in srgb, var(--text) 4%, var(--paper));
-  --mock-item: var(--paper);
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-3);
-  min-width: 0;
-  padding: var(--s-4);
-  overflow: hidden;
-  background: var(--mock-bg);
-  color: var(--mock-ink);
-  font-size: var(--fs--2);
-  line-height: 1.35;
-  user-select: none;
-}
-
-/* Rows never shrink: when a screen is taller than its frame, the bottom is cut off like a screenshot. */
-.mock > * { flex-shrink: 0; }
-
-.mock p, .mock li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-.mock__bar {
-  font-family: var(--font-mono);
-  color: var(--mock-soft);
-}
-
-.mock__title {
-  font-family: var(--font-display);
-  font-size: var(--fs-1);
-  font-weight: 500;
-  letter-spacing: -0.02em;
-}
-
-.mock__kicker {
-  font-family: var(--font-mono);
-  color: var(--mock-soft);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.mock__app {
-  display: grid;
-  gap: var(--s-4);
-}
-
-.mock__side {
-  display: none;
-  margin: 0;
-  padding: 0 var(--s-4) 0 0;
-  list-style: none;
-  border-right: 1px solid var(--line);
-}
-
-.mock__side li + li { margin-top: var(--s-1); }
-.mock__side .mock__kicker { margin-bottom: var(--s-2); }
-
-.mock__main { display: grid; gap: var(--s-3); min-width: 0; }
-
-.mock__cols {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--s-2);
-}
-
-.mock__col {
-  display: grid;
-  align-content: start;
-  gap: var(--s-2);
-  min-width: 0;
-  padding: var(--s-2);
-  background: var(--mock-card);
-  border: 1px solid var(--line-strong);
-}
-
-.mock .mock__item {
-  white-space: normal;
-  padding: var(--s-1) var(--s-2);
-  background: var(--mock-item);
-  border: 1px solid var(--line-strong);
-}
-
-/* Phones: two board columns instead of three, so the cards stay readable. */
-@media (max-width: 29.99em) {
-  .mock__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .mock__cols > :nth-child(3) { display: none; }
-}
-
-@media (min-width: 30em) {
-  .mock { padding: var(--s-5); }
-  .mock__app { grid-template-columns: auto minmax(0, 1fr); }
-  .mock__side { display: block; }
-  .mock__title { font-size: var(--fs-2); }
-}
-
-/* The cards are narrower than the hero record: keep their screens simple. */
-.card__media .mock { height: 100%; }
-.card__media .mock__title { font-size: var(--fs-1); }
-
-.mock--plotline {
-  --mock-bg: var(--preview-bg);
-  --mock-ink: var(--text);
-  --mock-soft: var(--muted);
-}
-
-.mock__books {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--s-3);
-}
-
-.mock .mock__book {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: var(--s-3);
-  aspect-ratio: 5 / 6;
-  padding: var(--s-2);
-  border: 1px solid var(--line-strong);
-  font-family: var(--font-display);
-  font-weight: 600;
-  line-height: 1.1;
-  text-transform: uppercase;
-  white-space: normal;
-}
-
-.mock__book span { font-family: var(--font-mono); font-weight: 400; }
-
-/* Books: paper on rule/ink, ink on proof; measured in docs/PALETTE.md. */
-.mock__book--1 { background: #20383A; color: #F3F6F7; }
-.mock__book--2 { background: #071C1E; color: #F3F6F7; }
-.mock__book--3 { background: #C7F36B; color: #071C1E; }
-
-.mock--forma {
-  --mock-bg: var(--preview-bg);
-  --mock-ink: var(--text);
-  --mock-soft: var(--muted);
-}
-
-.mock__form {
-  display: grid;
-  gap: var(--s-2);
-  align-self: center;
-  width: min(100%, 17rem);
-  padding: var(--s-4);
-  background: var(--mock-item);
-  border: 1px solid var(--line-strong);
-}
-
-.mock__form .mock__title { color: var(--text); }
-
-.mock__field {
-  padding: var(--s-2);
-  border: 1px solid var(--line-strong);
-  background: #F3F6F7;
-  color: #20383A;
-}
-
-.mock__button {
-  padding: var(--s-2);
-  background: #071C1E;
-  color: #F3F6F7;
-  text-align: center;
-  border: 1px solid var(--line-strong);
-}
-
-/* Cover letter for a real project without screenshots. */
-.card__placeholder {
-  display: grid;
-  place-content: center;
-  color: var(--muted);
-  font-family: var(--font-display);
-  font-size: var(--fs-5);
-  font-weight: 500;
-}
-
-/* ---------- Statements band ---------- */
-
-.statements { padding-block: var(--s-6); }
-
-.statements__list {
-  display: grid;
-  gap: var(--s-3) var(--s-6);
-  margin-block: 0;
-  list-style: none;
-  font-family: var(--font-mono);
-  font-size: var(--fs--2);
-  letter-spacing: var(--track-label);
-  text-transform: uppercase;
-}
-
-@media (min-width: 48em) {
-  .statements__list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-
-/* ---------- Sections ---------- */
+/* ---------- Home page sections: heading, lede, spacing ---------- */
 
 .landing-section { padding-top: var(--section); }
 
-.landing-section .section-head h2 { max-width: none; }
+.landing-section__title { font-size: var(--fs-h2); max-width: 24ch; }
 
-@media (min-width: 64em) {
-  .landing-section h2 { font-size: var(--fs-5); }
+.landing-section__head {
+  display: grid;
+  gap: var(--s-2);
+  margin-bottom: var(--s-5);
 }
 
-/* The standard: three marks, side by side from 48em. */
-.standard {
+.landing-section__head .lede { max-width: 52ch; }
+
+/* A title with a link at its end (Recently shipped → Discover projects). */
+.landing-section__head--aside {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-5);
+}
+
+.landing-section > .container > .landing-section__title { margin-bottom: var(--s-5); }
+
+@media (min-width: 48em) {
+  .landing-section__head { margin-bottom: var(--s-6); }
+  .landing-section > .container > .landing-section__title { margin-bottom: var(--s-6); }
+}
+
+/* ---------- How it works: three steps (a list on a phone, a row from 48em) ---------- */
+
+.steps {
   display: grid;
-  gap: var(--s-7);
+  gap: var(--s-4);
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.steps__item {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  gap: var(--s-1) var(--s-3);
+  align-items: baseline;
+}
+
+.steps__num {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  font-family: var(--font-mono);
+  font-size: var(--fs--1);
+  align-self: start;
+}
+
+.steps__name { font-size: var(--fs-1); }
+
+.steps__text { color: var(--muted); font-size: var(--fs--1); }
+
+@media (min-width: 48em) {
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-6); }
+  .steps__item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-3);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--line);
+  }
+  .steps__num { grid-row: auto; }
+  .steps__text { font-size: var(--fs-0); }
+}
+
+/* ---------- What is checked: three stamps with their criteria and a "self-declared" frame ---------- */
+
+.proof-list {
+  display: grid;
+  gap: var(--s-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.proof-list__item {
+  display: grid;
+  gap: var(--s-2);
+  justify-items: start;
+  align-content: start;
+}
+
+.proof-list__rule { color: var(--muted); font-size: var(--fs--1); max-width: 44ch; }
+
+/* Tighten inner padding and the stamp glyphs on a phone. */
+@media (max-width: 47.99em) {
+  .proof-list .stamp--full { min-width: 0; gap: var(--s-2); padding: var(--s-2) var(--s-4) var(--s-2) var(--s-2); }
+  .proof-list .stamp--full .stamp__glyph { width: 1.5rem; height: 1.5rem; padding: 0.25rem; }
 }
 
 @media (min-width: 48em) {
-  .standard { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-6); }
+  .proof-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-6); }
+  .proof-list__item { gap: var(--s-3); }
+  .proof-list__rule { font-size: var(--fs-0); }
 }
 
-.standard__item {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-3);
-}
-
-.standard__top {
-  display: flex;
-  align-items: center;
-  margin-top: var(--s-4);
-}
-
-.standard__check { width: 1.5rem; height: 1.5rem; color: var(--accent-text); }
-
-.standard__name { font-size: var(--fs-3); }
-
-.standard__claim { font-weight: 500; font-size: 1.0625rem; }
-
-.standard__rule { max-width: 40ch; color: var(--muted); }
-
-.standard__meta {
-  margin-top: auto;
-  padding-top: var(--s-4);
-  color: var(--accent-text);
-}
-
-.standard__note { margin-top: var(--s-7); }
-
-.standard__foot {
+/* Self-declared: a dashed frame (like a mark not earned), the four labels as chips, one sentence and the link. */
+.declared-box {
   display: grid;
+  gap: var(--s-3);
   justify-items: start;
-  gap: var(--s-1);
-  max-width: var(--measure);
-  margin-top: var(--s-4);
-  font-size: var(--fs--1);
+  margin-top: var(--s-5);
+  padding: var(--s-4);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-card);
 }
 
-/* 02 Out in the world. */
-.landing-foot {
+.declared-box__list {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--s-2) var(--s-5);
-  margin-top: var(--s-5);
-}
-
-/* 03 The work behind the mark. */
-.work__rule { margin-bottom: var(--section); }
-
-.work {
-  display: grid;
-  gap: var(--s-7);
-}
-
-.work__text {
-  display: grid;
-  align-content: start;
-  gap: var(--s-4);
-  min-width: 0;
-}
-
-.work__text h2 { margin-top: var(--s-2); }
-
-.work__note {
-  margin-top: var(--s-2);
-  color: var(--accent-text);
-  font-size: var(--fs--1);
-}
-
-.work__figure { min-width: 0; }
-
-.log__top { margin-top: 0; }
-
-.log {
-  display: grid;
-  gap: var(--s-4);
+  gap: var(--s-2);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.log__entry {
+.declared-box__list .chip { min-height: 1.625rem; font-size: var(--fs--2); }
+
+.declared-box__text { font-size: var(--fs--1); max-width: 60ch; }
+
+@media (min-width: 48em) {
+  .declared-box { margin-top: var(--s-6); padding: var(--s-5); }
+}
+
+/* ---------- Who it is for: two cards side by side from 48em ---------- */
+
+.audiences {
   display: grid;
-  grid-template-columns: 5rem minmax(0, 1fr);
-  align-items: baseline;
   gap: var(--s-4);
 }
 
-@media (min-width: 30em) {
-  .log__entry { grid-template-columns: 6.5rem minmax(0, 1fr); font-size: var(--fs-1); }
-}
-
-.readme {
+/* An audience card is a column: the button is pushed to the bottom, so in two cards side by side the buttons line up. */
+.audience {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s-3) var(--s-5);
-  margin-top: var(--s-4);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
 }
 
-/* A picture of the README badge. */
+.audience__title { font-size: var(--fs-h3); max-width: 26ch; }
+
+.audience__list {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs--1);
+}
+
+.audience__list li { display: flex; gap: var(--s-2); align-items: baseline; }
+.audience__list .icon { flex: none; width: 1rem; height: 1rem; color: var(--accent-text); transform: translateY(0.15em); }
+
+/* The card action: always at the bottom, whatever the number of list items. */
+.audience__action { display: flex; margin-top: auto; padding-top: var(--s-2); }
+
+@media (min-width: 48em) {
+  .audiences { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-5); }
+  .audience { padding: var(--s-6); gap: var(--s-4); }
+  .audience__list { font-size: var(--fs-0); }
+}
+
+/* ---------- README badge ---------- */
+
+.badge-block {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.badge-block__text { display: grid; gap: var(--s-2); align-content: start; min-width: 0; }
+
+.readme { min-width: 0; margin: 0; }
+.readme__body { display: grid; gap: var(--s-3); justify-items: start; min-width: 0; }
+.readme__badge { max-width: 100%; }
+.readme__badge img { display: block; max-width: 100%; height: 28px; width: auto; }
+.readme__code { max-width: 100%; overflow-wrap: anywhere; font-size: var(--fs--2); }
+
+@media (min-width: 64em) {
+  .badge-block {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--s-6);
+    align-items: center;
+  }
+  .badge-block__text { grid-column: 1 / span 5; }
+  .readme { grid-column: 7 / span 6; }
+}
+
+/* The README badge picture (an example while there is no real project with marks yet). */
 .badge-preview {
   display: inline-flex;
   flex-wrap: wrap;
   max-width: 100%;
+  overflow: hidden;
   border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
   font-size: var(--fs--2);
 }
 
@@ -477,7 +380,7 @@
   align-items: center;
   padding: var(--s-2) var(--s-3);
   background: var(--band-bg);
-  color: #F3F6F7; /* the dark theme's text on the always-dark band */
+  color: var(--brand-paper); /* light text on the always-dark band */
 }
 
 .badge-preview__logo { height: 1rem; width: auto; }
@@ -496,43 +399,76 @@
 
 .badge-preview__marks .icon { width: 1.1em; height: 1.1em; } /* follows the mock badge's text */
 
-@media (min-width: 64em) {
-  .work {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: var(--s-6);
-  }
-  .work__text { grid-column: 1 / span 6; }
-  .work__figure { grid-column: 7 / span 6; }
+/* ---------- Short FAQ: question rows with hairlines, the answer expands ---------- */
+
+.faq-block { display: grid; gap: 0; }
+
+.faq {
+  margin-bottom: var(--s-4);
+  border-top: 1px solid var(--line);
 }
 
-/* ---------- Closing band ---------- */
+.faq__item { border-bottom: 1px solid var(--line); }
+
+.faq__question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  min-height: var(--control-h);
+  padding-block: var(--s-3);
+  list-style: none;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.faq__question::-webkit-details-marker { display: none; }
+.faq__question:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-sm); }
+
+.faq__icon { flex: none; width: 1.125rem; height: 1.125rem; color: var(--muted); transition: transform 160ms var(--ease-out); }
+.faq__item[open] .faq__icon { transform: rotate(180deg); }
+
+@media (hover: hover) {
+  .faq__question:hover { color: var(--accent-text); }
+}
+
+.faq__answer { padding-bottom: var(--s-4); color: var(--muted); max-width: var(--measure); }
+
+.faq-block__more { justify-self: start; }
+
+@media (min-width: 64em) {
+  .faq-block {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--s-6);
+    align-items: start;
+  }
+  .faq-block > .landing-section__title { grid-column: 1 / span 4; margin-bottom: 0; }
+  .faq { grid-column: 5 / span 8; }
+  .faq-block__more { grid-column: 5 / span 8; }
+}
+
+/* ---------- Closing: the brand line and the main action on a dark strip ---------- */
 
 .closing {
   margin-top: var(--section);
-  padding-block: var(--s-8);
+  padding-block: var(--s-6);
 }
 
-@media (min-width: 64em) {
-  .closing { padding-block: var(--s-9); }
+@media (min-width: 48em) {
+  .closing { padding-block: var(--s-8); }
 }
 
 .closing__grid {
   display: grid;
-  gap: var(--s-6);
-}
-
-.closing__text {
-  display: grid;
   gap: var(--s-5);
-  min-width: 0;
-  container-type: inline-size;
 }
 
 .closing__title {
-  font-size: var(--fs-4);
-  font-size: clamp(2.25rem, 11cqi, 4.25rem);
+  font-size: var(--fs-h1);
   line-height: 1.05;
 }
+
+.closing__title > span { display: block; }
 
 .closing__action {
   display: grid;
@@ -545,28 +481,20 @@
     grid-template-columns: repeat(12, minmax(0, 1fr));
     align-items: center;
   }
-  .closing__text { grid-column: 1 / span 8; }
+  .closing__title { grid-column: 1 / span 8; font-size: clamp(2.5rem, 4.4vw, 4.25rem); }
   .closing__action { grid-column: 9 / span 4; justify-items: stretch; }
   .closing__action .btn--lg { justify-content: space-between; }
 }
 
-/* The invite card (fewer than three real projects): a dashed frame on the page colour, a plus where the picture
-   would be. It is a plain link to sign-in, then to "New project". */
-.card--invite { background: transparent; border-style: dashed; border-color: var(--line-strong); }
-.card--invite .card__media { display: grid; place-items: center; background: transparent; border-bottom-style: dashed; }
-.card--invite .card__placeholder .icon { width: var(--icon-l); height: var(--icon-l); color: var(--muted); }
-
-/* ---------- Example uptime in the Relay card (pages/_example_uptime.html) ----------
-   Drawn after the reference in docs/details: flat lime bars of one width with small equal gaps, no outline, one
-   shared bottom edge; the day with a failed check is teal and lowest. Landing only: the real project bars
-   (components.css, .uptime-bars) keep their own look and meaning. The track keeps the reference's proportion
-   (about 15:1), so the density stays the same at every card width. */
+/* ---------- Uptime example in the "Example" card ----------
+   Flat lime bars of one width with small equal gaps, one shared bottom edge; the day with a failed check is teal and
+   lowest. Landing only: the real project bars (components.css, .uptime-bars) keep their own look and meaning. */
 .example-uptime__head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: var(--s-3);
-  margin: 0 0 var(--s-3);
+  margin: 0 0 var(--s-2);
 }
 
 .example-uptime__label {
@@ -588,7 +516,7 @@
   grid-template-columns: repeat(30, minmax(0, 1fr));
   align-items: end;
   gap: clamp(2px, 0.9%, 6px);
-  aspect-ratio: 10 / 1; /* phones: a little taller than the reference, so the bars stay readable */
+  aspect-ratio: 12 / 1; /* phones: a little taller than on wide screens, so the bars stay readable */
   margin: 0;
   padding: 0;
   list-style: none;
@@ -599,7 +527,7 @@
   .example-uptime__bars { aspect-ratio: 15 / 1; }
 }
 
-.example-uptime__bar { height: 100%; background: var(--accent); }
+.example-uptime__bar { height: 100%; border-radius: var(--radius-xs) var(--radius-xs) 1px 1px; background: var(--accent); }
 .example-uptime__bar--short { height: 84%; }
 .example-uptime__bar--low { height: 43%; }
 .example-uptime__bar.is-partial { background: var(--signal); }
@@ -607,6 +535,6 @@
 .example-uptime__bar.is-none { background: var(--line); }
 
 .example-uptime__note {
-  margin: var(--s-4) 0 0;
+  margin: var(--s-2) 0 0;
   color: var(--muted);
 }

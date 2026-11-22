@@ -1,4 +1,4 @@
-/* Стилі сторінок підтримки. */
+/* Styles for support pages. */
 /* Support: /support/ (a .sheet: intro with the promise record on the left, topics and the form on the right)
    and /support/sent/ (a record that gets a "Received" stamp). Colours are ink and paper only: a stamp here is
    not proof, so it is never green. */
@@ -40,11 +40,14 @@
   padding: var(--s-3);
   background: var(--tint);
   border: 1px solid var(--line);
+  border-radius: var(--radius-field);
 }
 
 .support-form__actions { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-4); align-items: center; }
 .support-form__note { margin: 0; font-size: var(--fs--1); }
 
+/* A bot trap: a field off screen. */
+/* Hide the trap field from people and keyboard navigation. */
 /* Honeypot: out of sight and out of the tab order, but not display:none (simple bots skip hidden fields). */
 .support-hp {
   position: absolute;
@@ -54,7 +57,7 @@
   overflow: hidden;
 }
 
-/* ---------- Sent ---------- */
+/* ---------- The "Sent" page with a "Received" stamp ---------- */
 
 .support-sent { display: grid; gap: var(--s-6); align-items: center; }
 
@@ -65,7 +68,7 @@
 .support-sent__record { position: relative; padding-bottom: var(--s-5); overflow: hidden; }
 .support-sent__record .record__head { display: flex; justify-content: space-between; gap: var(--s-3); }
 .support-sent__lines { display: grid; gap: var(--s-3); padding: 0 var(--s-5); }
-.support-sent__lines span { display: block; height: 0.5rem; background: var(--tint); }
+.support-sent__lines span { display: block; height: 0.5rem; border-radius: var(--radius-pill); background: var(--tint); }
 .support-sent__lines span:nth-child(2) { width: 85%; }
 .support-sent__lines span:nth-child(3) { width: 60%; }
 
@@ -80,6 +83,7 @@
   color: var(--text);
   background: var(--surface);
   border: 2px solid var(--text);
+  border-radius: var(--radius-sm);
   transform: rotate(-6deg);
 }
 .support-sent__stamp .icon { width: var(--icon-s); height: var(--icon-s); }

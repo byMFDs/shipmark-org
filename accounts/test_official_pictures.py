@@ -1,4 +1,4 @@
-"""Аватарка й обкладинка офіційних акаунтів: лише суперкористувач, лише через конвеєр зображень."""
+"""Avatar and cover of official accounts: superuser only, only through the image pipeline."""
 import io
 import re
 import tempfile
@@ -23,19 +23,22 @@ User = get_user_model()
 MEDIA = tempfile.mkdtemp(prefix="shipmark-test-official-")
 
 
+# Create image bytes of the given size and format.
 def image(size=(800, 600), fmt="PNG", color="#c7f36b"):
     buffer = io.BytesIO()
     Image.new("RGB", size, color).save(buffer, fmt)
     return buffer.getvalue()
 
 
+# Wrap image bytes as an uploaded file for a form.
 def upload(name="a.png", data=None, content_type="image/png"):
     return SimpleUploadedFile(name, data if data is not None else image(), content_type=content_type)
 
 
 @override_settings(MEDIA_ROOT=MEDIA)
 class OfficialPicturesTests(TestCase):
-    """Один суперкористувач, один персонал без суперправ, системний акаунт «shipmark» і звичайна людина."""
+    """One superuser, one staff member without superuser rights, the "shipmark" system account and an ordinary person."""
+    # Prepare a superuser, a staff member, the system account, an official account and an ordinary person.
     def setUp(self):
         self.boss = User.objects.create_superuser("boss", "boss@example.com", "pw")
         self.staff = User.objects.create_user("staff", "staff@example.com", "pw", is_staff=True)
@@ -46,11 +49,12 @@ class OfficialPicturesTests(TestCase):
         self.official = make_user("brand")
         badges.grant(self.official, UserBadge.Kind.OFFICIAL)
 
+    # The admin change page address of a user.
     def url(self, user):
         return reverse("admin:accounts_user_change", args=[user.pk])
 
     def form_data(self, user, **extra):
-        """Мінімальний валідний POST форми користувача: поточні значення форми плюс додаткові."""
+        """The smallest valid POST of the user form: the form's current values plus extra ones."""
         self.client.force_login(self.boss if extra.pop("as_boss", True) else self.staff)
         form = self.client.get(self.url(user)).context["adminform"].form
         data = {}
@@ -72,10 +76,12 @@ class OfficialPicturesTests(TestCase):
             data.setdefault(f"{prefix}-INITIAL_FORMS", 0)
         return data
 
+    # Submit the admin user form with extra values.
     def post(self, user, as_boss=True, **extra):
         data = self.form_data(user, as_boss=as_boss, **extra)
         return self.client.post(self.url(user), data)
 
+    # Reload the user from the database.
     def fresh(self, user):
         return User.objects.get(pk=user.pk)
 
@@ -87,6 +93,7 @@ class OfficialPicturesTests(TestCase):
         self.assertFalse(can_set_official_pictures(self.staff, self.system))
         self.assertFalse(can_set_official_pictures(self.official, self.official))
 
+    # Upload fields appear only for a superuser on official or system accounts.
     def test_form_has_upload_fields_only_for_superuser_on_official_accounts(self):
         self.client.force_login(self.boss)
         for target, expected in ((self.system, True), (self.official, True), (self.ana, False)):
@@ -113,6 +120,7 @@ class OfficialPicturesTests(TestCase):
         log = AuditLog.objects.filter(action="accounts.official_pictures").get()
         self.assertEqual((log.actor, log.target_id, log.metadata["changed"]), (self.boss, str(self.system.pk), ["avatar", "cover"]))
 
+    # A new upload deletes the old file and every file name is random.
     def test_replacing_removes_the_old_file_and_names_are_random(self):
         self.post(self.official, avatar_upload=upload())
         first = self.fresh(self.official).avatar
@@ -124,6 +132,7 @@ class OfficialPicturesTests(TestCase):
         import os
         self.assertFalse(os.path.exists(first_path))
 
+    # The remove checkbox deletes the avatar.
     def test_remove_avatar(self):
         self.post(self.official, avatar_upload=upload())
         self.post(self.official, remove_avatar="on")
@@ -147,6 +156,7 @@ class OfficialPicturesTests(TestCase):
                 self.assertIn("avatar_upload", response.context["adminform"].form.errors)
                 self.assertFalse(self.fresh(self.system).avatar)
 
+    # Staff without superuser rights cannot set pictures, even with a hand-made POST.
     def test_staff_without_superuser_cannot_set_pictures_even_by_a_hand_made_post(self):
         response = self.post(self.system, as_boss=False, avatar_upload=upload(), cover_upload=upload(),
                              avatar="avatars/evil.webp")
@@ -156,10 +166,12 @@ class OfficialPicturesTests(TestCase):
         self.assertFalse(system.cover)
         self.assertFalse(AuditLog.objects.filter(action="accounts.official_pictures").exists())
 
+    # A superuser cannot set an ordinary account's pictures here.
     def test_superuser_cannot_set_pictures_of_an_ordinary_account_here(self):
         self.post(self.ana, avatar_upload=upload())
         self.assertFalse(self.fresh(self.ana).avatar)
 
+    # The raw picture fields cannot be changed through the form.
     def test_raw_picture_values_are_read_only_for_everyone(self):
         self.post(self.official, avatar="avatars/raw.webp", avatar_source="github", avatar_url="https://x.example/a.png")
         official = self.fresh(self.official)

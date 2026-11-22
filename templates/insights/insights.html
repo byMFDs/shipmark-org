@@ -1,0 +1,104 @@
+{# The owner's private insights: this week versus last week, 12 weeks (SVG + table), projects. #}{% extends "base.html" %}
+{% load i18n static ui %}
+
+{% block title %}{% translate "Insights" %} · {{ brand.SITE_NAME }}{% endblock %}
+{% block canonical %}{% endblock %}
+{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/pages/account.css' %}"><link rel="stylesheet" href="{% static 'css/pages/insights.css' %}">{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'js/copy.js' %}"></script>{% endblock %}
+
+{% block content %}
+  <div class="container shell">
+    <header class="page-head">
+      <h1>{% if project %}{% blocktranslate with name=project.name %}Insights · {{ name }}{% endblocktranslate %}{% else %}{% translate "Insights" %}{% endif %}</h1>
+      <p class="lede">{% translate "Weekly totals of views and clicks." %}</p>
+    </header>
+    <div class="settings-layout">
+      {% include "accounts/_settings_nav.html" %}
+      <div class="settings-content insights">
+        {% if project %}<p><a class="link-arrow" href="{% url 'insights:page' %}"><span>{% translate "All insights" %}</span>{% icon "arrow-up-right" "arrow" %}</a></p>{% endif %}
+
+        {# Empty state: no views yet, so we suggest sharing the profile link. #}
+        {% if empty %}
+          <section class="empty insights-empty">
+            <h2 class="empty__title">{% translate "No views yet. Share your profile link" %}</h2>
+            <p class="empty__text">{% translate "Views of your profile and projects, Visit live and Contact clicks appear here, week by week." %}</p>
+            <p class="insights-empty__link"><a id="insights-profile-link" href="{{ profile_url }}">{{ profile_url }}</a></p>
+            <button class="btn btn--primary needs-js" type="button" data-copy="insights-profile-link" data-copied="{% translate 'Copied' %}">{% icon "copy" %}{% translate "Copy profile link" %}</button>
+          </section>
+        {% endif %}
+
+        {# Four (or two for a project) numbers for this week with the change. #}
+        <section class="record" aria-labelledby="week-title">
+          <div class="record__head"><h2 class="label" id="week-title">{% blocktranslate with n=week_number %}This week · Week {{ n }}{% endblocktranslate %}</h2></div>
+          <dl class="insights-metrics">
+            {% for metric in summary %}
+              <div class="insights-metric">
+                <dt>{{ metric.label }}</dt>
+                <dd class="insights-metric__value numeric">{{ metric.current }}</dd>
+                <dd class="insights-metric__change">{% include "insights/_change.html" with change=metric.change %}</dd>
+              </div>
+            {% endfor %}
+          </dl>
+          <p class="insights-note muted">{% translate "Weeks start on Monday, 00:00 UTC. The owner, staff, bots and link previews are not counted; one person counts once a day." %}</p>
+        </section>
+
+        {# Without Pro (only while Pro is on): a quiet hint about the history and the per-project breakdown. #}
+        {% if not can_history %}{% translate "History of 12 weeks and numbers for every project." as pro_text %}{% include "billing/_pro_hint.html" with text=pro_text %}{% endif %}
+
+        {# 12-week history: SVG bars, HTML week labels, a table as the text alternative. #}
+        {% if can_history and chart and not empty %}
+          <section class="record" aria-labelledby="history-title">
+            <div class="record__head"><h2 class="label" id="history-title">{% if project %}{% translate "Project views, last 12 weeks" %}{% else %}{% translate "Views, last 12 weeks" %}{% endif %}</h2></div>
+            <figure class="insights-chart">
+              <p class="insights-chart__scale muted">{% if chart.top %}{% blocktranslate count n=chart.peak %}Busiest week: {{ n }} view{% plural %}Busiest week: {{ n }} views{% endblocktranslate %}{% else %}{% translate "No views in these 12 weeks." %}{% endif %}</p>
+              <div class="insights-chart__plot">
+                <svg class="insights-chart__svg" viewBox="0 0 {{ chart.width }} {{ chart.height }}" preserveAspectRatio="none" role="img" aria-labelledby="chart-title chart-desc" focusable="false">
+                  <title id="chart-title">{% if project %}{% translate "Project views per week" %}{% else %}{% translate "Profile and project views per week" %}{% endif %}</title>
+                  <desc id="chart-desc">{% blocktranslate with first=chart.first.iso_week last=chart.last.iso_week peak=chart.peak %}Weeks {{ first }} to {{ last }}. The busiest week had {{ peak }} views. The table below has every number.{% endblocktranslate %}</desc>
+                  {% for y in chart.lines %}<line class="insights-chart__grid" x1="0" x2="{{ chart.width }}" y1="{{ y }}" y2="{{ y }}" vector-effect="non-scaling-stroke"/>{% endfor %}
+                  <line class="insights-chart__base" x1="0" x2="{{ chart.width }}" y1="{{ chart.height }}" y2="{{ chart.height }}" vector-effect="non-scaling-stroke"/>
+                  {% for bar in chart.bars %}<rect class="insights-chart__bar{% if bar.current %} is-current{% endif %}" x="{{ bar.x }}" y="{{ bar.y }}" width="{{ bar.w }}" height="{{ bar.h }}"><title>{% blocktranslate with week=bar.iso_week count n=bar.views %}Week {{ week }}: {{ n }} view{% plural %}Week {{ week }}: {{ n }} views{% endblocktranslate %}</title></rect>{% endfor %}
+                </svg>
+                <ol class="insights-chart__weeks" aria-hidden="true">{% for bar in chart.bars %}<li{% if bar.current %} class="is-current"{% endif %}>{{ bar.iso_week }}</li>{% endfor %}</ol>
+              </div>
+              <figcaption class="muted insights-chart__caption">{% translate "Week number (ISO). The last bar is this week, still running." %}</figcaption>
+            </figure>
+            <details class="insights-table">
+              <summary>{% translate "Show as a table" %}</summary>
+              <div class="insights-table__scroll">
+                <table>
+                  <thead><tr><th scope="col">{% translate "Week" %}</th>{% if not project %}<th scope="col">{% translate "Profile views" %}</th>{% endif %}<th scope="col">{% translate "Project views" %}</th><th scope="col">{% translate "Visit live clicks" %}</th>{% if not project %}<th scope="col">{% translate "Contact clicks" %}</th>{% endif %}</tr></thead>
+                  <tbody>
+                    {% for row in history reversed %}
+                      <tr><th scope="row"><time datetime="{{ row.week|date:'Y-m-d' }}">{{ row.week|date:"j M" }}</time> <span class="muted">· {{ row.iso_week }}</span></th>{% if not project %}<td class="numeric">{{ row.profile }}</td>{% endif %}<td class="numeric">{{ row.projects }}</td><td class="numeric">{{ row.live }}</td>{% if not project %}<td class="numeric">{{ row.contact }}</td>{% endif %}</tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </section>
+        {% endif %}
+
+        {# Per-project breakdown: views and Visit live this week and over 12 weeks. #}
+        {% if projects %}
+          <section class="record" aria-labelledby="projects-title">
+            <div class="record__head"><h2 class="label" id="projects-title">{% translate "By project" %}</h2></div>
+            <ul class="insights-projects">
+              {% for row in projects %}
+                <li class="insights-project">
+                  <p class="insights-project__name"><a href="?project={{ row.project.slug }}">{{ row.project.name }}</a>{% if row.project.status != "published" %} <span class="status-chip status-chip--quiet">{{ row.project.get_status_display }}</span>{% endif %}</p>
+                  <dl class="insights-project__numbers">
+                    <div><dt>{% translate "Views this week" %}</dt><dd class="numeric">{{ row.views }} {% include "insights/_change.html" with change=row.change %}</dd></div>
+                    <div><dt>{% translate "Visit live this week" %}</dt><dd class="numeric">{{ row.live }}</dd></div>
+                    <div><dt>{% translate "Views, 12 weeks" %}</dt><dd class="numeric">{{ row.views_12 }}</dd></div>
+                  </dl>
+                </li>
+              {% endfor %}
+            </ul>
+          </section>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% endblock %}

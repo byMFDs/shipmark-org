@@ -30,13 +30,15 @@ def comment_snippets():
 
 
 class StrayCommentTests(CommunityTestCase):
-    """Жоден коментар шаблону не друкується як текст."""
+    """No template comment is printed as text."""
+    # Test: no multi line hash comments left.
     def test_no_multi_line_hash_comments_left(self):
         for name in PARTIALS:
             source = (Path(settings.BASE_DIR) / "templates" / "community" / f"{name}.html").read_text()
             for body in re.findall(r"\{#(.*?)#\}", source, re.S):
                 self.assertNotIn("\n", body, name)
 
+    # Test: pages using the partials show no comment text.
     def test_pages_using_the_partials_show_no_comment_text(self):
         services.create_thread(self.bob, self.board, "Pictures", "See them.", [_clean(), _clean(name="b.png")])
         services.create_reply(self.ann, self.thread, body="With a picture.", images=[_clean()])
@@ -55,11 +57,12 @@ class StrayCommentTests(CommunityTestCase):
 
 
 class CommunityLeakTests(LeakAssertions, CommunityTestCase):
-    """Сторінки спільноти не показують внутрішнощів шаблонів для жодної ролі.
+    """Community pages show no template internals for any role.
 
     Every community page, for every role, prints no template internals (a view's `block` context
     variable once printed "<Block Node: community_main ...>" on /community/new/)."""
 
+    # Prepare a reply, a locked thread and the other states every role should see.
     def setUp(self):
         super().setUp()
         services.create_reply(self.bob, self.thread, body="Thanks.")
@@ -68,6 +71,7 @@ class CommunityLeakTests(LeakAssertions, CommunityTestCase):
         self.muted = old_user("mute")
         sanctions.issue(self.muted, Sanction.Kind.MUTE, REASON, self.boss, length=timedelta(days=1))
 
+    # Every community page address to check, including replies and forms.
     def urls(self):
         reply = self.thread.replies.first()
         urls = [
@@ -84,9 +88,11 @@ class CommunityLeakTests(LeakAssertions, CommunityTestCase):
             urls.append(reverse("community:board", args=[self.empty_board.slug]))
         return urls
 
+    # Test: every page for every role.
     def test_every_page_for_every_role(self):
         self.check_pages(self.urls(), [None, self.bob, self.ann, self.muted, self.mira, self.boss])
 
+    # Test: empty community pages show no template text.
     def test_empty_states(self):
         Reply.objects.all().delete()
         Thread.objects.all().delete()

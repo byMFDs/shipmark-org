@@ -1,0 +1,24 @@
+{# Pretend payment page (local only, BILLING_PROVIDER=fake): buttons, no card fields. #}{% extends "base.html" %}
+{% load i18n static %}
+
+{% block title %}{% translate "Test checkout" %} · {{ brand.SITE_NAME }}{% endblock %}
+{% block canonical %}{% endblock %}
+{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/pages/billing.css' %}">{% endblock %}
+
+{% block content %}
+  <div class="container shell shell--card">
+    <section class="panel stack fake-provider">
+      {# Shows the test amount and the available ways to deliver the webhook. #}
+      <p class="eyebrow">{% translate "Fake provider · local only" %}</p>
+      <h1>{% translate "Test checkout" %}</h1>
+      <p>{{ plan.name }} · {% if period == "year" %}{% translate "Yearly" %}{% else %}{% translate "Monthly" %}{% endif %} · <span class="numeric">{{ price }}</span></p>
+      <p class="muted">{% translate "No money is charged. Pay sends a signed test webhook." %}</p>
+      <form method="post" class="fake-provider__actions">{% csrf_token %}
+        <button class="btn btn--primary" type="submit" name="action" value="pay">{% translate "Pay (webhook now)" %}</button>
+        <button class="btn btn--secondary" type="submit" name="action" value="pay_later">{% translate "Pay (webhook later)" %}</button>
+        <button class="btn btn--ghost" type="submit" name="action" value="back">{% translate "Back to Pricing" %}</button>
+      </form>
+    </section>
+  </div>
+{% endblock %}

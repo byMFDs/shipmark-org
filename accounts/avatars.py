@@ -1,4 +1,4 @@
-"""Аватарки: єдине місце, яке зберігає й видаляє картинки профілю.
+"""Avatars: the only place that saves and deletes profile pictures.
 
 Profile pictures: the only code that stores or removes them.
 
@@ -23,7 +23,7 @@ GITHUB_AVATAR_SIZE = 512
 
 
 def github_avatar_url(user):
-    """Адреса аватарки з GitHub з останнього входу або порожній рядок.
+    """The GitHub avatar address from the last sign-in, or an empty string.
 
     The picture URL GitHub reported at the last sign-in (falls back to the one saved at sign-up), or ""."""
     account = SocialAccount.objects.filter(user=user, provider="github").first()
@@ -35,7 +35,7 @@ def github_avatar_url(user):
 
 
 def download_github_avatar(user):
-    """Завантажує аватарку GitHub через safe_fetch і повертає обрізаний WebP.
+    """Download the GitHub avatar through safe_fetch and return a cropped WebP.
 
     Returns the cropped WebP ContentFile, or raises ValidationError with a message for the person."""
     url = github_avatar_url(user)
@@ -52,7 +52,7 @@ def download_github_avatar(user):
 
 
 def drop(file_field):
-    """Видаляє збережений файл після коміту транзакції.
+    """Delete the saved file after the transaction commits.
 
     Delete the stored file after the transaction commits (never before: a rollback must keep it).
 
@@ -62,23 +62,27 @@ def drop(file_field):
         transaction.on_commit(lambda: storage.delete(name))
 
 
+# Replace the avatar with new picture content and remember where it came from.
 def set_avatar(user, content, source):
     drop(user.avatar)
     user.avatar.save("avatar.webp", content, save=False)
     user.avatar_source = source
 
 
+# Delete the avatar file and clear its source.
 def remove_avatar(user):
     drop(user.avatar)
     user.avatar = ""
     user.avatar_source = ""
 
 
+# Replace the profile cover with new picture content.
 def set_cover(user, content):
     drop(user.cover)
     user.cover.save("cover.webp", content, save=False)
 
 
+# Delete the profile cover file.
 def remove_cover(user):
     drop(user.cover)
     user.cover = ""

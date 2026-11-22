@@ -1,4 +1,4 @@
-"""Налаштування production: обов'язкові секрети, HTTPS, SMTP, журнали."""
+"""Production settings: required secrets, HTTPS, SMTP, logs."""
 from urllib.parse import urlsplit
 
 from django.core.exceptions import ImproperlyConfigured
@@ -8,6 +8,9 @@ from config.jsonlog import logging_config
 from .base import *  # noqa: F403
 
 DEBUG = False
+
+# Block creating synthetic accounts and content in production even with an old Config Var.
+TEST_DATA_ADMIN_ENABLED = False
 
 # Both are required in production: a missing value raises ImproperlyConfigured at startup.
 SECRET_KEY = env.str("SECRET_KEY")  # noqa: F405
@@ -29,6 +32,8 @@ if len(BAN_HASH_KEY) < 32 or BAN_HASH_KEY == SECRET_KEY or BAN_HASH_KEY.startswi
 # PostgreSQL: DATABASE_URL=postgres://USER:PASSWORD@HOST:5432/DBNAME
 # Connections stay open for 60 s between requests (saves a reconnect per request); a dead one is detected
 # and replaced before use (e.g. after a database restart).
+if not env.str("DATABASE_URL", default="").strip():  # noqa: F405
+    raise ImproperlyConfigured("DATABASE_URL is required in production. Set it to the Heroku Postgres URL.")
 DATABASES = {"default": {**env.db("DATABASE_URL"), "CONN_MAX_AGE": 60, "CONN_HEALTH_CHECKS": True}}  # noqa: F405
 
 # Canonical public address (embed snippets, Open Graph, canonical links). Must be https.
@@ -84,8 +89,11 @@ STORAGES = {
 CONTENT_SECURITY_POLICY = CONTENT_SECURITY_POLICY.replace(  # noqa: F405
     "img-src 'self' data:", f"img-src 'self' data: https://{_s3_endpoint.netloc}",
 )
-# SMTP for the support notification (base.py reads EMAIL_HOST etc. from env); the console backend is dev only.
-EMAIL_BACKEND = env.str("EMAIL_BACKEND", default="django.core.mail.backends.smtp.EmailBackend")  # noqa: F405
+# Without EMAIL_PROVIDER: SMTP (base.py reads EMAIL_HOST etc. from env); the console backend is dev only.
+if not EMAIL_PROVIDER:  # noqa: F405
+    EMAIL_BACKEND = env.str("EMAIL_BACKEND", default="django.core.mail.backends.smtp.EmailBackend")  # noqa: F405
+if EMAIL_BACKEND == "django.core.mail.backends.console.EmailBackend":
+    raise ImproperlyConfigured("The console email backend is restricted to local development.")
 
 # HTTPS (the app runs behind a reverse proxy that sets X-Forwarded-Proto).
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

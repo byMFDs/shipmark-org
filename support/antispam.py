@@ -1,4 +1,4 @@
-"""Захист форми підтримки від спаму без сторонніх сервісів.
+"""Spam protection for the support form without outside services.
 
 Spam protection for /support/ without outside services.
 
@@ -12,6 +12,7 @@ Spam protection for /support/ without outside services.
 """
 import hashlib
 import hmac
+import ipaddress
 import re
 import time
 
@@ -29,11 +30,12 @@ DUPLICATE_WINDOW = 24 * 60 * 60
 # ---------- Fill-time token ----------
 
 def issue_token(now=None):
+    """A signed time of when the form was shown."""
     return signing.dumps({"t": round(now if now is not None else time.time(), 3)}, salt=TOKEN_SALT)
 
 
 def token_problem(token, now=None):
-    """Чи форму заповнили як людина: '', 'fast' або 'expired'.
+    """Whether the form was filled in like a person would: '', 'fast' or 'expired'.
 
     '' when the form was filled in a human way, else 'fast' or 'expired' (a broken token counts as expired)."""
     try:
@@ -46,26 +48,51 @@ def token_problem(token, now=None):
 
 # ---------- Rate limits ----------
 
-def client_ip(request):
-    """Адреса відвідувача від довіреного проксі або REMOTE_ADDR.
+def _is_ip(value):
+    """Whether the text is a real IPv4/IPv6 address (and not junk from a header)."""
+    try:
+        ipaddress.ip_address(value)
+    except ValueError:
+        return False
+    return True
 
-    The visitor's address as the trusted proxy reports it (settings.CLIENT_IP_HEADER), else REMOTE_ADDR."""
+
+def client_ip(request):
+    """The visitor's address from the trusted proxy or REMOTE_ADDR (only for the salted limit hash).
+
+    The visitor's address as the trusted proxy reports it (settings.CLIENT_IP_HEADER), else REMOTE_ADDR.
+
+    X-Forwarded-For is a list: every proxy APPENDS the address it saw, so the left part is whatever the client
+    sent (anyone can fake it) and only the last TRUSTED_PROXY_COUNT entries were written by our own proxies. With
+    N trusted proxies the client is the N-th entry from the right; Heroku's router is one proxy, so N = 1 takes the
+    rightmost entry. A chain shorter than N, or a value that is not an IP address, means the request did not come
+    through the proxies we trust: then REMOTE_ADDR is used. Without CLIENT_IP_HEADER no header is trusted at all.
+    The address is never stored: callers only hash it into a cache key (ip_key, accounts.people.visitor_key)."""
+    remote = (request.META.get("REMOTE_ADDR") or "").strip()
     header = getattr(settings, "CLIENT_IP_HEADER", "") or "REMOTE_ADDR"
-    value = request.META.get(header) or request.META.get("REMOTE_ADDR") or ""
-    # At launch the directly trusted router appends the client address. An incoming prefix is untrusted.
-    index = -1 if header == "HTTP_X_FORWARDED_FOR" else 0
-    return value.split(",")[index].strip()
+    if header == "REMOTE_ADDR":
+        return remote
+    value = request.META.get(header) or ""
+    if header == "HTTP_X_FORWARDED_FOR":
+        parts = [part.strip() for part in value.split(",")]
+        trusted = max(1, int(getattr(settings, "TRUSTED_PROXY_COUNT", 1)))
+        if len(parts) < trusted:
+            return remote
+        candidate = parts[-trusted]
+    else:
+        candidate = value.split(",")[0].strip()  # single-value headers set by the proxy (X-Real-IP)
+    return candidate if _is_ip(candidate) else remote
 
 
 def ip_key(ip):
-    """Солений хеш адреси (лише ключ кешу).
+    """A salted hash of the address (only a cache key).
 
     A salted one-way hash of the address. Used only as a cache key; the address itself is never kept."""
     return hmac.new(settings.SECRET_KEY.encode(), f"support-ip:{ip}".encode(), hashlib.sha256).hexdigest()[:32]
 
 
 def client_keys(request):
-    """Хто надсилає: сесія, акаунт, хеш адреси.
+    """Who is sending: session, account, address hash.
 
     Who is sending: the session, the account (when signed in) and the hashed address."""
     if not request.session.session_key:
@@ -77,18 +104,19 @@ def client_keys(request):
 
 
 def _count_key(window, key):
+    """Cache key of the counter for a window and a sender."""
     return f"support:rl:{window}:{key}"
 
 
 def is_limited(keys):
-    """Чи якийсь ключ уже надіслав максимум за годину чи добу.
+    """Whether any key has already sent the maximum for the hour or the day.
 
     True when any key already sent the most messages allowed in an hour or a day. Counts nothing."""
     return any((cache.get(_count_key(window, key)) or 0) >= limit for key in keys for window, limit, _s in LIMITS)
 
 
 def count(keys):
-    """Рахує одне прийняте звернення для кожного ключа.
+    """Count one accepted message for each key.
 
     Counts one accepted message for every key."""
     for key in keys:
@@ -104,11 +132,12 @@ def count(keys):
 # ---------- Duplicates ----------
 
 def _normalized(text):
+    """Text without extra spaces or letter case (for finding duplicates)."""
     return re.sub(r"\s+", " ", text or "").strip().lower()
 
 
 def claim_first(email, body):
-    """Чи це перша копія тексту з цієї адреси за добу.
+    """Whether this is the first copy of the text from this address today.
 
     True for the first copy of this text from this address within 24 hours (cache.add is atomic)."""
     digest = hashlib.sha256(f"{email.strip().lower()}\n{_normalized(body)}".encode()).hexdigest()

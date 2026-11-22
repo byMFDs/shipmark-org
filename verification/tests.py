@@ -1,3 +1,4 @@
+# Tests for the Repo owner rule, GitHub errors, the check button, re-checks and verification files.
 import base64
 from io import StringIO
 from unittest.mock import patch
@@ -27,12 +28,14 @@ REAL_CLIENT = httpx.Client
 ME = 1001  # the signed-in user's GitHub id in these tests
 
 
+# A fake GitHub repository response.
 def repo_json(owner_id=ME, owner_type="User", private=False, fork=False, name="me/tool", repo_id=77, created_at=None):
     login = name.split("/")[0]
     return {"id": repo_id, "full_name": name, "private": private, "fork": fork, "created_at": created_at,
             "owner": {"id": owner_id, "login": login, "type": owner_type}}
 
 
+# A fake commit in a GitHub list.
 def commit(date, sha=""):
     return {"sha": sha, "commit": {"author": {"date": date}}}
 
@@ -53,6 +56,7 @@ def mock_github(repo=None, repo_status=200, contributors=None, commits=None, las
     contributors = contributors if contributors is not None else []
     commits = commits or [commit("2024-05-01T10:00:00Z")]
 
+    # Answer the fake GitHub API requests and remember the paths.
     def handler(request):
         path, params = request.url.path, dict(request.url.params)
         seen.append(path + ("?" + str(request.url.query, "ascii") if request.url.query else ""))
@@ -73,24 +77,28 @@ def mock_github(repo=None, repo_status=200, contributors=None, commits=None, las
             return httpx.Response(200, json=body, headers=headers)
         return httpx.Response(repo_status, json=repo if repo is not None else repo_json())
 
+    # An HTTP client that talks to the fake GitHub.
     def factory(**kwargs):
         return REAL_CLIENT(transport=httpx.MockTransport(handler), **kwargs)
 
     return patch("verification.repo.httpx.Client", side_effect=factory), seen
 
 
+# A fake contributor entry.
 def person(user_id=ME, commits=3, login="me"):
     return {"id": user_id, "login": login, "contributions": commits}
 
 
 class RepoCheckTestCase(TestCase):
-    """Спільні дані для тестів репозиторіїв."""
+    """Shared data for the repository tests."""
+    # Prepare a user and a project.
     def setUp(self):
         cache.clear()
         self.user = make_user("me")
         SocialAccount.objects.create(user=self.user, provider="github", uid=str(ME))
         self.project = make_project(self.user, repo_full_name="me/tool")
 
+    # Run the repository check against a fake GitHub.
     def check(self, **mock_args):
         patcher, seen = mock_github(**mock_args)
         with patcher:
@@ -98,7 +106,8 @@ class RepoCheckTestCase(TestCase):
 
 
 class AuthorshipRuleTests(RepoCheckTestCase):
-    """Правило «Repo owner»."""
+    """The "Repo owner" rule."""
+    # Test: the owner's own repository earns Repo owner.
     def test_owner_is_authored(self):
         result = self.check(contributors=[[person()]])
         self.assertEqual(result.outcome, AUTHORED)
@@ -108,6 +117,7 @@ class AuthorshipRuleTests(RepoCheckTestCase):
         self.assertTrue(compute_hallmarks(Project.objects.get(pk=self.project.pk))["authored"].earned)
         self.assertTrue(AuditLog.objects.filter(action="hallmark.authored.earned").exists())
 
+    # Test: owner gets commit count and dates.
     def test_owner_gets_commit_count_and_dates(self):
         result = self.check(contributors=[[person(commits=25)]], last_page=25)
         self.assertEqual(result.outcome, AUTHORED)
@@ -116,6 +126,7 @@ class AuthorshipRuleTests(RepoCheckTestCase):
         self.assertEqual(link.last_commit_at.year, 2024)
         self.assertEqual(link.first_commit_at.year, 2023)
 
+    # Test: commits in someone elses repo are not enough.
     def test_commits_in_someone_elses_repo_are_not_enough(self):
         self.project.repo_full_name = "acme/lib"
         result = self.check(repo=repo_json(owner_id=5, owner_type="Organization", name="acme/lib"),
@@ -124,26 +135,31 @@ class AuthorshipRuleTests(RepoCheckTestCase):
         self.assertFalse(RepoLink.objects.exists())
         self.assertFalse(compute_hallmarks(self.project)["authored"].earned)
 
+    # Test: organisation repo is not owned by a person.
     def test_organisation_repo_is_not_owned_by_a_person(self):
         result = self.check(repo=repo_json(owner_id=ME, owner_type="Organization"), contributors=[[person()]])
         self.assertEqual(result.outcome, NOT_YOURS)
 
+    # Test: someone elses repo with no commits.
     def test_someone_elses_repo_with_no_commits(self):
         result = self.check(repo=repo_json(owner_id=5, name="acme/lib"), contributors=[[person(user_id=5)]])
         self.assertEqual(result.outcome, NOT_YOURS)
         self.assertFalse(RepoLink.objects.exists())
 
+    # Test: fork is refused even with own commits.
     def test_fork_is_refused_even_with_own_commits(self):
         result = self.check(repo=repo_json(fork=True), contributors=[[person(user_id=5), person(commits=50)]])
         self.assertEqual(result.outcome, FORK)
         self.assertFalse(RepoLink.objects.exists())
 
+    # Test: user found on second contributors page.
     def test_user_found_on_second_contributors_page(self):
         first_page = [person(user_id=2000 + i, commits=50) for i in range(100)]
         result = self.check(contributors=[first_page, [person(commits=12)]])
         self.assertEqual(result.outcome, AUTHORED)
         self.assertEqual(result.facts.commit_count, 12)
 
+    # Test: failed recheck removes the old link.
     def test_failed_recheck_removes_the_old_link(self):
         self.check(contributors=[[person(commits=3)]])
         self.assertTrue(RepoLink.objects.exists())
@@ -152,43 +168,54 @@ class AuthorshipRuleTests(RepoCheckTestCase):
 
 
 class ErrorTests(RepoCheckTestCase):
-    """Помилки GitHub."""
+    """GitHub errors."""
+    # Check that the repository check fails with the given code.
     def assertCode(self, code, **mock_args):
         with self.assertRaises(RepoCheckError) as ctx:
             self.check(**mock_args)
         self.assertEqual(ctx.exception.code, code)
         return ctx.exception
 
+    # Test: a private repository is refused.
     def test_private_repo(self):
         self.assertCode("private", repo=repo_json(private=True))
         self.assertFalse(RepoLink.objects.exists())
 
+    # Test: a missing repository is reported.
     def test_not_found(self):
         self.assertCode("not_found", repo_status=404, repo={"message": "Not Found"})
 
+    # Test: a renamed repository is reported as moved.
     def test_renamed_repo_redirect(self):
         self.assertCode("moved", repo_status=301, repo={})
 
+    # Test: rate limit is reported not raised as crash.
     def test_rate_limit_is_reported_not_raised_as_crash(self):
+        # A fake GitHub rate-limit answer.
         def limited(request):
             return httpx.Response(403, json={"message": "API rate limit exceeded"},
                                   headers={"x-ratelimit-remaining": "0", "x-ratelimit-reset": str(int(timezone.now().timestamp()) + 600)})
         error = self.assertCode("rate_limited", extra={"/repos/me/tool": limited})
         self.assertIn("min", error.message)
 
+    # Test: github error keeps existing link.
     def test_github_error_keeps_existing_link(self):
         self.check(contributors=[[person()]])
         self.assertCode("unavailable", extra={"/repos/me/tool": lambda r: httpx.Response(502)})
         self.assertTrue(RepoLink.objects.exists())
 
+    # Test: a network failure is reported as unavailable.
     def test_network_failure(self):
+        # A request that times out.
         def boom(request):
             raise httpx.ConnectTimeout("slow")
         self.assertCode("unavailable", extra={"/repos/me/tool": boom})
 
+    # Test: a broken GitHub answer is reported as unavailable.
     def test_garbage_json(self):
         self.assertCode("unavailable", extra={"/repos/me/tool": lambda r: httpx.Response(200, text="<html>")})
 
+    # Test: bad name never reaches github.
     def test_bad_name_never_reaches_github(self):
         self.project.repo_full_name = "../../orgs/x"
         patcher, seen = mock_github()
@@ -197,6 +224,7 @@ class ErrorTests(RepoCheckTestCase):
         self.assertEqual(ctx.exception.code, "invalid")
         self.assertEqual(seen, [])
 
+    # Test: repo linked to another project is rejected.
     def test_repo_linked_to_another_project_is_rejected(self):
         other_user = make_user("other")
         other = make_project(other_user, name="Other")
@@ -206,46 +234,55 @@ class ErrorTests(RepoCheckTestCase):
         self.assertIn("another project", error.message)
         self.assertFalse(RepoLink.objects.filter(project=self.project).exists())
 
+    # Test: same repo renamed is still the same repo.
     def test_same_repo_renamed_is_still_the_same_repo(self):
         other = make_project(make_user("other"), name="Other")
         RepoLink.objects.create(project=other, repo_full_name="me/old-name", github_repo_id=77, is_owner=True,
                                 checked_at=timezone.now())
         self.assertCode("taken", contributors=[[person()]])  # same GitHub id, new name
 
+    # Test: rechecking own repo is fine.
     def test_rechecking_own_repo_is_fine(self):
         self.check(contributors=[[person()]])
         self.assertEqual(self.check(contributors=[[person()]]).outcome, AUTHORED)
 
 
 class RepoCheckViewTests(RepoCheckTestCase):
-    """Кнопка перевірки репозиторію."""
+    """The repository check button."""
+    # Prepare the check button address.
     def setUp(self):
         super().setUp()
         self.url = reverse("projects:repo_check", args=["me", self.project.slug])
         self.client.force_login(self.user)
 
+    # Press the check button against a fake GitHub.
     def post(self, **mock_args):
         patcher, _seen = mock_github(**mock_args)
         with patcher:
             return self.client.post(self.url, follow=True)
 
+    # Test: success message and hallmark.
     def test_success_message_and_hallmark(self):
         response = self.post(contributors=[[person()]])
         self.assertContains(response, "You earned Repo owner")
         self.assertTrue(compute_hallmarks(Project.objects.get(pk=self.project.pk))["authored"].earned)
 
+    # Test: the message for a repository the person does not own.
     def test_not_owner_message(self):
         response = self.post(repo=repo_json(owner_id=5), contributors=[[person(commits=90)]])
         self.assertContains(response, "not owned by your personal GitHub account")
 
+    # Test: the message for a fork.
     def test_fork_message(self):
         self.assertContains(self.post(repo=repo_json(fork=True)), "Forks cannot earn Repo owner")
 
+    # Test: review message is neutral.
     def test_review_message_is_neutral(self):
         response = self.post(contributors=[[]])  # no commits by the owner
         self.assertContains(response, "after a short manual review")
         self.assertFalse(compute_hallmarks(Project.objects.get(pk=self.project.pk))["authored"].earned)
 
+    # Test: limited to one per ten minutes.
     def test_limited_to_one_per_ten_minutes(self):
         self.post(contributors=[[person()]])
         patcher, seen = mock_github(contributors=[[person()]])
@@ -259,6 +296,7 @@ class RepoCheckViewTests(RepoCheckTestCase):
         edit = self.client.get(reverse("projects:edit", args=["me", self.project.slug]))
         self.assertContains(edit, "You can check it again in 10 minutes.")
 
+    # Test: another repository can be checked at once.
     def test_another_repository_can_be_checked_at_once(self):
         self.post(repo=repo_json(owner_id=5), contributors=[[]])  # wrong repository: not owned
         Project.objects.filter(pk=self.project.pk).update(repo_full_name="me/tool-v2")
@@ -268,6 +306,7 @@ class RepoCheckViewTests(RepoCheckTestCase):
         self.assertNotEqual(seen, [])  # the new repository was checked right away
         self.assertContains(response, "You earned Repo owner")
 
+    # Test: hourly cap across repositories.
     def test_hourly_cap_across_repositories(self):
         for i in range(REPO_CHECKS_PER_HOUR):
             Project.objects.filter(pk=self.project.pk).update(repo_full_name=f"me/try-{i}")
@@ -281,6 +320,7 @@ class RepoCheckViewTests(RepoCheckTestCase):
         # Refused checks do not start the 10-minute cooldown of that repository.
         self.assertEqual(cooldown_left("repo_check", f"{self.project.pk}:me/one-more"), 0)
 
+    # Test: hourly cap per person.
     def test_hourly_cap_per_person(self):
         projects = [make_project(self.user, name=f"P{i}", repo_full_name=f"me/p-{i}")
                     for i in range(REPO_CHECKS_PER_USER_HOUR + 1)]
@@ -291,6 +331,7 @@ class RepoCheckViewTests(RepoCheckTestCase):
         self.assertEqual(seen, [])  # the 21st check in an hour, on a fresh project, still waits
         self.assertContains(response, "enough checks for this hour")
 
+    # Test: stale result for an older name is not shown.
     def test_stale_result_for_an_older_name_is_not_shown(self):
         self.post(contributors=[[person()]])
         Project.objects.filter(pk=self.project.pk).update(repo_full_name="me/renamed")  # no form, so the link stays
@@ -298,25 +339,30 @@ class RepoCheckViewTests(RepoCheckTestCase):
         self.assertNotContains(edit, "Repo owner: me/tool")
         self.assertContains(edit, "Not checked yet.")
 
+    # Test: no repo set does not use up the limit.
     def test_no_repo_set_does_not_use_up_the_limit(self):
         Project.objects.filter(pk=self.project.pk).update(repo_full_name="")
         self.assertContains(self.client.post(self.url, follow=True), "Add a GitHub repository")
         Project.objects.filter(pk=self.project.pk).update(repo_full_name="me/tool")
         self.assertContains(self.post(contributors=[[person()]]), "You earned Repo owner")
 
+    # Test: user without github account.
     def test_user_without_github_account(self):
         SocialAccount.objects.all().delete()
         self.assertContains(self.client.post(self.url, follow=True), "Sign in with GitHub")
 
+    # Test: other users get 404 and anonymous is redirected.
     def test_other_users_get_404_and_anonymous_is_redirected(self):
         self.client.force_login(make_user("intruder"))
         self.assertEqual(self.client.post(self.url).status_code, 404)
         self.client.logout()
         self.assertEqual(self.client.post(self.url).status_code, 302)
 
+    # Test: the check button needs POST.
     def test_get_not_allowed(self):
         self.assertEqual(self.client.get(self.url).status_code, 405)
 
+    # Test: suspended user cannot check.
     def test_suspended_user_cannot_check(self):
         User.objects.filter(pk=self.user.pk).update(is_suspended=True)
         self.client.force_login(User.objects.get(pk=self.user.pk))
@@ -324,7 +370,8 @@ class RepoCheckViewTests(RepoCheckTestCase):
 
 
 class StaleLinkTests(RepoCheckTestCase):
-    """Застарілі посилання."""
+    """Outdated links."""
+    # Test: changing the repo name removes the hallmark.
     def test_changing_the_repo_name_removes_the_hallmark(self):
         self.check(contributors=[[person()]])
         project = Project.objects.get(pk=self.project.pk)
@@ -336,11 +383,13 @@ class StaleLinkTests(RepoCheckTestCase):
         self.assertFalse(RepoLink.objects.exists())
         self.assertFalse(compute_hallmarks(Project.objects.get(pk=project.pk))["authored"].earned)
 
+    # Test: link for a different name does not count.
     def test_link_for_a_different_name_does_not_count(self):
         self.check(contributors=[[person()]])
         Project.objects.filter(pk=self.project.pk).update(repo_full_name="someone/else")
         self.assertFalse(compute_hallmarks(Project.objects.get(pk=self.project.pk))["authored"].earned)
 
+    # Test: name match ignores case.
     def test_name_match_ignores_case(self):
         self.check(contributors=[[person()]])
         Project.objects.filter(pk=self.project.pk).update(repo_full_name="ME/Tool")
@@ -348,14 +397,16 @@ class StaleLinkTests(RepoCheckTestCase):
 
 
 class RepoIdentityTests(RepoCheckTestCase):
-    """Порівняння за id, не за назвою.
+    """Comparison by id, not by name.
 
     Repositories are compared by GitHub ids (repo id, owner id), never by names."""
 
+    # Test: owner id is stored.
     def test_owner_id_is_stored(self):
         self.check(contributors=[[person(commits=3)]])
         self.assertEqual(RepoLink.objects.get().github_owner_id, ME)
 
+    # Test: renamed repo is followed by id and project name updated.
     def test_renamed_repo_is_followed_by_id_and_project_name_updated(self):
         self.check(contributors=[[person(commits=3)]])
         moved = {"/repos/me/tool": lambda request: httpx.Response(
@@ -371,6 +422,7 @@ class RepoIdentityTests(RepoCheckTestCase):
         self.assertTrue(AuditLog.objects.filter(action="repo.renamed").exists())
         self.assertTrue(compute_hallmarks(Project.objects.get(pk=self.project.pk))["authored"].earned)
 
+    # Test: deleted and recreated repo is a new repository.
     def test_deleted_and_recreated_repo_is_a_new_repository(self):
         self.check(contributors=[[person(commits=3)]])
         self.check(repo=repo_json(repo_id=999), contributors=[[person(commits=3)]])
@@ -378,6 +430,7 @@ class RepoIdentityTests(RepoCheckTestCase):
         self.assertEqual(entry.metadata["reason"], "recreated")
         self.assertEqual(RepoLink.objects.get().github_repo_id, 999)
 
+    # Test: repo transferred away removes the mark and logs.
     def test_repo_transferred_away_removes_the_mark_and_logs(self):
         self.check(contributors=[[person(commits=3)]])
         result = self.check(repo=repo_json(owner_id=5), contributors=[[person(commits=3)]])
@@ -386,6 +439,7 @@ class RepoIdentityTests(RepoCheckTestCase):
         reasons = [e.metadata["reason"] for e in AuditLog.objects.filter(action="hallmark.authored.removed")]
         self.assertEqual(reasons, ["transferred"])
 
+    # Test: every removal is logged.
     def test_every_removal_is_logged(self):
         self.check(contributors=[[person(commits=3)]])
         with self.assertRaises(RepoCheckError):
@@ -394,6 +448,7 @@ class RepoIdentityTests(RepoCheckTestCase):
         self.assertEqual(entry.metadata["reason"], "private")
         self.assertEqual(entry.metadata["repo_id"], 77)
 
+    # Test: changing the repo in the form logs the removal.
     def test_changing_the_repo_in_the_form_logs_the_removal(self):
         self.check(contributors=[[person(commits=3)]])
         form = ProjectForm({"name": "Tallyhook", "tagline": "A tagline", "repo_full_name": "me/other"},
@@ -405,7 +460,8 @@ class RepoIdentityTests(RepoCheckTestCase):
 
 
 class BackfillRepoFactsTests(RepoCheckTestCase):
-    """Команда backfill_repo_facts."""
+    """The backfill_repo_facts command."""
+    # Run reverify_repos against a fake GitHub.
     def run_command(self, *args, **mock_args):
         out = StringIO()
         patcher, seen = mock_github(**mock_args)
@@ -413,13 +469,16 @@ class BackfillRepoFactsTests(RepoCheckTestCase):
             call_command("backfill_repo_facts", *args, stdout=out)
         return out.getvalue(), seen
 
+    # Create an existing repository link.
     def old_link(self, is_owner=True, **extra):
         return RepoLink.objects.create(project=self.project, repo_full_name="me/tool", github_repo_id=77,
                                        is_owner=is_owner, checked_at=timezone.now(), **extra)
 
+    # Whether the project has the Repo owner mark now.
     def earned(self):
         return compute_hallmarks(Project.objects.get(pk=self.project.pk))["authored"].earned
 
+    # Test: fills facts and keeps the mark.
     def test_fills_facts_and_keeps_the_mark(self):
         link = self.old_link()
         output, _seen = self.run_command(repo=repo_json(created_at="2024-04-01T00:00:00Z"), contributors=[[person()]],
@@ -434,6 +493,7 @@ class BackfillRepoFactsTests(RepoCheckTestCase):
         self.assertTrue(self.earned())
         self.assertIn("Filled 0", self.run_command()[0])  # done links are skipped
 
+    # Test: review facts set needs review and log.
     def test_review_facts_set_needs_review_and_log(self):
         self.old_link()
         output, _seen = self.run_command(repo=repo_json(created_at="2025-01-01T00:00:00Z"), contributors=[[person()]],
@@ -445,6 +505,7 @@ class BackfillRepoFactsTests(RepoCheckTestCase):
         self.assertTrue(AuditLog.objects.filter(action="hallmark.authored.needs_review").exists())
         self.assertFalse(self.earned())
 
+    # Test: changed repo needs recheck and is not deleted.
     def test_changed_repo_needs_recheck_and_is_not_deleted(self):
         self.old_link()
         output, _seen = self.run_command(repo=repo_json(owner_id=5), contributors=[[person()]])
@@ -453,11 +514,13 @@ class BackfillRepoFactsTests(RepoCheckTestCase):
         self.assertIn("not_owner", output)
         self.assertEqual(AuditLog.objects.get(action="hallmark.authored.needs_recheck").metadata["reason"], "not_owner")
 
+    # Test: gone repo needs recheck.
     def test_gone_repo_needs_recheck(self):
         self.old_link()
         self.run_command(repo_status=404, repo={"message": "Not Found"})
         self.assertEqual(RepoLink.objects.get().review_state, RepoLink.Review.NEEDS_RECHECK)
 
+    # Test: a renamed repository is followed.
     def test_rename_is_followed(self):
         self.old_link()
         self.run_command(repo=repo_json(name="me/renamed"), contributors=[[person()]])
@@ -465,6 +528,7 @@ class BackfillRepoFactsTests(RepoCheckTestCase):
         self.assertEqual(self.project.repo_full_name, "me/renamed")
         self.assertTrue(self.earned())
 
+    # Test: rate limit and errors change nothing.
     def test_rate_limit_and_errors_change_nothing(self):
         link = self.old_link()
         limited = {"/repos/me/tool": lambda r: httpx.Response(
@@ -476,6 +540,7 @@ class BackfillRepoFactsTests(RepoCheckTestCase):
         self.assertEqual(link.review_state, "")
         self.assertTrue(self.earned())
 
+    # Test: dry run writes nothing.
     def test_dry_run_writes_nothing(self):
         link = self.old_link()
         self.run_command("--dry-run", repo=repo_json(owner_id=5), contributors=[[person()]])
@@ -485,10 +550,11 @@ class BackfillRepoFactsTests(RepoCheckTestCase):
 
 
 class ReviewRuleTests(RepoCheckTestCase):
-    """Причини ручного розгляду.
+    """Reasons for a manual review.
 
     Facts that send a link to a manual review instead of earning Repo owner at once."""
 
+    # Test: no commits by the owner.
     def test_no_commits_by_the_owner(self):
         result = self.check(contributors=[[person(user_id=5, commits=40)]])
         self.assertEqual(result.facts.review_reasons, ["no_owner_commits"])
@@ -497,11 +563,13 @@ class ReviewRuleTests(RepoCheckTestCase):
         self.assertFalse(mark.earned)
         self.assertIn("routine manual review", mark.reason)
 
+    # Test: an imported history goes to a manual review.
     def test_imported_history(self):
         self.check(repo=repo_json(created_at="2025-06-01T00:00:00Z"), contributors=[[person()]],
                    root=[commit("2024-01-01T00:00:00Z")])
         self.assertEqual(RepoLink.objects.get().review_reasons, ["imported_history"])
 
+    # Test: history a few weeks older than the repo is normal.
     def test_history_a_few_weeks_older_than_the_repo_is_normal(self):
         self.check(repo=repo_json(created_at="2025-06-01T00:00:00Z"), contributors=[[person()]],
                    root=[commit("2025-04-15T00:00:00Z")])
@@ -509,6 +577,7 @@ class ReviewRuleTests(RepoCheckTestCase):
         self.assertEqual(link.review_reasons, [])
         self.assertTrue(link.is_verified)
 
+    # Test: a copied history goes to a manual review.
     def test_duplicate_history(self):
         other = make_project(make_user("other"), name="Other")
         RepoLink.objects.create(project=other, repo_full_name="other/copy", github_repo_id=5, is_owner=True,
@@ -516,6 +585,7 @@ class ReviewRuleTests(RepoCheckTestCase):
         self.check(contributors=[[person()]], root=[commit("2024-05-01T00:00:00Z", "c" * 40)])
         self.assertEqual(RepoLink.objects.get(project=self.project).review_reasons, ["duplicate_history"])
 
+    # Test: approval survives the same reasons but not new ones.
     def test_approval_survives_the_same_reasons_but_not_new_ones(self):
         self.check(contributors=[[]])
         RepoLink.objects.update(review_state=RepoLink.Review.APPROVED)
@@ -525,6 +595,7 @@ class ReviewRuleTests(RepoCheckTestCase):
                    root=[commit("2020-01-01T00:00:00Z")])
         self.assertEqual(RepoLink.objects.get().review_state, RepoLink.Review.NEEDS_REVIEW)
 
+    # Test: reasons gone clears the review.
     def test_reasons_gone_clears_the_review(self):
         self.check(contributors=[[]])
         self.check(contributors=[[person()]])
@@ -532,6 +603,7 @@ class ReviewRuleTests(RepoCheckTestCase):
         self.assertTrue(link.is_verified)
         self.assertTrue(AuditLog.objects.filter(action="hallmark.authored.earned").exists())
 
+    # Test: recheck state is resolved by a full check.
     def test_recheck_state_is_resolved_by_a_full_check(self):
         RepoLink.objects.create(project=self.project, repo_full_name="me/tool", github_repo_id=77, is_owner=False,
                                 user_commit_count=12, review_state=RepoLink.Review.NEEDS_RECHECK, checked_at=timezone.now())
@@ -541,26 +613,32 @@ class ReviewRuleTests(RepoCheckTestCase):
 
 
 class ActivityFactTests(RepoCheckTestCase):
-    """Факти активності."""
+    """Activity facts."""
+    # The active weeks found in the given commit statistics.
     def weeks(self, stats):
         return self.check(contributors=[[person()]], stats=stats).facts.active_weeks
 
+    # Test: counts weeks with changed lines only.
     def test_counts_weeks_with_changed_lines_only(self):
         self.assertEqual(self.weeks([stats_entry(weeks=[(3, 40, 2), (1, 0, 0), (0, 0, 0), (2, 1, 1)])]), 2)
 
+    # Test: bots and other people do not count.
     def test_bots_and_other_people_do_not_count(self):
         stats = [stats_entry(user_id=5, weeks=[(9, 9, 9)] * 5), stats_entry(user_id=ME, user_type="Bot", weeks=[(1, 1, 1)])]
         self.assertEqual(self.weeks(stats), 0)
 
+    # Test: still computing is pending and keeps the last number.
     def test_still_computing_is_pending_and_keeps_the_last_number(self):
         self.weeks([stats_entry(weeks=[(1, 5, 0)] * 3)])
         self.assertIsNone(self.weeks(202))
         self.assertEqual(RepoLink.objects.get().active_weeks, 3)  # pending never wipes a known fact
         self.assertTrue(RepoLink.objects.get().is_verified)  # and never blocks the mark
 
+    # Test: huge repository without line counts.
     def test_huge_repository_without_line_counts(self):
         self.assertEqual(self.weeks([stats_entry(weeks=[(5, 0, 0), (2, 0, 0)])]), 2)
 
+    # Test: an empty repository.
     def test_empty_repository(self):
         empty = {"/repos/me/tool/commits": lambda r: httpx.Response(409, json={"message": "Git Repository is empty."})}
         result = self.check(extra=empty, contributors=[[]])
@@ -570,10 +648,11 @@ class ActivityFactTests(RepoCheckTestCase):
 
 
 class TokenFileTests(RepoCheckTestCase):
-    """Файл перевірки для репозиторіїв організацій.
+    """The verification file for organisation repositories.
 
     Organisation and team repositories: the project's .shipmark-verify file proves write access."""
 
+    # Prepare an organisation repository with a verification file.
     def setUp(self):
         super().setUp()
         self.project.repo_full_name = "acme/app"
@@ -581,12 +660,14 @@ class TokenFileTests(RepoCheckTestCase):
         self.token = repo_token_for(self.project)
         self.org_repo = repo_json(owner_id=5, owner_type="Organization", name="acme/app")
 
+    # A fake verification file answer from GitHub.
     def file(self, text=None, status=200, size=None):
         body = text if text is not None else self.token
         payload = {"type": "file", "encoding": "base64", "size": size if size is not None else len(body),
                    "content": base64.b64encode(body.encode()).decode()}
         return {"/repos/acme/app/contents/.shipmark-verify": lambda r: httpx.Response(status, json=payload)}
 
+    # Test: org repo with the token file earns.
     def test_org_repo_with_the_token_file_earns(self):
         result = self.check(repo=self.org_repo, contributors=[[person()]], extra=self.file(f"  {self.token}\n"))
         self.assertEqual(result.outcome, AUTHORED)
@@ -597,12 +678,14 @@ class TokenFileTests(RepoCheckTestCase):
         self.assertTrue(mark.earned)
         self.assertIn("verification file", mark.reason)
 
+    # Test: wrong or missing file is not yours and stores nothing.
     def test_wrong_or_missing_file_is_not_yours_and_stores_nothing(self):
         for extra in (self.file("0" * 32), self.file(status=404), self.file(size=5000), {}):
             with self.subTest(extra=bool(extra)):
                 self.assertEqual(self.check(repo=self.org_repo, contributors=[[person()]], extra=extra).outcome, NOT_YOURS)
                 self.assertFalse(RepoLink.objects.exists())
 
+    # Test: another projects token does not work.
     def test_another_projects_token_does_not_work(self):
         other = make_project(make_user("other"), name="Other", repo_full_name="acme/app")
         other_token = repo_token_for(other)
@@ -610,14 +693,17 @@ class TokenFileTests(RepoCheckTestCase):
         result = self.check(repo=self.org_repo, contributors=[[person()]], extra=self.file(other_token))
         self.assertEqual(result.outcome, NOT_YOURS)
 
+    # Test: fork with the token file is still refused.
     def test_fork_with_the_token_file_is_still_refused(self):
         fork = repo_json(owner_id=ME, fork=True, name="acme/app")
         self.assertEqual(self.check(repo=fork, contributors=[[person()]], extra=self.file()).outcome, FORK)
 
+    # Test: contributor without the file cannot squat.
     def test_contributor_without_the_file_cannot_squat(self):
         self.check(repo=self.org_repo, contributors=[[person(commits=400)]])
         self.assertFalse(RepoLink.objects.exists())  # nothing stored, so the real team can still link it
 
+    # Test: tokens are random unique and kept.
     def test_tokens_are_random_unique_and_kept(self):
         self.assertRegex(self.token, r"^[0-9a-f]{32}$")
         self.assertEqual(repo_token_for(Project.objects.get(pk=self.project.pk)), self.token)
@@ -625,6 +711,7 @@ class TokenFileTests(RepoCheckTestCase):
         self.assertEqual(len(tokens), 20)
         self.assertNotIn(self.token, tokens)
 
+    # Test: owner without a token spends no extra request.
     def test_owner_without_a_token_spends_no_extra_request(self):
         project = make_project(self.user, name="Mine", repo_full_name="me/tool")
         patcher, seen = mock_github(contributors=[[person()]])
@@ -632,6 +719,7 @@ class TokenFileTests(RepoCheckTestCase):
             run_check(project, ME)
         self.assertFalse(any("contents" in path for path in seen))
 
+    # Test: edit page shows the file and token.
     def test_edit_page_shows_the_file_and_token(self):
         self.client.force_login(self.user)
         response = self.client.get(reverse("projects:edit", args=["me", self.project.slug]))
@@ -640,7 +728,8 @@ class TokenFileTests(RepoCheckTestCase):
 
 
 class TokenFileRecheckTests(RepoCheckTestCase):
-    """Повторна перевірка файлу перевірки."""
+    """Re-checking the verification file."""
+    # Prepare an organisation repository with a verification file.
     def setUp(self):
         super().setUp()
         self.project.repo_full_name = "acme/app"
@@ -652,6 +741,7 @@ class TokenFileRecheckTests(RepoCheckTestCase):
         self.check(repo=self.org, contributors=[[person()]], extra=self.with_file)
         self.assertTrue(RepoLink.objects.get().is_verified)
 
+    # Re-check the link with extra fake GitHub answers.
     def reverify(self, extra):
         from .repo import reverify_link
 
@@ -659,20 +749,24 @@ class TokenFileRecheckTests(RepoCheckTestCase):
         with patcher:
             return reverify_link(RepoLink.objects.select_related("project__owner").get())
 
+    # Test: file still there is confirmed.
     def test_file_still_there_is_confirmed(self):
         self.assertEqual(self.reverify(self.with_file), "confirmed")
 
+    # Test: file removed removes the mark with auditlog.
     def test_file_removed_removes_the_mark_with_auditlog(self):
         gone = {"/repos/acme/app/contents/.shipmark-verify": lambda r: httpx.Response(404, json={})}
         self.assertEqual(self.reverify(gone), "removed")
         self.assertEqual(AuditLog.objects.filter(action="hallmark.authored.removed").get().metadata["reason"],
                          "token_file_missing")
 
+    # Test: github error on the file keeps the mark.
     def test_github_error_on_the_file_keeps_the_mark(self):
         broken = {"/repos/acme/app/contents/.shipmark-verify": lambda r: httpx.Response(502)}
         self.assertEqual(self.reverify(broken), "kept")
         self.assertTrue(RepoLink.objects.get().is_verified)
 
+    # Test: panel says verification file.
     def test_panel_says_verification_file(self):
         from projects.proof import checked_facts
 

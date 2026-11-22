@@ -30,27 +30,32 @@ FORM = "/support/"
 BODY = "The badge on my project page shows the wrong date since yesterday."
 
 
+# A small PNG upload.
 def png(name="shot.png", size=(60, 40)):
     buffer = io.BytesIO()
     Image.new("RGB", size, "red").save(buffer, format="PNG")
     return SimpleUploadedFile(name, buffer.getvalue(), content_type="image/png")
 
 
+# A small text log upload.
 def text_file(name="error.log", content=b"Traceback (most recent call last):\n  line 1\n"):
     return SimpleUploadedFile(name, content, content_type="text/plain")
 
 
 class SupportTestCase(TestCase):
-    """Спільні дані для тестів підтримки."""
+    """Shared data for the support tests."""
+    # Start each test with empty limits.
     def setUp(self):
         cache.clear()
 
+    # Valid support form data with a token that is old enough.
     def data(self, **extra):
         payload = {"category": "bug", "subject": "Badge date", "body": BODY, "email": "ann@example.com",
                    "started": antispam.issue_token(time.time() - 10)}
         payload.update(extra)
         return payload
 
+    # Submit the support form and run the after-commit notification.
     def send(self, client=None, **extra):
         client = client or self.client
         with self.captureOnCommitCallbacks(execute=True):
@@ -58,7 +63,8 @@ class SupportTestCase(TestCase):
 
 
 class FormPageTests(SupportTestCase):
-    """Сторінка форми."""
+    """The form page."""
+    # Test: page explains topics and is honest about replies.
     def test_page_explains_topics_and_is_honest_about_replies(self):
         page = self.client.get(FORM)
         self.assertEqual(page.status_code, 200)
@@ -68,6 +74,7 @@ class FormPageTests(SupportTestCase):
         self.assertContains(page, 'enctype="multipart/form-data"')
         self.assertContains(page, "css/pages/support.css")
 
+    # Test: reference from an error page is prefilled and cleaned.
     def test_reference_from_an_error_page_is_prefilled_and_cleaned(self):
         page = self.client.get(FORM, {"category": "bug", "ref": "ab12cd34"})
         self.assertContains(page, 'value="ab12cd34"')
@@ -76,14 +83,17 @@ class FormPageTests(SupportTestCase):
         self.assertNotContains(bad, "<script>alert(1)")
         self.assertNotContains(bad, "from the error page")
 
+    # Test: signed in email is prefilled.
     def test_signed_in_email_is_prefilled(self):
         user = make_user("ann", email="ann@example.com")
         self.client.force_login(user)
         self.assertContains(self.client.get(FORM), 'value="ann@example.com"')
 
+    # Test: footer links to support.
     def test_footer_links_to_support(self):
         self.assertContains(self.client.get("/explore/"), f'href="{reverse("support:form")}">Support</a>')
 
+    # Test: open for people who must accept new terms.
     def test_open_for_people_who_must_accept_new_terms(self):
         user = make_user("old", terms_version_accepted="2000-01-01")
         self.client.force_login(user)
@@ -91,7 +101,8 @@ class FormPageTests(SupportTestCase):
 
 
 class SendingTests(SupportTestCase):
-    """Надсилання звернення."""
+    """Sending a message."""
+    # Test: a message is saved without ip or browser details.
     def test_a_message_is_saved_without_ip_or_browser_details(self):
         response = self.send()
         self.assertRedirects(response, reverse("support:sent"))
@@ -102,6 +113,7 @@ class SendingTests(SupportTestCase):
         self.assertNotIn("203.0.113.5", stored)
         self.assertFalse({"ip", "ip_address", "user_agent"} & {f.name for f in SupportMessage._meta.fields})
 
+    # Test: signed in without email uses the account address.
     def test_signed_in_without_email_uses_the_account_address(self):
         user = make_user("ann", email="ann@example.com")
         self.client.force_login(user)
@@ -109,18 +121,21 @@ class SendingTests(SupportTestCase):
         message = SupportMessage.objects.get()
         self.assertEqual((message.user, message.email), (user, "ann@example.com"))
 
+    # Test: signed out needs an email.
     def test_signed_out_needs_an_email(self):
         response = self.send(email="")
         self.assertEqual(response.status_code, 400)
         self.assertContains(response, "Add your email", status_code=400)
         self.assertFalse(SupportMessage.objects.exists())
 
+    # Test: length limits and category.
     def test_length_limits_and_category(self):
         for extra in ({"body": "short"}, {"body": "x" * 4001}, {"category": "nonsense"}, {"subject": "s" * 121}):
             with self.subTest(**{k: v[:20] for k, v in extra.items()}):
                 self.assertEqual(self.send(**extra).status_code, 400)
         self.assertFalse(SupportMessage.objects.exists())
 
+    # Test: sent page is designed and honest.
     def test_sent_page_is_designed_and_honest(self):
         page = self.client.get(reverse("support:sent"))
         self.assertContains(page, "Message sent")
@@ -130,7 +145,8 @@ class SendingTests(SupportTestCase):
 
 
 class AntiSpamTests(SupportTestCase):
-    """Захист від спаму."""
+    """Spam protection."""
+    # Test: honeypot pretends success and stores nothing.
     def test_honeypot_pretends_success_and_stores_nothing(self):
         with override_settings(SUPPORT_INBOX_EMAIL="inbox@example.com"):
             response = self.send(website="http://spam.example")
@@ -138,6 +154,7 @@ class AntiSpamTests(SupportTestCase):
         self.assertFalse(SupportMessage.objects.exists())
         self.assertEqual(len(mail.outbox), 0)
 
+    # Test: too fast and forged or old tokens are refused.
     def test_too_fast_and_forged_or_old_tokens_are_refused(self):
         cases = {
             "fast": antispam.issue_token(time.time() - 1),
@@ -155,12 +172,14 @@ class AntiSpamTests(SupportTestCase):
                 self.assertEqual(response.status_code, 400)
         self.assertFalse(SupportMessage.objects.exists())
 
+    # Test: the form token must be neither too fresh nor too old.
     def test_token_rules(self):
         now = time.time()
         self.assertEqual(antispam.token_problem(antispam.issue_token(now - 3.5), now=now), "")
         self.assertEqual(antispam.token_problem(antispam.issue_token(now - 2), now=now), "fast")
         self.assertEqual(antispam.token_problem("garbage", now=now), "expired")
 
+    # Test: three an hour per session.
     def test_three_an_hour_per_session(self):
         for n in range(3):
             self.assertEqual(self.send(body=f"{BODY} Number {n}.").status_code, 302)
@@ -169,17 +188,20 @@ class AntiSpamTests(SupportTestCase):
         self.assertContains(response, "Please wait an hour", status_code=400)
         self.assertEqual(SupportMessage.objects.count(), 3)
 
+    # Test: the hashed address limits new sessions too.
     def test_the_hashed_address_limits_new_sessions_too(self):
         for n in range(3):
             client = self.client_class()
             self.assertEqual(self.send(client, body=f"{BODY} From client {n}.").status_code, 302)
         self.assertEqual(self.send(self.client_class(), body=f"{BODY} One more.").status_code, 400)
 
+    # Test: the proxy header is used when configured.
     @override_settings(CLIENT_IP_HEADER="HTTP_X_REAL_IP")
     def test_the_proxy_header_is_used_when_configured(self):
         request = mock.Mock(META={"HTTP_X_REAL_IP": "198.51.100.9", "REMOTE_ADDR": "127.0.0.1"})
         self.assertEqual(antispam.client_ip(request), "198.51.100.9")
 
+    # Test: the daily sending limit.
     def test_daily_limit(self):
         keys = ["s:x", "ip:y"]
         cache.set("support:rl:day:ip:y", 10, 60)
@@ -187,12 +209,14 @@ class AntiSpamTests(SupportTestCase):
         cache.set("support:rl:day:ip:y", 9, 60)
         self.assertFalse(antispam.is_limited(keys))
 
+    # Test: the ip is never a cache key in clear.
     def test_the_ip_is_never_a_cache_key_in_clear(self):
         key = antispam.ip_key("203.0.113.5")
         self.assertNotIn("203", key)
         self.assertEqual(len(key), 32)
         self.assertNotEqual(key, antispam.ip_key("203.0.113.6"))
 
+    # Test: duplicates are kept once.
     def test_duplicates_are_kept_once(self):
         self.assertRedirects(self.send(), reverse("support:sent"))
         response = self.send(body=BODY.upper() + "  ")
@@ -201,7 +225,8 @@ class AntiSpamTests(SupportTestCase):
 
 
 class AttachmentTests(SupportTestCase):
-    """Вкладення."""
+    """Attachments."""
+    # Test: images are re encoded and text kept as text in private storage.
     def test_images_are_re_encoded_and_text_kept_as_text_in_private_storage(self):
         response = self.send(attachments=[png(), text_file(), text_file("notes.txt", "Привіт, світ".encode())])
         self.assertEqual(response.status_code, 302)
@@ -220,6 +245,7 @@ class AttachmentTests(SupportTestCase):
             self.assertEqual(stored.format, "WEBP")
         self.assertEqual(items[2].file.read().decode(), "Привіт, світ")
 
+    # Test: other types and fakes are refused.
     def test_other_types_and_fakes_are_refused(self):
         bad = {
             "svg": SimpleUploadedFile("x.svg", b"<svg onload='alert(1)'/>", content_type="image/svg+xml"),
@@ -234,11 +260,13 @@ class AttachmentTests(SupportTestCase):
                 self.assertEqual(self.send(body=f"{BODY} {name}", attachments=[upload]).status_code, 400)
         self.assertFalse(SupportMessage.objects.exists())
 
+    # Test: at most three files.
     def test_at_most_three_files(self):
         response = self.send(attachments=[text_file(f"{n}.txt") for n in range(4)])
         self.assertEqual(response.status_code, 400)
         self.assertContains(response, "Attach at most 3 files.", status_code=400)
 
+    # Test: download only for staff with the permission.
     def test_download_only_for_staff_with_the_permission(self):
         self.send(attachments=[text_file()])
         item = SupportAttachment.objects.get()
@@ -259,6 +287,7 @@ class AttachmentTests(SupportTestCase):
         self.assertIn("sandbox", response["Content-Security-Policy"])
         self.assertEqual(b"".join(response.streaming_content).decode(), "Traceback (most recent call last):\n  line 1\n")
 
+    # Test: storage is swappable by settings.
     def test_storage_is_swappable_by_settings(self):
         self.assertIs(type(private_storage()).__name__, "PrivateStorage")
         self.assertEqual(settings.STORAGES["support"]["BACKEND"], "support.storage.PrivateStorage")
@@ -266,7 +295,8 @@ class AttachmentTests(SupportTestCase):
 
 @override_settings(SUPPORT_INBOX_EMAIL="inbox@example.com", DEFAULT_FROM_EMAIL="site@example.com")
 class NotificationTests(SupportTestCase):
-    """Лист-сповіщення."""
+    """The notification email."""
+    # Test: plain text email after the commit.
     def test_plain_text_email_after_the_commit(self):
         self.send(subject="Hello\r\nBcc: victim@example.com", attachments=[png()])
         self.assertEqual(len(mail.outbox), 1)
@@ -283,6 +313,7 @@ class NotificationTests(SupportTestCase):
         self.assertNotIn("victim", email.extra_headers.get("Bcc", ""))
         self.assertEqual(email.bcc, [])
 
+    # Test: a failing mail server does not lose the message.
     def test_a_failing_mail_server_does_not_lose_the_message(self):
         with mock.patch("django.core.mail.EmailMessage.send", side_effect=OSError("connection refused")):
             with self.assertLogs("support.notify", level="ERROR") as logs:
@@ -291,12 +322,14 @@ class NotificationTests(SupportTestCase):
         self.assertEqual(SupportMessage.objects.count(), 1)
         self.assertNotIn(BODY, "\n".join(logs.output))  # the log line has no message text
 
+    # Test: no inbox no email.
     @override_settings(SUPPORT_INBOX_EMAIL="")
     def test_no_inbox_no_email(self):
         self.send()
         self.assertEqual(len(mail.outbox), 0)
         self.assertEqual(SupportMessage.objects.count(), 1)
 
+    # Test: email is english whatever the page language.
     def test_email_is_english_whatever_the_page_language(self):
         self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "uk"
         self.send(category="account")
@@ -305,7 +338,8 @@ class NotificationTests(SupportTestCase):
 
 
 class ErrorPageTests(SupportTestCase):
-    """Посилання з id запиту на сторінках помилок."""
+    """Links with the request id on error pages."""
+    # Test: 404 and 500 link to support with the request id.
     def test_404_and_500_link_to_support_with_the_request_id(self):
         response = self.client.get("/no-such-page/")
         self.assertContains(response, "Report a problem", status_code=404)
@@ -317,7 +351,8 @@ class ErrorPageTests(SupportTestCase):
 
 
 class AdminInboxTests(SupportTestCase):
-    """Скринька в адмінці."""
+    """The admin inbox."""
+    # Prepare a superuser and a message for the inbox checks.
     def setUp(self):
         super().setUp()
         self.boss = type(make_user("x")).objects.create_superuser("boss", "boss@example.com", "pw")
@@ -325,6 +360,7 @@ class AdminInboxTests(SupportTestCase):
         self.list_url = reverse("admin:support_supportmessage_changelist")
         self.change_url = reverse("admin:support_supportmessage_change", args=[self.message.pk])
 
+    # Test: staff without permission cannot open the inbox.
     def test_staff_without_permission_cannot_open_the_inbox(self):
         staff = make_user("staff", is_staff=True)
         self.client.force_login(staff)
@@ -332,6 +368,7 @@ class AdminInboxTests(SupportTestCase):
         dashboard = self.client.get(reverse("admin:index"))
         self.assertNotContains(dashboard, "Unread support messages")
 
+    # Test: superuser sees the count opens and it becomes read.
     def test_superuser_sees_the_count_opens_and_it_becomes_read(self):
         self.client.force_login(self.boss)
         self.assertContains(self.client.get(reverse("admin:index")), "Unread support messages")
@@ -342,6 +379,7 @@ class AdminInboxTests(SupportTestCase):
         self.assertEqual(self.message.status, "read")
         self.assertTrue(AuditLog.objects.filter(action="support.status", target_id=str(self.message.pk)).exists())
 
+    # Test: status actions are logged.
     def test_status_actions_are_logged(self):
         self.client.force_login(self.boss)
         response = self.client.post(self.list_url, {"action": "mark_closed", "_selected_action": [self.message.pk]})
@@ -350,13 +388,15 @@ class AdminInboxTests(SupportTestCase):
         self.assertEqual(self.message.status, "closed")
         self.assertTrue(AuditLog.objects.filter(action="support.status", metadata__status="closed").exists())
 
+    # Test: nobody can add messages in the admin.
     def test_nobody_can_add_messages_in_the_admin(self):
         self.client.force_login(self.boss)
         self.assertEqual(self.client.get(reverse("admin:support_supportmessage_add")).status_code, 403)
 
 
 class RetentionAndRightsTests(SupportTestCase):
-    """Зберігання, експорт і видалення звернень."""
+    """Storing, exporting and deleting messages."""
+    # Test: prune deletes old closed messages with files.
     def test_prune_deletes_old_closed_messages_with_files(self):
         self.send(attachments=[text_file()])
         old = SupportMessage.objects.get()
@@ -370,6 +410,7 @@ class RetentionAndRightsTests(SupportTestCase):
         self.assertEqual(set(SupportMessage.objects.values_list("pk", flat=True)), {keep_open.pk, keep_new.pk})
         self.assertFalse(os.path.exists(path))
 
+    # Test: export contains own messages only.
     def test_export_contains_own_messages_only(self):
         user = make_user("ann", email="ann@example.com")
         self.client.force_login(user)
@@ -382,6 +423,7 @@ class RetentionAndRightsTests(SupportTestCase):
         self.assertEqual(exported[0]["attachments"][0]["kind"], "text")
         self.assertNotIn("Staff only", str(exported))
 
+    # Test: account deletion removes messages and files.
     def test_account_deletion_removes_messages_and_files(self):
         user = make_user("ann", email="ann@example.com")
         self.client.force_login(user)

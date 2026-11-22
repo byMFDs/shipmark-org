@@ -1,9 +1,9 @@
-{# Кнопка голосу «за»; без JS звичайний POST. #}{% load i18n ui %}{% comment %} Upvote. Needs: action (url), voted, score, own (no button on your own post). A plain POST
+{# Upvote button; without JS a normal POST. #}{% load i18n ui %}{% comment %} Upvote. Needs: action (url), voted, score, own (no button on your own post). A plain POST
    without JS; community.js turns it into an optimistic toggle. {% endcomment %}
 {% if user.is_authenticated and not own and action %}
   <form class="vote" method="post" action="{{ action }}" data-vote-form data-error="{% translate 'Could not save your vote. Try again.' %}">
     {% csrf_token %}<input type="hidden" name="value" value="{% if voted %}0{% else %}1{% endif %}">
-    <button class="vote__button" type="submit" aria-pressed="{% if voted %}true{% else %}false{% endif %}" aria-describedby="v-{{ action|slugify }}" data-label-on="{% translate 'Remove upvote' %}" data-label-off="{% translate 'Upvote' %}" aria-label="{% if voted %}{% translate 'Remove upvote' %}{% else %}{% translate 'Upvote' %}{% endif %}">{% icon "arrow-up" %}</button>
+    <button class="btn vote__button {% if voted %}btn--danger-ghost{% else %}btn--secondary{% endif %}" type="submit" aria-pressed="{% if voted %}true{% else %}false{% endif %}" aria-describedby="v-{{ action|slugify }}" data-label-on="{% translate 'Remove upvote' %}" data-label-off="{% translate 'Upvote' %}" aria-label="{% if voted %}{% translate 'Remove upvote' %}{% else %}{% translate 'Upvote' %}{% endif %}">{% icon "arrow-up" %}</button>
     <span class="vote__count" id="v-{{ action|slugify }}" data-vote-count>{{ score }}</span>
   </form>
 {% else %}

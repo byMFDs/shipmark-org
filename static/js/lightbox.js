@@ -1,4 +1,4 @@
-// Переглядач картинок дописів у native dialog.
+// Viewer for post pictures in a native dialog.
 // Image viewer for community posts, on the native <dialog>: Escape closes (the browser does it), arrow keys and
 // swipes move between the images of the same post, focus goes back to the tile that opened it.
 // Without this file every tile is a plain link to the image.
@@ -15,6 +15,7 @@ if (dialog && typeof dialog.showModal === "function") {
   let index = 0;
   let opener = null;
 
+  // Show the picture at the given position.
   function show(at) {
     index = (at + tiles.length) % tiles.length;
     const tile = tiles[index];

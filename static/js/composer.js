@@ -1,4 +1,4 @@
-// Форма допису: картинки перетягуванням або кнопкою, прев'ю з видаленням.
+// Post form: pictures by drag and drop or the button, a preview with removal.
 // Composer: images by drag and drop or the "Add images" button, previews with a remove button.
 // Without this file the form still works: a plain file input.
 // Previews are blob: URLs (the page's own memory, nothing is uploaded until the form is sent); the CSP allows blob:
@@ -7,12 +7,14 @@
 const TYPES = ["image/png", "image/jpeg", "image/webp"];
 const MAX_BYTES = 5 * 1024 * 1024;
 
+// Put the chosen files into the file input.
 function setFiles(input, files) {
   const transfer = new DataTransfer();
   files.forEach((file) => transfer.items.add(file));
   input.files = transfer.files;
 }
 
+// Set up one post composer: drop area, preview and removal.
 function armComposer(composer) {
   const input = composer.querySelector("[data-file-input]");
   const box = composer.querySelector("[data-drop]");
@@ -22,12 +24,14 @@ function armComposer(composer) {
   let files = [];
   let urls = [];
 
+  // Why a file cannot be used, or nothing if it is fine.
   function problem(file) {
     if (!TYPES.includes(file.type)) return composer.dataset.badType;
     if (file.size > MAX_BYTES) return composer.dataset.tooBig;
     return "";
   }
 
+  // Draw the previews of the chosen pictures.
   function render() {
     urls.forEach((url) => URL.revokeObjectURL(url));
     urls = [];
@@ -56,10 +60,11 @@ function armComposer(composer) {
       if (canEdit) {
         const remove = document.createElement("button");
         remove.type = "button";
-        remove.className = "btn btn--quiet btn--icon";
+        remove.className = "btn btn--danger-ghost btn--icon";
         remove.setAttribute("aria-label", `${list.dataset.remove || "Remove"}: ${file.name}`);
         const icon = composer.querySelector("template[data-close-icon]")?.content.firstElementChild;
         if (icon) remove.append(icon.cloneNode(true));
+        // Drop this image and return focus to the file picker.
         remove.addEventListener("click", () => {
           files.splice(index, 1);
           setFiles(input, files);
@@ -72,6 +77,7 @@ function armComposer(composer) {
     });
   }
 
+  // Add new pictures to the chosen ones.
   function add(newFiles) {
     files = canEdit ? [...files, ...newFiles] : [...newFiles];
     if (canEdit) setFiles(input, files);

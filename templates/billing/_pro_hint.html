@@ -1,0 +1,1 @@
+{# A quiet hint next to a locked Pro feature (only while Pro is on); leads to Pricing. #}{% load i18n ui %}{% if billing_enabled %}<p class="pro-hint">{% icon "lock" %}<span>{% if text %}{{ text }} {% endif %}<a href="{% url 'billing:pricing' %}">{% translate "Available with Pro" %}</a></span></p>{% endif %}

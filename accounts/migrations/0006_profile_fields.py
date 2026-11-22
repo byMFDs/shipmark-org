@@ -17,6 +17,7 @@ def copy_old_profile(apps, schema_editor):
             ProfileLink.objects.create(user=user, kind="website", url=user.website[:200], order=0)
 
 
+# Add the new profile fields to the user table.
 class Migration(migrations.Migration):
 
     dependencies = [

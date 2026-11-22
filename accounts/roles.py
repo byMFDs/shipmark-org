@@ -1,4 +1,4 @@
-"""Хто що може: єдине джерело ролей для views, шаблонів і адмінки.
+"""Who can do what: the single source of roles for views, templates and the admin.
 
 Who may do what. The single source of truth for roles: views, templates and the admin ask here.
 
@@ -12,7 +12,7 @@ MODERATOR = UserBadge.Kind.MODERATOR
 
 
 def badge_dates(user):
-    """Дати видачі бейджів користувача.
+    """Dates when the user's badges were granted.
 
     {kind: granted_at} of the user's badges (the real dates, shown as "Official since ..."). Empty for anonymous
     users. Same single read as badge_kinds."""
@@ -28,30 +28,32 @@ def badge_dates(user):
 
 
 def badge_kinds(user):
-    """Набір типів бейджів користувача.
+    """The set of the user's badge types.
 
     frozenset of badge kinds ("official", "moderator"). Empty for anonymous users."""
     return frozenset(badge_dates(user))
 
 
 def forget_badges(user):
-    """Скидає кеш бейджів після видачі чи зняття.
+    """Reset the badge cache after a badge is granted or removed.
 
     Call after granting or revoking, so the same object reads the new state."""
     user.__dict__.pop("_badge_dates", None)
     getattr(user, "_prefetched_objects_cache", {}).pop("badges", None)
 
 
+# Whether the user has the official badge.
 def is_official(user):
     return OFFICIAL in badge_kinds(user)
 
 
+# Whether the user has the moderator badge.
 def has_moderator_badge(user):
     return MODERATOR in badge_kinds(user)
 
 
 def can_moderate(user):
-    """Бейдж модератора або суперкористувач.
+    """A moderator badge or a superuser.
 
     The moderator badge, or a superuser. Plain staff (is_staff) cannot moderate on the site."""
     if not getattr(user, "is_authenticated", False) or not user.is_active:
@@ -60,14 +62,14 @@ def can_moderate(user):
 
 
 def can_manage_badges(user):
-    """Видавати бейджі може лише суперкористувач.
+    """Only a superuser can grant badges.
 
     Only superusers grant or revoke badges, in the admin or with `grant_badge`."""
     return bool(getattr(user, "is_authenticated", False) and user.is_active and user.is_superuser)
 
 
 def can_set_official_pictures(actor, target):
-    """Змінювати аватарку й обкладинку офіційного чи системного акаунта може лише суперкористувач.
+    """Only a superuser can change the avatar and cover of the official or system account.
 
     Only a superuser sets the avatar and cover of an official or system account (the "shipmark" account has no
     sign-in, so its picture cannot be changed any other way). Ordinary accounts change theirs in Settings."""
@@ -78,7 +80,7 @@ def can_set_official_pictures(actor, target):
 # ---------- Sanctions (moderation.Sanction), evaluated per request ----------
 
 def active_sanctions(user):
-    """Чинні mute і ban користувача, закешовані на об'єкті.
+    """The user's active mute and ban, cached on the object.
 
     Mutes and bans in force now, cached on the user object (one query per request)."""
     if user is None or not getattr(user, "pk", None):
@@ -92,12 +94,13 @@ def active_sanctions(user):
     return cached
 
 
+# Forget the cached sanctions after a sanction changes.
 def forget_sanctions(user):
     user.__dict__.pop("_active_sanctions", None)
 
 
 def _longest(sanctions):
-    """Санкція, яка закінчується найпізніше.
+    """The sanction that ends last.
 
     The one that ends last (a permanent one wins)."""
     if not sanctions:
@@ -105,16 +108,18 @@ def _longest(sanctions):
     return max(sanctions, key=lambda s: (s.expires_at is None, s.expires_at or s.starts_at))
 
 
+# The user's active ban that ends last, or None.
 def active_ban(user):
     return _longest([s for s in active_sanctions(user) if s.kind == "ban"])
 
 
+# The user's active mute that ends last, or None.
 def active_mute(user):
     return _longest([s for s in active_sanctions(user) if s.kind == "mute"])
 
 
 def can_write(user):
-    """Чи може людина щось створювати (не призупинена, не приглушена, не забанена).
+    """Whether the person can create anything (not suspended, not muted, not banned).
 
     Create, edit, publish, log, like, follow, report, upload. Not: suspended, muted or banned users.
     Reading, own settings, export and account deletion stay open to muted users."""
@@ -124,7 +129,7 @@ def can_write(user):
 
 
 def is_protected(target):
-    """Акаунти, на які модератор без прав суперкористувача не може діяти.
+    """Accounts that a moderator without superuser rights cannot act on.
 
     Accounts a moderator (who is not a superuser) may never act on."""
     return bool(target.is_superuser or is_official(target) or has_moderator_badge(target))

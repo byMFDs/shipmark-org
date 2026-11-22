@@ -1,0 +1,109 @@
+{# Pricing page: an honest Free versus Pro comparison, a month/year switch (links without JS), checkout, FAQ. #}{% extends "base.html" %}
+{% load i18n static ui %}
+
+{% block title %}{% translate "Pricing" %} · {{ brand.SITE_NAME }}{% endblock %}
+{% block meta_description %}{% translate "Compare profile and portfolio tools for Free and Pro." %}{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/pages/billing.css' %}">{% endblock %}
+
+{% block content %}
+  <div class="container shell pricing">
+    <header class="page-head">
+      <h1>{% translate "Pricing" %}</h1>
+    </header>
+
+    {% if offer %}
+      {# Period switch: two links with the current one marked; savings are computed from the real prices. #}
+      <nav class="period-switch" aria-label="{% translate 'Billing period' %}">
+        <a href="?period=month"{% if period == "month" %} aria-current="page"{% endif %}>{% translate "Monthly" %}</a>
+        <a href="?period=year"{% if period == "year" %} aria-current="page"{% endif %}>{% translate "Yearly" %}{% if offer.saving %} <span class="period-switch__save">{% blocktranslate with n=offer.saving %}save {{ n }}%{% endblocktranslate %}</span>{% endif %}</a>
+      </nav>
+
+      {# Two plan cards side by side (stacked on a phone); the actions at the bottom line up. #}
+      <div class="plans">
+        {# Free checks, proof and the public portfolio. #}
+        <section class="plan-card plan-card--free" aria-labelledby="plan-free">
+          <h2 class="plan-card__amount" id="plan-free">{% translate "Free" context "price" %}</h2>
+          <p class="plan-card__note muted">{% translate "Everything you need to prove your work." %}</p>
+          <ul class="plan-card__list">
+            <li>{% icon "check" %}{% translate "Repository and domain checks, uptime" %}</li>
+            <li>{% icon "check" %}{% translate "Hallmarks, stamps and their history" %}</li>
+            <li>{% icon "check" %}{% translate "Public portfolio, Discover and Builders" %}</li>
+            <li>{% icon "check" %}{% translate "Insights for this week and the last" %}</li>
+            <li>{% icon "check" %}{% translate "3 pinned projects, SVG badges" %}</li>
+          </ul>
+          <div class="plan-card__actions">
+            {% if user.is_authenticated %}{% if not is_pro %}<p class="plan-card__current mono">{% translate "Your plan" %}</p>{% endif %}
+            {% else %}{% include "pages/_sign_in.html" with secondary=True next=request.get_full_path %}{% endif %}
+          </div>
+        </section>
+
+        {# The price confirmed by the provider and the action for the current account. #}
+        <section class="plan-card plan-card--pro" aria-labelledby="plan-pro">
+          <h2 class="plan-card__name" id="plan-pro">{{ offer.plan.name }}</h2>
+          <p class="plan-card__price">
+            <span class="plan-card__amount numeric">{{ offer.price }}</span>{% if offer.currency_label %} <span class="mono">{{ offer.currency_label|upper }}</span>{% endif %}
+            <span class="muted">{% if period == "year" %}{% translate "per year" %}{% else %}{% translate "per month" %}{% endif %}</span>
+          </p>
+          <p class="plan-card__note muted">{% if period == "year" %}{% blocktranslate with price=offer.year_per_month %}About {{ price }} a month, billed once a year.{% endblocktranslate %}{% else %}{% blocktranslate with price=offer.year %}Or {{ price }} a year.{% endblocktranslate %}{% endif %}</p>
+          <ul class="plan-card__list">
+            {% if offer.benefits %}{% for line in offer.benefits %}<li>{% icon "check" %}{{ line }}</li>{% endfor %}
+            {% else %}
+              <li>{% icon "check" %}{% translate "Everything in Free" %}</li>
+              <li>{% icon "check" %}{% translate "12 weeks of insights, by project" %}</li>
+              <li>{% icon "check" %}{% translate "Up to 10 pinned projects" %}</li>
+              <li>{% icon "check" %}{% translate "Profile accent colours" %}</li>
+              <li>{% icon "check" %}{% translate "Portfolio PDF for clients" %}</li>
+              <li>{% icon "check" %}{% translate "More badge styles" %}</li>
+            {% endif %}
+          </ul>
+          <div class="plan-card__actions">
+            {% if is_pro %}
+              <a class="btn btn--secondary" href="{% url 'billing:settings' %}">{% translate "Manage in Settings" %}</a>
+            {% elif user.is_authenticated %}
+              <form method="post" action="{% url 'billing:checkout' %}">{% csrf_token %}
+                <input type="hidden" name="offer" value="{{ offer.token }}">
+                <button class="btn btn--primary btn--halo btn--block" type="submit">{% if period == "year" %}{% translate "Get Pro yearly" %}{% else %}{% translate "Get Pro monthly" %}{% endif %}</button>
+              </form>
+            {% else %}
+              <a class="btn btn--primary btn--halo btn--block" href="{% url 'account_login' %}?next={{ request.get_full_path|urlencode }}">{% translate "Sign in to get Pro" %}</a>
+            {% endif %}
+          </div>
+        </section>
+      </div>
+
+      {# Comparison table: feature, Free, Pro. #}
+      <section class="record pricing__compare" aria-labelledby="compare-title">
+        <div class="record__head"><h2 class="label" id="compare-title">{% translate "Free and Pro, side by side" %}</h2></div>
+        <table class="compare">
+          <thead><tr><th scope="col">{% translate "Feature" context "plan feature" %}</th><th scope="col">{% translate "Free" %}</th><th scope="col">{% translate "Pro" %}</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">{% translate "Checks and hallmarks" %}</th><td>{% translate "Yes" %}</td><td>{% translate "Yes" %}</td></tr>
+            <tr><th scope="row">{% translate "Discover, Builders, ranking" %}</th><td>{% translate "Yes" %}</td><td>{% translate "Same as Free" %}</td></tr>
+            <tr><th scope="row">{% translate "Insights" %}</th><td>{% translate "This week and last" %}</td><td>{% translate "12 weeks, by project" %}</td></tr>
+            <tr><th scope="row">{% translate "Pinned projects" %}</th><td>3</td><td>10</td></tr>
+            <tr><th scope="row">{% translate "Profile accent" %}</th><td>{% translate "Standard" %}</td><td>{% translate "5 palettes" %}</td></tr>
+            <tr><th scope="row">{% translate "Portfolio PDF" %}</th><td>—</td><td>{% translate "Yes" %}</td></tr>
+            <tr><th scope="row">{% translate "Badge styles" %}</th><td>{% translate "Classic, builder" %}</td><td>{% translate "+ compact, dark, streak" %}</td></tr>
+            <tr><th scope="row">{% translate "Featured" %}</th><td>{% translate "Chosen by the team" %}</td><td>{% translate "Marked as Pro in the team's queue" %}</td></tr>
+          </tbody>
+        </table>
+      </section>
+    {% else %}
+      {# The state without an active plan with confirmed prices. #}
+      <section class="empty empty--plain"><p class="empty__text">{% translate "Pro is currently unavailable." %}</p></section>
+    {% endif %}
+
+    {# Explain cancellation, refunds, plan expiry and receipts. #}
+    <section class="qa" aria-labelledby="faq-title">
+      <h2 id="faq-title">{% translate "Questions" %}</h2>
+      <details class="qa__item"><summary class="qa__q">{% translate "How do I cancel?" %}{% icon "chevron-down" "qa__icon" %}</summary>
+        <p class="qa__a">{% translate "In Settings → Billing, any time. Pro stays until the end of the period you paid for, and nothing renews after it." %}</p></details>
+      <details class="qa__item"><summary class="qa__q">{% translate "Can I get a refund?" %}{% icon "chevron-down" "qa__icon" %}</summary>
+        <p class="qa__a">{% translate "Write to us through the support form. Refund rules are in the Terms; a full refund ends Pro at once." %} <a href="{% url 'pages:legal' 'terms' %}#pro">{% translate "Terms" %}</a></p></details>
+      <details class="qa__item"><summary class="qa__q">{% translate "What happens to my data when Pro ends?" %}{% icon "chevron-down" "qa__icon" %}</summary>
+        <p class="qa__a">{% blocktranslate with days=grace_days trimmed %}Your profile shows up to three pinned projects and uses the standard accent. If a payment fails, Pro stays on for {{ days }} days while the provider retries.{% endblocktranslate %}</p></details>
+      <details class="qa__item"><summary class="qa__q">{% translate "Do I get an invoice or receipt?" %}{% icon "chevron-down" "qa__icon" %}</summary>
+        <p class="qa__a">{% translate "Find invoices and receipts in the billing portal (Settings → Billing → Manage subscription)." %}</p></details>
+    </section>
+  </div>
+{% endblock %}

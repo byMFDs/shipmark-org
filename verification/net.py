@@ -1,4 +1,4 @@
-"""Єдиний спосіб запитувати адресу користувача з сервера (захист від SSRF).
+"""The only way for the server to request a user's address (SSRF protection).
 
 The only way to request a user-supplied URL from the server (internal project notes section 6).
 
@@ -48,24 +48,25 @@ NAT64 = ipaddress.ip_network("64:ff9b::/96")
 
 
 class FetchError(Exception):
-    """Запит не відбувся або не завершився.
+    """The request did not happen or did not finish.
 
     The fetch did not happen or did not finish. `code` says why; the message is for logs only."""
 
+    # Keep the failure code and an optional detail.
     def __init__(self, code, detail=""):
         super().__init__(f"{code}: {detail}" if detail else code)
         self.code = code
 
 
 class BlockedURL(FetchError):
-    """Адреса або перенаправлення веде туди, куди ми не підключаємось.
+    """The address or a redirect leads somewhere we do not connect to.
 
     The URL (or a redirect) points somewhere we never connect to."""
 
 
 @dataclass
 class FetchResult:
-    """Результат запиту: статус, заголовки, тіло, кінцева адреса."""
+    """Request result: status, headers, body, final address."""
     url: str  # final URL after redirects
     status_code: int
     headers: httpx.Headers
@@ -74,7 +75,7 @@ class FetchResult:
 
     @property
     def text(self):
-        """Тіло як текст у кодуванні відповіді."""
+        """The body as text in the response's encoding."""
         charset = "utf-8"
         for part in self.headers.get("content-type", "").split(";")[1:]:
             key, _sep, value = part.strip().partition("=")
@@ -86,6 +87,7 @@ class FetchResult:
             return self.content.decode("utf-8", errors="replace")
 
 
+# A clock that only moves forward, for timeouts.
 def _clock():
     return time.monotonic()
 
@@ -93,7 +95,7 @@ def _clock():
 # ---------- Address checks ----------
 
 def is_blocked_ip(ip):
-    """Чи адреса не публічна (приватна, loopback, зарезервована тощо).
+    """Whether the address is not public (private, loopback, reserved and so on).
 
     True for every address that is not plainly public. Unwraps IPv6 forms that carry an IPv4 address."""
     if isinstance(ip, str):
@@ -111,7 +113,7 @@ def is_blocked_ip(ip):
 
 
 def resolve_host(host, timeout):
-    """Усі A і AAAA адреси хоста.
+    """All A and AAAA addresses of a host.
 
     All A and AAAA addresses of `host`. Raises FetchError("dns") when there are none."""
     resolver = dns.resolver.Resolver()
@@ -130,7 +132,7 @@ def resolve_host(host, timeout):
 
 
 def _check_url(url):
-    """Перевіряє схему, порт, облікові дані й хост.
+    """Check the scheme, port, credentials and host.
 
     Validates scheme, port, credentials and host. Returns (httpx.URL, ascii host, port)."""
     try:
@@ -152,7 +154,7 @@ def _check_url(url):
 
 
 def _pick_address(host, deadline):
-    """Обирає дозволену адресу для підключення."""
+    """Choose an allowed address to connect to."""
     try:
         literal = ipaddress.ip_address(host.strip("[]"))
     except ValueError:
@@ -172,13 +174,14 @@ def _pick_address(host, deadline):
 
 # ---------- HTTP ----------
 
+# An HTTP client that ignores proxy settings and does not follow redirects itself.
 def _client(timeout):
     # trust_env=False: proxy variables or .netrc on the server must not change where we connect.
     return httpx.Client(timeout=timeout, follow_redirects=False, trust_env=False, verify=True)
 
 
 def _read_body(response, deadline, max_bytes):
-    """Читає тіло з лімітом розміру й часу."""
+    """Read the body with a size and time limit."""
     encoding = response.headers.get("content-encoding", "").strip().lower()
     if encoding in ("", "identity"):
         decoder = None
@@ -208,7 +211,7 @@ def _read_body(response, deadline, max_bytes):
 
 
 def safe_fetch(url, *, method="GET", max_bytes=MAX_BODY, timeout=TIMEOUT, read_body=True):
-    """Запит з усіма правилами захисту від SSRF.
+    """A request with every SSRF protection rule.
 
     Fetch `url` with every SSRF rule applied. Returns FetchResult or raises FetchError.
 

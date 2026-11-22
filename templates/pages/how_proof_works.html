@@ -1,0 +1,39 @@
+{# How proof works: intro, section contents at the top, markdown sections; each mark has its full stamp next to it. #}{% extends "base.html" %}
+{% load i18n static ui %}
+
+{% block title %}{% if page.title %}{{ page.title }} · {% endif %}{{ brand.SITE_NAME }}{% endblock %}
+{% block og_title %}{% if page.title %}{{ page.title }} · {% endif %}{{ brand.SITE_NAME }}{% endblock %}
+{% block meta_description %}{{ page.description|default:brand.TAGLINE }}{% endblock %}
+{% block og_description %}{{ page.description|default:brand.TAGLINE }}{% endblock %}
+
+{% block styles %}<link rel="stylesheet" href="{% static 'css/pages/content.css' %}">{% endblock %}
+
+{% block content %}
+  <div class="read-progress" aria-hidden="true"></div>
+  <div class="container shell shell--narrow">
+    <article class="prose doc doc--sections"{% if page.language != LANGUAGE_CODE %} lang="{{ page.language }}"{% endif %}>
+      {{ intro|safe }}
+
+      {# Contents: links to sections (from ## … {#anchor} headings in the file); on a phone, pills in several rows. #}
+      {% if sections %}
+        <nav class="toc" aria-labelledby="toc-title">
+          <p class="label toc__title" id="toc-title">{% translate "On this page" %}</p>
+          <ol class="toc__list">
+            {% for section in sections %}<li><a class="toc__link" href="#{{ section.id }}">{{ section.title }}</a></li>{% endfor %}
+          </ol>
+        </nav>
+      {% endif %}
+
+      {# Sections; a mark's section (authored, live, steady) opens with its stamp, like on the project page. #}
+      {% for section in sections %}
+        <section class="doc-section{% if section.hallmark %} doc-section--mark{% endif %}" aria-labelledby="{{ section.id }}">
+          <div class="doc-section__head">
+            {% if section.hallmark %}{% hallmark_stamp section.hallmark "full" %}{% endif %}
+            <h2 id="{{ section.id }}">{{ section.title_html|safe }}</h2>
+          </div>
+          {{ section.html|safe }}
+        </section>
+      {% endfor %}
+    </article>
+  </div>
+{% endblock %}

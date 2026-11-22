@@ -1,4 +1,4 @@
-"""Картинки тем і відповідей через єдиний конвеєр зображень сайту.
+"""Thread and reply pictures through the site's single image pipeline.
 
 Pictures on threads and replies. Validation and re-encoding are the site's one pipeline (projects.images):
 PNG, JPEG or WebP, at most 5 MB and 25 million pixels, re-encoded to WebP without metadata, random file names.
@@ -11,14 +11,14 @@ from .models import CommunityImage
 
 
 def clean_upload(upload):
-    """Перевіряє завантажений файл і повертає копію для показу.
+    """Check an uploaded file and return a copy for display.
 
     An uploaded file -> ContentFile with the display copy. Raises ValidationError."""
     return clean_image(upload)
 
 
 def store_images(contents, uploader, *, thread=None, reply=None):
-    """Зберігає перевірені картинки для теми чи відповіді в заданому порядку.
+    """Save checked pictures for a thread or reply in the given order.
 
     Save already cleaned images (ContentFile) for one thread or one reply, in the given order."""
     stored = []
@@ -35,7 +35,7 @@ def store_images(contents, uploader, *, thread=None, reply=None):
 
 
 def delete_images(**target):
-    """Видаляє рядки картинок; файли зникають після коміту.
+    """Delete picture rows; the files disappear after the commit.
 
     Delete the rows of a thread or reply (`thread=` / `reply=` / `uploader=`); the files follow on commit
     (community/signals.py). Returns how many rows went."""

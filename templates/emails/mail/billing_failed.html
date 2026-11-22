@@ -1,0 +1,7 @@
+{# Email: the Pro payment failed; Pro works until the end of the grace period (transactional). #}{% extends "emails/mail/base.html" %}{% load i18n %}
+{% block content %}
+{% include "emails/mail/_title.html" with title=subject %}
+<p style="margin:0 0 12px;">{% translate "The payment provider could not charge your card. It will try again over the next days." %}</p>
+{% if grace_until %}<p style="margin:0 0 12px;">{% blocktranslate with date=grace_until|date:"DATE_FORMAT" %}Pro stays on until {{ date }}. To keep it, update your card in the billing portal.{% endblocktranslate %}</p>{% endif %}
+{% translate "Update payment method" as label %}{% include "emails/mail/_button.html" with url=billing_url label=label %}
+{% endblock %}

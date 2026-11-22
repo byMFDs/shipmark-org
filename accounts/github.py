@@ -1,4 +1,4 @@
-"""GitHub-ідентичність користувача: числовий id і поточний логін.
+"""The user's GitHub identity: numeric id and current login.
 
 The user's GitHub identity.
 
@@ -16,7 +16,7 @@ PROVIDER = "github"
 
 
 def github_id(user):
-    """Числовий id GitHub-акаунта або None.
+    """The numeric id of the GitHub account, or None.
 
     GitHub's numeric account id from the sign-in, or None (staff accounts made with createsuperuser)."""
     if not getattr(user, "pk", None):
@@ -26,7 +26,7 @@ def github_id(user):
 
 
 def release_login(login, keep=None):
-    """Знімає логін з інших локальних акаунтів, у яких він застарів.
+    """Remove the login from other local accounts where it is out of date.
 
     Clear `login` from every other local user: their value is stale (they renamed on GitHub).
 
@@ -49,7 +49,7 @@ def release_login(login, keep=None):
 
 
 def refresh_login(user, extra_data):
-    """Зберігає логін, який GitHub повідомив зараз.
+    """Save the login that GitHub reports now.
 
     Store the login GitHub reports now. Called at every sign-in of an existing account."""
     login = str((extra_data or {}).get("login") or "")[:39]

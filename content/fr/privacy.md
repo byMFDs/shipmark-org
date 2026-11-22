@@ -1,6 +1,6 @@
 # Politique de confidentialité
 
-Dernière mise à jour le 14 novembre 2026.
+Dernière mise à jour le 21 novembre 2026.
 
 Traduction fournie à titre indicatif ; la version anglaise prévaut.
 
@@ -8,8 +8,8 @@ Cette page explique ce que {{ site_name }} conserve à votre sujet, pourquoi, pe
 
 ## Qui est responsable {#controller}
 
-{{ site_name }} est exploité par {{ legal_owner_name }}, qui est responsable de vos données (le « responsable du traitement »).
-Questions ou demandes : [{{ contact_email }}](mailto:{{ contact_email }}).
+Exploitant de {{ site_name }} et responsable du traitement de vos données : **{{ legal_operator_name }}**.
+Questions ou demandes : [{{ legal_contact_email }}](mailto:{{ legal_contact_email }}).
 
 ## Ce que nous conservons et pourquoi {#data}
 
@@ -20,13 +20,15 @@ Questions ou demandes : [{{ contact_email }}](mailto:{{ contact_email }}).
 
 Nous ne demandons à GitHub que deux autorisations : `read:user` et `user:email`. Par votre compte, nous n’avons jamais accès à vos dépôts, ni privés ni publics. Nous ne gardons pas votre jeton d’accès GitHub après la connexion. Ces données nous servent à créer votre compte et à vous reconnaître la fois suivante (exécution de notre accord avec vous). Votre login GitHub est mis à jour à chaque connexion, afin que votre profil renvoie toujours vers votre compte GitHub actuel.
 
-**Votre profil.** Nom d’utilisateur, nom affiché, phrase d’accroche, « À propos », localisation, un statut (par exemple « Ouvert aux offres »), jusqu’à 10 compétences, jusqu’à 6 liens, jusqu’à 3 projets épinglés et votre langue. Tout sauf le nom d’utilisateur est facultatif. Le nom affiché et « À propos » reprennent d’abord votre nom et votre bio GitHub ; vous pouvez les modifier ou les retirer dans les Réglages. Nous enregistrons aussi l’adresse de votre image GitHub, uniquement pour que « Utiliser mon image GitHub » puisse la copier ; elle n’est jamais affichée. Votre nom d’utilisateur, nom affiché, phrase d’accroche, « À propos », localisation, statut, compétences, liens, projets épinglés, identifiant GitHub et le mois de votre inscription sont **publics**.
+**Votre profil.** Nom d’utilisateur, nom affiché, phrase d’accroche, « À propos », localisation, un statut (par exemple « Ouvert aux offres »), jusqu’à 10 compétences, jusqu’à 6 liens, les projets épinglés et votre langue. Tout sauf le nom d’utilisateur est facultatif. Le nom affiché et « À propos » reprennent d’abord votre nom et votre bio GitHub ; vous pouvez les modifier ou les retirer dans les Réglages. Nous enregistrons aussi l’adresse de votre image GitHub, uniquement pour que « Utiliser mon image GitHub » puisse la copier ; elle n’est jamais affichée. Votre nom d’utilisateur, nom affiché, phrase d’accroche, « À propos », localisation, statut, compétences, liens, projets épinglés, identifiant GitHub et le mois de votre inscription sont **publics**.
 
 **Photo de profil et couverture.** Vous pouvez envoyer une photo et une image de couverture large, ou copier une fois votre image GitHub. Chaque image est réencodée (la photo en 512×512, la couverture en 1500×500), ce qui supprime les métadonnées cachées comme la position GPS, reçoit un nom de fichier aléatoire et est stockée dans notre stockage : les pages ne chargent jamais votre photo depuis GitHub. Les deux sont **publiques**. Quand vous en retirez ou remplacez une, ou supprimez votre compte, le fichier est supprimé ; des copies restent dans les sauvegardes jusqu’à 14 jours. Sans photo, vos initiales sont affichées.
 
-**Votre adresse e-mail.** Elle est conservée avec votre compte et n’est visible que par notre équipe. Elle n’est jamais affichée sur le site. Le site ne vous envoie pas d’e-mails (le seul qu’il envoie est un avis à notre équipe au sujet d’un message au support) ; nous n’utiliserions l’adresse que pour vous contacter au sujet de votre compte, d’un signalement ou d’un message au support.
+**Votre adresse e-mail.** Elle est conservée avec votre compte et n’est visible que par notre équipe. Elle n’est jamais affichée sur le site. Tant que les notifications par e-mail sont désactivées sur le site, le seul e-mail qu’il envoie est un avis à notre équipe au sujet d’un message au support. Quand elles sont activées, nous vous envoyons à cette adresse (ou à une autre que vous confirmez dans Réglages → Notifications) les e-mails décrits plus bas dans « E-mails de notre part ». Nous l’utilisons aussi pour vous contacter au sujet de votre compte, d’un signalement ou d’un message au support.
 
 **Vos projets.** Tout ce que vous saisissez : nom, accroche, description, liens, étiquettes, les outils d’IA que vous dites avoir utilisés (affichés comme déclarés par l’auteur), captures d’écran et entrées du journal de développement. Les projets publiés sont publics ; les brouillons ne sont visibles que par vous et notre équipe. Les captures d’écran sont réencodées lors de l’envoi, ce qui supprime les métadonnées cachées comme les informations sur l’appareil photo ou la position GPS.
+
+Vous pouvez publier les détails de la création de votre projet : le problème résolu, l’usage de l’IA, la principale difficulté et la durée de développement. Nous indiquons que ces informations sont déclarées par vous. Nous conservons le nombre total de commits de la branche par défaut et la date de vérification pour afficher la part liée à votre compte GitHub. Si l’équipe met un projet en avant, nous enregistrons cette sélection et sa date. Nous mettons en cache les images de partage créées à partir de données publiques du projet et du profil. Ces fichiers sont supprimés avec le projet ou le compte.
 
 **Contrôles de preuve.** Pour attribuer des poinçons, nous contrôlons nous-mêmes les faits (notre intérêt légitime à montrer des preuves fiables) :
 
@@ -85,9 +87,17 @@ Les journaux de routage de notre hébergeur web contiennent les adresses IP des 
 
 **Protection contre les abus.** Pour limiter les abus, nous comptons certaines actions (par exemple les mentions J’aime par heure) dans la base de données du site. Chaque compteur est un nombre lié à votre compte ou à un projet, sans adresse IP, valable 24 heures au plus. Ensuite il n’est plus utilisé, mais la ligne peut rester dans la base jusqu’à son nettoyage. Une exception : quand vous cherchez des personnes sans être connecté, le compteur est lié pendant 10 minutes à une empreinte salée à sens unique de votre adresse IP (jamais à l’adresse elle-même). Ce que vous recherchez n’est jamais conservé.
 
-**Analyse et suivi.** Il n’y en a pas : ni analyse, ni publicité, ni script de suivi. Les polices sont servies depuis notre propre serveur.
+**Publicité et suivi.** Nous n’utilisons ni publicité ni scripts de suivi tiers. Les polices sont hébergées sur notre serveur.
 
 **Sauvegardes.** Chaque jour, nous sauvegardons la base de données et les images envoyées (captures, photos de profil et couvertures) et gardons chaque sauvegarde 14 jours. Si vous supprimez votre compte, vos données restent dans ces sauvegardes jusqu’au remplacement de la dernière qui les contient, soit au plus 14 jours.
+**Informations pour le recrutement.** Vous pouvez ajouter un statut professionnel, une spécialisation et des coordonnées à votre profil public. L’ajout d’un statut ou d’une spécialisation inscrit votre profil dans l’annuaire des créateurs. Vos coordonnées ne sont publiques que si vous les indiquez vous-même. Il peut s’agir d’une adresse e-mail ou d’un lien. Nous ne les importons jamais de votre compte GitHub.
+
+**Historique des sceaux.** Nous conservons les dates de première attribution, de dernière confirmation et, le cas échéant, de perte de chaque sceau jusqu’à la suppression du projet ou du compte. L’onglet des preuves du profil public affiche les dates des sceaux en cours de validité pour les projets publiés. L’historique figure dans l’export de vos données.
+
+**Statistiques pour le propriétaire.** Pour vous montrer à quelle fréquence votre profil et vos projets sont vus, nous comptons les vues de votre profil, les vues de chaque projet et les clics sur « Visiter le site » et « Contacter ». Nous ne conservons que des totaux hebdomadaires par profil ou projet (par exemple « 34 vues du profil en semaine 47 »), jamais qui a visité : ni adresse IP, ni informations du navigateur, ni cookie, ni identifiant de visiteur. Pour qu’une personne ne compte qu’une fois par jour, le site garde en cache jusqu’à la fin de la journée une empreinte salée à sens unique de l’adresse et du navigateur du visiteur (ou de l’id du compte s’il est connecté) ; le sel change chaque jour. Vos propres vues, l’équipe, les moteurs de recherche et autres robots ainsi que les aperçus de liens ne sont pas comptés. Vous seul voyez vos chiffres (Réglages → Statistiques). Les vues sont comptées par un petit script après l’affichage de la page ; sans JavaScript, seuls les clics sont comptés.
+
+**E-mails de notre part.** Uniquement quand les notifications par e-mail sont activées sur le site, et uniquement selon vos choix dans Réglages → Notifications : état du projet (un domaine n’est plus vérifié, un site ne répond plus ou répond à nouveau, Steady obtenu ou perdu ; activé par défaut), nouveaux abonnés (au plus un e-mail par jour ; désactivé par défaut), un récapitulatif hebdomadaire de vos chiffres, de votre série, de vos poinçons et de ce qu’ont publié les personnes que vous suivez (désactivé par défaut) et les nouvelles de Shipmark (désactivé par défaut). Si vous indiquez une autre adresse, nous lui envoyons un lien de confirmation et ne l’utilisons qu’une fois celui-ci ouvert. Chaque e-mail contient un lien qui désactive ce type d’e-mail sans connexion. Les e-mails ne contiennent ni pixel de suivi ni lien de redirection : nous ne savons donc pas si vous les ouvrez. Nous conservons une trace de chaque e-mail (type, adresse, état, heure) et son texte pendant 90 jours pour l’envoyer et le renvoyer si besoin. Si notre service d’e-mail signale qu’une adresse est définitivement rejetée ou qu’un e-mail a été marqué comme spam, nous le notons et cessons d’y écrire. Les liens de confirmation expirent au bout de 3 jours et les liens de désabonnement au bout de 90 jours. Vos choix restent modifiables dans les réglages.
+
 
 ## Messages au support {#support}
 
@@ -114,24 +124,28 @@ Quand un message arrive, notre serveur envoie à la boîte de l’équipe un cou
 - Sauvegardes : 14 jours. Un compte supprimé en disparaît dans ce délai de 14 jours.
 - Fichiers du journal des erreurs : jusqu’à ce qu’ils soient pleins (5 Mo plus 5 copies de 5 Mo), puis les entrées les plus anciennes sont supprimées.
 - Journaux de routage de l’hébergement et stdout de l’application : jusqu’à environ une semaine dans le flux de journaux de l’hébergeur ; aucune archive à long terme au lancement.
+- Statistiques pour le propriétaire : totaux hebdomadaires pendant 104 semaines ; l’empreinte qui compte une visite par jour, seulement jusqu’à la fin de cette journée.
+- E-mails qui vous sont envoyés (type, adresse, état, texte) : 90 jours. La trace des récapitulatifs hebdomadaires envoyés : 1 an.
+
+{{ billing_privacy }}
 
 ## Qui d’autre reçoit des données {#recipients}
 
 - **Les prestataires d’hébergement web et de base de données gérée** exploitent l’application et conservent ses enregistrements pour nous.
 - **Le stockage d’objets compatible S3** conserve les images téléversées et les pièces jointes privées d’assistance pour notre compte.
 - **GitHub** assure la connexion et fournit les données de profil et de dépôts publics utilisées par nos vérifications. Sa propre politique de confidentialité s’applique à votre utilisation de GitHub.
-- **Un service de messagerie** transmet à la boîte de notre équipe les notifications d’assistance, avec le message et l’adresse e-mail de l’expéditeur.
+- **Un prestataire d’envoi d’e-mails** distribue nos e-mails : les avis de support à notre équipe (avec le message et l’adresse de l’expéditeur) et, quand les notifications sont activées, les e-mails qui vous sont destinés (votre adresse et le contenu de l’e-mail). Il nous signale aussi quand une adresse est rejetée ou signale un spam.
 - **Les serveurs DNS et web de votre projet** reçoivent nos requêtes de vérification. Ils voient l’adresse de notre serveur, pas celle du visiteur.
 
 Nous ne vendons pas vos données et ne les partageons pas à des fins publicitaires.
 
 ## Vos droits {#rights}
 
-- **Consulter et télécharger vos données :** Réglages → « Télécharger mes données » vous donne un fichier JSON avec votre profil (avec vos liens, compétences, projets épinglés et les adresses de votre photo et de votre couverture), vos informations GitHub, vos projets, votre journal de développement, vos mentions J’aime, vos abonnements, les signalements que vous avez faits, ainsi que les décisions de modération et avis vous concernant.
+- **Consulter et télécharger vos données :** Réglages → « Télécharger mes données » vous donne un fichier JSON avec votre profil (avec vos liens, compétences, projets épinglés et les adresses de votre photo et de votre couverture), vos informations GitHub, vos projets, votre journal de développement, vos mentions J’aime, vos abonnements, les signalements que vous avez faits, ainsi que les décisions de modération et avis vous concernant. Il contient aussi vos statistiques de propriétaire et vos réglages d’e-mail avec la liste des e-mails qui vous ont été envoyés.
 - **Les corriger :** modifiez votre profil dans les Réglages et vos projets sur leurs pages.
 - **Les supprimer :** Réglages → « Supprimer le compte ». Cela supprime aussitôt votre profil, votre photo et votre couverture et tous vos projets, mentions J’aime et abonnements, et c’est irréversible. Votre nom d’utilisateur redevient libre.
 - **Communauté :** « Télécharger mes données » contient aussi vos fils, vos réponses, les adresses de vos images, vos votes et vos notifications de réponses. Supprimer votre compte supprime vos images de la communauté, vos votes, vos notifications et vos fils sans réponse d’autres personnes ; vos autres messages restent, sans votre nom, votre photo ni votre lien. Les images de la communauté sont dans les sauvegardes quotidiennes, comme les autres fichiers envoyés (14 jours).
-- **Vous opposer ou réclamer :** écrivez à [{{ contact_email }}](mailto:{{ contact_email }}). Si vous vivez dans l’UE, au Royaume-Uni ou en Ukraine, vous pouvez aussi introduire une réclamation auprès de votre autorité de protection des données.
+- **Vous opposer ou réclamer :** écrivez à [{{ legal_contact_email }}](mailto:{{ legal_contact_email }}). Si vous vivez dans l’UE, au Royaume-Uni ou en Ukraine, vous pouvez aussi introduire une réclamation auprès de votre autorité de protection des données.
 
 ## Cookies {#cookies}
 

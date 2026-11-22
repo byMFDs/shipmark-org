@@ -1,4 +1,4 @@
-{# Styleguide: компоненти однієї теми. #}{% load static ui %}
+{# Styleguide: the components of one theme. #}{% load static ui %}
 {# Rendered once per theme; `theme` keeps element ids unique. #}
 
 <section class="sg-block">
@@ -30,26 +30,36 @@
   <pre class="sg-code"><code>_shipmark-verify.relay.example  TXT  "shipmark-verify=4f1c9a2e7b"</code></pre>
 </section>
 
+{# Buttons: variants, sizes, states, icon button, halo. #}
 <section class="sg-block">
   <h3>Buttons and links</h3>
-  <div class="sg-row">
-    <button class="btn btn--primary btn--lg" type="button">Submit your project{% icon "arrow-up-right" "arrow" %}</button>
-  </div>
+  <p class="sg-label">Variants: primary (lime, one per area) · secondary · ghost · danger (filled only to confirm)</p>
   <div class="sg-row">
     <button class="btn btn--primary" type="button">Publish project</button>
     <button class="btn btn--secondary" type="button">Verify domain</button>
-    <button class="btn btn--quiet" type="button">Cancel</button>
+    <button class="btn btn--ghost" type="button">Cancel</button>
+    <button class="btn btn--danger-ghost" type="button">Delete project</button>
+    <button class="btn btn--danger" type="button">Delete for good</button>
   </div>
+  <p class="sg-label">Sizes: sm 36px (44px on touch) · md 44px · lg 52px</p>
   <div class="sg-row">
-    <button class="btn btn--danger" type="button">Delete project</button>
-    <button class="btn btn--danger-solid" type="button">Delete for good</button>
+    <button class="btn btn--secondary btn--sm" type="button">{% icon "plus" %}Small</button>
+    <button class="btn btn--secondary" type="button">{% icon "plus" %}Medium</button>
+    <button class="btn btn--primary btn--lg" type="button">Submit your project{% icon "arrow-up-right" "arrow" %}</button>
+  </div>
+  <p class="sg-label">States: disabled · loading (aria-busy, ring) · focus · icon buttons</p>
+  <div class="sg-row">
     <button class="btn btn--primary" type="button" disabled>Disabled</button>
-  </div>
-  <div class="sg-row">
-    <a class="btn btn--secondary" href="#components">{% icon "github" %}Sign in with GitHub{% icon "arrow-up-right" "arrow" %}</a>
-    <button class="btn btn--primary" type="button">{% icon "plus" %}New project</button>
-    <button class="btn btn--quiet btn--icon" type="button" aria-label="Close">{% icon "close" %}</button>
+    <button class="btn btn--secondary" type="button" disabled>Disabled</button>
+    <button class="btn btn--primary" type="button" aria-busy="true" data-busy-ring>Saving</button>
     <button class="btn btn--secondary sg-focus" type="button">Focus ring</button>
+    <button class="btn btn--ghost btn--icon" type="button" aria-label="Close">{% icon "close" %}</button>
+    <button class="btn btn--secondary btn--icon btn--sm" type="button" aria-label="Copy">{% icon "copy" %}</button>
+  </div>
+  <p class="sg-label">Halo: the light runs round the edge on hover and focus (GitHub sign-in, New project, Publish)</p>
+  <div class="sg-row">
+    <a class="btn btn--secondary btn--halo" href="#components">{% icon "github" %}Sign in with GitHub{% icon "arrow-up-right" "arrow" %}</a>
+    <button class="btn btn--primary btn--halo" type="button">{% icon "plus" %}New project</button>
   </div>
   <div class="sg-row">
     <a class="link-arrow" href="#components"><span>Discover projects</span>{% icon "arrow-up-right" "arrow" %}</a>
@@ -95,6 +105,16 @@
       <label class="check"><input class="checkbox" type="checkbox" aria-invalid="true" aria-describedby="sg-{{ theme }}-terms-error"><span>I accept the terms</span></label>
       <p class="field__error" id="sg-{{ theme }}-terms-error">{% icon "alert" %}Accept the terms to continue.</p>
     </fieldset>
+    <fieldset>
+      <legend class="field__label">Build log entry</legend>
+      <label class="check"><input class="radio" type="radio" name="sg-{{ theme }}-kind" checked><span>Update</span></label>
+      <label class="check"><input class="radio" type="radio" name="sg-{{ theme }}-kind"><span>Launch</span></label>
+    </fieldset>
+    <fieldset>
+      <legend class="field__label">Switches</legend>
+      <label class="check"><input class="switch" type="checkbox" role="switch" checked><span>Weekly digest</span></label>
+      <label class="check"><input class="switch" type="checkbox" role="switch"><span>Show me as open to work</span></label>
+    </fieldset>
   </div>
 </section>
 
@@ -112,6 +132,19 @@
     {% hallmark "steady" "l" False "Needs Live and 40 checks" %}
   </div>
   <div class="proof-note sg-row--after">{% icon "return" %}<span>Marks are never permanent. If checks start failing, the marks come off.</span></div>
+</section>
+
+{# Hallmark stamp: compact, full with dates, "not yet"; the stamp strike on first appearance. #}
+<section class="sg-block">
+  <h3>Hallmark stamps</h3>
+  <p class="sg-label">Compact · cards and rows</p>
+  <div class="stamp-row">{% hallmark_stamp "authored" %}{% hallmark_stamp "live" %}{% hallmark_stamp "steady" %}{% hallmark_stamp "steady" "compact" False %}</div>
+  <p class="sg-label">Full · earned date and last confirmed (mono); struck once when it first comes into view</p>
+  <div class="sg-stamps">
+    {% hallmark_stamp "authored" "full" True sample_earned %}
+    {% hallmark_stamp "live" "full" True sample_earned sample_confirmed %}
+    {% hallmark_stamp "steady" "full" False %}
+  </div>
 </section>
 
 <section class="sg-block">
@@ -186,20 +219,67 @@
 </section>
 
 <section class="sg-block">
-  <h3>Tag chips</h3>
+  <h3>Chips, tags, status</h3>
   <ul class="chip-list">
     <li><a class="chip" href="#components">devtools</a></li>
     <li><a class="chip" href="#components" aria-current="true">webhooks</a></li>
     <li><a class="chip" href="#components">для школи</a></li>
     <li><span class="chip">not a link</span></li>
   </ul>
+  <p class="sg-label">Status pill · a dot and words (the person's own statement, not proof)</p>
+  <div class="sg-row">
+    <span class="status-chip">Open to work</span>
+    <span class="status-chip">Available for freelance</span>
+    <span class="status-chip status-chip--quiet">Not available</span>
+  </div>
+</section>
+
+{# Avatars: xs 24 · s 32 · m 48 · l 96 · xl 128, always round. #}
+<section class="sg-block">
+  <h3>Avatars</h3>
+  <div class="sg-sizes">
+    <figure>{% avatar "Maya Chen" 24 %}<figcaption>xs 24</figcaption></figure>
+    <figure>{% avatar "Maya Chen" 32 %}<figcaption>s 32</figcaption></figure>
+    <figure>{% avatar "Maya Chen" 48 %}<figcaption>m 48</figcaption></figure>
+    <figure>{% avatar "Maya Chen" 96 %}<figcaption>l 96</figcaption></figure>
+    <figure>{% avatar "Maya Chen" 128 %}<figcaption>xl 128</figcaption></figure>
+    {% static brand.APPLE_TOUCH_ICON as sample_avatar %}<figure>{% avatar "Sample image" 48 sample_avatar %}<figcaption>image</figcaption></figure>
+  </div>
+  <p class="sg-label">Badges after a name (official, moderator): hover or focus for the label, click for the panel</p>
+  <p>Shipmark{% include "includes/user_marks.html" with marks=demo_marks size="m" %}</p>
+</section>
+
+{# Form panel, menu and popover (shown in place). #}
+<section class="sg-block">
+  <h3>Panel</h3>
+  <div class="panel stack">
+    <h2>About you</h2>
+    <p class="muted">A framed form section on a sheet page. 16px inside on phones, 32px on desktop.</p>
+    <div class="field">
+      <label class="field__label" for="sg-{{ theme }}-headline">Headline</label>
+      <input class="input" id="sg-{{ theme }}-headline" value="Building small tools with AI">
+    </div>
+  </div>
+  <div class="panel panel--danger stack sg-row--after">
+    <h2>Delete account</h2>
+    <p class="muted">The danger rule on top marks a section that cannot be undone.</p>
+  </div>
 </section>
 
 <section class="sg-block">
-  <h3>Avatars</h3>
-  <div class="sg-row">
-    {% avatar "Maya Chen" 24 %}{% avatar "Maya Chen" 32 %}{% avatar "Maya Chen" 48 %}{% avatar "Maya Chen" 96 %}
-    {% static brand.APPLE_TOUCH_ICON as sample_avatar %}{% avatar "Sample image" 48 sample_avatar %}
+  <h3>Dropdown menu and popover</h3>
+  <ul class="user-menu__panel sg-static-menu">
+    <li class="user-menu__who">Olena Marchenko</li>
+    <li><a class="user-menu__item" href="#components">Your profile</a></li>
+    <li><a class="user-menu__item" href="#components">Settings</a></li>
+    <li><a class="user-menu__item" href="#components">Sign out</a></li>
+  </ul>
+  <div class="badge-pop sg-static-pop sg-row--after" role="group" aria-label="Popover sample">
+    <div class="badge-pop__body">
+      <p class="badge-pop__head"><span class="badge-pop__glyph">{% icon "badge-official" %}</span><span class="badge-pop__title">Verified account</span></p>
+      <p class="badge-pop__text">Run by the Shipmark team.</p>
+      <ul class="badge-pop__facts"><li>{% icon "calendar" %}Verified since 3 Nov 2026</li></ul>
+    </div>
   </div>
 </section>
 

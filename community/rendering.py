@@ -1,4 +1,4 @@
-"""Текст тем і відповідей через єдиний markdown-рендерер сайту.
+"""Thread and reply text through the site's single markdown renderer.
 
 Thread and reply text: the site's one markdown renderer (projects.rendering: raw HTML off, nh3 allowlist,
 links get rel="nofollow ugc noopener", no images)."""
@@ -12,16 +12,18 @@ _URL = re.compile(r"https?://", re.IGNORECASE)
 _ANCHOR = re.compile(r"<a\s", re.IGNORECASE)
 
 
+# Render a thread body with the thread length limit.
 def render_thread_body(text):
     return render_user_markdown(text, max_length=limits.MAX_THREAD_BODY)
 
 
+# Render a reply body with the reply length limit.
 def render_reply_body(text):
     return render_user_markdown(text, max_length=limits.MAX_REPLY_BODY)
 
 
 def count_links(*texts):
-    """Скільки посилань у дописі.
+    """How many links a post has.
 
     How many links a post holds: addresses typed in the text or links after rendering, whichever is more
     (so `[text](mailto:...)` and a bare address both count)."""

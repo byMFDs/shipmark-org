@@ -1,4 +1,4 @@
-{# Головна адмінки: лічильники й посилання (заміна сторінки unfold). #}{% extends 'admin/base.html' %}
+{# Admin home: counters and links (replaces the unfold page). #}{% extends 'admin/base.html' %}
 {% load i18n unfold %}
 
 {% block title %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
@@ -42,6 +42,30 @@
         {% endif %}
       {% endcomponent %}
     </div>
+
+    {# Mail over 7 days: sent, errors, undeliverable addresses. #}
+    {% if email_stats %}
+      <div class="flex flex-col lg:flex-row gap-6">
+        {% for item in email_stats %}
+          {% component "unfold/components/card.html" with href=item.link class="lg:w-1/4" %}
+            {% component "unfold/components/text.html" with class="text-subtle" %}{{ item.label }}{% endcomponent %}
+            {% component "unfold/components/title.html" %}{{ item.value }}{% endcomponent %}
+          {% endcomponent %}
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {# Shipmark Pro (only while on, superusers only): active, new, cancellations, event errors. #}
+    {% if billing_stats %}
+      <div class="flex flex-col lg:flex-row gap-6">
+        {% for item in billing_stats %}
+          {% component "unfold/components/card.html" with href=item.link class="lg:w-1/4" %}
+            {% component "unfold/components/text.html" with class="text-subtle" %}{{ item.label }}{% endcomponent %}
+            {% component "unfold/components/title.html" %}{{ item.value }}{% endcomponent %}
+          {% endcomponent %}
+        {% endfor %}
+      </div>
+    {% endif %}
 
     {% if support_stat %}
       <div class="flex flex-col lg:flex-row gap-6">

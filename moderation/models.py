@@ -1,4 +1,4 @@
-"""Моделі модерації: AuditLog, скарги, санкції, хеші банів, повідомлення."""
+"""Moderation models: AuditLog, reports, sanctions, ban hashes, notices."""
 from itertools import combinations
 
 from django.conf import settings
@@ -11,7 +11,7 @@ MAX_DETAILS = 1000
 
 
 class AuditLog(models.Model):
-    """Журнал важливих змін, лише дописування.
+    """A log of important changes; only appended to.
 
     Append-only record of important changes: hallmarks, moderation, account deletion.
 
@@ -29,10 +29,12 @@ class AuditLog(models.Model):
     metadata = models.JSONField(default=dict, blank=True)
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
 
+    # Newest first, with an index for finding a target's history.
     class Meta:
         ordering = ["-created_at"]
         indexes = [models.Index(fields=["target_type", "target_id"])]
 
+    # A short label: time, action and target.
     def __str__(self):
         return f"{self.created_at:%Y-%m-%d %H:%M} {self.action} {self.target_repr}"
 
@@ -44,7 +46,7 @@ REPORT_TARGETS = ("project", "target_user", "log_entry", "thread", "reply")
 
 
 def _at_most_one_target():
-    """Умова: у скарги не більше однієї цілі.
+    """Condition: a report has at most one target.
 
     No two target fields are set at once: of every pair, at least one is empty."""
     condition = Q()
@@ -54,7 +56,7 @@ def _at_most_one_target():
 
 
 class Report(models.Model):
-    """Скарга на проєкт, профіль, запис журналу, тему чи відповідь.
+    """A report about a project, profile, build log entry, thread or reply.
 
     A report about a project, a profile, a build-log entry, a community thread or a reply. Handled in /mod/
     and the admin.
@@ -66,6 +68,7 @@ class Report(models.Model):
     `source` is "moderator" when a moderator acted while browsing (one history for everything).
     """
 
+    # Report reasons.
     class Reason(models.TextChoices):
         SPAM = "spam", _("Spam or advertising")
         FAKE_PROOF = "fake_proof", _("Fake or misleading proof")
@@ -74,12 +77,14 @@ class Report(models.Model):
         COPYRIGHT = "copyright", _("Copyright or stolen work")
         OTHER = "other", _("Something else")
 
+    # Report states.
     class Status(models.TextChoices):
         OPEN = "open", _("Open")
         IN_REVIEW = "in_review", _("In review")
         RESOLVED = "resolved", _("Resolved")  # action taken
         DISMISSED = "dismissed", _("Dismissed")  # no action
 
+    # Where a report came from: a person or a moderator.
     class Source(models.TextChoices):
         USER = "user", _("User report")
         MODERATOR = "moderator", _("Moderator")
@@ -117,6 +122,7 @@ class Report(models.Model):
     resolution_note = models.TextField(blank=True, default="", max_length=MAX_DETAILS)
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
 
+    # Newest first; a report has exactly one target.
     class Meta:
         ordering = ["-created_at"]
         constraints = [
@@ -139,16 +145,18 @@ class Report(models.Model):
             ),
         ]
 
+    # A short label: reason and target.
     def __str__(self):
         return f"{self.get_reason_display()}: {self.target_repr}"
 
+    # The reported object, whatever its kind.
     @property
     def target(self):
         return self.project or self.target_user or self.log_entry or self.thread or self.reply
 
     @property
     def kind(self):
-        """Тип цілі скарги.
+        """The kind of report target.
 
         "project", "profile", "entry", "thread" or "reply" ("" when the target is gone)."""
         if self.project_id:
@@ -163,15 +171,16 @@ class Report(models.Model):
             return "reply"
         return ""
 
+    # Whether the report still needs a decision.
     @property
     def is_open(self):
         return self.status in OPEN_STATES
 
 
 class SanctionQuerySet(models.QuerySet):
-    """Запити до санкцій."""
+    """Queries for sanctions."""
     def active(self, now=None):
-        """Санкції, чинні зараз.
+        """Sanctions in force now.
 
         In force right now: started, not expired, not revoked. Evaluated per request; no cron needed."""
         now = now or timezone.now()
@@ -181,7 +190,7 @@ class SanctionQuerySet(models.QuerySet):
 
 
 class Sanction(models.Model):
-    """Приглушення або бан з причиною й датою кінця.
+    """A mute or ban with a reason and an end date.
 
     A mute or a ban. The reason is shown to the user, with the end date and the appeals contact.
 
@@ -191,6 +200,7 @@ class Sanction(models.Model):
     history stays (also in AuditLog).
     """
 
+    # Sanction kinds: mute or ban.
     class Kind(models.TextChoices):
         MUTE = "mute", _("Mute")
         BAN = "ban", _("Ban")
@@ -212,6 +222,7 @@ class Sanction(models.Model):
 
     objects = SanctionQuerySet.as_manager()
 
+    # Newest first, with an index for a person's sanctions.
     class Meta:
         ordering = ["-starts_at", "-pk"]
         indexes = [models.Index(fields=["user", "kind"])]
@@ -224,20 +235,23 @@ class Sanction(models.Model):
         verbose_name = _("sanction")
         verbose_name_plural = _("sanctions")
 
+    # A short label: kind and person.
     def __str__(self):
         return f"{self.get_kind_display()}: {self.user}"
 
+    # Whether the sanction has no end date.
     @property
     def is_permanent(self):
         return self.expires_at is None
 
+    # Whether the sanction is in force at the given moment.
     def is_active(self, now=None):
         now = now or timezone.now()
         return (self.revoked_at is None and self.starts_at <= now
                 and (self.expires_at is None or self.expires_at > now))
 
     def state(self, now=None):
-        """Стан санкції для списків.
+        """Sanction state for lists.
 
         "active", "scheduled", "expired" or "revoked" (for lists)."""
         now = now or timezone.now()
@@ -251,7 +265,7 @@ class Sanction(models.Model):
 
 
 class BannedIdentity(models.Model):
-    """Хеш GitHub id забаненої людини.
+    """Hash of a banned person's GitHub id.
 
     Stops a banned person from deleting the account and signing up again with the same GitHub account.
 
@@ -264,6 +278,7 @@ class BannedIdentity(models.Model):
     converts those whose account still exists. They are only looked up while such rows exist.
     """
 
+    # Which key a ban hash was made with.
     class HashScheme(models.TextChoices):
         BAN_KEY = "ban_key", "BAN_HASH_KEY"  # plain labels: a technical field, shown only in the admin
         SECRET_KEY = "secret_key", "SECRET_KEY (old)"
@@ -275,16 +290,18 @@ class BannedIdentity(models.Model):
     expires_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
+    # Names in the admin.
     class Meta:
         verbose_name = _("banned identity")
         verbose_name_plural = _("banned identities")
 
+    # A short label: the start of the hash.
     def __str__(self):
         return f"{self.identity_hash[:12]}…"
 
 
 class Notice(models.Model):
-    """Повідомлення людині про рішення модератора.
+    """A notice telling a person about a moderator's decision.
 
     An in-app message about a moderation decision, shown at the top of every page until dismissed.
 
@@ -292,6 +309,7 @@ class Notice(models.Model):
     is never named in a notice.
     """
 
+    # Notice kinds.
     class Kind(models.TextChoices):
         PROJECT_REMOVED = "project_removed", _("Project removed")
         PROJECT_RESTORED = "project_restored", _("Project restored")
@@ -311,9 +329,11 @@ class Notice(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     dismissed_at = models.DateTimeField(null=True, blank=True)
 
+    # Newest first, with an index for a person's open notices.
     class Meta:
         ordering = ["-created_at"]
         indexes = [models.Index(fields=["user", "dismissed_at"])]
 
+    # A short label: kind and target.
     def __str__(self):
         return f"{self.get_kind_display()}: {self.target_repr}"

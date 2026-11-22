@@ -1,14 +1,14 @@
 # Regulamin
 
-Ostatnia aktualizacja: 14 listopada 2026 (wersja {{ terms_version }}).
+Ostatnia aktualizacja: 21 listopada 2026 (wersja {{ terms_version }}).
 
 Tłumaczenie dla wygody; obowiązuje wersja angielska.
 
-Ten regulamin jest umową między Tobą a {{ legal_owner_name }}, który prowadzi {{ site_name }}. Zakładając konto, akceptujesz go. Pytania: [{{ contact_email }}](mailto:{{ contact_email }}).
+Ten regulamin jest umową między Tobą a operatorem {{ site_name }} (operator: **{{ legal_operator_name }}**). Zakładając konto, akceptujesz go. Pytania: [{{ legal_contact_email }}](mailto:{{ legal_contact_email }}).
 
 ## Czym jest {{ site_name }} {#service}
 
-Publiczne miejsce na pokazanie oprogramowania, które trafiło do użytkowników, ze znakami sprawdzanymi przez nas samych: Repo owner (repozytorium GitHub), Domain verified (kontrola nad domeną) i Steady (dostępność). Jak działa każde sprawdzenie, wyjaśnia strona [Jak działa dowód](/how-proof-works/). Usługa jest bezpłatna.
+Publiczne miejsce na pokazanie oprogramowania, które trafiło do użytkowników, ze znakami sprawdzanymi przez nas samych: Repo owner (repozytorium GitHub), Domain verified (kontrola nad domeną) i Steady (dostępność). Jak działa każde sprawdzenie, wyjaśnia strona [Jak działa dowód](/how-proof-works/). Publikowanie, weryfikacja i publiczny katalog są bezpłatne.
 
 ## Twoje konto {#account}
 
@@ -64,6 +64,8 @@ Każda decyzja ma powód, który widzisz. O dłuższych lub stałych sankcjach d
 ## Wsparcie {#support}
 
 Możesz do nas napisać przez [formularz wsparcia](/support/). Czytamy każdą wiadomość, ale nie możemy obiecać odpowiedzi na każdą. Nie wysyłaj haseł, kluczy ani cudzych prywatnych danych. Spam, groźby lub nękanie przez formularz traktujemy jak każde inne nadużycie serwisu. Jak postępujemy z Twoją wiadomością, opisuje [Polityka prywatności](/legal/privacy/#support).
+
+{{ billing_terms }}
 
 ## Zakończenie {#ending}
 

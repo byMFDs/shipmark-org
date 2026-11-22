@@ -1,4 +1,4 @@
-{# Повідомлення модерації для людини: приглушення й рішення щодо її дописів. #}{% load i18n %}{# Moderation notices for the signed-in user: an active mute, and decisions about their work. #}
+{# Moderation notices for a person: mutes and decisions about their posts. #}{% load i18n %}{# Moderation notices for the signed-in user: an active mute, and decisions about their work. #}
 {% if viewer.signed_in %}{% with mute=viewer.mute notices=viewer.notices %}{% if mute or notices %}
   <div class="container account-notices">
     {% if mute %}
@@ -29,7 +29,7 @@
         {% endif %}
         <form method="post" action="{% url 'moderation:dismiss_notice' notice.pk %}">
           {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
-          <button class="btn btn--quiet" type="submit">{% translate "Got it" %}</button>
+          <button class="btn btn--danger-ghost" type="submit">{% translate "Dismiss notice" %}</button>
         </form>
       </div>
     {% endfor %}

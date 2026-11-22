@@ -1,14 +1,23 @@
 # Acerca de {{ site_name }}
 
-{{ site_name }} es un espacio público para mostrar proyectos de software creados con herramientas de IA. Las páginas de los proyectos reúnen descripciones, capturas de pantalla, novedades del desarrollo y sellos de verificación.
+{{ site_name }} es un portafolio con pruebas verificadas para personas que crean productos con IA, y un lugar donde encontrarlas.
+
+## Qué es {#what}
+
+Cada proyecto que lanzas tiene su propia página: qué hace, capturas de pantalla, un breve registro de desarrollo y sellos que salen de comprobaciones que hacemos nosotros. Tu perfil reúne esos proyectos en un solo enlace que puedes enviar a un cliente o a quien te vaya a contratar.
+
+## Para quién {#who-for}
+
+- **Para quienes construyen** productos reales con herramientas de IA y quieren mostrar cosas terminadas que funcionan, no una lista de habilidades.
+- **Para quienes contratan** y buscan a alguien que de verdad haya lanzado algo. Para explorar no hace falta cuenta.
 
 ## Qué comprobamos {#proof}
 
-Comprobamos la propiedad o el acceso de escritura a un repositorio público de GitHub, el control del dominio del proyecto y si el sitio responde. Las comprobaciones y sus límites se explican en [Cómo funcionan las pruebas](/how-proof-works/).
+Comprobamos tres hechos: la propiedad de un repositorio público de GitHub (o el permiso de escritura en él), el control del dominio del proyecto y si el sitio sigue respondiendo. Las reglas y sus límites están en [Cómo funciona la verificación](/how-proof-works/).
 
 ## Qué no comprobamos {#not-verified}
 
-Estas comprobaciones no determinan quién escribió el código, cuánto se utilizó la IA ni la calidad o seguridad del proyecto. El autor proporciona la descripción y la lista de herramientas de IA.
+Las comprobaciones no establecen quién escribió el código, cuánta IA se usó ni la calidad o la seguridad de un proyecto. La descripción, las herramientas de IA usadas y la historia de cómo se hizo vienen del autor y están marcadas como «declarado por el autor».
 
 ## Contacto {#contact}
 

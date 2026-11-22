@@ -1,4 +1,4 @@
-"""Сторінка відповідей теми як дерево за сталу кількість запитів.
+"""A page of a thread's replies as a tree, with a constant number of queries.
 
 A page of a thread's replies as a tree, in a fixed number of queries whatever the size of the thread."""
 from django.db.models import prefetch_related_objects
@@ -11,11 +11,12 @@ from .ranking import sort_replies
 
 
 class Node:
-    """Одна відповідь у дереві (або заглушка з причиною).
+    """One reply in the tree (or a placeholder with the reason).
 
     One reply in the tree. `stub` is "" for a normal reply, or why only a placeholder is shown:
     "deleted" (by the author) or "removed" (by moderators, or the author is suspended or banned)."""
 
+    # A tree node holds one reply and its children.
     def __init__(self, reply):
         self.reply = reply
         self.children = []
@@ -29,18 +30,19 @@ class Node:
 
     @property
     def below(self):
-        """Скільки відповідей висить під цією на всіх рівнях.
+        """How many replies hang below this one at every level.
 
         How many replies hang under this one (all levels): the "Hide replies (N)" button."""
         return sum(1 + child.below for child in self.children)
 
 
+# Replies with their author and the author's ban state.
 def _rows(queryset):
     return queryset.select_related("author").annotate(author_banned=banned("author"))
 
 
 def load_page(thread, sort, page):
-    """Відповіді верхнього рівня цієї сторінки з гілками.
+    """Top-level replies of this page with their branches.
 
     (nodes, has_next): top-level replies of this page with their branches, sorted on every level.
     A placeholder is kept only while something readable hangs under it."""
@@ -60,6 +62,7 @@ def load_page(thread, sort, page):
         if parent is not None:
             parent.children.append(nodes[row.pk])
 
+    # Drop hidden branches and sort the children that remain.
     def prune(node):
         node.children = [child for child in node.children if prune(child)]
         ordered = sort_replies([child.reply for child in node.children], sort)
@@ -70,7 +73,7 @@ def load_page(thread, sort, page):
 
 
 def reply_ids(nodes):
-    """Id усіх відповідей у дереві."""
+    """The ids of all replies in the tree."""
     out = []
     for node in nodes:
         out.append(node.reply.pk)

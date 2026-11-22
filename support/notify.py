@@ -1,4 +1,4 @@
-"""Лист-сповіщення в скриньку підтримки про нове звернення.
+"""A notification email to the support inbox about a new message.
 
 The plain-text email to the support inbox about a new message. Best effort: it runs after the commit, so the
 message is saved even when sending fails (the failure is logged without the message text).
@@ -23,7 +23,7 @@ logger = logging.getLogger(__name__)
 
 
 def build_email(message):
-    """Складає простий текстовий лист англійською."""
+    """Build a simple plain-text email in English."""
     with translation.override("en"):
         category = str(message.get_category_display())
         subject = f"[{branding.SITE_NAME} support] {category} #{message.pk}"
@@ -48,7 +48,7 @@ def build_email(message):
 
 
 def notify_inbox(message_id):
-    """Надсилає сповіщення; ніколи не кидає виняток.
+    """Send the notification; never raises.
 
     Returns True when the email was handed to the mail server. Never raises."""
     if not settings.SUPPORT_INBOX_EMAIL:

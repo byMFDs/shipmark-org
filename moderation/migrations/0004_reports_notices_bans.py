@@ -14,6 +14,7 @@ def fill_target_owner(apps, schema_editor):
             Report.objects.filter(pk=report.pk).update(target_owner_id=owner_id)
 
 
+# Add reports, notices and ban hashes.
 class Migration(migrations.Migration):
 
     dependencies = [

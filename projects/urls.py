@@ -1,4 +1,4 @@
-"""Маршрути проєктів і бейджів."""
+"""Project and badge routes."""
 from django.urls import path
 
 from . import badge_views, views
@@ -12,6 +12,8 @@ urlpatterns = [
     path("new/", views.new, name="new"),
     path("new/preview/", views.preview, name="preview"),
     path("u/<str:username>/<slug:slug>/", views.detail, name="detail"),
+    path("u/<str:username>/<slug:slug>/visit/", views.visit_live, name="visit_live"),
+    path("u/<str:username>/<slug:slug>/og/<slug:digest>.png", views.share_image, name="share_image"),
     path("u/<str:username>/<slug:slug>/edit/", views.edit, name="edit"),
     path("u/<str:username>/<slug:slug>/publish/", views.publish, name="publish"),
     path("u/<str:username>/<slug:slug>/unpublish/", views.unpublish, name="unpublish"),

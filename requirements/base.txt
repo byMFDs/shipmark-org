@@ -8,3 +8,7 @@ pillow==13.0.0
 httpx==0.28.1
 dnspython==2.9.2
 django-unfold==0.110.1
+# Email through a provider's API (Resend, Brevo, Postmark, SendGrid) or SMTP; EMAIL_PROVIDER in .env.example.
+django-anymail==15.2
+# Hosted Stripe Checkout, portal and webhook signature verification.
+stripe==16.1.0

@@ -24,7 +24,8 @@ def leak_in(html):
 
 
 class LeakAssertions:
-    """Перевірки, що сторінка не показує внутрішнощів шаблону."""
+    """Checks that a page shows no template internals."""
+    # Check that a page shows no template internals.
     def assertNoLeak(self, response, label=""):
         html = response.content.decode()
         marker = leak_in(html)
@@ -46,7 +47,7 @@ class LeakAssertions:
 
 
 class TemplateSourceTests(TestCase):
-    """Перевірки джерел шаблонів."""
+    """Checks of template sources."""
     def test_no_template_reads_a_variable_named_block(self):
         """Inside {% block %} Django sets `block` to the BlockNode (for block.super), so a view's own `block`
         variable is shadowed and the node is printed. Only `block.super` may be used."""
@@ -65,7 +66,8 @@ class TemplateSourceTests(TestCase):
 
 
 class MainPageLeakTests(LeakAssertions, TestCase):
-    """Основні сторінки й сторінки помилок без витоків."""
+    """Main pages and error pages without leaks."""
+    # Prepare people, a project and roles for the page checks.
     def setUp(self):
         cache.clear()
         self.owner = make_user("ann", display_name="Ann")
@@ -76,6 +78,7 @@ class MainPageLeakTests(LeakAssertions, TestCase):
         badges.grant(self.moderator, "moderator")
         self.boss = User.objects.create_superuser("boss", "boss@example.com", "pw")
 
+    # Test: the main pages show no template internals.
     def test_main_pages(self):
         urls = [
             reverse("pages:landing"), reverse("social:feed"), reverse("social:feed") + "?tab=following",
@@ -88,9 +91,11 @@ class MainPageLeakTests(LeakAssertions, TestCase):
         ]
         self.check_pages(urls, [None, self.user, self.moderator, self.boss])
 
+    # Test: owner pages show no template internals.
     def test_owner_pages(self):
         self.check_pages([reverse("projects:edit", args=["ann", self.project.slug])], [self.owner, self.boss])
 
+    # Test: error pages show no template internals.
     def test_error_pages(self):
         request = RequestFactory().get("/")
         request.user = self.user

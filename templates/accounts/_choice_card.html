@@ -1,0 +1,19 @@
+{# Show one labeled form choice, or a link to Pricing if the choice is locked. #}
+{% load i18n ui %}
+{% if locked %}
+  <a class="settings-choice settings-choice--locked" href="{% url 'billing:pricing' %}">
+{% else %}
+  <label class="settings-choice" for="{{ option.id_for_label }}">
+    {{ option.tag }}
+{% endif %}
+    {# The color and state are visual aids. The text names the choice. #}
+    <span class="settings-choice__body">
+      {% if swatch %}<span class="accent-swatch" data-swatch="{{ option.data.value }}" aria-hidden="true"></span>{% endif %}
+      <span class="settings-choice__title">{{ option.choice_label }}</span>
+      {% if locked %}
+        <span class="settings-choice__status">{% icon "lock" %}{% translate "Pro" %}</span>
+      {% else %}
+        <span class="settings-choice__status settings-choice__check">{% icon "check" %}</span>
+      {% endif %}
+    </span>
+{% if locked %}</a>{% else %}</label>{% endif %}

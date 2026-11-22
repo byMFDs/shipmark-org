@@ -1,4 +1,4 @@
-"""Дрібні службові view: favicon і перемикання мови."""
+"""Small service views: favicon and language switching."""
 from django.conf import settings
 from django.http import HttpResponseRedirect
 from django.templatetags.static import static
@@ -7,7 +7,7 @@ from django.views.i18n import set_language as django_set_language
 
 
 def favicon(request):
-    """/favicon.ico: тимчасове перенаправлення на SVG-іконку.
+    """/favicon.ico: a temporary redirect to the SVG icon.
 
     /favicon.ico: browsers and feed readers ask for it without reading the page. Temporary redirect to the
     hashed static file, so a new logo is picked up (a permanent redirect would be cached forever)."""
@@ -19,7 +19,7 @@ def favicon(request):
 
 
 def apple_touch_icon(request):
-    """/apple-touch-icon.png і -precomposed.png: те саме тимчасове перенаправлення, що й для favicon.
+    """/apple-touch-icon.png and -precomposed.png: the same temporary redirect as for the favicon.
 
     Safari and some crawlers request these two paths without reading the page. Same temporary redirect as
     /favicon.ico, to the 180x180 file."""
@@ -32,13 +32,13 @@ def apple_touch_icon(request):
 
 @require_POST
 def set_language(request):
-    """Перемикає мову й запам'ятовує її в акаунті.
+    """Switch the language and remember it in the account.
 
     Django's set_language (sets the cookie, redirects back safely) + remember it on the account.
 
     Without the account part a signed-in user's saved preference would override the cookie,
     and the switcher would appear to do nothing.
-    Django accepts any language it has files for (e.g. "ru"); we accept only settings.LANGUAGES.
+    Django accepts any language it has files for; we accept only settings.LANGUAGES.
     """
     code = request.POST.get("language", "")
     if code not in dict(settings.LANGUAGES):

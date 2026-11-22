@@ -1,4 +1,4 @@
-/* Стилі сторінок помилок і анімація марки, що не відбилась. */
+/* Styles for error pages and the animation of a mark that did not strike. */
 /* Error pages: 400, 403, 404, 500 and the CSRF failure. A big mono status code, one headline, one sentence,
    one mark that fails to stamp, two ways out, and a reference where the error was logged. */
 
@@ -14,7 +14,7 @@
 .error-page__code {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: clamp(4.5rem, 20vw, 9rem);
+  font-size: clamp(3.5rem, 16vw, 9rem);
   font-weight: 400;
   line-height: 0.9;
   letter-spacing: -0.04em;
@@ -23,22 +23,15 @@
 }
 
 .error-page__text { display: grid; gap: var(--s-3); }
-.error-page h1 { max-width: 18ch; font-size: var(--fs-4); }
+.error-page h1 { max-width: 18ch; font-size: var(--fs-h1); }
 .error-page .lede { max-width: 46ch; }
 .error-page__actions { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-2); }
 .error-page__ref { margin: 0; color: var(--muted); }
 .error-page__help { margin: 0; max-width: 52ch; font-size: var(--fs--1); }
 
-/* Phones: both buttons full width, primary first. */
-@media (max-width: 29.99em) {
-  .error-page__actions { display: grid; width: 100%; }
-}
+/* Phone: buttons in a wrapping row, not each one full width. */
 
-@media (min-width: 48em) {
-  .error-page h1 { font-size: var(--fs-5); }
-}
-
-/* ---------- The mark that fails to stamp ----------
+/* ---------- A mark that did not strike ----------
    Final state (also with reduced motion, where base.css turns animations off): only the dashed "Not yet" mark.
    The earned copy on top comes down, presses, does not take, and lifts away. Transform and opacity only, once. */
 
@@ -65,6 +58,7 @@
   48%, 100% { transform: none; }
 }
 
+/* Pages without a header (500, 400, CSRF): a simple strip with the logo. */
 /* Pages without the site header and menu (500, 400, CSRF failure: no request or session to rely on). */
 .error-bar { padding-top: env(safe-area-inset-top); }
 .error-bar .container { display: flex; align-items: center; min-height: 4rem; }

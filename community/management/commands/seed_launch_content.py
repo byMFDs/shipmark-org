@@ -1,4 +1,4 @@
-"""Стартові теми спільноти від офіційного акаунта shipmark (без вигаданих людей).
+"""Starter community threads from the official shipmark account (no invented people).
 
 Genuine discussion starters for the launch, written by the team from the official system account "shipmark".
 
@@ -54,14 +54,14 @@ THREADS = [
 
 
 def plan():
-    """Теми, яких ще немає: список (дошка, назва, текст, закріплена)."""
+    """Threads that do not exist yet: a list of (board, title, text, pinned)."""
     author = system_user()
     existing = set(Thread.objects.filter(author=author).values_list("title", flat=True))
     return [row for row in THREADS if row[1] not in existing]
 
 
 def seed():
-    """Створює відсутні теми від системного акаунта; повертає (створені, пропущені дошки)."""
+    """Create the missing threads from the system account; return (created, skipped boards)."""
     author = system_user()
     created, skipped = [], []
     for slug, title, body, pinned in plan():
@@ -80,14 +80,15 @@ def seed():
 
 
 class Command(BaseCommand):
-    """Команда seed_launch_content."""
+    """The seed_launch_content command."""
     help = 'Post the launch discussion starters from the official "shipmark" account (idempotent, no fake people).'
 
+    # Read the --dry-run flag.
     def add_arguments(self, parser):
         parser.add_argument("--dry-run", action="store_true", help="Only list what would be created.")
 
     def handle(self, *args, dry_run=False, **options):
-        """Створює стартові теми або лише показує їх."""
+        """Create the starter threads, or only show them."""
         if not User.objects.filter(is_system_account=True).exists():
             raise CommandError(f"The system account {SYSTEM_USERNAME!r} does not exist (run migrate first).")
         if dry_run:

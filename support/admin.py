@@ -1,4 +1,4 @@
-"""Скринька підтримки в адмінці (лише для персоналу з правами).
+"""Support inbox in the admin (only for staff with permissions).
 
 Support inbox in the admin. Visible only to superusers and staff who were given the support permissions
 (support.view_supportmessage to read, support.change_supportmessage to set status and notes). Every status change
@@ -21,23 +21,26 @@ from .mailcheck import email_problems
 from .models import SupportMessage
 
 
+# Whether the user may read the support inbox.
 def can_view_inbox(request):
     return request.user.has_perm("support.view_supportmessage")
 
 
+# The number of unread messages for the sidebar badge.
 def unread_badge(request):
     if not can_view_inbox(request):
         return None
     return SupportMessage.objects.filter(status=SupportMessage.Status.NEW).count() or None
 
 
+# How many messages are still unread.
 def unread_count():
     return SupportMessage.objects.filter(status=SupportMessage.Status.NEW).count()
 
 
 @admin.register(SupportMessage)
 class SupportMessageAdmin(ModelAdmin):
-    """Звернення в підтримку в адмінці: статуси, нотатки, вкладення."""
+    """Support messages in the admin: statuses, notes, attachments."""
     list_display = ("created_at", "category", "status", "short_subject", "email", "who", "files")
     list_filter = ("status", "category", "created_at")
     search_fields = ("email", "subject", "body", "reference", "user__username")
@@ -52,11 +55,12 @@ class SupportMessageAdmin(ModelAdmin):
         (_("Handling"), {"fields": ("status", "internal_note")}),
     )
 
+    # Add the attachment count to each message.
     def get_queryset(self, request):
         return super().get_queryset(request).annotate(file_count=Count("attachments"))
 
     def changelist_view(self, request, extra_context=None):
-        """Список звернень з банером, якщо пошта не налаштована."""
+        """Message list with a banner when mail is not set up."""
         # A visible note when new messages cannot reach the support mailbox (support/mailcheck.py). The reasons are
         # setting names, so they stay in English.
         problems = email_problems()
@@ -66,28 +70,31 @@ class SupportMessageAdmin(ModelAdmin):
                            "server for details."), " ".join(problems)))
         return super().changelist_view(request, extra_context)
 
+    # Messages come only from the support form.
     def has_add_permission(self, request):
         return False
 
+    # The subject, or the start of the text when there is no subject.
     @admin.display(description=_("Subject"))
     def short_subject(self, obj):
         return (obj.subject or obj.body)[:60]
 
     @admin.display(description=_("Account"))
     def who(self, obj):
-        """Хто написав: посилання на акаунт або «не увійшов»."""
+        """Who wrote: a link to the account or "not signed in"."""
         if not obj.user_id:
             return _("Not signed in")
         return format_html('<a href="{}">@{}</a>', reverse("admin:accounts_user_change", args=[obj.user_id]),
                            obj.user.username)
 
+    # The number of attachments.
     @admin.display(description=_("Files"))
     def files(self, obj):
         return obj.file_count or ""
 
     @admin.display(description=_("Attachments"))
     def attachment_links(self, obj):
-        """Посилання на завантаження вкладень."""
+        """Download links for attachments."""
         items = list(obj.attachments.all())
         if not items:
             return "-"
@@ -97,13 +104,14 @@ class SupportMessageAdmin(ModelAdmin):
               a.get_kind_display()) for a in items),
         )
 
+    # A mailto link for replying to the sender.
     @admin.display(description=_("Reply"))
     def reply_link(self, obj):
         subject = f"Re: {obj.subject or branding.SITE_NAME + ' support'}"
         return format_html('<a href="mailto:{}?subject={}">{}</a>', obj.email, quote(subject), _("Reply by email"))
 
     def change_view(self, request, object_id, form_url="", extra_context=None):
-        """Відкриття нового звернення позначає його прочитаним.
+        """Opening a new message marks it as read.
 
         Opening a new message marks it read (logged like any status change)."""
         message = self.get_object(request, object_id)
@@ -113,23 +121,25 @@ class SupportMessageAdmin(ModelAdmin):
         return super().change_view(request, object_id, form_url, extra_context)
 
     def save_model(self, request, obj, form, change):
-        """Зберігає статус і нотатку з записом в AuditLog."""
+        """Save the status and note with an AuditLog entry."""
         changed = [name for name in ("status", "internal_note") if name in form.changed_data]
         super().save_model(request, obj, form, change)
         if changed:
             audit.log("support.updated", obj, actor=request.user, fields=changed, status=obj.status)
 
+    # Write the deletion to the AuditLog, then delete.
     def delete_model(self, request, obj):
         audit.log("admin.deleted", obj, actor=request.user, model=obj._meta.label_lower)
         super().delete_model(request, obj)
 
+    # Write every deletion to the AuditLog, then delete them all.
     def delete_queryset(self, request, queryset):
         for obj in queryset:
             audit.log("admin.deleted", obj, actor=request.user, model=obj._meta.label_lower)
         super().delete_queryset(request, queryset)
 
     def _set_status(self, request, message, status):
-        """Змінює статус звернення з записом в AuditLog."""
+        """Change a message's status with an AuditLog entry."""
         if message.status == status:
             return False
         message.status = status
@@ -137,19 +147,23 @@ class SupportMessageAdmin(ModelAdmin):
         audit.log("support.status", message, actor=request.user, status=status)
         return True
 
+    # Change the status of several messages and report how many changed.
     def _bulk(self, request, queryset, status):
         done = sum(self._set_status(request, message, status) for message in queryset)
         messages.success(request, ngettext("Updated %(count)d message.", "Updated %(count)d messages.", done)
                          % {"count": done})
 
+    # Admin action: mark the selected messages as read.
     @action(description=_("Mark as read"), permissions=["change"])
     def mark_read(self, request, queryset):
         self._bulk(request, queryset, SupportMessage.Status.READ)
 
+    # Admin action: mark the selected messages as answered.
     @action(description=_("Mark as answered"), permissions=["change"])
     def mark_answered(self, request, queryset):
         self._bulk(request, queryset, SupportMessage.Status.ANSWERED)
 
+    # Admin action: mark the selected messages as closed.
     @action(description=_("Close"), permissions=["change"])
     def mark_closed(self, request, queryset):
         self._bulk(request, queryset, SupportMessage.Status.CLOSED)

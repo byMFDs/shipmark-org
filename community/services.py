@@ -1,4 +1,4 @@
-"""Усі зміни даних спільноти: дописи, редагування, видалення, голоси.
+"""All community data changes: posts, edits, deletions, votes.
 
 What changes community data: post, edit, delete, vote. Views, commands and tests call these.
 
@@ -18,12 +18,13 @@ from .models import Reply, Thread, Vote
 
 # ---------- Duplicates ----------
 
+# Text in lower case with single spaces, for comparing duplicates.
 def _normalized(text):
     return " ".join((text or "").lower().split())
 
 
 def claim_text(user, kind, text, window, scope=""):
-    """Чи текст новий для людини (захист від дублів).
+    """Whether the text is new for the person (duplicate protection).
 
     True when this text is new for the user; False when they posted the same within `window` seconds.
     cache.add is atomic, so a double submit cannot pass twice."""
@@ -31,12 +32,13 @@ def claim_text(user, kind, text, window, scope=""):
     return cache.add(f"community:dup:{kind}:{user.pk}:{digest}", 1, timeout=window)
 
 
+# Claim the thread text so the same thread cannot be posted twice in a row.
 def claim_thread_text(user, title, body):
     return claim_text(user, "thread", f"{title}\n{body}", limits.DUPLICATE_THREAD_WINDOW)
 
 
 def claim_reply_text(user, thread, parent, body):
-    """Захист від дубля відповіді під тим самим батьком.
+    """Protection against a duplicate reply under the same parent.
 
     Empty text (an image alone) is never a duplicate. A short text only under the same parent."""
     text = _normalized(body)
@@ -49,7 +51,7 @@ def claim_reply_text(user, thread, parent, body):
 # ---------- Threads ----------
 
 def create_thread(author, board, title, body, images=()):
-    """Створює тему з картинками в одній транзакції."""
+    """Create a thread with pictures in one transaction."""
     with transaction.atomic():
         thread = Thread.objects.create(board=board, author=author, title=title, body=body)
         store_images(images, author, thread=thread)
@@ -57,18 +59,19 @@ def create_thread(author, board, title, body, images=()):
 
 
 def _edited_stamp(created_at, now):
-    """Час для позначки «змінено» або None у тихому вікні.
+    """The time for the "edited" mark, or None inside the quiet window.
 
     None inside the silent window, else the time to show next to "edited"."""
     return now if now - created_at > limits.EDIT_SILENT_WINDOW else None
 
 
+# Whether the title can still be edited (inside the quiet edit window).
 def title_editable(thread, now=None):
     return (now or timezone.now()) - thread.created_at <= limits.EDIT_SILENT_WINDOW
 
 
 def edit_thread(thread, body, title=None):
-    """Змінює текст і, якщо ще можна, заголовок теми."""
+    """Change the text and, while still allowed, the title of a thread."""
     now = timezone.now()
     fields = ["body"]
     thread.body = body
@@ -85,7 +88,7 @@ def edit_thread(thread, body, title=None):
 
 
 def delete_thread(thread):
-    """Видалення автором: текст і картинки зникають, рядок лишається як «[видалено]».
+    """Deletion by the author: text and pictures disappear, the row stays as "[deleted]".
 
     By the author: the text and the images are gone for good. The row stays ("[deleted]") while it has
     replies; without replies nobody can open it any more (ThreadQuerySet.public)."""
@@ -102,7 +105,7 @@ def delete_thread(thread):
 # ---------- Replies ----------
 
 def place_reply(parent):
-    """Батько, корінь і глибина для нової відповіді.
+    """Parent, root and depth for a new reply.
 
     (parent, root, depth) for an answer to `parent` (None = top level). Depth never passes MAX_DEPTH:
     an answer to a reply on the last level becomes its sibling."""
@@ -114,7 +117,7 @@ def place_reply(parent):
 
 
 def create_reply(author, thread, parent=None, body="", sticker_key="", images=()):
-    """Створює відповідь і сповіщає того, кому відповіли.
+    """Create a reply and notify the person who was replied to.
 
     `parent` is the reply being answered (None: the thread). Its author is notified, also when the depth
     limit attaches the new reply one level higher."""
@@ -135,7 +138,7 @@ def create_reply(author, thread, parent=None, body="", sticker_key="", images=()
 
 
 def edit_reply(reply, body):
-    """Змінює текст відповіді."""
+    """Change the text of a reply."""
     fields = ["body"]
     reply.body = body
     stamp = _edited_stamp(reply.created_at, timezone.now())
@@ -146,12 +149,13 @@ def edit_reply(reply, body):
     return reply
 
 
+# Take one reply off the thread's counter.
 def uncount_reply(reply):
     Thread.objects.filter(pk=reply.thread_id, reply_count__gt=0).update(reply_count=F("reply_count") - 1)
 
 
 def delete_reply(reply):
-    """Видалення автором: зміст зникає, рядок лишається для гілки.
+    """Deletion by the author: the content disappears, the row stays for the thread.
 
     By the author: text, sticker and images are gone; the row stays so the answers under it keep their place."""
     if reply.is_deleted:
@@ -171,7 +175,7 @@ def delete_reply(reply):
 # ---------- Votes ----------
 
 def set_vote(user, target, on):
-    """Ставить або знімає голос; повертає новий рахунок.
+    """Add or remove a vote; return the new score.
 
     Upvote (`on=True`) or take it back. Idempotent. Returns the new score."""
     model = type(target)

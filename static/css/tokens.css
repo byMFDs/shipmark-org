@@ -1,11 +1,19 @@
-/* Дизайн-токени: кольори обох тем, шрифти, відступи, розміри. */
-/* Design tokens. The rules behind these values are in docs/DESIGN.md. */
+/* Design tokens: colours of both themes, fonts, spacing, radii, shadows. */
+/* Design tokens. The rules behind these values are in docs/DESIGN.md; contrast: python scripts/contrast.py. */
 
-/* Theme-independent tokens. */
+/* ---------- Theme-independent: fonts, scale, spacing, radii, motion ---------- */
 :root {
   --font-sans: "Inter", "Inter Fallback", "Helvetica Neue", Arial, sans-serif;
   --font-display: "Manrope", "Manrope Fallback", "Helvetica Neue", Arial, sans-serif;
   --font-mono: "IBM Plex Mono", "Plex Mono Fallback", ui-monospace, Menlo, Consolas, monospace;
+
+  /* Brand constants: the five supplied colours, the same in both themes. Only for things that must not follow
+     the theme (illustrations of other products, the always-dark lightbox, the README badge picture). */
+  --brand-ink: #071C1E;
+  --brand-rule: #20383A;
+  --brand-paper: #F3F6F7;
+  --brand-lime: #C7F36B;
+  --brand-teal: #79D9D2;
 
   /* Type scale, ratio 1.25. Root is 16px, 17px from 64em (see base.css). */
   --fs--2: 0.75rem;   /* mono labels only: the smallest text on the site (12px) */
@@ -17,7 +25,13 @@
   --fs-4: 2.441rem;
   --fs-5: 3.052rem;
   --fs-6: 3.815rem;
-  --fs-hero: clamp(2.75rem, 1.4rem + 5.6vw, 5.5rem);
+  /* Headings grow with the screen: about 30 / 24 / 18px on a 360px phone, 52 / 41 / 26px on a laptop. */
+  --fs-h1: clamp(1.875rem, 1.35rem + 2.3vw, 3.052rem);
+  --fs-h2: clamp(1.5rem, 1.2rem + 1.4vw, 2.441rem);
+  --fs-h3: clamp(1.125rem, 1rem + 0.6vw, 1.5625rem);
+  /* Inside narrow columns (cards, panels, sheets): one step down. */
+  --fs-h1-narrow: clamp(1.75rem, 1.35rem + 1.6vw, 2.441rem);
+  --fs-hero: clamp(2.25rem, 1.4rem + 4.6vw, 5.5rem);
   --lh-body: 1.55;
   --lh-snug: 1.3;
   --lh-tight: 1.05;
@@ -34,12 +48,18 @@
   --s-7: 3rem;
   --s-8: 4rem;
   --s-9: 6rem;
-  --section: var(--s-8);
+  /* Between page sections: 40px on phones (was 64), 64px from 48em, 96px from 64em. */
+  --section: 2.5rem;
 
-  /* Records, panels, fields and marks are cut square. Buttons are the one rounded object (they are pressed,
-     records are not), and people (avatars) stay round. */
-  --radius: 0;
+  /* Corners follow the size of the object, so nested corners stay concentric (inner = outer - gap).
+     Cards, panels, records, menus, popovers, toasts 14 · buttons 10 · fields, code, notices 8 · thumbnails,
+     checkboxes, tooltips 6 · bars and inline code 3 · chips, tags, statuses, hallmarks: pill · avatars: round. */
+  --radius-card: 14px;
   --radius-btn: 10px;
+  --radius-field: 8px;
+  --radius-sm: 6px;
+  --radius-xs: 3px;
+  --radius-pill: 999px;
 
   /* Layout. --pad is the side padding of .container. */
   --container: 1200px;
@@ -47,14 +67,17 @@
   --shell-card: 32rem;   /* single-card pages: sign in, report */
   --measure: 68ch;
   --pad: 1rem;
+  --header-h: 3.5rem;    /* 56px on phones, 64px from 48em */
   --control-h: 2.75rem;
+  --control-h-sm: 2.25rem;
   --control-h-lg: 3.25rem;
-  --btn-pad: 1.25rem;     /* side padding of a button; .btn--lg 1.375rem */
+  --btn-pad: 1.25rem;     /* side padding of a button; .btn--lg 1.375rem, .btn--sm 0.875rem */
+  --btn-pad-sm: 0.875rem;
   --btn-pad-lg: 1.375rem;
   --chip-pad: 0.625rem;   /* side padding of chips (hallmarks, tags); small chips use --s-2 */
 
-  /* Icons: three sizes (POLISH3 stage 3b). s = meta lines and small controls, m = buttons and menus (the default),
-     l = empty states. Inside a mono chip an icon follows the chip's text: 1.1em. Stroke 1.5px everywhere. */
+  /* Icons: three sizes. s = meta lines and small controls, m = buttons and menus (the default), l = empty states.
+     Inside a mono chip an icon follows the chip's text: 1.1em. Stroke 1.5px everywhere. */
   --icon-s: 1rem;
   --icon-m: 1.25rem;
   --icon-l: 1.5rem;
@@ -66,24 +89,27 @@
   --t-base: 200ms;
 }
 
+/* Tablet and desktop: wider container padding, larger gaps between sections, a taller header. */
 @media (min-width: 48em) {
-  :root { --pad: 1.5rem; --section: var(--s-9); }
+  :root { --pad: 1.5rem; --section: var(--s-8); --header-h: 4rem; }
 }
 
 @media (min-width: 64em) {
-  :root { --pad: 2rem; }
+  :root { --pad: 2rem; --section: var(--s-9); }
 }
 
+/* ---------- Light theme: page (paper) < cards (surface, white) and "well" fields (field); hairlines ---------- */
 /* Palette roles and every derivation: docs/PALETTE.md. */
 :root,
 [data-theme="light"] {
   color-scheme: light;
   --paper: #F3F6F7;
-  --surface: #F3F6F7;
-  --raised: #F3F6F7;
+  --surface: #FFFFFF;
+  --raised: #FFFFFF;
+  --field: #F8FAFA;
   --text: #071C1E;
   --muted: #20383A;
-  --line: #20383A;
+  --line: #D3DBDC;
   --line-strong: #6A7A7C;
   --accent: #C7F36B;
   --accent-hover: #79D9D2;
@@ -91,80 +117,188 @@
   --accent-text: #20383A;
   --proof-bg: #C7F36B;
   --proof: #071C1E;
-  --danger: #20383A;
-  --danger-hover: #071C1E;
-  --on-danger: #F3F6F7;
+  --proof-edge: #5B7A1A;
+  /* Use red for removal and amber for data tools. */
+  --danger: #B42332;
+  --danger-bg: #B42332;
+  --danger-hover: #911929;
+  --danger-text: #9E2030;
+  --on-danger: #FFFFFF;
+  --danger-tint: #FCE7E9;
+  --warn: #9A6200;
+  --warn-bg: #FFF1D3;
+  --warn-text: #7B4B00;
+  /* Purple and white identify the Pro badge. */
+  --pro: #6D28D9;
+  --pro-text: #FFFFFF;
   --focus: #C7F36B;
   --signal: #79D9D2;
   --focus-edge: #071C1E;
-  --halo-tint: #527049;
-  --halo-track: #071C1E;
+  --halo-track: #6A7A7C;
+  --halo-lit: #071C1E;
+  --halo-glow: #24877F;
+  --halo-spark: #2E9C93;
+  /* Profile accents (Pro, upgrade part 7): band/ring fill and link colour per palette; links >= 4.5:1. */
+  --pa-lime: #C7F36B;
+  --pa-lime-link: #4A6316;
+  --pa-teal: #79D9D2;
+  --pa-teal-link: #1F6F69;
+  --pa-mist: #9AA4AE;
+  --pa-mist-link: #3D5557;
+  --pa-olive: #5B7A1A;
+  --pa-olive-link: #5B7A1A;
+  --pa-ink: #20383A;
+  --pa-ink-link: #20383A;
   --tint: rgb(7 28 30 / 0.05);
-  --danger-tint: var(--tint);
-  --shadow-pop: 0 1px 0 rgb(7 28 30 / 0.04), 0 8px 24px -12px rgb(7 28 30 / 0.25);
+  --scrim: rgb(7 28 30 / 0.4);
+  --note-bg: var(--proof-bg);
+  --note-fg: var(--proof);
+  --note-edge: transparent;
+  --shadow-pop: 0 1px 2px rgb(7 28 30 / 0.06), 0 12px 32px -12px rgb(7 28 30 / 0.24);
+  --shadow-hover: 0 1px 2px rgb(7 28 30 / 0.04), 0 10px 24px -14px rgb(7 28 30 / 0.28);
 }
 
+/* ---------- Dark theme: soft graphite with a cool tint; each layer one step lighter ---------- */
 [data-theme="dark"],
-.band {
+.band,
+.lightbox,
+:root.dark {
   color-scheme: dark;
-  --paper: #071C1E;
-  --surface: #15292B;
-  --raised: #233638;
-  --text: #F3F6F7;
-  --muted: #B1B9BA;
-  --line: #4E6264;
-  --line-strong: #7F8E8F;
+  --paper: #0F1316;
+  --surface: #1A1F24;
+  --raised: #22282E;
+  --field: #14191E;
+  --text: #E6EDF3;
+  --muted: #9AA4AE;
+  --line: #323A41;
+  --line-strong: #6B7785;
   --accent: #C7F36B;
   --accent-hover: #79D9D2;
   --on-accent: #071C1E;
   --accent-text: #79D9D2;
   --proof-bg: #C7F36B;
   --proof: #071C1E;
-  --danger: #79D9D2;
-  --danger-hover: #C7F36B;
-  --on-danger: #071C1E;
+  --proof-edge: #9DC447;
+  /* Use red for removal and amber for data tools. */
+  --danger: #FF8390;
+  --danger-bg: #BA3043;
+  --danger-hover: #A82336;
+  --danger-text: #FF9DA7;
+  --on-danger: #FFFFFF;
+  --danger-tint: #401F28;
+  --warn: #E0A526;
+  --warn-bg: #382C15;
+  --warn-text: #F4C45A;
+  /* Purple and white identify the Pro badge. */
+  --pro: #864BEF;
+  --pro-text: #FFFFFF;
   --focus: #C7F36B;
   --signal: #79D9D2;
   --focus-edge: #071C1E;
-  --halo-tint: #79D9D2;
-  --halo-track: #071C1E;
-  --tint: rgb(243 246 247 / 0.06);
-  --danger-tint: var(--tint);
-  --shadow-pop: 0 1px 0 rgb(7 28 30 / 0.04), 0 8px 24px -12px rgb(7 28 30 / 0.25);
+  --halo-track: #6B7785;
+  --halo-lit: #6B7785;
+  --halo-glow: #79D9D2;
+  --halo-spark: #C7F36B;
+  --pa-lime: #C7F36B;
+  --pa-lime-link: #C7F36B;
+  --pa-teal: #79D9D2;
+  --pa-teal-link: #79D9D2;
+  --pa-mist: #C3CDD0;
+  --pa-mist-link: #C3CDD0;
+  --pa-olive: #9DC447;
+  --pa-olive-link: #9DC447;
+  --pa-ink: #9AA4AE;
+  --pa-ink-link: #B8C2CC;
+  --tint: rgb(230 237 243 / 0.06);
+  --scrim: rgb(0 0 0 / 0.55);
+  --note-bg: var(--surface);
+  --note-fg: var(--text);
+  --note-edge: var(--proof-bg);
+  --shadow-pop: 0 1px 2px rgb(0 0 0 / 0.3), 0 14px 32px -12px rgb(0 0 0 / 0.65);
+  --shadow-hover: 0 1px 2px rgb(0 0 0 / 0.25), 0 12px 28px -16px rgb(0 0 0 / 0.7);
 }
 
+/* Dark theme from the system setting: the same values (a test makes sure the blocks never drift apart). */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root:not([data-theme="light"]):not(.light) {
     color-scheme: dark;
-    --paper: #071C1E;
-    --surface: #15292B;
-    --raised: #233638;
-    --text: #F3F6F7;
-    --muted: #B1B9BA;
-    --line: #4E6264;
-    --line-strong: #7F8E8F;
+    --paper: #0F1316;
+    --surface: #1A1F24;
+    --raised: #22282E;
+    --field: #14191E;
+    --text: #E6EDF3;
+    --muted: #9AA4AE;
+    --line: #323A41;
+    --line-strong: #6B7785;
     --accent: #C7F36B;
     --accent-hover: #79D9D2;
     --on-accent: #071C1E;
     --accent-text: #79D9D2;
     --proof-bg: #C7F36B;
     --proof: #071C1E;
-    --danger: #79D9D2;
-    --danger-hover: #C7F36B;
-    --on-danger: #071C1E;
+    --proof-edge: #9DC447;
+    /* Use red for removal and amber for data tools. */
+    --danger: #FF8390;
+    --danger-bg: #BA3043;
+    --danger-hover: #A82336;
+    --danger-text: #FF9DA7;
+    --on-danger: #FFFFFF;
+    --danger-tint: #401F28;
+    --warn: #E0A526;
+    --warn-bg: #382C15;
+    --warn-text: #F4C45A;
+    /* Purple and white identify the Pro badge. */
+    --pro: #864BEF;
+    --pro-text: #FFFFFF;
     --focus: #C7F36B;
     --signal: #79D9D2;
     --focus-edge: #071C1E;
-    --halo-tint: #79D9D2;
-    --halo-track: #071C1E;
-    --tint: rgb(243 246 247 / 0.06);
-    --danger-tint: var(--tint);
-    --shadow-pop: 0 1px 0 rgb(7 28 30 / 0.04), 0 8px 24px -12px rgb(7 28 30 / 0.25);
+    --halo-track: #6B7785;
+    --halo-lit: #6B7785;
+    --halo-glow: #79D9D2;
+    --halo-spark: #C7F36B;
+    --pa-lime: #C7F36B;
+    --pa-lime-link: #C7F36B;
+    --pa-teal: #79D9D2;
+    --pa-teal-link: #79D9D2;
+    --pa-mist: #C3CDD0;
+    --pa-mist-link: #C3CDD0;
+    --pa-olive: #9DC447;
+    --pa-olive-link: #9DC447;
+    --pa-ink: #9AA4AE;
+    --pa-ink-link: #B8C2CC;
+    --tint: rgb(230 237 243 / 0.06);
+    --scrim: rgb(0 0 0 / 0.55);
+    --note-bg: var(--surface);
+    --note-fg: var(--text);
+    --note-edge: var(--proof-bg);
+    --shadow-pop: 0 1px 2px rgb(0 0 0 / 0.3), 0 14px 32px -12px rgb(0 0 0 / 0.65);
+    --shadow-hover: 0 1px 2px rgb(0 0 0 / 0.25), 0 12px 28px -16px rgb(0 0 0 / 0.7);
   }
 }
 
-:root, [data-theme="light"] { --band-bg: #071C1E; }
-[data-theme="dark"] { --band-bg: #071C1E; }
+/* Dark strips (.band) have the same graphite background in both themes. */
+:root, [data-theme="light"] { --band-bg: #0F1316; }
+[data-theme="dark"] { --band-bg: #0F1316; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --band-bg: #071C1E; }
+  :root:not([data-theme="light"]) { --band-bg: #0F1316; }
+}
+
+/* ---------- Print: always light colours (PDF portfolio and any page), whatever the theme ---------- */
+@media print {
+  html:root:root {
+    color-scheme: light;
+    --paper: #FFFFFF;
+    --surface: #FFFFFF;
+    --raised: #FFFFFF;
+    --field: #F8FAFA;
+    --text: #071C1E;
+    --muted: #20383A;
+    --line: #D3DBDC;
+    --line-strong: #6A7A7C;
+    --accent-text: #20383A;
+    --proof-bg: #C7F36B;
+    --proof: #071C1E;
+    --proof-edge: #5B7A1A;
+  }
 }

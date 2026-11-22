@@ -1,4 +1,4 @@
-// Перемикач теми: система, світла, темна; синхронізація між вкладками.
+// Theme switch: system, light, dark; kept in sync between tabs.
 // Theme switch: System / Light / Dark.
 // The saved choice is applied before the first paint by a short inline script in base.html.
 // This module handles the buttons and keeps every open tab in sync.
@@ -8,6 +8,7 @@ const root = document.documentElement;
 const themeMetas = [...document.querySelectorAll('meta[name="theme-color"]')];
 themeMetas.forEach((meta) => { meta.dataset.original = meta.content; });
 
+// The saved theme choice, if the browser allows reading it.
 function savedChoice() {
   try {
     const value = localStorage.getItem(KEY);
@@ -17,6 +18,7 @@ function savedChoice() {
   }
 }
 
+// Save the theme choice, or forget it for "system".
 function save(choice) {
   try {
     if (choice === "system") localStorage.removeItem(KEY);
@@ -26,6 +28,7 @@ function save(choice) {
   }
 }
 
+// Apply the theme choice to the page.
 function apply(choice) {
   if (choice === "system") root.removeAttribute("data-theme");
   else root.setAttribute("data-theme", choice);

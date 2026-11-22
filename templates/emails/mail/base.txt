@@ -1,0 +1,8 @@
+{# Основа текстової версії листа: вміст, потім відписка й налаштування. #}{% load i18n %}{% autoescape off %}{% block content %}{% endblock %}
+
+--
+{% if category %}{% blocktranslate with name=category_label %}You get this email because “{{ name }}” is on in your email settings.{% endblocktranslate %}
+{% translate "Unsubscribe from these emails" %}: {{ unsubscribe_url }}
+{% translate "Email settings" %}: {{ settings_url }}{% elif billing_mail %}{% translate "You get this email because it is about your subscription. Receipts come from the payment provider." %}{% else %}{% translate "You get this email because you asked for it on the site." %}{% endif %}
+© {{ year }} {{ site_name }}
+{% endautoescape %}

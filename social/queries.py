@@ -1,4 +1,4 @@
-"""Що читають стрічка й кнопки «подобається»/«стежити»: фіксована кількість запитів.
+"""What the feed and the like/follow buttons read: a fixed number of queries.
 
 What the feed and the like/follow buttons read. Subqueries and prefetches only, so a list is a fixed number of queries."""
 from collections import namedtuple
@@ -19,23 +19,27 @@ MAX_PAGE = 50  # bounds the work of the "Following" merge below (page * 20 rows 
 FeedItem = namedtuple("FeedItem", "kind obj at")
 
 
+# Projects others may see: published, with a visible owner.
 def published_projects():
-    """Проєкти, які можуть бачити інші: опубліковані, власник видимий.
+    """Projects others may see: published, with a visible owner.
 
     The only projects other people may see: published, and the owner is not suspended or banned."""
     return visible_owner(Project.objects.filter(status=Project.Status.PUBLISHED))
 
 
+# Count followers without suspended accounts.
 def follower_count(person):
     return Follow.objects.filter(following=person, follower__is_suspended=False).count()
 
 
+# Check whether the current visitor follows.
 def is_following(user, person):
     return user.is_authenticated and Follow.objects.filter(follower=user, following=person).exists()
 
 
+# The number of likes and whether the person liked it.
 def like_state(project, user):
-    """Кількість вподобань і чи вподобала людина.
+    """The number of likes and whether the person liked it.
 
     (number of likes, did `user` like it). Likes of suspended users do not count."""
     count = Like.objects.filter(project=project, user__is_suspended=False).count()
@@ -43,8 +47,9 @@ def like_state(project, user):
     return count, liked
 
 
+# Add like_count and liked to projects.
 def with_social(queryset, user):
-    """Додає до проєктів like_count і liked.
+    """Add like_count and liked to projects.
 
     Annotate `like_count` and `liked`. Subqueries, so other joins cannot inflate the count."""
     likes = Like.objects.filter(project=OuterRef("pk"), user__is_suspended=False).order_by().values("project")
@@ -54,22 +59,26 @@ def with_social(queryset, user):
     return queryset.annotate(liked=Value(False, output_field=BooleanField()))
 
 
+# Return the date expression for sorting projects.
 def _event_at():
     # Not every project has launched_at (admin-made ones); Coalesce works the same on SQLite and PostgreSQL.
     return Coalesce("launched_at", "created_at")
 
 
+# Loading projects for lists together with their marks.
 def project_rows(queryset, user):
-    """Завантаження проєктів для списків разом з марками.
+    """Loading projects for lists together with their marks.
 
     Same loading as the profile list, so project.hallmarks needs no extra queries."""
     return with_social(with_uptime(
-        queryset.prefetch_related("screenshots", "domain_verifications", "owner__badges").select_related("owner", "repo_link")
+        queryset.prefetch_related("screenshots", "domain_verifications", "owner__badges", "built_with")
+        .select_related("owner", "repo_link")
     ), user).annotate(event_at=_event_at())
 
 
+# Feed card data: the latest update and whether the person follows the owner.
 def project_cards(queryset, user):
-    """Дані картки стрічки: останнє оновлення й чи стежить людина за власником.
+    """Feed card data: the latest update and whether the person follows the owner.
 
     project_rows plus what a feed card shows: the newest build-log update and whether `user` follows the owner."""
     from .ranking import with_latest_update
@@ -80,8 +89,9 @@ def project_cards(queryset, user):
     return queryset.annotate(owner_followed=Value(False, output_field=BooleanField()))
 
 
+# Projects and updates of the people the person follows.
 def following_feed(user, page):
-    """Проєкти й оновлення людей, за якими стежить людина.
+    """Projects and updates of the people the person follows.
 
     Projects and build log updates of the people `user` follows. Returns (items, has_next).
 

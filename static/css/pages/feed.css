@@ -1,20 +1,21 @@
-/* Стилі стрічки: вкладки, картки, фільтри, сторінки. */
+/* Feed styles: tabs, cards, filters, pages. */
 /* Feed: left navigation, the feed, a right panel. One column on phones (sticky tabs, folded filters), two from
    48em (feed + panel), three from 72em (navigation + feed + panel, symmetrical sides around a 640px feed).
-   Rows (.feed-item) below are shared with Explore and the landing page. */
+   The project cards share styles in components.css. */
 
 .feed-layout { display: grid; gap: var(--s-5); grid-template-columns: minmax(0, 1fr); }
-.feed-main { min-width: 0; display: grid; gap: var(--s-4); align-content: start; }
+.feed-main { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); align-content: start; }
 .feed-nav { display: none; }
 .feed-side { display: grid; gap: var(--s-4); align-content: start; min-width: 0; }
 .feed-side .feed-side__filters { display: none; }
 
-/* Phones: the three tabs stick to the top while the feed scrolls. */
+/* Phone: the three tabs stick to the top while the feed scrolls. */
+/* Stuck tabs sit under a phone's status bar (top: safe-area inset), but carry no padding of their own: padding here
+   used to add the status bar's height above the tabs even when they were not stuck. */
 .feed-tabs {
   position: sticky;
-  top: 0;
+  top: env(safe-area-inset-top, 0px);
   z-index: 10;
-  padding-top: env(safe-area-inset-top);
   background: var(--paper);
   border-bottom: 1px solid var(--line);
 }
@@ -48,7 +49,7 @@
 .feed-filters-fold > summary { list-style: none; display: inline-flex; align-items: center; gap: var(--s-2); cursor: pointer; }
 .feed-filters-fold > summary::-webkit-details-marker { display: none; }
 .feed-filters-fold[open] > summary .icon { transform: rotate(180deg); }
-.feed-filters-fold .feed-filters { margin-top: var(--s-3); padding: var(--s-4); background: var(--surface); border: 1px solid var(--line); }
+.feed-filters-fold .feed-filters { margin-top: var(--s-3); padding: var(--s-4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); }
 
 .feed-filters { display: grid; gap: var(--s-3); min-width: 0; }
 .feed-filters .field { margin: 0; min-width: 0; }
@@ -61,38 +62,38 @@
 
 .feed-nav__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-1); }
 
+/* Feed side navigation: rows with 10px corners; the current one has a quiet fill and the text colour. */
 .feed-nav__link {
   display: flex;
   align-items: center;
   min-height: var(--control-h);
   padding-inline: var(--s-3);
-  border-left: 2px solid transparent;
+  border-radius: var(--radius-btn);
   color: var(--muted);
   font-weight: 500;
   text-decoration: none;
 }
 
-.feed-nav__link[aria-current="page"] { color: var(--text); border-left-color: var(--text); }
+.feed-nav__link[aria-current="page"] { color: var(--text); background: var(--tint); }
 
-@media (hover: hover) { .feed-nav__link:hover { color: var(--text); } }
+@media (hover: hover) { .feed-nav__link:hover { color: var(--text); background: var(--tint); } }
 
 .feed-nav__rule { height: 1px; margin-block: var(--s-3); background: var(--line); }
 .feed-nav__new { width: 100%; margin-top: var(--s-3); }
 
 .feed-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-4); }
 
-/* A project card: cover, who, name, proof, the latest update, actions. A frame and a hairline, no shadow. */
+/* A project card in the feed: cover, who, name, marks, latest update, actions. */
+/* A frame with 14px corners; the cover is clipped to the card's corner minus its 1px border. */
 .feed-card {
   display: grid;
   background: var(--surface);
   border: 1px solid var(--line);
+  border-radius: var(--radius-card);
   min-width: 0;
 }
 
 .feed-card:focus-visible { outline-offset: 2px; }
-
-.feed-card__cover { display: block; border-bottom: 1px solid var(--line); background: var(--paper); }
-.feed-card__cover img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
 
 .feed-card__body { display: grid; gap: var(--s-3); padding: var(--s-4); min-width: 0; align-content: start; }
 
@@ -103,24 +104,15 @@
 .feed-card__who { display: flex; align-items: center; gap: var(--s-1); min-width: 0; }
 .feed-card__owner { font-weight: 500; overflow-wrap: anywhere; }
 .feed-card__handle { font-size: var(--fs--1); overflow-wrap: anywhere; }
-.feed-card__name { font-size: var(--fs-2); line-height: 1.2; overflow-wrap: anywhere; }
-.feed-card__name a { color: inherit; text-decoration: none; }
-.feed-card__name a:hover { text-decoration: underline; }
 .feed-card__tagline { margin: 0; overflow-wrap: anywhere; }
-/* The marks reuse the list-row class, whose column placement belongs to rows: in a card they are one more line. */
-.feed-card .plate-row__marks { grid-column: auto; justify-content: flex-start; }
 
-.feed-card__update { display: grid; gap: var(--s-1); padding-left: var(--s-3); border-left: 2px solid var(--line-strong); min-width: 0; }
+/* Start the update beside its label so a short note needs only one row. */
+.feed-card__update { padding-left: var(--s-2); border-left: 2px solid var(--line); overflow-wrap: anywhere; }
 .feed-card__update .label { margin: 0; color: var(--muted); }
 .feed-card__update-text { overflow-wrap: anywhere; font-size: var(--fs--1); }
-.feed-card__update .feed-card__update-text {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
+.feed-card__update :is(.label, .feed-card__update-text, .feed-card__update-text > p:first-child) { display: inline; }
+.feed-card__update .feed-card__update-text { font-size: inherit; }
 
-.feed-card__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); }
 .feed-news { min-width: 0; }
 .feed-news:focus-visible { outline-offset: 2px; }
 
@@ -140,35 +132,44 @@
   .feed-tabs { display: none; }
 }
 
-/* A row here has a cover and a body (the base .plate-row has a third column for marks). */
-.feed-item {
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
-  gap: var(--s-3) var(--s-4);
-  padding-block: var(--s-5);
-}
-
-.feed-item:focus-visible { outline-offset: 2px; }
-.feed-item__body { min-width: 0; display: grid; gap: var(--s-1); }
-.feed-item__by { margin: 0; font-size: var(--fs--1); overflow-wrap: anywhere; }
-
-.feed-item__foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s-3);
-  margin-top: var(--s-3);
-}
-
-@media (min-width: 48em) {
-  .feed-item { gap: var(--s-3) var(--s-5); }
-  .project-thumb { width: 7rem; height: 4.5rem; }
-}
-
 .pager {
   display: flex;
   flex-wrap: wrap;
   gap: var(--s-3);
   margin-top: var(--s-6);
 }
+
+/* ---------- A new person's first steps (above the For You feed) ---------- */
+/* social.views.next_steps: "Add your first project" and "Complete your profile", each a row with its own action.
+   Phones: the text, then the button under it, both left-aligned; from 30em the button sits at the end of the row. */
+.next-steps__list { display: grid; margin: 0; padding: 0 var(--s-4) var(--s-1); list-style: none; }
+
+.next-steps__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-3);
+  justify-items: start;
+  padding-block: var(--s-4);
+}
+
+.next-steps__item + .next-steps__item { border-top: 1px solid var(--line); }
+.next-steps__item p { margin: 0; }
+.next-steps__name { font-weight: 600; }
+.next-steps__item .muted { font-size: var(--fs--1); }
+
+@media (min-width: 30em) {
+  .next-steps__item { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s-4); }
+}
+
+/* This week's picks scroll inside the central column. */
+.feed-week { min-width: 0; }
+.feed-week h2 { font-size: var(--fs-1); }
+.project-grid--week {
+  grid-auto-flow: column;
+  grid-auto-columns: min(82%, 18rem);
+  grid-template-columns: none;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding: var(--s-1) var(--s-1) var(--s-2);
+}
+.project-grid--week > li { scroll-snap-align: start; }

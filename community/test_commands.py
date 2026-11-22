@@ -14,6 +14,7 @@ from .models import CommunityImage, Reply, Thread, Vote
 from .tests import CommunityTestCase, old_user
 
 
+# Run a command and return what it printed.
 def run(*args):
     out = StringIO()
     call_command(*args, stdout=out)
@@ -21,7 +22,8 @@ def run(*args):
 
 
 class PostWelcomeTests(CommunityTestCase):
-    """Команда post_welcome."""
+    """The post_welcome command."""
+    # post_welcome posts one pinned thread from the system account.
     def test_posts_one_pinned_thread_from_the_system_account(self):
         output = run("post_welcome")
         thread = Thread.objects.get(title=welcome.TITLE)
@@ -34,6 +36,7 @@ class PostWelcomeTests(CommunityTestCase):
         self.assertIsNone(log.actor)
         self.assertEqual(log.target_id, str(thread.pk))
 
+    # Test: running again changes nothing.
     def test_running_again_changes_nothing(self):
         run("post_welcome")
         output = run("post_welcome")
@@ -41,6 +44,7 @@ class PostWelcomeTests(CommunityTestCase):
         self.assertEqual(Thread.objects.filter(title=welcome.TITLE).count(), 1)
         self.assertEqual(AuditLog.objects.filter(action="community.welcome_posted").count(), 1)
 
+    # Test: force posts a new one and unpins the old.
     def test_force_posts_a_new_one_and_unpins_the_old(self):
         run("post_welcome")
         old = Thread.objects.get(title=welcome.TITLE)
@@ -51,12 +55,14 @@ class PostWelcomeTests(CommunityTestCase):
         self.assertTrue(new.pinned)
         self.assertEqual(new.board.slug, "off-topic")
 
+    # Test: a removed welcome does not block a new one.
     def test_a_removed_welcome_does_not_block_a_new_one(self):
         run("post_welcome")
         Thread.objects.filter(title=welcome.TITLE).update(status=Thread.Status.REMOVED, pinned=False)
         run("post_welcome")
         self.assertEqual(Thread.objects.filter(title=welcome.TITLE, pinned=True).count(), 1)
 
+    # Test: unknown or inactive board is an error.
     def test_unknown_or_inactive_board_is_an_error(self):
         with self.assertRaises(CommandError):
             run("post_welcome", "--board", "nope")
@@ -66,6 +72,7 @@ class PostWelcomeTests(CommunityTestCase):
             run("post_welcome", "--board", "help")
         self.assertFalse(Thread.objects.filter(title=welcome.TITLE).exists())
 
+    # Test: works with the flag off and shows on top with the official mark.
     def test_works_with_the_flag_off_and_shows_on_top_with_the_official_mark(self):
         with override_settings(COMMUNITY_ENABLED=False):
             run("post_welcome")
@@ -77,6 +84,7 @@ class PostWelcomeTests(CommunityTestCase):
         self.assertContains(detail, "@shipmark")
         self.assertContains(detail, 'href="/community/rules/"')
 
+    # Test: replies to the welcome notify nobody.
     def test_replies_to_the_welcome_notify_nobody(self):
         run("post_welcome")
         thread = Thread.objects.get(title=welcome.TITLE)
@@ -85,12 +93,14 @@ class PostWelcomeTests(CommunityTestCase):
 
 
 class SeedCommunityTests(CommunityTestCase):
-    """Команда seed_community."""
+    """The seed_community command."""
+    # Test: the retired seed command refuses to run without DEBUG.
     def test_refuses_without_debug(self):
         with override_settings(DEBUG=False), self.assertRaises(CommandError):
             run("seed_community")
         self.assertFalse(User.objects.filter(username__startswith="demo-").exists())
 
+    # Test: legacy generation and clear are disabled.
     @override_settings(DEBUG=True)
     def test_legacy_generation_and_clear_are_disabled(self):
         for args in ((), ("--clear",)):

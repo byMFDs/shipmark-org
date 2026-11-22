@@ -1,0 +1,6 @@
+{# Explain what changes on the profile when Pro ends. #}{% extends "emails/mail/base.html" %}{% load i18n %}
+{% block content %}
+{% include "emails/mail/_title.html" with title=subject %}
+<p style="margin:0 0 12px;">{% translate "Your profile now shows up to three pinned projects and uses the standard accent." %}</p>
+{% translate "See Pro plans" as label %}{% include "emails/mail/_button.html" with url=pricing_url label=label %}
+{% endblock %}

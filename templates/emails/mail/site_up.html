@@ -1,0 +1,6 @@
+{# Email: the project's site responds again after a reported outage. #}{% extends "emails/mail/base.html" %}{% load i18n %}
+{% block content %}
+{% include "emails/mail/_title.html" with title=subject %}
+<p style="margin:0 0 12px;">{% blocktranslate with domain=domain since=down_since|date:"j M Y, H:i" %}{{ domain }} answered the latest check. It had been failing since {{ since }} UTC.{% endblocktranslate %}</p>
+{% translate "Open the project" as label %}{% include "emails/mail/_button.html" with url=project_url label=label %}
+{% endblock %}

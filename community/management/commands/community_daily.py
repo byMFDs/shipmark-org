@@ -1,4 +1,4 @@
-"""Щоденне обслуговування спільноти (cron): перерахунок голосів і відповідей, чистка сповіщень.
+"""Daily community maintenance (cron): recount votes and replies, clean up notifications.
 
 Daily community upkeep (cron), safe to run at any time:
 
@@ -18,7 +18,7 @@ from moderation.visibility import banned
 
 
 def _votes(field):
-    """Підзапит: кількість голосів від видимих людей."""
+    """Subquery: the number of votes from visible people."""
     counted = (
         Vote.objects.filter(**{field: OuterRef("pk")}, user__is_suspended=False).filter(~banned("user"))
         .order_by().values(field).annotate(n=Count("pk")).values("n")
@@ -27,7 +27,7 @@ def _votes(field):
 
 
 def _replies():
-    """Підзапит: кількість живих відповідей у темі."""
+    """Subquery: the number of live replies in a thread."""
     counted = (
         Reply.objects.filter(thread=OuterRef("pk"), status=Reply.Status.PUBLISHED, deleted_at__isnull=True)
         .order_by().values("thread").annotate(n=Count("pk")).values("n")
@@ -36,7 +36,7 @@ def _replies():
 
 
 def recount():
-    """Перераховує лічильники тем і відповідей; повертає кількість змінених рядків.
+    """Recount thread and reply counters; return the number of changed rows.
 
     Returns (threads, replies) rows touched."""
     threads = Thread.objects.update(score=_votes("thread"), reply_count=_replies())
@@ -45,9 +45,10 @@ def recount():
 
 
 class Command(BaseCommand):
-    """Команда community_daily."""
+    """The community_daily command."""
     help = "Recompute community scores and reply counts, and delete reply notifications older than 90 days."
 
+    # Recount votes and replies, prune old notifications and print a summary.
     def handle(self, *args, **options):
         threads, replies = recount()
         pruned = notifications.prune()

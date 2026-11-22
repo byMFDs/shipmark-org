@@ -1,0 +1,180 @@
+/* Shipmark Pro pages: Pricing, "Thank you", Settings → Billing, the "Available with Pro" hint, the pretend provider. */
+/* Colours only through tokens (pages/test_tokens.py). Cards in a row follow DESIGN.md: a column whose last row (the
+   action) is pushed to the bottom, so the two plan buttons sit on one line. */
+
+/* ---------- Period switch: two link segments; the current one has an ink fill ---------- */
+.period-switch {
+  display: inline-flex;
+  gap: var(--s-1);
+  padding: var(--s-1);
+  margin-bottom: var(--s-5);
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  max-width: 100%;
+}
+.period-switch a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--control-h);
+  padding: 0 var(--s-4);
+  border-radius: var(--radius-pill);
+  color: var(--text);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+/* Narrow phones: a long label and its saving may share two lines inside the segment. */
+@media (max-width: 29.99em) {
+  .period-switch a { flex-wrap: wrap; justify-content: center; gap: 0 var(--s-2); white-space: normal; text-align: center; }
+}
+.period-switch a[aria-current="page"] { background: var(--text); color: var(--paper); }
+.period-switch a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.period-switch__save {
+  font-family: var(--font-mono);
+  font-size: var(--fs--2);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+}
+@media (hover: hover) {
+  .period-switch a:not([aria-current]):hover { background: var(--tint); }
+}
+
+/* ---------- Plan cards: stacked on a phone, two in a row from 48em ---------- */
+.plans {
+  display: grid;
+  gap: var(--s-4);
+  margin-bottom: var(--s-5);
+}
+@media (min-width: 48em) {
+  .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.plan-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  min-width: 0;
+}
+@media (min-width: 30em) {
+  .plan-card { padding: var(--s-5); }
+}
+/* Pro: a solid control border and a thin lime strip on top (not a large fill, in the dark theme too). */
+.plan-card--pro {
+  border-color: var(--line-strong);
+  box-shadow: inset 0 3px 0 var(--accent);
+}
+.plan-card__name {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs--2);
+  font-weight: 400;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+}
+.plan-card__price { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--s-2); margin: 0; }
+.plan-card__amount {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-h2);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.plan-card__note { margin: 0; font-size: var(--fs--1); }
+.plan-card__list { display: grid; gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
+.plan-card__list li { display: flex; gap: var(--s-2); align-items: flex-start; }
+.plan-card__list .icon { flex: none; width: var(--icon-s); height: var(--icon-s); margin-top: 0.3em; color: var(--accent-text); }
+/* Show the Pro price higher on a phone; the comparison table repeats the Free list. */
+@media (max-width: 47.99em) {
+  .plan-card--free .plan-card__list { display: none; }
+}
+/* The action at the bottom of the card lines up with its neighbour. */
+.plan-card__actions {
+  margin-top: auto;
+  padding-top: var(--s-3);
+  min-height: calc(var(--control-h) + var(--s-3));
+  display: flex;
+  align-items: flex-end;
+}
+.plan-card__actions > * { width: 100%; }
+.plan-card__current {
+  margin: 0;
+  font-size: var(--fs--2);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Let translated comparison rows fit inside the card at phone widths. */
+.pricing__compare { margin-bottom: var(--s-6); }
+.compare { width: 100%; border-collapse: collapse; font-size: var(--fs--1); }
+.compare th,
+.compare td {
+  padding: var(--s-2) var(--s-1);
+  border-top: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.compare thead th {
+  border-top: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs--2);
+  font-weight: 400;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.compare tbody th { font-weight: 500; width: 40%; }
+@media (min-width: 30em) {
+  .compare th,
+  .compare td { padding: var(--s-3); }
+}
+
+/* ---------- Questions: rows with lines, the answer expands (native <details>) ---------- */
+.qa { max-width: var(--measure); border-top: 1px solid var(--line); }
+.qa h2 { margin: var(--s-5) 0 var(--s-3); }
+.qa__item { border-bottom: 1px solid var(--line); }
+.qa__q {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  min-height: var(--control-h);
+  padding-block: var(--s-3);
+  list-style: none;
+  cursor: pointer;
+  font-weight: 600;
+}
+.qa__q::-webkit-details-marker { display: none; }
+.qa__q:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-sm); }
+.qa__icon { flex: none; width: 1.125rem; height: 1.125rem; color: var(--muted); transition: transform 160ms var(--ease-out); }
+.qa__item[open] .qa__icon { transform: rotate(180deg); }
+.qa__a { margin: 0; padding-bottom: var(--s-4); color: var(--muted); }
+
+/* ---------- "Thank you" and Settings → Billing ---------- */
+.thanks h1 { font-size: var(--fs-h1-narrow); margin: 0; }
+.thanks__actions,
+.billing-actions { display: flex; flex-wrap: wrap; gap: var(--s-3); }
+.billing-actions form { margin: 0; }
+.billing-facts { margin: 0; }
+.billing-history { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.billing-history li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  padding-block: var(--s-3);
+  border-top: 1px solid var(--line);
+}
+.billing-history li:first-child { border-top: 0; }
+
+/* ---------- Pretend provider (local only): a dashed frame so it is never mistaken for the real one ---------- */
+.fake-provider { border-style: dashed; }
+.fake-provider h1 { font-size: var(--fs-h1-narrow); margin: 0; }
+.fake-provider__actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }

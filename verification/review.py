@@ -1,4 +1,4 @@
-"""Рішення персоналу щодо доказів: черга розгляду в адмінці.
+"""Staff decisions about proof: the review queue in the admin.
 
 Staff decisions on proof: the review queue in the admin. Every decision writes AuditLog.
 
@@ -14,19 +14,20 @@ from .models import Block, DomainVerification, RepoLink
 from .repo import remove_link
 
 
+# Links that wait for a staff review or a re-check.
 def review_queue():
     return RepoLink.objects.filter(review_state__in=(RepoLink.Review.NEEDS_REVIEW, RepoLink.Review.NEEDS_RECHECK))
 
 
 def review_queue_badge(request):
-    """Лічильник черги розгляду в бічній панелі адмінки.
+    """The review queue counter in the admin sidebar.
 
     Sidebar badge in the admin (config/settings/base.py UNFOLD)."""
     return review_queue().count() or None
 
 
 def approve(link, actor):
-    """Схвалює посилання, що чекає розгляду.
+    """Approve a link that is waiting for review.
 
     Staff looked at the review reasons and agrees the mark is fine. Only for "needs review"."""
     if link.review_state != RepoLink.Review.NEEDS_REVIEW:
@@ -42,14 +43,14 @@ def approve(link, actor):
 
 
 def revoke_repo(link, actor):
-    """Знімає марку «Repo owner» зараз.
+    """Remove the "Repo owner" mark now.
 
     Remove Repo owner now. A later check by the owner starts from the review again."""
     return remove_link(link.project, "revoked_by_staff", actor=actor)
 
 
 def _block(kind, value, label, actor, reason=""):
-    """Створює блокування й пише в журнал."""
+    """Create a block and write to the log."""
     try:
         with transaction.atomic():
             block, created = Block.objects.get_or_create(
@@ -60,7 +61,7 @@ def _block(kind, value, label, actor, reason=""):
 
 
 def block_repo(link, actor, reason=""):
-    """Блокує репозиторій для всіх проєктів.
+    """Block a repository for all projects.
 
     Block this repository (by repo id) for every project, and remove the mark."""
     block, created = _block(Block.Kind.REPO, link.github_repo_id, link.repo_full_name, actor, reason)
@@ -71,7 +72,7 @@ def block_repo(link, actor, reason=""):
 
 
 def revoke_live(row, actor, reason="revoked_by_staff"):
-    """Знімає марку Live зараз.
+    """Remove the Live mark now.
 
     Remove Live now (the row becomes failed, like a failed re-verification)."""
     if row.status != DomainVerification.Status.VERIFIED:
@@ -85,7 +86,7 @@ def revoke_live(row, actor, reason="revoked_by_staff"):
 
 
 def block_domain(row, actor, reason=""):
-    """Блокує домен для всіх проєктів.
+    """Block a domain for all projects.
 
     Block this domain (www ignored) for every project, and remove Live."""
     block, created = _block(Block.Kind.DOMAIN, row.domain_key, row.domain, actor, reason)

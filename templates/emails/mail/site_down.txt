@@ -1,0 +1,8 @@
+{# Текст листа: сайт не відповідає. #}{% extends "emails/mail/base.txt" %}{% load i18n %}{% block content %}{{ subject }}
+
+{% blocktranslate count n=failures with domain=domain %}{{ domain }} did not answer the last check.{% plural %}{{ domain }} did not answer the last {{ n }} checks in a row.{% endblocktranslate %}
+{% blocktranslate with since=down_since|date:"j M Y, H:i" %}First failed check: {{ since }} UTC.{% endblocktranslate %}{% if status_code %} {% blocktranslate with code=status_code %}Last answer: HTTP {{ code }}.{% endblocktranslate %}{% endif %}
+
+{% blocktranslate with days=window_days %}Long downtime lowers your {{ days }}-day uptime and can cost the Steady mark. We will write again when the site answers.{% endblocktranslate %}
+
+{% translate "Open the project" %}: {{ project_url }}{% endblock %}

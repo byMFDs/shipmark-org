@@ -1,0 +1,19 @@
+{# Gallery with the full cover, thumbnails and plain links to the files. #}{% load i18n %}
+<figure class="project__cover" data-gallery>
+  {# The first image sets the proportions of the main frame. #}
+  {% with shot=screenshots.0 %}
+    <a href="{{ shot.image.url }}" data-full="{{ shot.image.url }}" data-width="{{ shot.width }}" data-height="{{ shot.height }}">
+      <img src="{{ shot.image.url }}" width="{{ shot.width }}" height="{{ shot.height }}" alt="{% blocktranslate with name=project.name %}Screenshot 1 of {{ name }}{% endblocktranslate %}" decoding="async" loading="lazy">
+    </a>
+  {% endwith %}
+  {% if screenshots|length > 1 %}
+    {# Thumbnails open the matching frame in the same viewer. #}
+    <ul class="project__shots">
+      {% for shot in screenshots|slice:"1:" %}
+        <li><a href="{{ shot.image.url }}" data-full="{{ shot.image.url }}" data-width="{{ shot.width }}" data-height="{{ shot.height }}">
+          <img src="{{ shot.list_image.url }}" width="{{ shot.list_width }}" height="{{ shot.list_height }}" alt="{% blocktranslate with n=forloop.counter|add:1 name=project.name %}Screenshot {{ n }} of {{ name }}{% endblocktranslate %}" decoding="async" loading="lazy">
+        </a></li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+</figure>

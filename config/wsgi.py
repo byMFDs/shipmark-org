@@ -1,4 +1,4 @@
-"""Точка входу WSGI (типово prod-налаштування)."""
+"""WSGI entry point (prod settings by default)."""
 import os
 
 from django.core.wsgi import get_wsgi_application

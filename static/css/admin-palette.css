@@ -1,50 +1,114 @@
-/* Colour and motion overrides for the installed admin theme. No layout/type changes. */
+/* Admin (django-unfold) colours, corners and motion from the same palette as the site: light and graphite dark themes. */
+/* Colour, corner and motion overrides for the installed admin theme. No layout, type or behaviour changes.
+   Values mirror the site palette: page --sm-paper, cards --sm-surface,
+   fields --sm-field, hairlines --sm-line, control edges --sm-line-strong (3:1). Lime marks the primary actions and the
+   current menu item, always with ink text. Corners: cards 14px, everything else 8px (BORDER_RADIUS in settings). */
+
+/* Light admin theme. */
 :root {
-  --color-white: #F3F6F7;
+  --color-white: #FFFFFF;
   --color-black: #071C1E;
   --sm-paper: #F3F6F7;
-  --sm-surface: #F3F6F7;
-  --sm-raised: #F3F6F7;
+  --sm-surface: #FFFFFF;
+  --sm-raised: #FFFFFF;
+  --sm-field: #F8FAFA;
   --sm-text: #071C1E;
   --sm-muted: #20383A;
-  --sm-line: #20383A;
+  --sm-line: #D3DBDC;
+  --sm-line-strong: #6A7A7C;
   --sm-accent-text: #20383A;
+  --sm-lime: #C7F36B;
+  --sm-ink: #071C1E;
+  --sm-teal: #79D9D2;
+  --sm-tint: rgb(7 28 30 / 0.05);
+  --sm-shadow-hover: 0 1px 2px rgb(7 28 30 / 0.04), 0 10px 24px -14px rgb(7 28 30 / 0.28);
+  --sm-check-edge: var(--sm-ink);
 }
+
+/* Graphite dark admin theme (unfold sets html.dark). */
 html.dark {
-  --sm-paper: #071C1E;
-  --sm-surface: #15292B;
-  --sm-raised: #233638;
-  --sm-text: #F3F6F7;
-  --sm-muted: #B1B9BA;
-  --sm-line: #4E6264;
+  --sm-paper: #0F1316;
+  --sm-surface: #1A1F24;
+  --sm-raised: #22282E;
+  --sm-field: #14191E;
+  --sm-text: #E6EDF3;
+  --sm-muted: #9AA4AE;
+  --sm-line: #323A41;
+  --sm-line-strong: #6B7785;
   --sm-accent-text: #79D9D2;
+  --sm-tint: rgb(230 237 243 / 0.06);
+  --sm-shadow-hover: 0 1px 2px rgb(0 0 0 / 0.25), 0 12px 28px -16px rgb(0 0 0 / 0.7);
+  --sm-check-edge: var(--sm-lime);
 }
-/* Override vendor semantic hues as well as base/primary utility colours. */
+
+/* Layers: page, cards and tables, fields. */
 :is([class^="bg-base-"], [class*=" bg-base-"]), :is([class^="bg-white"], [class*=" bg-white"]), :is([class^="bg-gray-"], [class*=" bg-gray-"]) { background-color: var(--sm-surface) !important; }
 html body[class] { background-color: var(--sm-paper) !important; color: var(--sm-text) !important; }
-input, select, textarea { background-color: var(--sm-raised) !important; color: var(--sm-text) !important; }
+#nav-sidebar-inner { background-color: var(--sm-paper) !important; }
+input, select, textarea { background-color: var(--sm-field) !important; color: var(--sm-text) !important; }
+:is(input, select, textarea):not([type="checkbox"]):not([type="radio"]) { border-color: var(--sm-line-strong) !important; }
+
+/* Text: normal, muted, important, accent. */
 [class*="text-base-"], [class*="text-gray-"], [class*="text-subtle"], [class*="text-font-subtle"],
 [class*="text-font-default"] { color: var(--sm-muted) !important; }
-[class*="text-font-important"], [class*="text-black"] { color: var(--sm-text) !important; }
+[class*="text-font-important"], [class*="text-black"], .text-important { color: var(--sm-text) !important; }
 [class*="text-primary-"], [class*="text-red-"], [class*="text-orange-"], [class*="text-yellow-"],
 [class*="text-green-"], [class*="text-blue-"], [class*="text-purple-"] { color: var(--sm-accent-text) !important; }
+
+/* Hairlines instead of dark borders. */
 [class*="border-base-"], [class*="border-gray-"], [class*="border-primary-"], [class*="border-red-"],
 [class*="border-green-"], [class*="border-blue-"] { border-color: var(--sm-line) !important; }
+
+/* Checkboxes, radio buttons and on/off switches (such as "Active"): the hairline rules above would make their edges
+   and the on state almost invisible, so these controls get the 3:1 control edge, a lime fill when on and an ink mark.
+   The edge when on is ink in light and the lime fill itself in dark (pairs checked by scripts/contrast.py). */
+html body input:is([type="checkbox"], [type="radio"]) { border-color: var(--sm-line-strong) !important; }
+html body input:is([type="checkbox"], [type="radio"]):checked { background-color: var(--sm-lime) !important; border-color: var(--sm-check-edge) !important; }
+html body input[type="checkbox"]:checked::after { color: var(--sm-ink) !important; }
+html body input[type="radio"]:checked::after { background-color: var(--sm-ink) !important; }
+html body input[type="checkbox"].w-8 { border: 0 !important; box-shadow: inset 0 0 0 1px var(--sm-line-strong) !important; }
+html body input[type="checkbox"].w-8:checked { box-shadow: inset 0 0 0 1px var(--sm-check-edge) !important; }
+html body input[type="checkbox"].w-8::after { background-color: var(--sm-line-strong) !important; }
+html body input[type="checkbox"].w-8:checked::after { background-color: var(--sm-ink) !important; }
+
+/* Coloured strips (messages, badges): a raised layer with accent text. */
 :is([class^="bg-red-"], [class*=" bg-red-"]), :is([class^="bg-orange-"], [class*=" bg-orange-"]), :is([class^="bg-yellow-"], [class*=" bg-yellow-"]), :is([class^="bg-green-"], [class*=" bg-green-"]),
 :is([class^="bg-blue-"], [class*=" bg-blue-"]), :is([class^="bg-purple-"], [class*=" bg-purple-"]) { background-color: var(--sm-raised) !important; color: var(--sm-accent-text) !important; }
-:is([class^="bg-primary-"], [class*=" bg-primary-"]) { background-color: #C7F36B !important; color: #071C1E !important; }
-:is([class^="bg-primary-"], [class*=" bg-primary-"]) * { color: #071C1E !important; }
+
+/* Main actions: lime with ink text. */
+:is([class^="bg-primary-"], [class*=" bg-primary-"]) { background-color: var(--sm-lime) !important; color: var(--sm-ink) !important; }
+:is([class^="bg-primary-"], [class*=" bg-primary-"]) * { color: var(--sm-ink) !important; }
 [class*="text-white"] { color: var(--sm-text) !important; }
-:is([class^="bg-primary-"], [class*=" bg-primary-"])[class*="text-white"], :is([class^="bg-primary-"], [class*=" bg-primary-"]) [class*="text-white"] { color: #071C1E !important; }
-a:hover { text-decoration-color: #79D9D2; }
-:focus-visible { outline-color: #C7F36B !important; box-shadow: 0 0 0 4px #071C1E !important; }
-::selection { background: #C7F36B; color: #071C1E; }
-/* The vendor's colour/layout transitions are outside the compositor-only motion vocabulary. */
+:is([class^="bg-primary-"], [class*=" bg-primary-"])[class*="text-white"], :is([class^="bg-primary-"], [class*=" bg-primary-"]) [class*="text-white"] { color: var(--sm-ink) !important; }
+
+/* Current sidebar item: lime with ink text; hover is a quiet fill. */
+#nav-sidebar-apps a.active,
+#nav-sidebar-apps a.active * { background-color: var(--sm-lime) !important; color: var(--sm-ink) !important; }
+#nav-sidebar-apps a:not(.active) { color: var(--sm-text) !important; }
+#nav-sidebar-apps a:not(.active):hover { background-color: var(--sm-tint) !important; color: var(--sm-text) !important; }
+
+/* Cards and tables: 14px corners like the site; fields and buttons 8px (BORDER_RADIUS). */
+.rounded-default.shadow-xs,
+.rounded-default:has(> table),
+#content-main .module { border-radius: 14px !important; }
+a.rounded-default.shadow-xs:hover { box-shadow: var(--sm-shadow-hover) !important; border-color: var(--sm-line-strong) !important; }
+
+/* Tables: readable headers and rows. */
+table thead th { color: var(--sm-muted) !important; }
+table tbody tr:hover { background-color: var(--sm-tint) !important; }
+
+/* Links, focus, selection. */
+a:hover { text-decoration-color: var(--sm-teal); }
+:focus-visible { outline-color: var(--sm-lime) !important; box-shadow: 0 0 0 4px var(--sm-ink) !important; }
+::selection { background: var(--sm-lime); color: var(--sm-ink); }
+
+/* Motion: only transform and opacity, like the site (colour and layout transitions are off). */
 *, *::before, *::after { animation: none !important; transition-property: transform, opacity !important; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
+/* Unfold's colour variables lead only to our surface and status roles. */
 /* Vendor hue variables also resolve exclusively to our surface/status roles. */
 :root {
   --color-red-50: var(--sm-accent-text);
@@ -285,12 +349,57 @@ a:hover { text-decoration-color: #79D9D2; }
 :is([class^="bg-purple-"], [class*=" bg-purple-"])[class*="text-white"],
 :is([class^="bg-fuchsia-"], [class*=" bg-fuchsia-"])[class*="text-white"],
 :is([class^="bg-pink-"], [class*=" bg-pink-"])[class*="text-white"],
-:is([class^="bg-rose-"], [class*=" bg-rose-"])[class*="text-white"] { background-color: #20383A !important; color: #F3F6F7 !important; }
+:is([class^="bg-rose-"], [class*=" bg-rose-"])[class*="text-white"] { background-color: var(--sm-muted) !important; color: var(--sm-paper) !important; }
 
 :is([class^="bg-primary-"], [class*=" bg-primary-"]),
 :is([class^="bg-primary-"], [class*=" bg-primary-"]) *,
-html.dark [class*="dark:bg-primary-"], html.dark [class*="dark:bg-primary-"] * { color: #071C1E !important; }
-html.dark [class*="dark:bg-primary-"] { background-color: #C7F36B !important; }
+html.dark [class*="dark:bg-primary-"], html.dark [class*="dark:bg-primary-"] * { color: var(--sm-ink) !important; }
+html.dark [class*="dark:bg-primary-"] { background-color: var(--sm-lime) !important; }
 button:disabled, input:disabled, select:disabled, textarea:disabled, [aria-disabled="true"] { opacity: 1; }
 
 .bg-black { background-color: var(--sm-raised) !important; }
+
+/* Share red styles across admin delete links, confirmations and inline removal controls. */
+:is(.btn--danger-ghost, a.bg-red-600) {
+  background-color: var(--sm-surface) !important;
+  border-color: var(--danger) !important;
+  color: var(--danger-text) !important;
+}
+:is(.btn--danger-ghost, a.bg-red-600):is(:hover, :focus-visible) {
+  background-color: var(--danger-tint) !important;
+}
+:is(.btn--danger, .delete-confirmation button.bg-red-600) {
+  background-color: var(--danger-bg) !important;
+  border-color: var(--danger) !important;
+  color: var(--on-danger) !important;
+}
+:is(.btn--danger, .delete-confirmation button.bg-red-600):is(:hover, :focus-visible) {
+  background-color: var(--danger-hover) !important;
+}
+:is(.btn--danger, .btn--danger-ghost, a.bg-red-600, .delete-confirmation button.bg-red-600):focus-visible,
+.form-row label:has(input.delete:focus-visible) {
+  outline: 2px solid var(--danger);
+  outline-offset: 2px;
+}
+.form-row :is(label:has(input.delete), .delete-template) > .text-red-600 { color: var(--danger-text) !important; }
+.form-row :is(label:has(input.delete), .delete-template):is(:hover, :focus-within) {
+  background-color: var(--danger-tint) !important;
+}
+
+/* Colour destructive choices and the run button in the admin action menu. */
+#changelist-actions option:is([value="delete_selected"], [value="remove_selected_test_data"], [value="purge"],
+  [value="clear_contact"], [value="revoke"], [value="block"], [value="revoke_live"],
+  [value="block_domain"], [value="revoke_manual"]) {
+  background-color: var(--sm-surface);
+  color: var(--danger-text) !important;
+}
+#changelist-actions:has(option:checked:is([value="delete_selected"], [value="remove_selected_test_data"],
+  [value="purge"], [value="clear_contact"], [value="revoke"], [value="block"], [value="revoke_live"],
+  [value="block_domain"], [value="revoke_manual"])) button[name="index"] {
+  --action-fill: var(--danger-bg);
+  background-color: var(--action-fill) !important;
+  color: var(--on-danger) !important;
+}
+#changelist-actions button[name="index"]:is(:hover, :focus-visible) {
+  --danger-bg: var(--danger-hover);
+}

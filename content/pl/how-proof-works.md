@@ -1,80 +1,90 @@
 # Jak działa dowód
 
-Projekt może tu zdobyć trzy znaki (hallmarks). Każdy z nich to fakt, który sprawdzamy sami, a nie coś, co wpisuje autor. Znaki są obliczane na nowo przy każdym wyświetleniu strony, na podstawie najnowszych sprawdzeń, więc znak, który przestał być aktualny, znika.
+Projekt może zdobyć trzy znaki. Każdy z nich to fakt, który sprawdzamy sami i sprawdzamy ponownie, a nie coś, co wpisuje autor.
+
+Znaki są wyliczane z najnowszych sprawdzeń przy każdym wyświetleniu strony, więc znak, który przestał być prawdziwy, po prostu znika. Żaden z nich nie mówi, kto napisał kod.
 
 ## Repo owner {#authored}
 
-**Co to znaczy:** repozytorium GitHub połączone z projektem należy do osobistego konta GitHub osoby, która opublikowała projekt, albo (w repozytoriach organizacji i zespołów) zawiera plik weryfikacyjny tego projektu, do którego dodania potrzebny jest dostęp do zapisu. Nie dowodzi to, kto napisał kod.
+**Co oznacza:** publiczne repozytorium GitHub powiązane z projektem należy do osobistego konta GitHub osoby, która je opublikowała, albo zawiera plik weryfikacyjny tego projektu, który może dodać tylko ktoś z prawem zapisu. Znak dotyczy repozytorium, a nie tego, kto napisał kod.
 
-**Jak jest sprawdzane:** autor podaje publiczne repozytorium GitHub i klika „Sprawdź repozytorium”. Pytamy publiczne API GitHuba. Oznaczenie zdobywa się, gdy repozytorium należy do osobistego konta GitHub autora i nie jest forkiem.
+**Jak go zdobyć:**
 
-**Repozytoria organizacji i zespołów:** na stronie edycji każdy projekt dostaje własny losowy token. Dodaj w katalogu głównym domyślnej gałęzi plik `.shipmark-verify` zawierający tylko ten token i sprawdź ponownie. Dodać go mogą tylko osoby z prawem do pushowania, więc potwierdza on dostęp do zapisu, a nie to, kto napisał kod. Forki nie liczą się w żadnym wariancie. Plik jest sprawdzany co tydzień; jeśli go nie ma, oznaczenie jest usuwane.
+1. Na stronie edycji projektu wpisz repozytorium w postaci `owner/name` i zapisz.
+2. Naciśnij „Sprawdź repozytorium”. Pytamy publiczne API GitHuba.
+3. Jeśli repozytorium należy do Twojego osobistego konta GitHub i nie jest forkiem, znak się pojawi.
+4. Repozytorium organizacji lub zespołu: skopiuj token projektu z sekcji „Repozytorium organizacji lub zespołu?”, dodaj w katalogu głównym domyślnej gałęzi plik `.shipmark-verify` zawierający tylko ten token, a potem znów naciśnij „Sprawdź repozytorium”.
 
-Konta i repozytoria porównujemy po numerycznych identyfikatorach GitHuba, nie po nazwach: zmiana nazwy konta lub repozytorium niczego nie zmienia, a usunięte repozytorium utworzone przez kogoś od nowa pod tą samą nazwą to inne repozytorium. Czytamy tylko dane publiczne: logowanie nigdy nie daje nam dostępu do prywatnych repozytoriów.
+Konta i repozytoria porównujemy po numerycznych identyfikatorach GitHuba, a nie po nazwach: zmiana nazwy niczego nie zmienia, a usunięte repozytorium utworzone ponownie pod tą samą nazwą to inne repozytorium.
 
-**Co jeszcze zapisujemy:** kiedy utworzono repozytorium, jego pierwszy commit, ile commitów ma autor i kiedy powstał pierwszy i ostatni, oraz w ilu tygodniach commity autora zmieniały kod (ze statystyk GitHuba; boty się nie liczą). Strona projektu pokazuje te fakty w sekcji „Co sprawdzono”. W trzech przypadkach oznaczenie czeka na krótką ręczną weryfikację: pierwszy commit jest dużo starszy niż repozytorium, ten sam pierwszy commit ma repozytorium innego projektu tutaj albo GitHub nie pokazuje żadnych commitów autora. Daty commitów zapisuje ten, kto tworzy commit, więc opisują historię, ale jej nie dowodzą.
+**Co jeszcze zapisujemy:** kiedy utworzono repozytorium, jego pierwszy commit, ile commitów pochodzi z Twojego konta i kiedy powstał pierwszy i ostatni, oraz w ilu tygodniach Twoje commity zmieniały kod (boty się nie liczą). Strona projektu pokazuje te fakty w sekcji „Co sprawdzono”. Daty commitów wpisuje ten, kto robi commit, więc opisują historię, ale jej nie dowodzą.
 
-**Jak jest sprawdzane ponownie:** co tydzień ponownie odnajdujemy repozytorium po jego identyfikatorze.
-
-**Jak można go utracić:** repozytorium zostaje usunięte, ustawione jako prywatne lub przeniesione na inne konto albo autor podaje inne repozytorium. Jedno repozytorium można połączyć tylko z jednym projektem.
+**Jak jest sprawdzany ponownie:** co tydzień znów odnajdujemy repozytorium po jego identyfikatorze.
 
 ## Domain verified {#live}
 
-**Co to znaczy:** autor kontroluje domenę, na której działa projekt.
+**Co oznacza:** autor kontroluje domenę, na której działa projekt.
 
-**Jak jest sprawdzane:** autor dodaje token, który generujemy dla tego projektu i tej domeny, na jeden z dwóch sposobów:
+**Jak go zdobyć:**
 
-- rekord DNS TXT w domenie, albo
-- metatag na stronie głównej, która musi być publicznie dostępna (bez logowania), odpowiadać 200 OK i mieć mniej niż 512 KB.
+1. Dodaj adres strony na stronie edycji projektu i zapisz. Pojawi się token utworzony dla tego projektu i tej domeny.
+2. Pokaż token na jeden z dwóch sposobów:
+   - rekord TXT w DNS domeny (działa dla każdej strony) albo
+   - tag meta w `<head>` strony głównej, która musi otwierać się publicznie (bez logowania), odpowiadać 200 OK w ciągu 5 sekund i mieć mniej niż 512 KB.
+3. Naciśnij „Zweryfikuj teraz”. Zmiany w DNS mogą pojawić się po kilku minutach, czasem po godzinie.
+4. Nie usuwaj potem rekordu ani tagu: są sprawdzane ponownie.
 
-`www.example.com` i `example.com` liczą się jako ta sama domena. Domenę można zweryfikować tylko dla jednego projektu naraz. Tokeny są losowe i nigdy nie są używane ponownie.
+`www.example.com` i `example.com` liczą się jako ta sama domena. Głównego adresu hostingu wspólnego dla wielu stron (np. `github.io` czy `vercel.app`) nie da się zweryfikować; Twój własny adres w nim (`yourname.github.io`) tak.
 
-**Jak jest sprawdzane ponownie:** raz dziennie ponownie sprawdzamy każdą domenę, która nie była potwierdzona w ciągu ostatnich 30 dni. Znak obowiązuje tylko wtedy, gdy domena została potwierdzona w ciągu ostatnich 35 dni.
-
-**Jak można go utracić:**
-
-- tokena nie ma już w DNS ani na stronie głównej: znak jest usuwany od razu;
-- strona lub DNS nie odpowiada: spróbujemy przy następnym przebiegu, ale po 35 dniach bez potwierdzenia znak znika;
-- autor zmienia adres strony na inną domenę.
-
-Każde zdobycie lub usunięcie Domain verified jest zapisywane w naszym wewnętrznym dzienniku.
-
-Głównego adresu hostingu współdzielonego przez wiele stron (np. `github.io` lub `vercel.app`) nie można zweryfikować. Twój własny adres w tym serwisie (`yourname.github.io`) można.
+**Jak jest sprawdzany ponownie:** raz dziennie sprawdzamy każdą domenę, która nie była potwierdzona w ciągu ostatnich 30 dni. Znak obowiązuje tylko wtedy, gdy domenę potwierdzono w ciągu ostatnich 35 dni.
 
 ## Steady {#steady}
 
-**Co to znaczy:** projekt działa nieprzerwanie, a nie tylko w dniu premiery.
+**Co oznacza:** projekt działa, i to nie tylko w dniu premiery.
 
-**Jak jest sprawdzane:** gdy projekt ma Domain verified, wysyłamy żądanie pod jego adres mniej więcej co 3 godziny. Sprawdzenie kończy się powodzeniem, gdy strona odpowie w ciągu 5 sekund statusem HTTP poniżej 400. Znak jest przyznawany, gdy w ciągu ostatnich 30 dni:
+**Jak go zdobyć:** nic nie trzeba robić. Dopóki projekt ma Domain verified, mniej więcej co 3 godziny wysyłamy zapytanie na jego adres. Sprawdzenie jest udane, gdy strona odpowie statusem HTTP poniżej 400 w ciągu 5 sekund i to z zweryfikowanej domeny (odpowiedź dopiero po przekierowaniu na inną domenę się nie liczy). Znak jest przyznany, gdy w ciągu ostatnich 30 dni:
 
-- było co najmniej 40 sprawdzeń, oraz
-- co najmniej 95% z nich zakończyło się powodzeniem.
+- było co najmniej 40 sprawdzeń oraz
+- co najmniej 95% z nich się udało.
 
-Strona projektu pokazuje odsetek dostępności i pasek z 30 dni. Wyniki przechowujemy przez 90 dni.
+Strona projektu pokazuje procent dostępności i pasek z 30 dni. Wyniki przechowujemy 90 dni.
 
-**Jak można go utracić:** dostępność spada poniżej 95% albo projekt traci Domain verified. Steady zawsze wymaga Domain verified.
+## Gdy sprawdzenie się nie uda {#when-checks-fail}
 
-Sprawdzenie nie liczy się też wtedy, gdy strona odpowiada dopiero po przekierowaniu na inną domenę: odpowiedź musi przyjść ze zweryfikowanej domeny.
+Znak znika, gdy tylko jego fakt przestaje być prawdziwy, i wraca, gdy sprawdzenie znów przechodzi. Każde przyznanie i odebranie znaków Repo owner i Domain verified zapisujemy w wewnętrznym dzienniku.
+
+- **Repo owner** znika, gdy repozytorium zostanie usunięte, ustawione jako prywatne lub przeniesione na inne konto, stanie się forkiem, zniknie plik weryfikacyjny albo autor powiąże inne repozytorium. Gdy GitHub nie odpowiada, nic się nie zmienia, a następne uruchomienie próbuje ponownie.
+- **Domain verified** znika od razu, gdy tokenu nie ma już w DNS ani na stronie głównej. Gdy strona lub jej DNS nie odpowiada, próbujemy przy następnym uruchomieniu; po 35 dniach bez potwierdzenia znaku już nie ma. Zmiana adresu projektu na inną domenę zaczyna wszystko od nowa.
+- **Steady** znika, gdy dostępność z ostatnich 30 dni spadnie poniżej 95% albo projekt straci Domain verified. Krótka awaria go nie odbiera.
+
+Nieudane ręczne „Zweryfikuj teraz” nigdy nie odbiera znaku: możesz po prostu próbować drugiego sposobu.
+
+## Jak zapobiegamy oszustwom {#anti-gaming}
+
+- Domenę można zweryfikować tylko dla jednego projektu naraz, a repozytorium powiązać tylko z jednym projektem.
+- Tokeny są losowe, tworzone dla jednego projektu i jednej domeny i nigdy nie są używane ponownie.
+- Forki nigdy się nie liczą, na żadnej drodze do Repo owner.
+- Repo owner czeka na krótki ręczny przegląd w trzech przypadkach: pierwszy commit jest dużo starszy niż repozytorium, ten sam pierwszy commit ma repozytorium powiązane z innym projektem tutaj albo GitHub nie pokazuje żadnego commitu z Twojego konta.
+- W ciągu 10 minut możesz wykonać do 5 nieudanych weryfikacji DNS lub 5 weryfikacji metatagu. To samo repozytorium możesz sprawdzać raz na 10 minut.
+- Każdy może zgłosić projekt, który uważa za skopiowany lub wprowadzający w błąd. Moderatorzy rozpatrują zgłoszenia i mogą ukryć projekt.
 
 ## Co jest deklaracją autora {#self-declared}
 
-Te elementy projektu pisze autor, a my ich **nie** sprawdzamy:
+Te elementy projektu pisze autor, a my ich **nie** sprawdzamy. Strona oznacza je jako „deklaracja autora”:
 
-- nazwa, opis, długi opis i zrzuty ekranu;
-- tagi i data premiery;
-- „Zbudowano z”, czyli narzędzia AI, których według autora użył. Zawsze jest oznaczone jako deklaracja autora.
-
-Znaki mówią tylko to, co mówią. Repo owner dotyczy repozytorium, Domain verified domeny, Steady dostępności. Żaden z nich nie jest oceną produktu.
+- „Zbudowano z”: narzędzia AI, których według autora użyto;
+- czas budowy i historia tego, jak powstał projekt;
+- nazwa, opis, długi opis, zrzuty ekranu, tagi i data premiery.
 
 ## Czego nie możemy sprawdzić {#limits}
 
-{{ site_name }} sprawdza fakty, które da się udowodnić: do kogo należy połączone repozytorium GitHub, kto kontroluje domenę i czy strona odpowiada. Nie sprawdza i nie może sprawdzić, kto napisał kod. Historię commitów i ich daty zapisuje właściciel repozytorium i można je zmienić. Jeśli uważasz, że projekt jest skopiowany, zgłoś go.
+{{ site_name }} sprawdza fakty, które da się udowodnić: do kogo należy powiązane repozytorium GitHub, kto kontroluje domenę i czy strona odpowiada. Nie sprawdzamy i nie możemy sprawdzić, kto napisał kod, ile użyto AI ani jakości czy bezpieczeństwa produktu. Historię i daty commitów właściciel repozytorium może zmienić. Jeśli uważasz, że projekt jest skopiowany, zgłoś go.
 
 ## Plakietki przy nazwie {#badges}
 
 Plakietki opisują rolę osoby w {{ site_name }}, a nie jej projekty. Przyznają je administratorzy serwisu i widać na nich, kiedy zostały przyznane.
 
-- **Konto oficjalne:** prowadzi je zespół {{ site_name }}, np. konto publikujące aktualności. Nie ma w serwisie żadnych specjalnych uprawnień.
-- **Moderator:** osoba, która pomaga moderować {{ site_name }}. Moderatorzy rozpatrują zgłoszenia i mogą usuwać treści lub ograniczać konta w ustalonych granicach, zawsze z powodem, który widzi dana osoba.
+- **Konto oficjalne:** prowadzone przez zespół {{ site_name }}, na przykład konto publikujące aktualności. Nie ma specjalnych uprawnień w serwisie.
+- **Moderator:** osoba, która pomaga moderować {{ site_name }}. Moderatorzy rozpatrują zgłoszenia i mogą usuwać treści lub ograniczać konta w ustalonych granicach, zawsze z powodem widocznym dla danej osoby.
 
-Kliknij plakietkę, aby zobaczyć, co oznacza i od kiedy dana osoba ją ma. Plakietki nie można kupić ani o nią poprosić.
+Dotknij lub kliknij plakietkę, aby zobaczyć, co oznacza i od kiedy dana osoba ją ma.

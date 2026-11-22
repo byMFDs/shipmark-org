@@ -203,3 +203,5 @@ Before merging: look at the final manual checklist (real phone, keyboard, reduce
 
 - 2026-11-17 (2): Admin section "Test data" (superuser, local dev only): test users with full profile/avatar, threads and replies as them through community.services; everything registered for `community_testdata clean`. Header counter: real count, cache dropped on signup/delete, lime dot. Landing Relay uptime: own example partial (lime bars, one teal incident day, 99.9%). System account: stable `is_system_account` flag, no public profile (404), no follow/report/badge, admin change superuser-only.
   Next: run `migrate` (accounts 0008, community 0005); check the admin section by hand; see "Пропозиції".
+
+- 2026-11-22: Архівовано робочі нотатки upgrade, локальні бази, резервні копії, журнали, завантаження й приватні вкладення в `~/shipmark-archive-2026-11-22/`. Прибрано кеш Python і оновлено посилання в інструкціях.

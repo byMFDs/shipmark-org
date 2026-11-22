@@ -1,4 +1,4 @@
-"""Створення й безпечне очищення приватних тестових даних із точним реєстром."""
+"""Creating and safely cleaning up private test data with an exact registry."""
 import hashlib
 import io
 import json
@@ -37,7 +37,7 @@ from .testdata_legacy import REPLY_VARIANTS
 
 
 def require_local():
-    """Дозволяє зміни лише у локальній SQLite з явними dev-налаштуваннями."""
+    """Allow changes only in a local SQLite database with explicit dev settings."""
     site = urlsplit(settings.SITE_URL)
     settings_module = settings.SETTINGS_MODULE or os.environ.get("DJANGO_SETTINGS_MODULE", "")
     if not settings.DEBUG:
@@ -53,7 +53,7 @@ def require_local():
 
 
 def lock_database():
-    """Серіалізує зміни SQLite, включно зі звичайними записами сайту."""
+    """Serialise SQLite changes, including the site's normal writes."""
     with connection.cursor() as cursor:
         if connection.vendor == "postgresql":
             # Rare administrative operation: prevent concurrent inserts/updates from introducing
@@ -68,17 +68,19 @@ def lock_database():
             raise CommandError("Test data mutations support SQLite and PostgreSQL only.")
 
 
+# The registry key of an object: model label and primary key.
 def key(obj):
     return obj._meta.label_lower, obj.pk
 
 
+# Record an object in the test data registry for this run.
 def register(run, obj):
     TestDataObject.objects.create(run=run, model_label=obj._meta.label_lower, object_id=obj.pk)
     return obj
 
 
 def dataset_objects(dataset):
-    """Завантажує лише існуючі об'єкти з технічного реєстру."""
+    """Load only existing objects from the technical registry."""
     grouped = defaultdict(list)
     for label, pk in TestDataObject.objects.filter(run__dataset=dataset).values_list("model_label", "object_id"):
         grouped[label].append(pk)
@@ -87,7 +89,7 @@ def dataset_objects(dataset):
 
 
 def avatar_content(index, seed):
-    """Малює різні локальні ілюстрації: пейзаж, абстракцію чи рослину."""
+    """Draw different local illustrations: a landscape, an abstraction or a plant."""
     rng = random.Random(f"{seed}:avatar:{index}")
     colors = [tuple(rng.randrange(45, 220) for _ in range(3)) for _ in range(4)]
     image = Image.new("RGB", (256, 256), colors[0])
@@ -112,7 +114,7 @@ def avatar_content(index, seed):
 
 
 def generate(name, mode, user_count=25, thread_count=8, seed=7, append=False):
-    """Створює тільки явно запитаний обсяг без дублів і сторонніх інтеграцій."""
+    """Create only the explicitly requested amount, without duplicates or outside integrations."""
     require_local()
     stored = []
     try:
@@ -235,7 +237,7 @@ def generate(name, mode, user_count=25, thread_count=8, seed=7, append=False):
 
 
 def protect_user(person):
-    """Окремо захищає системного користувача, ролі й реальні ідентичності."""
+    """Separately protect the system user, roles and real identities."""
     if (person.is_system_account or person.pk == system_user().pk or person.is_staff or person.is_superuser or person.badges.exists()
             or person.github_login or person.socialaccount_set.exists() or person.has_usable_password()
             or person.groups.exists() or person.user_permissions.exists()
@@ -244,7 +246,7 @@ def protect_user(person):
 
 
 def report(dataset):
-    """Повний звіт з ID об'єктів, користувачами й запусками набору."""
+    """A full report with object IDs, users and the set's runs."""
     objects = dataset_objects(dataset)
     ids = defaultdict(list)
     for obj in objects:
@@ -260,7 +262,7 @@ def report(dataset):
 
 
 def legacy_objects():
-    """Визначає старі об'єкти за точним корпусом seed_community та підписом акаунтів."""
+    """Identify old objects by the exact seed_community corpus and the account signature."""
     from .management.commands.seed_community import PEOPLE, THREADS
     people, ignored = [], []
     for person in User.objects.filter(Q(username__istartswith="demo") | Q(email__endswith="@example.invalid")):
@@ -286,7 +288,7 @@ def legacy_objects():
             raise CommandError(f"Unproven legacy content: community.thread #{thread.pk}")
 
         def prove_answers(answers, parent=None):
-            """Зіставляє авторів, текст і вкладеність зі старим локальним корпусом."""
+            """Match authors, text and nesting with the old local corpus."""
             for who, text, _images, children in answers:
                 author = by_username.get(PEOPLE[who])
                 signatures = {(text, ""), REPLY_VARIANTS.get((thread.title, who, text), (text, ""))}
@@ -312,7 +314,7 @@ PROFILE_ROWS = {"accounts.profilelink", "accounts.user_skills"}
 
 
 def deletion_plan(objects, file_rows=None, context=None):
-    """Перевіряє каскади, SET_NULL, права, файли та всі нетестові залежності."""
+    """Check cascades, SET_NULL, permissions, files and every non-test dependency."""
     allowed = {key(o) for o in objects}
     provenance = allowed if context is None else context
     grouped = defaultdict(set)
@@ -390,7 +392,7 @@ def deletion_plan(objects, file_rows=None, context=None):
 
 
 def backup(files, destination=None):
-    """Зберігає узгоджений SQLite snapshot і точні файли, перевіряє ізольоване відновлення."""
+    """Save a consistent SQLite snapshot and the exact files; check an isolated restore."""
     if connection.savepoint_ids:
         raise CommandError("Cleanup must run as a standalone command, outside any enclosing transaction.")
     root = Path(destination or Path(settings.BASE_DIR) / ".test-data-backups").resolve()
@@ -434,7 +436,7 @@ def backup(files, destination=None):
 
 
 def clean(name, dry_run=False, legacy=False, backup_dir=None):
-    """Очищує весь набір лише після перевірки залежностей і резервної копії."""
+    """Clean up the whole set only after checking dependencies and the backup."""
     require_local()
     with transaction.atomic():
         if not dry_run:
@@ -475,7 +477,7 @@ def clean(name, dry_run=False, legacy=False, backup_dir=None):
         result["file_delete_failures"] = []
 
         def finish_files():
-            """Видаляє файли тільки після зовнішнього commit; помилки лишають чергу для повтору."""
+            """Delete files only after the outer commit; errors leave the queue for a retry."""
             for file_name, storage in files.items():
                 try:
                     storage.delete(file_name)

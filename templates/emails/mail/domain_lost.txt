@@ -1,0 +1,8 @@
+{# Текст листа: домен більше не підтверджується. #}{% extends "emails/mail/base.txt" %}{% load i18n %}{% block content %}{{ subject }}
+
+{% blocktranslate with domain=domain %}The latest check could not find the verification record for {{ domain }}. The DNS TXT record or the meta tag may have been removed, or the site did not answer.{% endblocktranslate %}
+{% if steady_lost %}{% translate "Steady needs Domain verified, so it came off too." %}
+{% endif %}
+{% translate "Put the record back and press Verify domain on the project page. The mark returns as soon as the check passes." %}
+
+{% translate "Open the project" %}: {{ project_url }}{% endblock %}

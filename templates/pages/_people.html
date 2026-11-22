@@ -1,38 +1,64 @@
-{# Discover → People: форма пошуку й результати. #}{% load i18n ui %}{% comment %}
-Discover → People (pages.views.people_view, rules in accounts/people.py). A plain GET form: the search is in the
-URL and works without JS. Needs: q, query, problem, limited, results, has_next, page, min_length.
-{% endcomment %}
-<form class="record people-search" method="get" action="{% url 'pages:explore' %}" role="search" aria-label="{% translate 'Find people' %}">
-  <input type="hidden" name="tab" value="people">
-  <div class="record__head"><span class="label">{% translate "Find people" %}</span></div>
-  <div class="people-search__row">
-    <div class="field people-search__field">
-      <label class="field__label" for="people-q">{% translate "Username" %}</label>
-      <input class="input" type="search" id="people-q" aria-keyshortcuts="/" name="q" value="{{ q }}" maxlength="40" placeholder="@username"
-             autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" aria-describedby="people-q-hint">
+{# The Builders directory with GET filters, cards and pages. #}{% load i18n ui %}
+<form class="record builders-filters" method="get" action="{% url 'pages:builders' %}" role="search" aria-label="{% translate 'Search builders' %}">
+  {# The main search is available even with the filters folded. #}
+  <div class="builders-filters__search">
+    <div class="field">
+      <label class="field__label" for="people-q">{% translate "Name or username" %}</label>
+      <input class="input" type="search" id="people-q" aria-keyshortcuts="/" name="q" value="{{ q }}" maxlength="100" autocomplete="off" enterkeyhint="search">
     </div>
     <button class="btn btn--primary" type="submit">{% icon "search" %}{% translate "Search" %}</button>
-    <p class="field__hint people-search__hint" id="people-q-hint">{% blocktranslate with n=min_length %}At least {{ n }} characters. Only usernames are searched.{% endblocktranslate %}</p>
+  </div>
+  {# Extra filters open without JavaScript. #}
+  <input class="builders-filters__toggle visually-hidden" type="checkbox" id="builders-filters-toggle" aria-controls="builders-options">
+  <label class="builders-filters__label btn btn--secondary" for="builders-filters-toggle">{% translate "Filters" %}{% if active_filters %} <span class="mono">({{ active_filters }})</span>{% endif %}{% icon "chevron-down" %}</label>
+  <div class="builders-filters__options" id="builders-options">
+    <div class="field">
+      <label class="field__label" for="builder-status">{% translate "Status" %}</label>
+      <span class="select-wrap"><select class="select" id="builder-status" name="status">
+        <option value="">{% translate "Any" %}</option>
+        {% for value, label in builder_statuses %}<option value="{{ value }}"{% if value == filters.status %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>{% icon "chevron-down" %}</span>
+    </div>
+    <div class="field">
+      <label class="field__label" for="builder-specialization">{% translate "Specialization" %}</label>
+      <span class="select-wrap"><select class="select" id="builder-specialization" name="specialization">
+        <option value="">{% translate "Any" %}</option>
+        {% for value, label in builder_specializations %}<option value="{{ value }}"{% if value == filters.specialization %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>{% icon "chevron-down" %}</span>
+    </div>
+    <div class="field">
+      <label class="field__label" for="builder-skill">{% translate "Skill or tool" %}</label>
+      <span class="select-wrap"><select class="select" id="builder-skill" name="skill">
+        <option value="">{% translate "Any" %}</option>
+        {% for skill in skill_options %}<option value="{{ skill.slug }}"{% if skill.slug == filters.skill %} selected{% endif %}>{{ skill.name }}</option>{% endfor %}
+      </select>{% icon "chevron-down" %}</span>
+    </div>
+    <div class="field">
+      <label class="field__label" for="builder-sort">{% translate "Sort by" %}</label>
+      <span class="select-wrap"><select class="select" id="builder-sort" name="sort">
+        <option value="">{% translate "Recommended" %}</option>
+        <option value="newest"{% if filters.sort == "newest" %} selected{% endif %}>{% translate "Newest" %}</option>
+      </select>{% icon "chevron-down" %}</span>
+    </div>
+    <div class="builders-filters__checks">
+      <label class="check"><input class="checkbox" type="checkbox" name="hire" value="1"{% if filters.hire %} checked{% endif %}><span>{% translate "Available for hire" %}</span></label>
+      <label class="check"><input class="checkbox" type="checkbox" name="verified" value="1"{% if filters.verified %} checked{% endif %}><span>{% translate "Has a verified project" %}</span></label>
+      <button type="submit" class="btn btn--secondary">{% translate "Apply filters" %}</button>
+      {% if active_filters or query or filters.sort %}<a class="btn btn--quiet" href="{% url 'pages:builders' %}">{% translate "Clear filters" %}</a>{% endif %}
+    </div>
   </div>
 </form>
 
+{# Results and search messages. #}
 {% if limited %}
   <section class="empty empty--plain people__state" role="status">
     <h2 class="empty__title">{% translate "Too many searches" %}</h2>
     <p class="empty__text">{% translate "Wait a few minutes, then search again." %}</p>
   </section>
 {% elif problem == "short" %}
-  <p class="notice people__state" role="status">{% blocktranslate with n=min_length %}Type at least {{ n }} characters of a username.{% endblocktranslate %}</p>
-{% elif problem == "chars" %}
-  <p class="notice people__state" role="status">{% translate "A username has only letters, numbers, - and _. Check what you typed." %}</p>
-{% elif not query %}
-  <section class="empty people__state">
-    <h2 class="empty__title">{% translate "Find someone by their username" %}</h2>
-    <p class="empty__text">{% translate "Type a username or its first letters. Open the profile, or follow right from the list." %}</p>
-  </section>
+  <p class="notice people__state" role="status">{% translate "Enter at least two characters to search." %}</p>
 {% elif results %}
-  <p class="label explore__count" role="status">{% blocktranslate with q=query %}People with “{{ q }}” in their username{% endblocktranslate %}</p>
-  <ul class="plate-list explore__list people__list">
+  <ul class="builders-grid">
     {% for person in results %}{% include "pages/_person_row.html" %}{% endfor %}
   </ul>
   {% if page > 1 or has_next %}
@@ -41,9 +67,16 @@ URL and works without JS. Needs: q, query, problem, limited, results, has_next, 
       {% if has_next %}<a class="btn btn--secondary" href="{% querystring page=next_page %}" rel="next">{% translate "Next page" %}</a>{% endif %}
     </nav>
   {% endif %}
-{% else %}
+{% elif active_filters or query %}
   <section class="empty people__state" role="status">
-    <h2 class="empty__title">{% blocktranslate with q=query %}No one has “{{ q }}” in their username{% endblocktranslate %}</h2>
-    <p class="empty__text">{% translate "Check the spelling, or type only the first letters." %}</p>
+    <h2 class="empty__title">{% translate "No builders match your search" %}</h2>
+    <p class="empty__text">{% translate "Try a different name or remove a filter." %}</p>
+    <a class="btn btn--secondary" href="{% url 'pages:builders' %}">{% translate "Clear filters" %}</a>
+  </section>
+{% else %}
+  <section class="empty people__state">
+    <h2 class="empty__title">{% translate "No builders listed yet" %}</h2>
+    <p class="empty__text">{% translate "Add a status or specialization to show up in Builders." %}</p>
+    <a class="btn btn--primary" href="{% url 'accounts:settings' %}?section=hiring">{% translate "Complete your profile" %}</a>
   </section>
 {% endif %}

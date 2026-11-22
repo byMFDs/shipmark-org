@@ -1,38 +1,39 @@
-/* Стилі публічного профілю. */
+/* Styles for the public profile. */
 /* Public profile: mobile first. One framed card: optional cover, avatar, name, headline, status, links.
-   Avatar above the text on phones, beside it from 48em. */
+   Avatar above the text on phones, beside it from 48em. The card clips the cover to its 14px corners. */
 
+/* Profile card with a cover. */
 .profile-card {
   background: var(--surface);
   border: 1px solid var(--line);
+  border-radius: var(--radius-card);
   overflow: hidden;
 }
 
-.profile-card__cover {
-  aspect-ratio: 3 / 1;
-  background: var(--paper);
-  border-bottom: 1px solid var(--line);
-}
-
-.profile-card__cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* Add a seam below the image without changing the cover's dimensions. */
+.profile-card__cover { background: var(--paper); box-shadow: 0 1px var(--line); }
 
 .profile-card__body {
   display: grid;
-  gap: var(--s-4);
+  gap: var(--s-3);
   justify-items: start;
-  padding: var(--s-5);
+  padding: var(--s-4);
 }
 
-/* With a cover the avatar overlaps its lower edge (half of its 8rem). */
-.has-cover .profile-card__avatar { margin-top: calc(-4rem - var(--s-5)); }
+/* Phone: a 96px avatar (128px from 48em) so the card does not fill the whole first screen. */
+.profile-card__avatar .avatar--128 { --size: 6rem; }
+
+/* With a cover the avatar overlaps its lower edge (half of its size). */
+.has-cover .profile-card__avatar { margin-top: calc(-3rem - var(--s-4)); }
 .has-cover .profile-card__avatar .avatar { box-shadow: 0 0 0 4px var(--surface), 0 0 0 5px var(--line); }
+.profile-card__avatar { position: relative; }
 .profile-card__avatar .avatar { display: grid; }
 
 .profile-card__text { min-width: 0; display: grid; gap: var(--s-3); justify-items: start; }
 .profile-card__titles { display: grid; gap: var(--s-1); min-width: 0; }
-.profile-head__name { font-size: var(--fs-4); overflow-wrap: anywhere; }
+.profile-head__name { font-size: var(--fs-h1); overflow-wrap: anywhere; }
 .profile-head__handle { margin: 0; font-family: var(--font-mono); font-size: var(--fs--1); }
-.profile-head__headline { max-width: 52ch; margin: 0; font-size: var(--fs-1); line-height: 1.4; overflow-wrap: anywhere; }
+.profile-head__headline { max-width: 52ch; margin: 0; font-size: 1.0625rem; line-height: 1.4; overflow-wrap: anywhere; }
 
 .profile-meta {
   display: flex;
@@ -48,7 +49,7 @@
 .profile-meta li { display: flex; align-items: center; gap: var(--s-1); min-width: 0; overflow-wrap: anywhere; }
 .profile-meta .icon { width: var(--icon-s); height: var(--icon-s); color: var(--muted); }
 
-
+/* Wrap whole links on small screens and shorten labels that would take up too much space. */
 .profile-head__links {
   display: flex;
   flex-wrap: wrap;
@@ -60,9 +61,15 @@
 }
 
 .profile-head__links { align-items: center; }
-.profile-head__links li { display: flex; align-items: center; min-height: var(--control-h); }
-.profile-head__links a,
-.profile-head__links li { overflow-wrap: anywhere; }
+.profile-head__links li { display: flex; align-items: center; min-height: var(--control-h); max-width: 100%; }
+.profile-head__links a { min-width: 0; max-width: 100%; }
+.profile-head__links .icon { flex: none; }
+.profile-head__link-label {
+  overflow: hidden;
+  max-width: 24ch;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .profile-head .with-icon { display: inline-flex; align-items: center; gap: var(--s-1); }
 
 @media (pointer: coarse) {
@@ -71,16 +78,23 @@
 
 .profile-head__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); margin-top: var(--s-2); }
 
-/* Three counts in one framed row, split by hairlines. */
+/* Four counters in one frame with thin dividers. */
 .profile-stats {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: var(--s-6) 0 var(--s-7);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: var(--s-4) 0 var(--s-5);
   background: var(--surface);
   border: 1px solid var(--line);
+  border-radius: var(--radius-card);
 }
 
-.profile-stats > div { padding: var(--s-4) var(--s-4) var(--s-5); min-width: 0; }
+.profile-stats > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--s-3) var(--s-3) var(--s-4);
+  min-width: 0;
+}
 .profile-stats > div + div { border-left: 1px solid var(--line); }
 
 .profile-stats dt {
@@ -93,28 +107,27 @@
 }
 
 .profile-stats dd {
-  margin: var(--s-2) 0 0;
+  margin: var(--s-1) 0 0;
   font-family: var(--font-display);
-  font-size: var(--fs-3);
+  font-size: var(--fs-2);
   font-weight: 500;
   line-height: 1;
   letter-spacing: var(--track-display);
   font-variant-numeric: tabular-nums;
 }
 
-/* Sections under the tabs: a clear gap between projects, drafts and the badge. */
+/* Sections under the tabs: projects, drafts, badge. */
 .profile-projects + .profile-projects,
-.profile-projects + .embed { margin-top: var(--s-7); }
+.profile-projects + .embed { margin-top: var(--s-6); }
 
-.profile-projects__title { font-size: var(--fs-2); margin-bottom: var(--s-4); }
-.profile-projects__note { margin: calc(-1 * var(--s-2)) 0 var(--s-4); }
+.profile-projects__title { font-size: var(--fs-h3); margin-bottom: var(--s-4); }
 
 .profile-row__main { min-width: 0; }
 .profile .plate-row > :nth-child(3):not(.plate-row__marks) { grid-column: 2; justify-self: start; }
 @media (min-width: 48em) { .profile .plate-row > :nth-child(3):not(.plate-row__marks) { grid-column: auto; justify-self: end; } }
 
 
-.profile-pinned { margin-bottom: var(--s-6); }
+.profile-pinned { margin-bottom: var(--s-5); }
 .profile-tabs { margin-bottom: var(--s-5); }
 
 .profile-log { list-style: none; margin: 0; padding: 0; }
@@ -128,8 +141,113 @@
 
 @media (min-width: 48em) {
   .profile-card__body { grid-template-columns: auto minmax(0, 1fr); gap: var(--s-6); align-items: start; padding: var(--s-6); }
+  .profile-card__avatar .avatar--128 { --size: 8rem; }
   .has-cover .profile-card__avatar { margin-top: calc(-4rem - var(--s-6)); }
-  .profile-head__name { font-size: var(--fs-5); }
-  .profile-stats > div { padding-inline: var(--s-5); }
-  .profile-stats dd { font-size: var(--fs-4); }
+  .profile-head__headline { font-size: var(--fs-1); }
+  .profile-stats { margin: var(--s-6) 0 var(--s-7); }
+  .profile-stats > div { padding: var(--s-4) var(--s-5) var(--s-5); }
+  .profile-stats dd { margin-top: var(--s-2); font-size: var(--fs-4); }
+  .profile-projects + .profile-projects,
+  .profile-projects + .embed { margin-top: var(--s-7); }
 }
+
+/* Compact actions and the four profile numbers. */
+.profile-head__actions { flex-wrap: nowrap; gap: var(--s-2); max-width: 100%; }
+.profile-head__actions .btn { white-space: nowrap; }
+.profile-meta { gap: var(--s-2); }
+.profile-report { display: flex; gap: var(--s-2); align-items: center; margin-top: var(--s-5); }
+
+@media (max-width: 36em) {
+  .profile-card__avatar .avatar--128 { --size: 4rem; }
+  .has-cover .profile-card__avatar { margin-top: calc(-2rem - var(--s-4)); }
+  .profile-copy__label { display: none; }
+  .profile-stats > div { padding: var(--s-2); }
+  .profile-stats dt { text-transform: none; letter-spacing: 0; }
+}
+
+/* Release streak and ISO week marks. */
+.ship-week { margin-bottom: var(--s-5); display: grid; gap: var(--s-3); }
+.ship-week__head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-2); flex-wrap: wrap; }
+.ship-week__head h2 { font-size: var(--fs-h3); }
+.ship-week__head p, .ship-week > p { margin: 0; }
+.ship-week__head strong { font-family: var(--font-display); font-size: var(--fs-h3); }
+.ship-week__cells { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 4px; padding: 0; margin: 0; list-style: none; }
+.ship-week__cells li {
+  display: grid; place-items: center; min-height: 1.75rem; padding-block: 2px;
+  border: 1px solid var(--line); border-radius: var(--radius-field);
+  background: var(--field); color: var(--muted); font: .625rem var(--font-mono);
+}
+.ship-week__cells li.is-shipped { background: var(--proof-bg); color: var(--proof); border-color: var(--proof); }
+
+/* Covers of pinned projects and compact stamps. */
+.profile-pins {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3);
+  list-style: none; padding: 0; margin: 0;
+}
+.profile-pins > li { min-width: 0; }
+.profile-stamps { display: flex; flex-wrap: wrap; gap: var(--s-2); list-style: none; margin: 0; padding: 0; }
+.profile-project-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+.profile .plate-row > .profile-project-actions { justify-self: start; }
+@media (max-width: 47.99em) {
+  .profile-pins { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(81%, 24rem); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: var(--s-2); }
+  .profile-pins > li { scroll-snap-align: start; }
+}
+
+/* Proof wall groups and the completion progress of your own profile. */
+.proof-wall { display: grid; gap: var(--s-3); }
+.proof-wall__project { display: grid; gap: var(--s-3); }
+.proof-wall__project h3 { overflow-wrap: anywhere; }
+.profile-completion { margin-top: var(--s-5); }
+.profile-completion summary { display: flex; justify-content: space-between; align-items: center; gap: var(--s-2); min-height: var(--control-h); cursor: pointer; font-weight: 600; }
+.profile-completion progress { width: 100%; accent-color: var(--accent-text); }
+.profile-completion ul { padding-inline-start: 1.25rem; }
+.profile-completion li a { display: inline-flex; align-items: center; min-height: var(--control-h); }
+
+/* Tighten the header so the start of the projects is visible on the first screen. */
+.profile-head__links { gap: 0 var(--s-3); }
+.profile-head__links .with-icon { display: inline-flex; align-items: center; gap: var(--s-1); }
+@media (max-width: 47.99em) {
+  .profile-card__body { grid-template-columns: auto minmax(0, 1fr); gap: var(--s-2) var(--s-3); }
+  .profile-card__text { display: contents; }
+  .profile-card__titles { align-self: center; }
+  .profile-card__text > :not(.profile-card__titles) { grid-column: 1 / -1; }
+  .has-cover .profile-card__avatar { margin-top: calc(-1rem - var(--s-4)); }
+  .profile-stats { margin-bottom: var(--s-3); }
+  .profile-stats dt { font: .6875rem/1.3 var(--font-sans); }
+  .ship-week { gap: var(--s-2); margin-bottom: var(--s-3); }
+  .profile-head__actions { flex-wrap: wrap; }
+  .profile-head__actions .btn { padding-inline: var(--s-3); white-space: normal; }
+}
+@media (min-width: 48em) {
+  .profile-card__avatar .avatar--128 { --size: 6rem; }
+  .has-cover .profile-card__avatar { margin-top: calc(-3rem - var(--s-6)); }
+  .profile-stats { margin: var(--s-4) 0; }
+  .profile-stats > div { padding-block: var(--s-3); }
+}
+
+/* Leave room for projects on the first screen of a phone. */
+@media (max-width: 36em) {
+  .profile-meta li.chip { font-family: var(--font-sans); padding-inline: var(--s-2); }
+  .profile-tabs, .profile-projects__title { margin-bottom: var(--s-2); }
+}
+
+/* ---------- Profile accent (Pro): a strip on top of the card, the avatar ring and the link colour in the header ---------- */
+/* Only the profile card changes, never the rest of the site. Each palette's link colour is >= 4.5:1 on the card and the
+   page in both themes (tokens.css --pa-*, scripts/contrast.py). Without Pro the attribute is not rendered. */
+.profile-card[data-accent="lime"] { --pa: var(--pa-lime); --pa-link: var(--pa-lime-link); }
+.profile-card[data-accent="teal"] { --pa: var(--pa-teal); --pa-link: var(--pa-teal-link); }
+.profile-card[data-accent="mist"] { --pa: var(--pa-mist); --pa-link: var(--pa-mist-link); }
+.profile-card[data-accent="olive"] { --pa: var(--pa-olive); --pa-link: var(--pa-olive-link); }
+.profile-card[data-accent="ink"] { --pa: var(--pa-ink); --pa-link: var(--pa-ink-link); }
+.profile-card[data-accent] { position: relative; }
+.profile-card[data-accent]::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 4px;
+  background: var(--pa);
+  pointer-events: none;
+}
+.profile-card[data-accent] .profile-card__avatar .avatar { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--pa); }
+.profile-card[data-accent] .profile-head__links a { color: var(--pa-link); text-decoration-color: var(--pa); }

@@ -1,4 +1,4 @@
-{# Сторінка теми: допис, голос, дерево відповідей, форма відповіді. #}{% extends "community/_layout.html" %}
+{# Thread page: the post, vote, reply tree, reply form. #}{% extends "community/_layout.html" %}
 {% load i18n static ui %}
 
 {% block title %}{{ thread.title }} · {% translate "Community" %} · {{ brand.SITE_NAME }}{% endblock %}
@@ -40,7 +40,7 @@
       <a class="btn btn--quiet" href="#replies">{% icon "thread" %}{% blocktranslate count counter=thread.reply_count %}{{ counter }} reply{% plural %}{{ counter }} replies{% endblocktranslate %}</a>
       {% if is_author %}
         {% if can_edit %}<a class="btn btn--quiet" href="{% url 'community:thread_edit' thread.pk %}">{% translate "Edit" %}</a>{% endif %}
-        {% if not thread.is_deleted %}<a class="btn btn--quiet" href="{% url 'community:thread_delete' thread.pk %}">{% translate "Delete" %}</a>{% endif %}
+        {% if not thread.is_deleted %}<a class="btn btn--danger-ghost" href="{% url 'community:thread_delete' thread.pk %}">{% translate "Delete" %}</a>{% endif %}
       {% elif user.is_authenticated and not thread.is_removed %}
         <a class="btn btn--quiet" href="{% url 'moderation:report_thread' thread.pk %}">{% translate "Report" %}</a>
       {% endif %}

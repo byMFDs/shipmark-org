@@ -45,12 +45,14 @@ def po_entries(path):
     return entries
 
 
+# The language folders that have a catalog.
 def catalog_dirs():
     return sorted(p for p in LOCALE_DIR.iterdir() if (p / "LC_MESSAGES" / "django.po").is_file())
 
 
 class CatalogTests(SimpleTestCase):
-    """Повнота каталогів перекладів."""
+    """Completeness of the translation catalogs."""
+    # Test: no empty or fuzzy translations.
     def test_no_empty_or_fuzzy_translations(self):
         for locale_dir in catalog_dirs():
             text = (locale_dir / "LC_MESSAGES" / "django.po").read_text(encoding="utf-8")
@@ -112,7 +114,7 @@ class CatalogTests(SimpleTestCase):
 # ---------- Rendered pages ----------
 
 class _Text(HTMLParser):
-    """Видимий текст сторінки для перевірки перекладу.
+    """Visible page text for the translation check.
 
     Visible text nodes and text attributes, without scripts, styles, code and inline SVG."""
 
@@ -120,10 +122,12 @@ class _Text(HTMLParser):
     ATTRS = {"aria-label", "title", "alt", "placeholder", "data-copied", "data-error", "data-busy-label",
              "data-label-on", "data-label-off"}
 
+    # Start with no skipped depth and no collected text.
     def __init__(self):
         super().__init__()
         self.depth, self.out = 0, []
 
+    # Start skipping text inside script, style and similar tags.
     def handle_starttag(self, tag, attrs):
         if tag in self.SKIP:
             self.depth += 1
@@ -131,15 +135,18 @@ class _Text(HTMLParser):
             if value and (name in self.ATTRS or (name == "value" and tag in ("button", "input") and dict(attrs).get("type") in ("submit", "button"))):
                 self.out.append(value)
 
+    # Stop skipping when such a tag closes.
     def handle_endtag(self, tag):
         if tag in self.SKIP and self.depth:
             self.depth -= 1
 
+    # Collect visible text.
     def handle_data(self, data):
         if not self.depth and data.strip():
             self.out.append(data)
 
 
+# The visible text pieces of a page.
 def texts(html):
     # Long pages from content/<lang>/*.md are checked by test_languages.py, not here.
     html = re.sub(r'<article class="prose doc".*?</article>', " ", html, flags=re.S)
@@ -169,12 +176,13 @@ def english_ui_strings(code):
     return list({m: (m, rx) for m, rx in patterns}.values())
 
 
-@override_settings(DEBUG=True)  # for the /_dev/errors/ previews
+@override_settings(DEBUG=True, COMMUNITY_ENABLED=True)  # include error previews and community pages
 class RenderedPagesTests(TestCase):
-    """На сторінках кожною мовою не лишилось англійського тексту.
+    """Pages in every language have no English text left.
 
     The main pages, signed out and signed in, in every language: no English UI text left."""
 
+    # Prepare people and content for the translation checks.
     @classmethod
     def setUpTestData(cls):
         cls.ann = make_user("ann", display_name="Ann", terms_version_accepted=settings.TERMS_VERSION)
@@ -195,6 +203,7 @@ class RenderedPagesTests(TestCase):
                                            body="TXT record", pinned=True)
         services.create_reply(cls.bob, cls.thread, body="TTL")
 
+    # Public and signed-in pages to check in every language.
     def pages(self):
         p = self.project
         public = ["/", "/explore/", "/feed/", "/u/ann/", p.get_absolute_url(), "/about/", "/how-proof-works/",
@@ -208,6 +217,7 @@ class RenderedPagesTests(TestCase):
         other = [f"/report/project/ann/{p.slug}/", t.get_absolute_url(), f"/report/thread/{t.pk}/"]
         return [(None, url) for url in public] + [(self.ann, url) for url in owner] + [(self.bob, url) for url in other]
 
+    # Test: no english ui text in other languages.
     def test_no_english_ui_text_in_other_languages(self):
         for code in CODES:
             patterns = english_ui_strings(code)
@@ -217,7 +227,8 @@ class RenderedPagesTests(TestCase):
                         self.client.force_login(user)
                     else:
                         self.client.logout()
-                    response = self.client.get(url, headers={"Accept-Language": code})
+                    self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = code
+                    response = self.client.get(url)
                     self.assertIn(response.status_code, (200, 404), url)
                     html = response.content.decode()
                     self.assertIn(f'<html lang="{code}"', html)
@@ -234,6 +245,7 @@ class RenderedPagesTests(TestCase):
         kept |= set(Tool.objects.values_list("name", flat=True))  # data (built-with choices), not UI text
         kept |= set(Project.objects.values_list("name", flat=True))  # pinned-project choices
 
+        # The text of every form label on a page.
         def labels(html):
             found = set()
             for body in re.findall(r"<label\b[^>]*>(.*?)</label>", html, re.S):

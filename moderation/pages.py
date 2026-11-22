@@ -1,4 +1,4 @@
-"""Сторінка бану й тексти «чому не можна писати».
+"""The ban page and the "why you cannot post" texts.
 
 The ban page, shared by the middleware (active session) and the GitHub sign-in (existing or new account)."""
 from django.shortcuts import render
@@ -6,6 +6,7 @@ from django.shortcuts import render
 from config import branding
 
 
+# Render the ban page with the reason and end date.
 def ban_response(request, reason, expires_at):
     return render(request, "moderation/banned.html", {
         "reason": reason, "expires_at": expires_at, "contact_email": branding.CONTACT_EMAIL,
@@ -13,7 +14,7 @@ def ban_response(request, reason, expires_at):
 
 
 def write_blocked_message(user):
-    """Чому людина зараз не може писати.
+    """Why the person cannot post right now.
 
     Why `user` cannot post right now (403 bodies, toasts)."""
     from django.utils import formats, timezone

@@ -1,6 +1,5 @@
-"""Спільні налаштування всіх середовищ; значення з .env.
-
-Settings shared by all environments. Values come from .env vars (see .env.example)."""
+"""Load shared settings from Config Vars or use isolated defaults for local tests."""
+import os
 import sys
 import tempfile
 from datetime import timedelta
@@ -10,9 +9,19 @@ import environ
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
+TESTING = sys.argv[1:2] == ["test"]
 env = environ.Env()
-# Load .env if present. Real environment variables win over the file.
-environ.Env.read_env(BASE_DIR / ".env")
+if TESTING and os.environ.get("DJANGO_SETTINGS_MODULE") == "config.settings.dev":
+    # Use safe defaults even when local flags or service credentials are set.
+    env.ENVIRON = {"DATABASE_URL": os.environ["DATABASE_URL"]} if "DATABASE_URL" in os.environ else {}
+else:
+    # Real environment variables take priority over the local file.
+    environ.Env.read_env(BASE_DIR / ".env")
+
+# Enable a feature only for one of the documented affirmative values.
+def env_flag(name):
+    return env.str(name, default="").strip().lower() in {"true", "1", "yes"}
+
 
 # Empty here on purpose: dev.py supplies an insecure key, prod.py requires a real one.
 SECRET_KEY = env.str("SECRET_KEY", default="")
@@ -50,6 +59,11 @@ INSTALLED_APPS = [
     # Always installed (its tables exist either way); COMMUNITY_ENABLED below decides whether anyone can reach it.
     "community",
     "support",
+    # Owner insights (aggregated weekly counters) and email notifications (upgrade part 6).
+    "insights",
+    "emails",
+    # Shipmark Pro subscriptions (upgrade part 7). Always installed; BILLING_ENABLED decides whether any of it shows.
+    "billing",
 ]
 
 MIDDLEWARE = [
@@ -69,6 +83,9 @@ MIDDLEWARE = [
     # Needs request.user, so it sits after auth. Safe because URLs have no language prefix.
     "config.middleware.UserLocaleMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
+    # Return a localized 404 for disabled features before redirects or view checks.
+    "billing.middleware.BillingAvailabilityMiddleware",
+    "community.flags.CommunityAvailabilityMiddleware",
     # Asks for the new Terms after TERMS_VERSION is bumped. Needs request.user.
     "config.middleware.TermsAcceptanceMiddleware",
     # A ban ends the session and shows the ban page (expiry checked here, per request). Needs request.user.
@@ -101,7 +118,7 @@ CONTENT_SECURITY_POLICY = "; ".join([
     "base-uri 'self'",
     "frame-ancestors 'none'",
 ])
-PERMISSIONS_POLICY = "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+PERMISSIONS_POLICY = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
 
 ROOT_URLCONF = "config.urls"
 # Error pages (config/errors.py; handler400/403/404/500 are set in config/urls.py). Never Django's debug pages
@@ -110,8 +127,9 @@ CSRF_FAILURE_VIEW = "config.errors.csrf_failure"
 
 # Error log files (config/errorlog.py): errors.jsonl and notfound.jsonl, 5 MB x 5 each. Read with
 # `python manage.py show_errors`. Tests write to a temporary folder, never to the project.
-TESTING = sys.argv[1:2] == ["test"]
-LOG_DIR = Path(tempfile.mkdtemp(prefix="shipmark-test-logs-")) if TESTING else Path(env.str("LOG_DIR", default=str(BASE_DIR / "logs")))
+_test_directory = tempfile.TemporaryDirectory(prefix="shipmark-tests-") if TESTING else None
+_test_root = Path(_test_directory.name) if _test_directory else None
+LOG_DIR = _test_root / "logs" if TESTING else Path(env.str("LOG_DIR", default=str(BASE_DIR / "logs")))
 from config.jsonlog import logging_config  # noqa: E402
 
 # Development: only the files (Django's own console output stays as it is). prod.py adds JSON on stdout.
@@ -130,6 +148,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "config.context_processors.brand",
                 "moderation.context_processors.account",
+                "billing.context_processors.billing",
             ],
         },
     },
@@ -154,7 +173,7 @@ LOGOUT_REDIRECT_URL = "pages:landing"
 # Bump when the Terms change (use the date of the change). Saved on the user at signup
 # (terms_version_accepted). After a bump every signed-in user is asked to accept again on their next visit
 # (config.middleware.TermsAcceptanceMiddleware). Also update the date at the top of content/*/terms.md.
-TERMS_VERSION = "2026-11-13"
+TERMS_VERSION = "2026-11-21"
 
 # Moderation (/mod/). Moderators (moderator badge) stay within these limits; superusers have none and are the
 # only ones who issue permanent sanctions, revoke, restore and purge. Every action needs a reason the user sees.
@@ -164,14 +183,21 @@ MODERATION_ACTIONS_PER_HOUR = 30  # per moderator
 
 # Community (/community/): threads, replies, images, upvotes. Off: every community route is a 404, no link is
 # shown and no community code runs (data export and account deletion still cover rows that already exist).
-# Off by default; dev.py turns it on. Production: leave it off until moderators are ready (docs/COMMUNITY_PLAN.md).
-COMMUNITY_ENABLED = env.bool("COMMUNITY_ENABLED", default=False)
+# Off by default. Leave it off in production until moderators are ready (docs/COMMUNITY_PLAN.md).
+# The admin's Site settings can override it (On / Off) without a deploy; only community.flags.enabled() decides.
+COMMUNITY_ENABLED = env_flag("COMMUNITY_ENABLED")
 
-# "<n> people joined" in the header (pages/stats.py). Hidden while the number is not above PUBLIC_USER_COUNT_MIN,
-# so a young site can wait until the number means something. Off in the test run (an extra query once a minute
-# would make the exact query-count tests of other pages depend on the cache); the counter's own tests switch it on.
-PUBLIC_USER_COUNT_MIN = env.int("PUBLIC_USER_COUNT_MIN", default=0)
-PUBLIC_USER_COUNT_ENABLED = not TESTING
+# "<n> verified projects" in the header (pages/stats.py): published projects with at least one earned hallmark.
+# Shown only once there are at least PUBLIC_VERIFIED_COUNT_MIN of them, so a young site shows nothing rather than a
+# small number. Off in the test run (the extra queries every 5 minutes would make the exact query-count tests of
+# other pages depend on the cache); the counter's own tests switch it on.
+PUBLIC_VERIFIED_COUNT_MIN = env.int("PUBLIC_VERIFIED_COUNT_MIN", default=9)
+PUBLIC_HEADER_STAT_ENABLED = not TESTING
+
+# Who runs the site, as Privacy and Terms name it (content/*/privacy.md, terms.md: {{ legal_operator_name }} and
+# {{ legal_contact_email }}, filled by pages/content.py). No personal name appears anywhere else on the site.
+LEGAL_OPERATOR_NAME = env.str("LEGAL_OPERATOR_NAME", default="") or "Shipmark"
+LEGAL_CONTACT_EMAIL = env.str("LEGAL_CONTACT_EMAIL", default="")  # empty: branding.CONTACT_EMAIL (pages/content.py)
 
 # Secret for the ban-evasion hash of a GitHub id (moderation/bans.py). Its own key, not SECRET_KEY, so rotating
 # SECRET_KEY cannot free banned people. Production requires it (prod.py); dev.py fills in an insecure default.
@@ -241,7 +267,7 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
-# i18n: English is the source language. Never add Russian (see internal project notes section 8).
+# i18n: English is the source language. Russian requires an explicit choice (see internal project notes section 8).
 LANGUAGE_CODE = "en"
 LANGUAGES = [
     ("en", "English"),
@@ -251,6 +277,7 @@ LANGUAGES = [
     ("es", "Español"),
     ("fr", "Français"),
     ("pt-br", "Português (Brasil)"),
+    ("ru", "Русский"),
 ]
 LOCALE_PATHS = [BASE_DIR / "locale"]
 LANGUAGE_COOKIE_AGE = 60 * 60 * 24 * 365
@@ -261,14 +288,14 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
-STATIC_ROOT = BASE_DIR / "staticfiles"
+STATIC_ROOT = None if TESTING else BASE_DIR / "staticfiles"
 MEDIA_URL = "media/"
-MEDIA_ROOT = BASE_DIR / "media"
+MEDIA_ROOT = _test_root / "media" if TESTING else BASE_DIR / "media"
 
 # Support attachments: a PRIVATE folder, never under MEDIA_ROOT and never served by URL (support/storage.py).
 # Staff download them through an authenticated view. To use a private S3 prefix instead, change only
 # STORAGES["support"] (docs/DEPLOY_NOTES.md).
-SUPPORT_ROOT = (Path(tempfile.mkdtemp(prefix="shipmark-test-support-")) if TESTING
+SUPPORT_ROOT = (_test_root / "support" if TESTING
                 else Path(env.str("SUPPORT_ROOT", default=str(BASE_DIR / "private" / "support"))))
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
@@ -276,9 +303,46 @@ STORAGES = {
     "support": {"BACKEND": "support.storage.PrivateStorage"},
 }
 
-# Email: only the notification to the support inbox is sent (support/notify.py); nobody else gets email.
-# Development prints it in the terminal; production sets SMTP in .env (docs/DEPLOY_NOTES.md, Gmail steps).
-EMAIL_BACKEND = env.str("EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend")
+# Email. One backend for everything: the support notice (support/notify.py) and, when EMAIL_NOTIFICATIONS_ENABLED is
+# on, the emails to members (emails/: queued in EmailOutbox, sent by `send_email_queue`).
+# EMAIL_PROVIDER picks the backend: resend | brevo | postmark | sendgrid (django-anymail, API key in EMAIL_API_KEY),
+# smtp (EMAIL_HOST etc. below) or console (prints in the terminal). Empty: EMAIL_BACKEND as before (dev: console;
+# prod.py: SMTP). docs/DEPLOY_NOTES.md, "Email".
+EMAIL_PROVIDERS = {
+    "resend": "anymail.backends.resend.EmailBackend",
+    "brevo": "anymail.backends.brevo.EmailBackend",
+    "postmark": "anymail.backends.postmark.EmailBackend",
+    "sendgrid": "anymail.backends.sendgrid.EmailBackend",
+    "smtp": "django.core.mail.backends.smtp.EmailBackend",
+    "console": "django.core.mail.backends.console.EmailBackend",
+}
+EMAIL_PROVIDER = env.str("EMAIL_PROVIDER", default="").strip().lower()
+if EMAIL_PROVIDER and EMAIL_PROVIDER not in EMAIL_PROVIDERS:
+    from django.core.exceptions import ImproperlyConfigured
+
+    raise ImproperlyConfigured(f"EMAIL_PROVIDER must be one of {', '.join(EMAIL_PROVIDERS)} (got {EMAIL_PROVIDER!r}).")
+EMAIL_BACKEND = (EMAIL_PROVIDERS[EMAIL_PROVIDER] if EMAIL_PROVIDER
+                 else env.str("EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend"))
+# The provider's API key (never printed). Anymail reads it under the provider's own name.
+EMAIL_API_KEY = env.str("EMAIL_API_KEY", default="")
+ANYMAIL = {
+    "RESEND_API_KEY": EMAIL_API_KEY,
+    "BREVO_API_KEY": EMAIL_API_KEY,
+    "POSTMARK_SERVER_TOKEN": EMAIL_API_KEY,
+    "SENDGRID_API_KEY": EMAIL_API_KEY,
+}
+# Bounce and complaint webhooks (anymail tracking) at /email/webhooks/<provider>/tracking/, protected by HTTP basic
+# auth with this "user:password". Empty: the webhook routes do not exist (404).
+ANYMAIL_WEBHOOK_SECRET = env.str("ANYMAIL_WEBHOOK_SECRET", default="")
+if ANYMAIL_WEBHOOK_SECRET:
+    ANYMAIL["WEBHOOK_SECRET"] = ANYMAIL_WEBHOOK_SECRET
+RESEND_WEBHOOK_SIGNING_SECRET = env.str("RESEND_WEBHOOK_SIGNING_SECRET", default="")
+SENDGRID_TRACKING_WEBHOOK_VERIFICATION_KEY = env.str("SENDGRID_TRACKING_WEBHOOK_VERIFICATION_KEY", default="")
+if SENDGRID_TRACKING_WEBHOOK_VERIFICATION_KEY:
+    ANYMAIL["SENDGRID_TRACKING_WEBHOOK_VERIFICATION_KEY"] = SENDGRID_TRACKING_WEBHOOK_VERIFICATION_KEY
+# Emails to members: project alerts, new followers, the weekly digest. Off: no email to anyone but the support inbox,
+# no email settings on the site, nothing is queued (the support notice does not depend on this flag).
+EMAIL_NOTIFICATIONS_ENABLED = env.bool("EMAIL_NOTIFICATIONS_ENABLED", default=False)
 EMAIL_HOST = env.str("EMAIL_HOST", default="localhost")
 EMAIL_PORT = env.int("EMAIL_PORT", default=587)
 EMAIL_HOST_USER = env.str("EMAIL_HOST_USER", default="")
@@ -289,14 +353,40 @@ DEFAULT_FROM_EMAIL = env.str("DEFAULT_FROM_EMAIL", default="") or EMAIL_HOST_USE
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
 # Where new support messages are announced. Empty: no email, messages wait in the admin inbox.
 SUPPORT_INBOX_EMAIL = env.str("SUPPORT_INBOX_EMAIL", default="")
-# The request header that holds the visitor's address as the reverse proxy sets it (for example HTTP_X_REAL_IP with
-# nginx `proxy_set_header X-Real-IP $remote_addr;`). Empty: REMOTE_ADDR. Used only for the salted, cache-only hash
-# of the support form's rate limit; never stored.
+# The request header that holds the visitor's address as the reverse proxy sets it (support/antispam.client_ip).
+# Heroku: HTTP_X_FORWARDED_FOR (the router APPENDS the real address, so the rightmost entry is trusted and anything
+# the client put on the left is ignored). nginx with `proxy_set_header X-Real-IP $remote_addr;`: HTTP_X_REAL_IP.
+# Empty: REMOTE_ADDR only (safe when nothing is in front of the app; behind a proxy every visitor would share one
+# rate limit, so production warns, config.W001). Used only for salted, cache-only hashes of rate limits; never stored.
 CLIENT_IP_HEADER = env.str("CLIENT_IP_HEADER", default="")
+# How many proxies of our own append to X-Forwarded-For (Heroku router: 1). The client is that many entries from the
+# right. Raise it only when another proxy you control (not Cloudflare in DNS-only mode) sits in front of Heroku.
+TRUSTED_PROXY_COUNT = max(1, env.int("TRUSTED_PROXY_COUNT", default=1))
+
+# ---------- Shipmark Pro (billing/, upgrade part 7) ----------
+# Off: no route answers (404), no link, word or price about Pro anywhere on the site, provider code is never imported
+# and nothing talks to a payment provider. Only billing.flags.enabled() reads these (a test checks).
+BILLING_ENABLED = env_flag("BILLING_ENABLED")
+# stripe | paddle (production) or fake (local only: DEBUG must be on; a pretend checkout on this site, no keys).
+BILLING_PROVIDER = env.str("BILLING_PROVIDER", default="stripe").strip().lower()
+# The currency new prices are created in when a plan does not name one (ISO 4217, lowercase as Stripe expects).
+BILLING_CURRENCY = env.str("BILLING_CURRENCY", default="usd").strip().lower()
+# Secrets: only from the environment, never logged or shown.
+STRIPE_SECRET_KEY = env.str("STRIPE_SECRET_KEY", default="")
+STRIPE_WEBHOOK_SECRET = env.str("STRIPE_WEBHOOK_SECRET", default="")
+STRIPE_AUTOMATIC_TAX = env.bool("STRIPE_AUTOMATIC_TAX", default=False)
+PADDLE_API_KEY = env.str("PADDLE_API_KEY", default="")
+PADDLE_WEBHOOK_SECRET = env.str("PADDLE_WEBHOOK_SECRET", default="")
+PADDLE_ENVIRONMENT = env.str("PADDLE_ENVIRONMENT", default="sandbox").strip().lower()  # sandbox | production
+PADDLE_CHECKOUT_URL = env.str("PADDLE_CHECKOUT_URL", default="").strip()
+# Days of Pro after a failed payment while the provider retries the card (past_due).
+BILLING_GRACE_DAYS = max(0, env.int("BILLING_GRACE_DAYS", default=7))
+# Refund rules shown in Terms when billing is on. Empty: content/<lang>/_refund-policy.md (edit that file instead).
+LEGAL_REFUND_POLICY_TEXT = env.str("LEGAL_REFUND_POLICY_TEXT", default="")
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# --- Admin look (django-unfold). Name, logo and colors come from branding.py and tokens.css. ---
+# --- Admin look (django-unfold). Name and logo from branding.py; colours mirror tokens.css (admin-palette.css). ---
 from config import branding  # noqa: E402
 from django.templatetags.static import static  # noqa: E402
 from django.urls import reverse_lazy  # noqa: E402
@@ -318,23 +408,27 @@ UNFOLD = {
     "SITE_FAVICONS": [{"rel": "icon", "sizes": "32x32", "type": "image/png", "href": lambda request: static("brand/favicon.png")}],
     "SHOW_HISTORY": True,
     "SHOW_VIEW_ON_SITE": True,
-    "BORDER_RADIUS": "0px",  # square corners, as on the site (tokens.css --radius)
-    # Palette-only admin styles; no behaviour or template changes.
-    "STYLES": [lambda request: static("css/admin-palette.css")],
+    "BORDER_RADIUS": "8px",  # fields and buttons, as on the site (tokens.css --radius-field); cards get 14px in admin-palette.css
+    # Palette-only admin styles (light and graphite dark, the site's tokens); no behaviour or template changes.
+    # Load the shared action colours before applying the admin styles.
+    "STYLES": [lambda request: static("css/tokens.css"), lambda request: static("css/admin-palette.css")],
     "COLORS": {
+        # One scale for both themes, light to dark: the site's paper, hairline and muted tones, then the graphite
+        # levels of the dark theme (900 surface, 950 page). admin-palette.css maps the roles on top of it.
         "base": {
             "50": "#F3F6F7",
-            "100": "#F3F6F7",
-            "200": "#F3F6F7",
-            "300": "#B1B9BA",
-            "400": "#B1B9BA",
-            "500": "#20383A",
+            "100": "#E6EDF3",
+            "200": "#D3DBDC",
+            "300": "#9AA4AE",
+            "400": "#6B7785",
+            "500": "#4A5560",
             "600": "#20383A",
-            "700": "#20383A",
-            "800": "#233638",
-            "900": "#15292B",
-            "950": "#071C1E",
+            "700": "#323A41",
+            "800": "#22282E",
+            "900": "#1A1F24",
+            "950": "#0F1316",
         },
+        # Lime is the action colour (with ink text, admin-palette.css); teal and ink for the deeper steps.
         "primary": {
             "50": "#C7F36B",
             "100": "#C7F36B",
@@ -429,6 +523,41 @@ UNFOLD = {
                 ],
             },
             {
+                # Email queue, digest log and people's email settings (read only); owner insights as aggregates only.
+                "title": _("Email & insights"),
+                "items": [
+                    {"title": _("Email queue"), "icon": "outgoing_mail", "link": reverse_lazy("admin:emails_emailoutbox_changelist")},
+                    {"title": _("Digest log"), "icon": "event_note", "link": reverse_lazy("admin:emails_digestlog_changelist")},
+                    {"title": _("Email settings"), "icon": "mark_email_read", "link": reverse_lazy("admin:emails_emailpreferences_changelist")},
+                    {"title": _("Insight counters"), "icon": "query_stats", "link": reverse_lazy("admin:insights_insightcounter_changelist")},
+                ],
+            },
+            {
+                # Shipmark Pro (billing/admin.py): superusers only while billing is enabled.
+                "title": _("Billing"),
+                "items": [
+                    {"title": _("Plans"), "icon": "sell", "link": reverse_lazy("admin:billing_plan_changelist"),
+                     "permission": "billing.admin.sidebar_permission"},
+                    {"title": _("Subscriptions"), "icon": "card_membership",
+                     "link": reverse_lazy("admin:billing_subscription_changelist"),
+                     "permission": "billing.admin.sidebar_permission"},
+                    {"title": _("Billing events"), "icon": "webhook",
+                     "link": reverse_lazy("admin:billing_billingevent_changelist"),
+                     "permission": "billing.admin.sidebar_permission"},
+                    {"title": _("Webhook health"), "icon": "monitor_heart",
+                     "link": reverse_lazy("admin:billing_billingevent_webhook_health"),
+                     "permission": "billing.admin.sidebar_permission"},
+                ],
+            },
+            {
+                # Superusers only (pages/admin.py): switches that change the site without a deploy (Community today).
+                "title": _("Site"),
+                "items": [
+                    {"title": _("Site settings"), "icon": "tune", "link": reverse_lazy("admin:pages_sitesettings_changelist"),
+                     "permission": "pages.admin.superuser_only"},
+                ],
+            },
+            {
                 "title": _("Audit log"),
                 "items": [
                     {"title": _("Audit log"), "icon": "receipt_long", "link": reverse_lazy("admin:moderation_auditlog_changelist")},
@@ -440,3 +569,6 @@ UNFOLD = {
 
 # Explicit opt-in for superuser-only synthetic data administration, including production.
 TEST_DATA_ADMIN_ENABLED = env.bool("TEST_DATA_ADMIN_ENABLED", default=False)
+
+# Our test runner reports failures as text, so `manage.py test --parallel` never stops on an unpicklable traceback.
+TEST_RUNNER = "config.test_runner.ShipmarkTestRunner"

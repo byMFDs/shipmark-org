@@ -1,34 +1,41 @@
-/* Стилі налаштувань, видалення акаунта й карток входу. */
+/* Styles for settings, account deletion and sign-in cards. */
 /* Settings, delete account, and the auth cards (sign in, sign out, signup, errors). */
 
-/* ---------- Auth cards ---------- */
+/* ---------- Sign-in, sign-out and sign-up cards ---------- */
 
 .auth {
   display: grid;
   gap: var(--s-4);
-  padding: var(--s-5);
+  padding: var(--s-4);
   background: var(--surface);
   border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+
+@media (min-width: 30em) {
+  .auth { padding: var(--s-5); }
 }
 
 @media (min-width: 48em) {
   .auth { padding: var(--s-6); }
 }
 
-.auth h1 { font-size: var(--fs-3); }
+.auth h1 { font-size: var(--fs-h2); }
 .auth > p { max-width: none; }
 .auth__actions { display: flex; flex-wrap: wrap; gap: var(--s-3); }
 
-/* ---------- Settings and delete account (a .sheet of .panel sections) ---------- */
+.auth__legal a { color: inherit; }
+
+/* ---------- Settings and account deletion (a .sheet of panels) ---------- */
 
 .settings__facts {
   display: grid;
   gap: var(--s-2);
 }
 
-.settings__facts div { display: flex; gap: var(--s-4); }
+.settings__facts div { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); }
 .settings__facts dt { min-width: 6rem; color: var(--muted); }
-.settings__facts dd { margin: 0; overflow-wrap: anywhere; }
+.settings__facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 
 .settings__list {
   display: grid;
@@ -39,15 +46,16 @@
 
 .panel__action { margin-top: var(--s-3); }
 
-/* ---------- Settings: grouped sections, links, live preview ---------- */
+/* ---------- Settings: groups, links, live preview ---------- */
 
 .settings-form { display: grid; gap: var(--s-5); min-width: 0; }
-.settings-form__actions { display: flex; }
+.settings-form__actions { display: flex; flex-wrap: wrap; gap: var(--s-2); min-width: 0; }
 
-.settings-cover { max-width: 24rem; border: 1px solid var(--line); }
-.settings-cover img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 1; object-fit: cover; }
+/* Show the cover near the upload and let the focus hint span all the choices. */
+.settings-cover { width: 100%; max-width: 24rem; border-radius: var(--radius-field); }
 
 .link-rows { display: grid; gap: var(--s-3); }
+/* On a phone, leave enough width for the address field. */
 /* Phones: the kind gets a fixed 7.5rem and the address the rest (the kind took half the row and the address was
    cut off at 360px). From 48em there is room for a wider kind. */
 .link-rows__head, .link-row { display: grid; gap: var(--s-2); grid-template-columns: 7.5rem minmax(0, 1fr); align-items: start; }
@@ -55,9 +63,145 @@
 .link-rows__head .label { color: var(--muted); }
 .link-row .field { margin: 0; min-width: 0; }
 
+/* Keep the link-type picker neutral and follow the active theme. */
+.link-row .select { accent-color: var(--muted); }
+.link-row .select option { background: var(--field); color: var(--text); }
+.link-row .select option:checked { background: var(--text); color: var(--paper); }
+
+@supports (appearance: base-select) {
+  .link-row .select,
+  .link-row .select::picker(select) { appearance: base-select; }
+  .link-row .select::picker-icon { display: none; }
+  .link-row .select::picker(select) {
+    background: var(--field);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-field);
+  }
+  .link-row .select option:is(:hover, :focus-visible) { background: var(--text); color: var(--paper); }
+}
+
 .preview-card__body { display: grid; gap: var(--s-2); justify-items: start; padding: var(--s-4); min-width: 0; }
 .preview-card__name { margin: var(--s-2) 0 0; font-family: var(--font-display); font-size: var(--fs-2); font-weight: 500; overflow-wrap: anywhere; }
 .preview-card__handle { margin: 0; }
 .preview-card__headline { margin: 0; overflow-wrap: anywhere; }
 .preview-card__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); margin: 0; font-size: var(--fs--1); }
 .preview-card [hidden] { display: none; }
+
+/* The settings side navigation becomes a horizontal row on a phone. */
+.settings-layout { display: grid; gap: var(--s-5); align-items: start; min-width: 0; }
+.settings-content { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); overflow-wrap: anywhere; }
+.settings-nav {
+  display: flex; gap: var(--s-2); overflow-x: auto; padding: var(--s-1);
+  border-bottom: 1px solid var(--line);
+}
+.settings-nav a {
+  display: flex; align-items: center; flex: 0 0 auto; min-height: var(--control-h);
+  padding-inline: var(--s-3); white-space: nowrap; text-decoration: none; border-radius: var(--radius-btn);
+}
+.settings-nav a[aria-current="page"] { background: var(--proof-bg); color: var(--proof); font-weight: 600; }
+@media (min-width: 48em) {
+  .settings-layout { grid-template-columns: minmax(10rem, 14rem) minmax(0, 43rem); }
+  .settings-nav { flex-direction: column; overflow: visible; border-bottom: 0; }
+}
+.skill-suggestions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+
+/* ---------- Switch with a hint (Settings → Notifications): the hint right under its label ---------- */
+/* The hint lives inside the label, right under its text, so the whole block is one tap target. */
+.field--check .check__text { display: grid; gap: 2px; min-width: 0; }
+
+/* Fit equal-width choice cards on narrow screens and reserve room for their labels. */
+.settings-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: var(--s-2);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+@media (min-width: 48em) {
+  .settings-choices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* Fit the three short crop choices in one row, with the hint above them. */
+.settings-choices--cover { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: auto; }
+.settings-choices--cover > :is(.field__hint, [id$="_error"]) { grid-column: 1 / -1; }
+
+/* Make the entire card clickable and show a separate ring for keyboard focus. */
+.settings-choice {
+  display: grid;
+  min-width: 0;
+  position: relative;
+  cursor: pointer;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.settings-choice__body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-1) var(--s-2);
+  min-width: 0;
+  min-height: 3rem;
+  padding: var(--s-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-field);
+  background: var(--field);
+}
+
+.settings-choice__title {
+  min-width: 0;
+  font-size: var(--fs--1);
+  line-height: 1.25;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.settings-choice:hover .settings-choice__body { background: var(--surface); }
+.settings-choice:has(input:disabled) { cursor: default; }
+.settings-choice input:checked + .settings-choice__body {
+  border-color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--text);
+}
+
+.settings-choice input:focus-visible + .settings-choice__body,
+.settings-choice--locked:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.settings-choice__status {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  justify-self: end;
+  color: var(--muted);
+  font-size: var(--fs--2);
+  line-height: 1;
+}
+
+.settings-choice__status .icon { width: 1rem; height: 1rem; }
+.settings-choice__check { visibility: hidden; color: var(--text); }
+.settings-choice input:checked + .settings-choice__body .settings-choice__check { visibility: visible; }
+
+/* Accent cards reserve a second line for the check mark or the plan label. */
+.settings-choices--accents .settings-choice__body { min-height: 3.75rem; }
+.settings-choices--accents .settings-choice__status { grid-column: 1 / -1; }
+.accent-swatch {
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+}
+.accent-swatch[data-swatch="lime"] { background: var(--pa-lime); }
+.accent-swatch[data-swatch="teal"] { background: var(--pa-teal); }
+.accent-swatch[data-swatch="mist"] { background: var(--pa-mist); }
+.accent-swatch[data-swatch="olive"] { background: var(--pa-olive); }
+.accent-swatch[data-swatch="ink"] { background: var(--pa-ink); }
+
+/* Project names wrap at word boundaries whenever possible. */
+.settings-choices--pinned .settings-choice__body { grid-template-columns: minmax(0, 1fr) auto; }
+.settings-choices--pinned .settings-choice__title { overflow-wrap: break-word; }

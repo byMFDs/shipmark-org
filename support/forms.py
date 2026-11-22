@@ -1,4 +1,4 @@
-"""Форма підтримки з вкладеннями (картинки або текстові логи).
+"""The support form with attachments (pictures or text logs).
 
 The support form. Attachments: up to 3, PNG/JPEG/WebP images (re-encoded by projects/images.py, metadata
 removed) or .txt/.log text files (at most 200 KB, stored as UTF-8 text). Nothing else is accepted."""
@@ -24,21 +24,22 @@ REFERENCE_RE = re.compile(r"^[A-Za-z0-9-]{1,32}$")
 
 
 class MultipleFileInput(forms.ClearableFileInput):
-    """Поле вибору кількох файлів."""
+    """A field for choosing several files."""
     allow_multiple_selected = True
 
 
 class MultipleFileField(forms.FileField):
-    """Поле форми для кількох файлів."""
+    """A form field for several files."""
     widget = MultipleFileInput
 
+    # Check every chosen file and return them as a list.
     def clean(self, data, initial=None):
         files = data if isinstance(data, (list, tuple)) else ([data] if data else [])
         return [super(MultipleFileField, self).clean(item, initial) for item in files]
 
 
 def clean_name(name):
-    """Безпечна назва файлу для персоналу.
+    """A safe file name for staff.
 
     The file name as staff will see it: no folders, only safe characters, at most 100."""
     base = os.path.basename(name or "").strip()
@@ -46,7 +47,7 @@ def clean_name(name):
 
 
 def clean_text_file(upload):
-    """Перевіряє .txt/.log і перекодовує в UTF-8.
+    """Check a .txt/.log file and re-encode it as UTF-8.
 
     A .txt/.log file -> UTF-8 ContentFile. Refuses binary content."""
     if upload.size > MAX_TEXT_BYTES:
@@ -62,7 +63,7 @@ def clean_text_file(upload):
 
 
 def clean_attachment(upload):
-    """Перевіряє одне вкладення за його типом.
+    """Check one attachment by its type.
 
     (kind, ContentFile) for one upload, or ValidationError. The extension picks the check; the check decides."""
     extension = os.path.splitext(upload.name or "")[1].lower()
@@ -74,7 +75,7 @@ def clean_attachment(upload):
 
 
 class SupportForm(StyledFormMixin, forms.Form):
-    """Форма звернення: тема, текст, адреса, вкладення."""
+    """Support message form: subject, text, address, attachments."""
     category = forms.ChoiceField(
         label=_("What is it about?"), choices=[("", _("Choose a topic")), *SupportMessage.Category.choices],
         error_messages={"required": _("Choose a topic.")},
@@ -106,6 +107,7 @@ class SupportForm(StyledFormMixin, forms.Form):
     website = forms.CharField(required=False, label=_("Leave this empty"),
                               widget=forms.TextInput(attrs={"tabindex": "-1", "autocomplete": "off"}))
 
+    # Remember the signed-in user, if any.
     def __init__(self, *args, user=None, **kwargs):
         self.user = user
         super().__init__(*args, **kwargs)
@@ -118,12 +120,13 @@ class SupportForm(StyledFormMixin, forms.Form):
         if not self.is_bound:
             self.fields["started"].initial = antispam.issue_token()
 
+    # Whether the hidden trap field was filled in (only bots do that).
     @property
     def is_bot(self):
         return bool(self.data.get("website"))
 
     def clean_email(self):
-        """Адреса з форми або з акаунта."""
+        """The address from the form or from the account."""
         email = (self.cleaned_data.get("email") or "").strip()
         if not email and self.user is not None and self.user.is_authenticated:
             email = self.user.email or ""
@@ -131,12 +134,13 @@ class SupportForm(StyledFormMixin, forms.Form):
             raise ValidationError(_("Add your email, so we can reply."), code="required")
         return email
 
+    # Keep the request id only if it looks like one of ours.
     def clean_reference(self):
         value = (self.cleaned_data.get("reference") or "").strip()
         return value if REFERENCE_RE.match(value) else ""
 
     def clean_attachments(self):
-        """Не більше трьох вкладень."""
+        """No more than three attachments."""
         files = self.cleaned_data.get("attachments") or []
         if len(files) > MAX_ATTACHMENTS:
             raise ValidationError(ngettext(
@@ -155,7 +159,7 @@ class SupportForm(StyledFormMixin, forms.Form):
         return cleaned
 
     def clean(self):
-        """Перевіряє, чи форму заповнили як людина."""
+        """Check whether the form was filled in like a person would."""
         data = super().clean()
         problem = antispam.token_problem(self.data.get("started"))
         if problem == "fast":

@@ -1,3 +1,4 @@
+# Add the starting list of AI tools.
 from django.db import migrations
 from django.utils.text import slugify
 
@@ -9,12 +10,14 @@ TOOLS = [
 ]
 
 
+# Create the starting AI tools.
 def seed(apps, schema_editor):
     Tool = apps.get_model("projects", "Tool")
     for name in TOOLS:
         Tool.objects.get_or_create(slug=slugify(name), defaults={"name": name})
 
 
+# Run the tool seeding after the first projects migration.
 class Migration(migrations.Migration):
     dependencies = [("projects", "0001_initial")]
     operations = [migrations.RunPython(seed, migrations.RunPython.noop)]

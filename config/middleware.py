@@ -1,4 +1,4 @@
-"""Наші middleware: id запиту, localhost, мова, умови, заголовки безпеки, захист входу в адмінку."""
+"""Our middleware: request id, localhost, language, terms, security headers, admin sign-in protection."""
 import hashlib
 import re
 import secrets
@@ -9,17 +9,21 @@ from django.middleware.locale import LocaleMiddleware
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils import translation
+from django.utils.translation.trans_real import parse_accept_lang_header
 from django.utils.http import urlencode
+from support.antispam import client_ip, ip_key
 
 from .errorlog import current_request
+from .languages import DOCUMENT_PATHS
 from .ratelimit import is_limited
 
 
 BADGE_PREFIX = "/badge/"
 
 
+# A short random id for every request (X-Request-ID header, log, error pages).
 class RequestIdMiddleware:
-    """Короткий випадковий id кожного запиту (заголовок X-Request-ID, журнал, сторінки помилок).
+    """A short random id for every request (X-Request-ID header, log, error pages).
 
     A short random id per request: `request.request_id`, the X-Request-ID response header, the
     "Reference" on the 500/403/CSRF pages and the `request_id` of every error log line (config/errorlog.py).
@@ -27,9 +31,11 @@ class RequestIdMiddleware:
     Always made here, never taken from the client: a visitor cannot plant an id in our logs.
     """
 
+    # Remember the next request handler.
     def __init__(self, get_response):
         self.get_response = get_response
 
+    # Give the request an id and return it in a header.
     def __call__(self, request):
         request.request_id = secrets.token_hex(4)
         token = current_request.set(request)
@@ -41,8 +47,9 @@ class RequestIdMiddleware:
         return response
 
 
+# In development, redirect 127.0.0.1 to localhost.
 class LocalhostRedirectMiddleware:
-    """У розробці перенаправляє 127.0.0.1 на localhost.
+    """In development, redirect 127.0.0.1 to localhost.
 
     Development only (listed in settings/dev.py): http://127.0.0.1:8000/x?y -> http://localhost:8000/x?y.
 
@@ -52,9 +59,11 @@ class LocalhostRedirectMiddleware:
 
     HOST = re.compile(r"127\.0\.0\.1(:\d{1,5})?")
 
+    # Remember the next request handler.
     def __init__(self, get_response):
         self.get_response = get_response
 
+    # Redirect a local GET to the normal development address.
     def __call__(self, request):
         if settings.DEBUG:
             # Raw header, not get_host(): nothing here is trusted, it only has to match exactly.
@@ -65,8 +74,9 @@ class LocalhostRedirectMiddleware:
         return self.get_response(request)
 
 
+# Language: saved in the account, then the cookie, then the browser, then English.
 class UserLocaleMiddleware(LocaleMiddleware):
-    """Мова: збережена в акаунті, потім cookie, потім браузер, потім англійська.
+    """Language: saved in the account, then the cookie, then the browser, then English.
 
     Language order (internal project notes section 8): saved user preference, then language cookie,
     then the browser's Accept-Language, then English.
@@ -81,6 +91,7 @@ class UserLocaleMiddleware(LocaleMiddleware):
 
     async_capable = False  # __call__ below restores the language after a sync request; the site runs on WSGI
 
+    # Apply the locale and open a settings context for the request.
     def __call__(self, request):
         previous = translation.get_language()
         try:
@@ -91,8 +102,9 @@ class UserLocaleMiddleware(LocaleMiddleware):
             else:
                 translation.deactivate_all()
 
+    # Turn on the request's language.
     def process_request(self, request):
-        """Вмикає мову запиту; бейджі завжди англійською."""
+        """Turn on the request's language; badges are always in English."""
         if request.path_info.startswith(BADGE_PREFIX):
             # Badges are English and identical for everyone. Not reading the user or the language
             # cookie keeps `Vary: Cookie` and `Vary: Accept-Language` off the response, so caches can share it.
@@ -106,10 +118,32 @@ class UserLocaleMiddleware(LocaleMiddleware):
             request.LANGUAGE_CODE = translation.get_language()
             request.saved_language = saved
             return
+        document = request.GET.get("lang") if request.method in ("GET", "HEAD") and request.path_info in DOCUMENT_PATHS else None
+        cookie = request.COOKIES.get(settings.LANGUAGE_COOKIE_NAME, "")
+        if document in dict(settings.LANGUAGES) and cookie not in dict(settings.LANGUAGES):
+            translation.activate(document)
+            request.LANGUAGE_CODE = translation.get_language()
+            return
         super().process_request(request)
+        if request.LANGUAGE_CODE == "ru" and cookie.lower().split("-")[0] != "ru":
+            # Skip Russian in the browser list and retain the other languages in preference order.
+            selected = settings.LANGUAGE_CODE
+            for code, weight in parse_accept_lang_header(request.META.get("HTTP_ACCEPT_LANGUAGE", "")):
+                if code == "*":
+                    break
+                if not weight or code.split("-")[0] == "ru":
+                    continue
+                try:
+                    selected = translation.get_supported_language_variant(code)
+                    break
+                except LookupError:
+                    continue
+            translation.activate(selected)
+            request.LANGUAGE_CODE = translation.get_language()
 
+    # Keep the language cookie equal to the account's saved language.
     def process_response(self, request, response):
-        """Тримає cookie мови рівним збереженій мові акаунта."""
+        """Keep the language cookie equal to the account's saved language."""
         if request.path_info.startswith(BADGE_PREFIX):
             return response
         response = super().process_response(request, response)
@@ -121,8 +155,9 @@ class UserLocaleMiddleware(LocaleMiddleware):
         return response
 
 
+# Write the language cookie the same way Django does.
 def set_language_cookie(response, code):
-    """Пише cookie мови так само, як Django.
+    """Write the language cookie the same way Django does.
 
     The same cookie Django's set_language view writes."""
     response.set_cookie(
@@ -133,8 +168,9 @@ def set_language_cookie(response, code):
     )
 
 
+# Send people with an old agreement to the new terms page.
 class TermsAcceptanceMiddleware:
-    """Відправляє людей зі старою згодою на сторінку нових умов.
+    """Send people with an old agreement to the new terms page.
 
     Signed-in users who accepted an older Terms version are sent to the "accept the new Terms" page.
 
@@ -143,13 +179,16 @@ class TermsAcceptanceMiddleware:
     A few paths stay open so the user can still read the texts, sign out, export or delete the account.
     """
 
-    OPEN_URL_NAMES = ("accounts:accept_terms", "accounts:export", "accounts:delete", "account_logout", "set_language")
-    OPEN_PREFIXES = ("/legal/", "/static/", "/media/", BADGE_PREFIX, "/accounts/", "/support/")
+    OPEN_URL_NAMES = ("accounts:accept_terms", "accounts:export", "accounts:delete", "account_logout", "set_language",
+                      "billing:settings", "billing:portal", "billing:cancel")
+    OPEN_PREFIXES = ("/legal/", "/static/", "/media/", BADGE_PREFIX, "/accounts/", "/support/", "/billing/webhook/")
 
+    # Remember the next request handler.
     def __init__(self, get_response):
         self.get_response = get_response
         self._open_paths = None
 
+    # Check the accepted Terms version before showing the page.
     def __call__(self, request):
         # The path first: reading request.user touches the session and would add `Vary: Cookie` to badges.
         if self._is_open(request.path_info):
@@ -166,8 +205,9 @@ class TermsAcceptanceMiddleware:
             return redirect(url)
         return self.get_response(request)
 
+    # Addresses that open without the new agreement.
     def _is_open(self, path):
-        """Адреси, відкриті без нової згоди."""
+        """Addresses that open without the new agreement."""
         if self._open_paths is None:  # reversed on first use: URLconf is not loaded when middleware is built
             self._open_paths = {reverse(name) for name in self.OPEN_URL_NAMES}
         return (
@@ -177,46 +217,52 @@ class TermsAcceptanceMiddleware:
         )
 
 
+# Add Content-Security-Policy and Permissions-Policy.
 class SecurityHeadersMiddleware:
-    """Додає Content-Security-Policy і Permissions-Policy.
+    """Add Content-Security-Policy and Permissions-Policy.
 
     Adds Content-Security-Policy and Permissions-Policy to every page.
 
-    The policy comes from settings.CONTENT_SECURITY_POLICY. The admin is skipped: django-unfold
-    needs inline scripts and styles. A header a view already set (the SVG badges) is left alone.
+    The site uses the full policy. The Unfold admin uses inline styles and Alpine expressions,
+    so it gets the shared restrictions on document embeds, forms and base URLs. A policy set by the view wins.
     """
 
+    ADMIN_CSP = "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+
+    # Remember the next request handler.
     def __init__(self, get_response):
         self.get_response = get_response
 
+    # Set the browser policies for the site's response.
     def __call__(self, request):
         response = self.get_response(request)
-        if not request.path_info.startswith("/" + settings.ADMIN_URL):
+        if request.path_info.startswith("/" + settings.ADMIN_URL):
+            response.headers.setdefault("Content-Security-Policy", self.ADMIN_CSP)
+        else:
             if settings.CONTENT_SECURITY_POLICY:
                 response.headers.setdefault("Content-Security-Policy", settings.CONTENT_SECURITY_POLICY)
-            response.headers.setdefault("Permissions-Policy", settings.PERMISSIONS_POLICY)
+        response.headers.setdefault("Permissions-Policy", settings.PERMISSIONS_POLICY)
         return response
 
 
+# Limit admin sign-in attempts by account and client address.
 class AdminLoginThrottleMiddleware:
-    """Обмежує спроби входу в адмінку: 10 на ім'я за 15 хвилин.
-
-    Slows down password guessing on the admin login: 10 attempts per username per 15 minutes.
-
-    Counted per username (not per IP): behind the reverse proxy every request has the proxy's address.
-    The cost is that someone can lock a known staff username out for 15 minutes; they still need the secret ADMIN_URL.
-    """
+    """Limit sign-in by name and by a salted hash of the address from the trusted proxy."""
 
     LIMIT, WINDOW = 10, 15 * 60
+    IP_LIMIT = 40
 
+    # Remember the next request handler.
     def __init__(self, get_response):
         self.get_response = get_response
 
+    # Limit how often admin sign-in can be retried.
     def __call__(self, request):
         if request.method == "POST" and request.path_info == f"/{settings.ADMIN_URL}login/":
             username = request.POST.get("username", "").strip().lower()
             key = hashlib.sha256(username.encode()).hexdigest()[:32]  # the cache never sees the name itself
-            if is_limited("admin_login", key, limit=self.LIMIT, window=self.WINDOW):
+            if (is_limited("admin_login_ip", ip_key(client_ip(request)), limit=self.IP_LIMIT, window=self.WINDOW)
+                    or is_limited("admin_login", key, limit=self.LIMIT, window=self.WINDOW)):
                 return HttpResponse("Too many sign-in attempts. Try again in a few minutes.", status=429,
                                     content_type="text/plain; charset=utf-8")
         return self.get_response(request)
