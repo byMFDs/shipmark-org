@@ -415,6 +415,11 @@
 
 .method[hidden] { display: none; }
 
+/* Phones: a small indent, so the steps and the record keep their width. */
+@media (max-width: 29.99em) {
+  .method { margin-left: var(--s-2); padding-left: var(--s-3); }
+}
+
 .method__steps { margin: 0; padding-left: 1.2em; display: grid; gap: var(--s-3); }
 
 /* The record to add at the DNS host: name and value, each with a copy button. */

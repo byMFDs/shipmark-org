@@ -316,6 +316,7 @@
 
 .field {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* a long token or address never makes the field wider than its card */
   gap: var(--s-2);
 }
 
@@ -2605,6 +2606,19 @@ html:not(.js) .toasts:not(:empty) {
   rotate: calc(var(--stamp-tilt) / 2);
 }
 .stamp--compact .stamp__icon { border-width: 1.25px; }
+
+/* Phones: the large and medium badges come down a size (the compact one is already small). */
+@media (max-width: 29.99em) {
+  .stamp--full {
+    --stamp-icon: 2.125rem;
+    --stamp-fs: 0.8125rem;
+    --stamp-inset: 4px;
+    gap: 0.625rem;
+    min-height: 4rem;
+    padding: 0.75rem 0.625rem 0.625rem 0.75rem;
+  }
+  .stamp--medium { --stamp-icon: 1.75rem; --stamp-fs: 0.6875rem; min-height: 3rem; padding: 0.5rem; }
+}
 .stamp--compact .stamp__tick { stroke-width: 2; }
 
 .stamp-row {

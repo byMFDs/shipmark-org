@@ -353,7 +353,7 @@ hr {
 }
 
 @media (max-width: 47.99em) {
-  .lede { font-size: 1.0625rem; }
+  .lede { font-size: clamp(1rem, 0.94rem + 0.3vw, 1.0625rem); }
 }
 
 .prose { max-width: var(--measure); }

@@ -49,6 +49,11 @@
 
 .hero__lede { margin-top: var(--s-3); max-width: 46ch; }
 
+/* Phones: a smaller headline that still fills two or three lines. */
+@media (max-width: 47.99em) {
+  .hero__title { font-size: clamp(1.75rem, 8.4cqi, 2.75rem); }
+}
+
 /* Put the hero actions in one row; longer translations wrap inside the button. */
 .hero__actions {
   display: grid;

@@ -97,6 +97,25 @@
   --t-enter: 420ms;
 }
 
+/* Phones (below 48em): everything a step smaller, and more room at the screen edges (20px from 360px wide). Fluid
+   clamp() values grow with the screen; buttons keep the 44px tap height. Tablets and desktops are not affected. */
+@media (max-width: 47.99em) {
+  :root {
+    --fs-h1: clamp(1.625rem, 1.2rem + 2vw, 2.25rem);
+    --fs-h1-narrow: clamp(1.5rem, 1.15rem + 1.6vw, 2rem);
+    --fs-h2: clamp(1.375rem, 1.05rem + 1.6vw, 1.875rem);
+    --fs-h3: clamp(1.0625rem, 0.98rem + 0.4vw, 1.25rem);
+    --fs-1: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
+    --section: clamp(2rem, 1.4rem + 3vw, 2.75rem);
+    --control-h-lg: var(--control-h);
+    --btn-pad: 1rem;
+    --btn-pad-lg: 1.125rem;
+  }
+}
+@media (min-width: 22.5em) and (max-width: 47.99em) {
+  :root { --pad: 1.25rem; }
+}
+
 /* Tablet and desktop: wider container padding, larger gaps between sections, a taller header. */
 @media (min-width: 48em) {
   :root { --pad: 1.5rem; --section: var(--s-8); --header-h: 4rem; --card-gap: var(--s-5); }
