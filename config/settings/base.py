@@ -64,6 +64,8 @@ INSTALLED_APPS = [
     "emails",
     # Shipmark Pro subscriptions (upgrade part 7). Always installed; BILLING_ENABLED decides whether any of it shows.
     "billing",
+    # Announcements from the team: one window, shown once per person (announcements/).
+    "announcements",
 ]
 
 MIDDLEWARE = [
@@ -523,6 +525,8 @@ UNFOLD = {
                 "title": _("News"),
                 "items": [
                     {"title": _("News posts"), "icon": "campaign", "link": reverse_lazy("admin:news_newspost_changelist")},
+                    {"title": _("Announcements"), "icon": "notifications_active",
+                     "link": reverse_lazy("admin:announcements_announcement_changelist")},
                 ],
             },
             {

@@ -1,6 +1,6 @@
 # Política de cookies
 
-Última atualização em 21 de novembro de 2026.
+Última atualização em 26 de novembro de 2026.
 
 Tradução por conveniência; a versão em inglês prevalece.
 
@@ -22,6 +22,7 @@ Esta política vale para nosso site. Os sites externos, incluindo o GitHub no lo
 | Nome | Para que serve | Por quanto tempo |
 |---|---|---|
 | `theme` (armazenamento local) | Lembra o tema claro ou escuro | Até você limpar. Nunca é enviado ao nosso servidor |
+| `announcements-seen` (armazenamento local) | Lembra quais avisos da equipe você já viu, para que cada um abra só uma vez | Até você limpar. Nunca é enviado ao nosso servidor |
 
 ## Badges {#badges}
 

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shipmark\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-26 13:47+0000\n"
+"POT-Creation-Date: 2026-11-26 13:53+0000\n"
 "PO-Revision-Date: 2026-11-10 21:30+0000\n"
 "Last-Translator: \n"
 "Language-Team: Brazilian Portuguese\n"
@@ -76,7 +76,7 @@ msgid "Pictures"
 msgstr "Imagens"
 
 #: accounts/admin.py:189 community/test_testdata.py:432
-#: config/settings/base.py:482 templates/includes/site_nav.html:23
+#: config/settings/base.py:484 templates/includes/site_nav.html:23
 #: templates/includes/site_nav.html:37 templates/moderation/banned.html:10
 #: templates/moderation/mod/queue.html:3 templates/moderation/mod/queue.html:10
 #: templates/moderation/mod/report.html:3
@@ -300,7 +300,7 @@ msgstr "Resumo curto"
 msgid "Location"
 msgstr "Localização"
 
-#: accounts/forms.py:174 accounts/profile.py:138
+#: accounts/forms.py:174 accounts/profile.py:138 announcements/admin.py:68
 #: templates/accounts/portfolio.html:29 templates/pages/_people.html:16
 msgid "Status"
 msgstr "Status"
@@ -635,6 +635,176 @@ msgid_plural "%(count)s verified projects"
 msgstr[0] "%(count)s projeto verificado"
 msgstr[1] "%(count)s projetos verificados"
 
+#: announcements/admin.py:41
+msgid "Add the address the button should open, or clear the button text."
+msgstr "Adicione o endereço que o botão deve abrir ou apague o texto do botão."
+
+#: announcements/admin.py:57
+msgid "When"
+msgstr "Quando"
+
+#: announcements/admin.py:58
+msgid ""
+"Shown once to each person while active and between these times. If several "
+"are live, only the newest one is shown."
+msgstr ""
+"Cada pessoa vê uma vez, enquanto estiver ativo e dentro deste período. Se "
+"houver vários ativos, só o mais recente aparece."
+
+#: announcements/admin.py:60
+msgid "Preview and views"
+msgstr "Prévia e visualizações"
+
+#: announcements/admin.py:72 pages/admin.py:67
+msgid "Off"
+msgstr "Desligada"
+
+#: announcements/admin.py:74 billing/admin.py:344 billing/models.py:96
+msgid "Ended"
+msgstr "Encerrada"
+
+#: announcements/admin.py:76 moderation/admin.py:114 moderation/admin.py:185
+#: news/admin.py:33
+msgid "Scheduled"
+msgstr "Agendada"
+
+#: announcements/admin.py:77 billing/admin.py:344
+msgid "Live"
+msgstr "Em andamento"
+
+#: announcements/admin.py:80
+msgid "Views"
+msgstr "Visualizações"
+
+#: announcements/admin.py:88 news/admin.py:36 templates/projects/form.html:66
+msgid "Preview"
+msgstr "Pré-visualização"
+
+#: announcements/admin.py:91 news/admin.py:39
+msgid "Save to see the preview."
+msgstr "Salve para ver a prévia."
+
+#: announcements/admin.py:96 templates/includes/announcement.html:13
+msgid "Learn more"
+msgstr "Saiba mais"
+
+#: announcements/apps.py:10 config/settings/base.py:528
+msgid "Announcements"
+msgstr "Avisos"
+
+#: announcements/models.py:36
+msgid ""
+"Use a path on this site, like /news/, or a full address that starts with "
+"https://."
+msgstr ""
+"Use um caminho deste site, como /news/, ou um endereço completo que comece "
+"com https://."
+
+#: announcements/models.py:50 news/models.py:27
+msgid "title"
+msgstr "título"
+
+#: announcements/models.py:52
+msgid "text"
+msgstr "texto"
+
+#: announcements/models.py:53
+msgid ""
+"Markdown: **bold**, *italic*, links and lists. HTML is not allowed and is "
+"removed."
+msgstr ""
+"Markdown: **negrito**, *itálico*, links e listas. HTML não é permitido e é "
+"removido."
+
+#: announcements/models.py:56
+msgid "image"
+msgstr "imagem"
+
+#: announcements/models.py:57
+msgid ""
+"Optional. PNG, JPEG or WebP, up to 5 MB; shown above the title. About 1200 × "
+"600 px works well."
+msgstr ""
+"Opcional. PNG, JPEG ou WebP, até 5 MB; aparece acima do título. Cerca de "
+"1200 × 600 px funciona bem."
+
+#: announcements/models.py:62
+msgid "image description"
+msgstr "descrição da imagem"
+
+#: announcements/models.py:63
+msgid ""
+"What the image shows, for people who cannot see it. Leave empty if it is "
+"only decoration."
+msgstr ""
+"O que a imagem mostra, para quem não pode vê-la. Deixe vazio se for só "
+"decoração."
+
+#: announcements/models.py:66
+msgid "link address"
+msgstr "endereço do link"
+
+#: announcements/models.py:67
+msgid "Optional. A path on this site (/news/) or a full https:// address."
+msgstr ""
+"Opcional. Um caminho deste site (/news/) ou um endereço https:// completo."
+
+#: announcements/models.py:69
+msgid "link button text"
+msgstr "texto do botão do link"
+
+#: announcements/models.py:70
+msgid "For example: Read the news. Empty: “Learn more”."
+msgstr "Por exemplo: Ler a notícia. Vazio: “Saiba mais”."
+
+#: announcements/models.py:71
+msgid "show from"
+msgstr "mostrar a partir de"
+
+#: announcements/models.py:72
+msgid "show until"
+msgstr "mostrar até"
+
+#: announcements/models.py:73
+msgid "After this moment nobody sees it again."
+msgstr "Depois deste momento ninguém o vê de novo."
+
+#: announcements/models.py:74 billing/models.py:51
+msgid "active"
+msgstr "ativo"
+
+#: announcements/models.py:75
+msgid "Turn off to hide it at once without deleting it."
+msgstr "Desative para ocultar na hora sem excluir."
+
+#: announcements/models.py:76
+msgid "views by guests"
+msgstr "visualizações de visitantes"
+
+#: announcements/models.py:77
+msgid "created at"
+msgstr "criado em"
+
+#: announcements/models.py:84
+msgid "announcement"
+msgstr "aviso"
+
+#: announcements/models.py:85
+msgid "announcements"
+msgstr "avisos"
+
+#: announcements/models.py:96
+msgid "The end must be later than the start."
+msgstr "O fim deve ser depois do início."
+
+#: announcements/models.py:123
+msgid "announcement view"
+msgstr "visualização do aviso"
+
+#: announcements/models.py:124
+msgid "announcement views"
+msgstr "visualizações de avisos"
+
 #: billing/admin.py:74
 msgid "Enter a price like 9.99 or 9,99 (digits and one dot or comma)."
 msgstr "Digite um preço como 9.99 ou 9,99 (números e um ponto ou uma vírgula)."
@@ -855,14 +1025,6 @@ msgstr "Escolha uma data futura."
 msgid "live"
 msgstr "vigência"
 
-#: billing/admin.py:344
-msgid "Live"
-msgstr "Em andamento"
-
-#: billing/admin.py:344 billing/models.py:96
-msgid "Ended"
-msgstr "Encerrada"
-
 #: billing/admin.py:398
 msgid "Revoke manually granted Pro"
 msgstr "Revogar Pro concedido manualmente"
@@ -876,7 +1038,7 @@ msgstr "Revogados: %(n)s."
 msgid "Error"
 msgstr "Erro"
 
-#: billing/admin.py:429 billing/admin.py:432 config/settings/base.py:550
+#: billing/admin.py:429 billing/admin.py:432 config/settings/base.py:554
 msgid "Webhook health"
 msgstr "Status dos webhooks"
 
@@ -896,7 +1058,7 @@ msgstr "Cancelamentos, últimos 7 dias"
 msgid "Billing events with errors"
 msgstr "Eventos de cobrança com erros"
 
-#: billing/apps.py:10 config/settings/base.py:540
+#: billing/apps.py:10 config/settings/base.py:544
 #: templates/accounts/_settings_nav.html:6 templates/billing/settings.html:4
 msgid "Billing"
 msgstr "Cobrança"
@@ -947,10 +1109,6 @@ msgstr "Em centavos: 9000 = 90,00."
 #: billing/models.py:45
 msgid "provider price ids"
 msgstr "IDs de preço do provedor"
-
-#: billing/models.py:51
-msgid "active"
-msgstr "ativo"
 
 #: billing/models.py:52
 msgid "Inactive plans are not offered. Existing subscribers keep them."
@@ -1179,7 +1337,7 @@ msgstr ""
 msgid "Choose a reply from the same thread."
 msgstr "Escolha uma resposta do mesmo tópico."
 
-#: community/apps.py:10 config/settings/base.py:495 pages/models.py:52
+#: community/apps.py:10 config/settings/base.py:497 pages/models.py:52
 #: pages/templatetags/ui.py:513 pages/templatetags/ui.py:518
 #: templates/community/home.html:4 templates/community/home.html:5
 #: templates/community/home.html:12 templates/community/home.html:13
@@ -1261,7 +1419,7 @@ msgid "Markdown works. Links, lists, bold and code are allowed; HTML is not."
 msgstr ""
 "Markdown funciona. Links, listas, negrito e código são permitidos; HTML não."
 
-#: community/forms.py:86 config/settings/base.py:500
+#: community/forms.py:86 config/settings/base.py:502
 #: templates/community/notifications.html:22
 msgid "Images"
 msgstr "Imagens"
@@ -1431,181 +1589,181 @@ msgstr "Entre na sua conta para fazer isso."
 msgid "Proof, not promises."
 msgstr "Provas, não promessas."
 
-#: config/settings/base.py:401
+#: config/settings/base.py:403
 msgid "Admin"
 msgstr "Administração"
 
-#: config/settings/base.py:455 config/settings/base.py:457
+#: config/settings/base.py:457 config/settings/base.py:459
 #: moderation/dashboard.py:56
 msgid "Users"
 msgstr "Usuários"
 
-#: config/settings/base.py:458
+#: config/settings/base.py:460
 msgid "Badges"
 msgstr "Selos"
 
-#: config/settings/base.py:462 config/settings/base.py:464
+#: config/settings/base.py:464 config/settings/base.py:466
 #: templates/accounts/portfolio.html:39 templates/accounts/portfolio.html:46
 #: templates/accounts/profile.html:69 templates/accounts/profile.html:83
 #: templates/accounts/profile.html:99 templates/pages/explore.html:28
 msgid "Projects"
 msgstr "Projetos"
 
-#: config/settings/base.py:465 templates/accounts/profile.html:85
+#: config/settings/base.py:467 templates/accounts/profile.html:85
 #: templates/accounts/profile.html:132 templates/projects/_build_log.html:4
 msgid "Build log"
 msgstr "Diário de desenvolvimento"
 
-#: config/settings/base.py:466 projects/forms.py:58
+#: config/settings/base.py:468 projects/forms.py:58
 #: templates/projects/detail.html:94
 msgid "Tags"
 msgstr "Tags"
 
-#: config/settings/base.py:467
+#: config/settings/base.py:469
 msgid "Tools"
 msgstr "Ferramentas"
 
-#: config/settings/base.py:471
+#: config/settings/base.py:473
 msgid "Verification"
 msgstr "Verificação"
 
-#: config/settings/base.py:473
+#: config/settings/base.py:475
 msgid "Review queue"
 msgstr "Fila de revisão"
 
-#: config/settings/base.py:475
+#: config/settings/base.py:477
 msgid "Repositories"
 msgstr "Repositórios"
 
-#: config/settings/base.py:476
+#: config/settings/base.py:478
 msgid "Domains"
 msgstr "Domínios"
 
-#: config/settings/base.py:477
+#: config/settings/base.py:479
 msgid "Uptime checks"
 msgstr "Verificações de disponibilidade"
 
-#: config/settings/base.py:478
+#: config/settings/base.py:480
 msgid "Blocked repos and domains"
 msgstr "Repositórios e domínios bloqueados"
 
-#: config/settings/base.py:484 templates/moderation/mod/queue.html:11
+#: config/settings/base.py:486 templates/moderation/mod/queue.html:11
 msgid "Reports"
 msgstr "Denúncias"
 
-#: config/settings/base.py:486 templates/moderation/mod/_history.html:7
+#: config/settings/base.py:488 templates/moderation/mod/_history.html:7
 msgid "Sanctions"
 msgstr "Sanções"
 
-#: config/settings/base.py:487 templates/moderation/mod/_history.html:15
+#: config/settings/base.py:489 templates/moderation/mod/_history.html:15
 msgid "Removed projects"
 msgstr "Projetos removidos"
 
-#: config/settings/base.py:489
+#: config/settings/base.py:491
 msgid "Notices"
 msgstr "Avisos"
 
-#: config/settings/base.py:490
+#: config/settings/base.py:492
 msgid "Follows"
 msgstr "Seguidas"
 
-#: config/settings/base.py:491 projects/admin.py:169
+#: config/settings/base.py:493 projects/admin.py:169
 msgid "Likes"
 msgstr "Curtidas"
 
-#: config/settings/base.py:497 templates/community/_boards.html:3
+#: config/settings/base.py:499 templates/community/_boards.html:3
 #: templates/community/_layout.html:11 templates/community/_layout.html:16
 msgid "Boards"
 msgstr "Seções"
 
-#: config/settings/base.py:498 templates/community/home.html:53
+#: config/settings/base.py:500 templates/community/home.html:53
 msgid "Threads"
 msgstr "Tópicos"
 
-#: config/settings/base.py:499
+#: config/settings/base.py:501
 msgid "Replies"
 msgstr "Respostas"
 
-#: config/settings/base.py:505
+#: config/settings/base.py:507
 msgid "Test data"
 msgstr "Dados de teste"
 
-#: config/settings/base.py:507
+#: config/settings/base.py:509
 msgid "Test users"
 msgstr "Usuários de teste"
 
-#: config/settings/base.py:509
+#: config/settings/base.py:511
 msgid "Test threads"
 msgstr "Tópicos de teste"
 
-#: config/settings/base.py:511
+#: config/settings/base.py:513
 msgid "Test replies"
 msgstr "Respostas de teste"
 
-#: config/settings/base.py:516 pages/templatetags/ui.py:520 support/apps.py:10
+#: config/settings/base.py:518 pages/templatetags/ui.py:520 support/apps.py:10
 #: templates/support/form.html:4 templates/support/form.html:13
 #: templates/support/sent.html:13
 msgid "Support"
 msgstr "Suporte"
 
-#: config/settings/base.py:518
+#: config/settings/base.py:520
 msgid "Inbox"
 msgstr "Caixa de entrada"
 
-#: config/settings/base.py:523 news/apps.py:10 pages/templatetags/ui.py:512
+#: config/settings/base.py:525 news/apps.py:10 pages/templatetags/ui.py:512
 #: pages/templatetags/ui.py:517 templates/news/list.html:4
 #: templates/news/list.html:5 templates/news/list.html:15
 #: templates/social/feed.html:19 templates/social/feed.html:36
 msgid "News"
 msgstr "Novidades"
 
-#: config/settings/base.py:525
+#: config/settings/base.py:527
 msgid "News posts"
 msgstr "Publicações de novidades"
 
-#: config/settings/base.py:530
+#: config/settings/base.py:534
 msgid "Email & insights"
 msgstr "E-mail e estatísticas"
 
-#: config/settings/base.py:532
+#: config/settings/base.py:536
 msgid "Email queue"
 msgstr "Fila de e-mails"
 
-#: config/settings/base.py:533
+#: config/settings/base.py:537
 msgid "Digest log"
 msgstr "Registro de resumos"
 
-#: config/settings/base.py:534 templates/emails/confirm.html:15
+#: config/settings/base.py:538 templates/emails/confirm.html:15
 #: templates/emails/mail/base.html:49 templates/emails/mail/base.txt:6
 #: templates/emails/unsubscribe.html:4 templates/emails/unsubscribe.html:28
 msgid "Email settings"
 msgstr "Configurações de e-mail"
 
-#: config/settings/base.py:535
+#: config/settings/base.py:539
 msgid "Insight counters"
 msgstr "Contadores de estatísticas"
 
-#: config/settings/base.py:542
+#: config/settings/base.py:546
 msgid "Plans"
 msgstr "Planos"
 
-#: config/settings/base.py:544
+#: config/settings/base.py:548
 msgid "Subscriptions"
 msgstr "Assinaturas"
 
-#: config/settings/base.py:547
+#: config/settings/base.py:551
 msgid "Billing events"
 msgstr "Eventos de cobrança"
 
-#: config/settings/base.py:557
+#: config/settings/base.py:561
 msgid "Site"
 msgstr "Site"
 
-#: config/settings/base.py:559 pages/models.py:67
+#: config/settings/base.py:563 pages/models.py:67
 msgid "Site settings"
 msgstr "Configurações do site"
 
-#: config/settings/base.py:564 config/settings/base.py:566
+#: config/settings/base.py:568 config/settings/base.py:570
 msgid "Audit log"
 msgstr "Registro de auditoria"
 
@@ -1913,10 +2071,6 @@ msgstr "O fim precisa ser depois do início."
 #: moderation/admin.py:109
 msgid "state"
 msgstr "estado"
-
-#: moderation/admin.py:114 moderation/admin.py:185 news/admin.py:33
-msgid "Scheduled"
-msgstr "Agendada"
 
 #: moderation/admin.py:114 moderation/admin.py:185
 msgid "Expired"
@@ -2400,18 +2554,6 @@ msgstr "Denunciar uma resposta em “%(name)s”"
 msgid "Draft"
 msgstr "Rascunho"
 
-#: news/admin.py:36 templates/projects/form.html:66
-msgid "Preview"
-msgstr "Pré-visualização"
-
-#: news/admin.py:39
-msgid "Save to see the preview."
-msgstr "Salve para ver a prévia."
-
-#: news/models.py:27
-msgid "title"
-msgstr "título"
-
 #: news/models.py:28
 msgid "slug"
 msgstr "slug"
@@ -2471,10 +2613,6 @@ msgstr "Comunidade agora"
 #: pages/admin.py:67
 msgid "On"
 msgstr "Ligada"
-
-#: pages/admin.py:67
-msgid "Off"
-msgstr "Desligada"
 
 #: pages/admin.py:68
 msgid "on"
@@ -3436,6 +3574,7 @@ msgid "Mark as answered"
 msgstr "Marcar como respondida"
 
 #: support/admin.py:167 templates/includes/_lightbox.html:7
+#: templates/includes/announcement.html:6
 #: templates/includes/badge_popover.html:7
 #: templates/includes/site_header.html:20 templates/includes/toast.html:1
 msgid "Close"
@@ -5894,6 +6033,14 @@ msgstr "Analisamos sua denúncia sobre %(name)s e tomamos uma ação. Obrigado."
 #: templates/includes/account_notices.html:32
 msgid "Dismiss notice"
 msgstr "Ocultar aviso"
+
+#: templates/includes/announcement.html:9
+msgid "From the Shipmark team"
+msgstr "Da equipe Shipmark"
+
+#: templates/includes/announcement.html:14
+msgid "Got it"
+msgstr "Entendi"
 
 #: templates/includes/badge_popover.html:14
 #, python-format

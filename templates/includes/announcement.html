@@ -1,0 +1,21 @@
+{# The announcement window: closed in the HTML; announcement.js opens it once when the page loads. #}{% load i18n ui %}{% if announcement %}
+<dialog class="announce" id="announcement" aria-labelledby="announce-title"{% if announcement.body %} aria-describedby="announce-text"{% endif %}
+        data-announcement="{{ announcement.pk }}" data-seen-url="{% url 'announcements:seen' announcement.pk %}"{% if signed_in %} data-signed-in{% endif %}>
+  <div class="announce__scrim" data-announce-close aria-hidden="true"></div>
+  <div class="announce__panel">
+    <button class="announce__close btn btn--quiet btn--icon" type="button" data-announce-close aria-label="{% translate 'Close' %}" title="{% translate 'Close' %}">{% icon "close" %}</button>
+    {% if announcement.image %}<img class="announce__image" src="{{ announcement.image.url }}" alt="{{ announcement.image_alt }}"{% if announcement.image_width %} width="{{ announcement.image_width }}" height="{{ announcement.image_height }}"{% endif %} decoding="async">{% endif %}
+    <div class="announce__content">
+      <p class="announce__eyebrow label">{% translate "From the Shipmark team" %}</p>
+      <h2 class="announce__title" id="announce-title">{{ announcement.title }}</h2>
+      {% if announcement.body %}<div class="announce__text prose" id="announce-text">{{ announcement.body_html|safe }}</div>{% endif %}
+      <div class="announce__actions">
+        {% if announcement.link_url %}<a class="btn btn--primary" href="{{ announcement.link_url }}"{% if announcement.link_is_external %} rel="noopener noreferrer"{% endif %}>{{ announcement.link_text|default:_("Learn more") }}{% icon "arrow-right" %}</a>{% endif %}
+        <button class="btn btn--{% if announcement.link_url %}quiet{% else %}primary{% endif %}" type="button" data-announce-close>{% translate "Got it" %}</button>
+      </div>
+    </div>
+    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+  </div>
+</dialog>
+<script type="module" src="{% load static %}{% static 'js/announcement.js' %}"></script>
+{% endif %}

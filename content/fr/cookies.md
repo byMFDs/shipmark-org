@@ -1,6 +1,6 @@
 # Politique relative aux cookies
 
-Dernière mise à jour le 21 novembre 2026.
+Dernière mise à jour le 26 novembre 2026.
 
 Traduction fournie à titre indicatif ; la version anglaise prévaut.
 
@@ -22,6 +22,7 @@ Cette politique concerne notre site. Les sites externes, dont GitHub pour la con
 | Nom | À quoi il sert | Durée |
 |---|---|---|
 | `theme` (stockage local) | Retient le thème clair ou sombre | Jusqu’à ce que vous l’effaciez. Il n’est jamais envoyé à notre serveur |
+| `announcements-seen` (stockage local) | Retient les annonces de l’équipe que vous avez déjà vues, pour que chacune ne s’ouvre qu’une fois | Jusqu’à ce que vous l’effaciez. Il n’est jamais envoyé à notre serveur |
 
 ## Badges {#badges}
 

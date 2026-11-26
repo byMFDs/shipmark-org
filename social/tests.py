@@ -399,7 +399,7 @@ class FeedTests(SocialTestCase):
         self.assertEqual((item.like_count, item.liked), (1, True))
 
 
-FOLLOWING_QUERIES = 14  # adds the card tool prefetch
+FOLLOWING_QUERIES = 15  # adds the card tool prefetch
 
 
 class FeedQueryCountTests(SocialTestCase):
@@ -454,12 +454,12 @@ class FeedQueryCountTests(SocialTestCase):
         # Signed in: session, user, the user's active sanctions (ban check) | projects, screenshots, domain checks,
         # owners' badges | tags, tools (filter panel), latest news | the user's badges and unread notices (header) |
         # the community switch, Next steps, the cards’ tools, and the five batched queries for Ship Week
-        # + this week's profile views for the insights widget (part 6).
-        with self.assertNumQueries(21):
+        # + this week's profile views for the insights widget (part 6) + the live announcement (one per page).
+        with self.assertNumQueries(22):
             self.client.get(reverse("social:feed"), {"tab": "latest"})
         # Following: no filter panel (no tags, tools), but build-log entries and their owners' badges.
         with self.assertNumQueries(FOLLOWING_QUERIES):
             self.client.get(reverse("social:feed"), {"tab": "following"})
         self.client.logout()
-        with self.assertNumQueries(14):  # excludes the seven signed-in queries
+        with self.assertNumQueries(15):  # excludes the seven signed-in queries
             self.client.get(reverse("social:feed"))

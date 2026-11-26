@@ -2812,3 +2812,73 @@ html:not(.js) .toasts:not(:empty) {
   vertical-align: middle;
   color: var(--pro-text);
 }
+
+/* ---------- Announcement window: a centred panel over a soft dark, blurred page (announcement.js) ---------- */
+/* The <dialog> fills the viewport and stays transparent; its scrim and panel carry the look, so both animate
+   with transform and opacity only. Reduced motion: no scale, no transition. */
+.announce {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: var(--pad);
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.announce[open] { display: grid; place-items: center; }
+.announce::backdrop { background: transparent; }
+.announce__scrim {
+  position: fixed;
+  inset: 0;
+  background: var(--scrim);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity var(--t-slow) var(--ease-out);
+}
+.announce__panel {
+  position: relative;
+  width: min(100%, 30rem);
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-pop);
+  opacity: 0;
+  transform: translateY(8px) scale(0.96);
+  transition: opacity var(--t-slow) var(--ease-out), transform var(--t-slow) var(--ease-out);
+}
+.announce.is-open .announce__scrim { opacity: 1; }
+.announce.is-open .announce__panel { opacity: 1; transform: none; }
+.announce__image { display: block; width: 100%; height: auto; max-height: 16rem; object-fit: cover; background: var(--field); }
+.announce__content { display: grid; gap: var(--s-3); padding: var(--s-5); }
+.announce__eyebrow { margin: 0; color: var(--muted); }
+.announce__title { margin: 0; padding-right: var(--s-6); font-size: var(--fs-h3); line-height: var(--lh-snug); }
+.announce__image ~ .announce__content .announce__title { padding-right: 0; }
+.announce__text { color: var(--muted); }
+.announce__text > :first-child { margin-top: 0; }
+.announce__text > :last-child { margin-bottom: 0; }
+.announce__actions { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-2); }
+.announce__close {
+  position: absolute;
+  top: var(--s-2);
+  right: var(--s-2);
+  z-index: 1;
+  background: var(--surface);
+  border-radius: 50%;
+}
+@media (max-width: 29.99em) {
+  .announce { padding: var(--s-3); }
+  .announce__content { padding: var(--s-4); }
+  .announce__actions .btn { flex: 1 1 auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .announce__scrim, .announce__panel { transition: none; }
+  .announce__panel { transform: none; }
+}

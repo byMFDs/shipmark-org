@@ -543,12 +543,12 @@ class ProfileListTests(ProjectTestCase):
         url = reverse("accounts:profile", args=["owner"])
         make_project(self.owner, "One")
         # user, projects (+repo link), screenshots, domain verifications, follower count, the person's badges,
-        # their links and pinned projects, the community switch (header): the same for 1 or 4 projects
+        # their links and pinned projects, the community switch (header), the live announcement: the same for 1 or 4
         self.client.get(url)  # warm the per-user Ship Week cache
-        with self.assertNumQueries(11):
+        with self.assertNumQueries(12):
             self.client.get(url)
         for name in ("Two", "Three", "Four"):
             project = make_project(self.owner, name)
             make_shot(project)
-        with self.assertNumQueries(11):
+        with self.assertNumQueries(12):
             self.client.get(url)
