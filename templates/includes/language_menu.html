@@ -1,0 +1,17 @@
+{# Language: a translate icon that opens a small menu of language codes; a POST form, so it works without JS. #}{% load i18n ui %}{% comment %}
+A <details> menu (menu.js adds Escape and a tap outside). Each code is a submit button of the set_language form;
+the current language is marked with aria-current and a tick. The full name is the tooltip and is read out.
+{% endcomment %}{% if set_language_url %}
+<details class="lang-menu" data-menu>
+  <summary class="btn btn--quiet btn--icon lang-menu__button" aria-label="{% blocktranslate with name=current_language_name %}Language: {{ name }}{% endblocktranslate %}" title="{% translate 'Language' %}">{% icon "languages" %}</summary>
+  <form class="lang-menu__panel" action="{{ set_language_url }}" method="post">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next_url }}">
+    <ul class="lang-menu__list" aria-label="{% translate 'Language' %}">
+      {% for lang in language_menu %}
+        <li><button class="lang-menu__item" type="submit" name="language" value="{{ lang.code }}" lang="{{ lang.code }}" title="{{ lang.name }}"{% if lang.current %} aria-current="true"{% endif %}><span aria-hidden="true">{{ lang.short }}</span><span class="visually-hidden">{{ lang.name }}</span>{% if lang.current %}{% icon "check" "lang-menu__tick" %}{% endif %}</button></li>
+      {% endfor %}
+    </ul>
+  </form>
+</details>
+{% endif %}

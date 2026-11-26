@@ -275,13 +275,17 @@ class InsightsPageTests(TestCase):
         self.assertContains(response, self.project.name)
         self.assertNotContains(response, "Bobs")
 
-    # Someone else's project in ?project= gives 404.
+    # Someone else's project in ?project= gives 404; your own one needs the per-project tool.
     def test_another_persons_project_is_404(self):
         self.client.force_login(self.owner)
         self.assertEqual(self.client.get(self.url + f"?project={self.other_project.slug}").status_code, 404)
-        self.assertRedirects(self.client.get(self.url + f"?project={self.project.slug}"), self.url)
+        with self.settings(PRO_FEATURES_FOR_ALL=False):
+            self.assertRedirects(self.client.get(self.url + f"?project={self.project.slug}"), self.url)
+        with self.settings(PRO_FEATURES_FOR_ALL=True):
+            self.assertContains(self.client.get(self.url + f"?project={self.project.slug}"), self.project.name)
 
     # The widget only on your own profile and in For You; the beacon only on other people's pages.
+    @override_settings(PRO_FEATURES_FOR_ALL=False)
     def test_widget_only_on_your_own_profile_and_for_you(self):
         self.client.force_login(self.owner)
         own = self.client.get(reverse("accounts:profile", args=["ann"]))

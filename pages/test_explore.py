@@ -61,8 +61,9 @@ class LandingTests(Facts, TestCase):
         response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
         html = response.content.decode()
-        self.assertIn("Proof-of-work portfolio for AI builders", html)
-        self.assertIn("Proof of what you shipped with AI.", html)
+        self.assertIn("For people who build with AI", html)
+        self.assertIn("Show what you built. We check it's real.", html)
+        self.assertIn("is a free public page for your projects", html)
         self.assertIn("Create your portfolio", html)
         self.assertIn("Browse builders", html)
         self.assertNotIn("We never get access to your code", html)
@@ -70,8 +71,10 @@ class LandingTests(Facts, TestCase):
                         "For people who hire", "Take your proof to GitHub", "Questions", "Less claim.", "More shipped."):
             with self.subTest(section=section):
                 self.assertIn(section, html)
-        self.assertEqual(html.count('class="faq__item"'), 4)
+        self.assertEqual(html.count('class="faq__item"'), 5)
         self.assertIn("How proof works", html)
+        self.assertIn("They do not rate code quality, design or business results.", html)
+        self.assertIn("Do marks mean the code is good?", html)
 
     # Give the GitHub permission information once, where the visitor signs in.
     def test_github_permissions_are_on_the_sign_in_page(self):
@@ -393,7 +396,8 @@ class OpenGraphTests(TestCase):
         self.assertIn(f'<meta property="og:image" content="{before}">', html)
         self.assertIn('<meta property="og:image:width" content="1200">', html)
         self.assertNotIn(f'<meta property="og:image" content="{settings.SITE_URL}{shot.image.url}">', html)
-        self.assertIn('<meta property="og:description" content="A tagline">', html)
+        self.assertIn('<meta property="og:description" content="A tagline. A project by ', html)
+        self.assertIn('<meta name="twitter:description" content="A tagline. A project by ', html)
 
     # Add the number of verified projects to the sharing card description.
     def test_profile_type_and_bio(self):

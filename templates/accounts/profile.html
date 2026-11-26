@@ -13,6 +13,7 @@
   {% if not projects %}<meta name="robots" content="noindex, follow">{% endif %}
   {% url 'accounts:profile' person.username as profile_url %}
   {% breadcrumbs_ld brand.SITE_NAME "/" person.display_name|default:person.username profile_url %}
+  {% person_ld person profile_url %}
 {% endblock %}
 
 {% block content %}
@@ -52,7 +53,7 @@
             {% if is_me %}
               <a class="btn btn--primary" href="{% url 'accounts:settings' %}">{% translate "Edit profile" %}</a>
               <a class="btn btn--secondary" href="{% url 'accounts:settings' %}?section=share">{% translate "Share" %}</a>
-              {% if billing_enabled %}<a class="btn btn--secondary" href="{% url 'accounts:portfolio' %}">{% translate "Portfolio PDF" %}</a>{% endif %}
+              {% if pro_offered %}<a class="btn btn--secondary" href="{% url 'accounts:portfolio' %}">{% translate "Portfolio PDF" %}</a>{% endif %}
             {% else %}
               {% include "social/_follow.html" with count_target="followers-count" %}
               {% if contact %}<a class="btn btn--secondary" href="{% url 'accounts:contact' person.username %}" rel="nofollow ugc noopener">{% translate "Contact" %}</a>{% endif %}
@@ -101,10 +102,10 @@
           <ul class="project-grid">{% for project in other_projects %}<li>{% include "projects/_card.html" %}</li>{% endfor %}</ul>
         {% elif not pinned %}
           <div class="empty">
-            <div class="empty__marks">{% hallmark "authored" "s" False %}{% hallmark "live" "s" False %}{% hallmark "steady" "s" False %}</div>
+            <div class="empty__marks">{% hallmark_stamp "authored" "compact" False %}{% hallmark_stamp "live" "compact" False %}{% hallmark_stamp "steady" "compact" False %}</div>
             <h3>{% translate "No projects yet" %}</h3>
             {% if is_me %}
-              <p class="empty__text">{% translate "Add something you shipped. It gets its first hallmark when you link the repository." %}</p>
+              <p class="empty__text">{% translate "Add something you shipped. It earns its first mark once we confirm the repository is yours." %}</p>
               {% maybe_url "projects:new" as new_url %}
               {% if new_url %}<a class="btn btn--primary" href="{{ new_url }}">{% icon "plus" %}{% translate "Add your first project" %}</a>{% endif %}
             {% else %}

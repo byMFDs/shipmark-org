@@ -124,7 +124,7 @@ class PlanPriceFormTests(TestCase):
 
 
 # Plan admin through the test client: add, change, actions, the hint and what Pricing shows.
-@override_settings(DEBUG=True, BILLING_ENABLED=True, BILLING_PROVIDER="fake")
+@override_settings(DEBUG=True, BILLING_ENABLED=True, BILLING_PROVIDER="fake", BILLING_CHECKOUT_OPEN=True)
 class PlanAdminTests(TestCase):
     # Superuser sign-in.
     def setUp(self):

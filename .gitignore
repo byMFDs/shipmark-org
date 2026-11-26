@@ -50,3 +50,7 @@ docs/details/
 
 # Archived notes from the upgrade
 docs/upgrade/
+
+# Local design references (never commit)
+new_design/
+some_pages/

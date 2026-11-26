@@ -5,7 +5,12 @@ never look at a subscription themselves. Free features are free for everyone, al
 test lists them and fails if one of them is ever put behind Pro. Pro features need a subscription (or a manual grant)
 that `billing.entitlements` confirms; with BILLING_ENABLED off nobody has them and no query is made.
 Checks, hallmarks and their history are never paid (internal project notes section 1).
+
+PRO_FEATURES_FOR_ALL (on by default) opens every Pro feature to every signed-in person without a subscription. It is
+read only here (`pro_features_open`). The purple Pro mark and the admin's Pro queue mark (STATUS_MARKS) still need a
+real subscription, so nobody looks like a paying member who is not one.
 """
+from django.conf import settings
 
 # ---------- Pro (upgrade part 7) ----------
 # Extended insights: 12 weeks of history.
@@ -46,17 +51,34 @@ FREE_FEATURES = frozenset({VERIFICATION, HALLMARKS, HALLMARK_HISTORY, DISCOVER_L
 
 FEATURES = PRO_FEATURES | FREE_FEATURES
 
+# Pro features that say "this person pays" rather than add a tool: never opened to everyone.
+STATUS_MARKS = frozenset({PRO_BADGE, FEATURED_QUEUE})
+
 FREE_PINS = 3
 PRO_PINS = 10
 
 
-# Whether the person may use a feature: free ones always, Pro ones only with a subscription.
+# Whether every Pro tool is open to all signed-in people right now (the PRO_FEATURES_FOR_ALL setting).
+def pro_features_open():
+    return bool(getattr(settings, "PRO_FEATURES_FOR_ALL", True))
+
+
+# Whether the Pro tools exist on the site at all: open to everyone, or sold through a live subscription.
+def pro_features_offered():
+    from billing import flags
+
+    return pro_features_open() or flags.enabled()
+
+
+# Whether the person may use a feature: free ones always, Pro ones for everyone while open, otherwise with Pro.
 def can_use(user, feature):
     """True when `user` may use `feature`. An unknown feature name is a programming error."""
     if feature in FREE_FEATURES:
         return True
     if feature not in PRO_FEATURES:
         raise ValueError(f"Unknown feature: {feature}")
+    if feature not in STATUS_MARKS and pro_features_open() and getattr(user, "is_authenticated", False):
+        return True
     from billing.entitlements import is_pro
 
     return is_pro(user)

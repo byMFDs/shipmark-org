@@ -57,7 +57,8 @@ class StaticSitemap(CanonicalSitemap):
 
     # Pick the permanent public pages, plus news if there is any.
     def items(self):
-        names = [("pages:landing", None, 1.0), ("pages:about", None, 0.5), ("pages:how_proof_works", None, 0.7)]
+        names = [("pages:landing", None, 1.0), ("pages:explore", None, 0.8), ("pages:builders", None, 0.6),
+                 ("pages:about", None, 0.5), ("pages:how_proof_works", None, 0.7)]
         names += [("pages:legal", [slug], 0.3) for slug in ("privacy", "terms", "cookies")]
         if billing_flags.enabled():
             names.append(("billing:pricing", None, 0.4))

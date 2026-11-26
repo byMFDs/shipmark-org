@@ -1,6 +1,6 @@
 # Cookie policy
 
-Last updated 21 November 2026.
+Last updated 26 November 2026.
 
 {{ site_name }} uses only cookies that the site needs to work. There are no analytics, advertising or third-party cookies, so we do not ask for consent with a banner.
 
@@ -20,6 +20,7 @@ This policy covers this website. Linked sites, including GitHub sign-in, manage 
 | Name | What it does | How long |
 |---|---|---|
 | `theme` (local storage) | Remembers light or dark theme | Until you clear it. It is never sent to our server |
+| `announcements-seen` (local storage) | Remembers which team announcements you already saw, so each one opens only once | Until you clear it. It is never sent to our server |
 
 ## Badges {#badges}
 

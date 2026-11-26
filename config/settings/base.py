@@ -64,6 +64,8 @@ INSTALLED_APPS = [
     "emails",
     # Shipmark Pro subscriptions (upgrade part 7). Always installed; BILLING_ENABLED decides whether any of it shows.
     "billing",
+    # Announcements from the team: one window, shown once per person (announcements/).
+    "announcements",
 ]
 
 MIDDLEWARE = [
@@ -281,10 +283,15 @@ LANGUAGES = [
 ]
 LOCALE_PATHS = [BASE_DIR / "locale"]
 LANGUAGE_COOKIE_AGE = 60 * 60 * 24 * 365
+# Only the server reads the language cookie (no script does), so scripts cannot see it; it is not sent cross-site.
+LANGUAGE_COOKIE_HTTPONLY = True
+LANGUAGE_COOKIE_SAMESITE = "Lax"
 CONTENT_DIR = BASE_DIR / "content"
 TIME_ZONE = "UTC"
 USE_I18N = True
 USE_TZ = True
+# Our own English date format ("26 Nov 2026"); other languages keep Django's locale formats.
+FORMAT_MODULE_PATH = ["config.formats"]
 
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
@@ -367,6 +374,9 @@ TRUSTED_PROXY_COUNT = max(1, env.int("TRUSTED_PROXY_COUNT", default=1))
 # Off: no route answers (404), no link, word or price about Pro anywhere on the site, provider code is never imported
 # and nothing talks to a payment provider. Only billing.flags.enabled() reads these (a test checks).
 BILLING_ENABLED = env_flag("BILLING_ENABLED")
+# Buying is closed until this is switched on explicitly (every environment, dev included): while it is off, every Buy /
+# Get Pro / See Pro button and the checkout address lead to "Subscriptions are coming soon".
+BILLING_CHECKOUT_OPEN = env_flag("BILLING_CHECKOUT_OPEN")
 # stripe | paddle (production) or fake (local only: DEBUG must be on; a pretend checkout on this site, no keys).
 BILLING_PROVIDER = env.str("BILLING_PROVIDER", default="stripe").strip().lower()
 # The currency new prices are created in when a plan does not name one (ISO 4217, lowercase as Stripe expects).
@@ -381,6 +391,9 @@ PADDLE_ENVIRONMENT = env.str("PADDLE_ENVIRONMENT", default="sandbox").strip().lo
 PADDLE_CHECKOUT_URL = env.str("PADDLE_CHECKOUT_URL", default="").strip()
 # Days of Pro after a failed payment while the provider retries the card (past_due).
 BILLING_GRACE_DAYS = max(0, env.int("BILLING_GRACE_DAYS", default=7))
+# Every Pro tool (insights history, 10 pins, accents, portfolio PDF, badge styles) free for every signed-in person.
+# On unless set to false/0/no. Read only by accounts.features.pro_features_open(); the Pro mark still needs a purchase.
+PRO_FEATURES_FOR_ALL = env.str("PRO_FEATURES_FOR_ALL", default="true").strip().lower() not in {"false", "0", "no", "off"}
 # Refund rules shown in Terms when billing is on. Empty: content/<lang>/_refund-policy.md (edit that file instead).
 LEGAL_REFUND_POLICY_TEXT = env.str("LEGAL_REFUND_POLICY_TEXT", default="")
 
@@ -416,31 +429,31 @@ UNFOLD = {
         # One scale for both themes, light to dark: the site's paper, hairline and muted tones, then the graphite
         # levels of the dark theme (900 surface, 950 page). admin-palette.css maps the roles on top of it.
         "base": {
-            "50": "#F3F6F7",
-            "100": "#E6EDF3",
-            "200": "#D3DBDC",
-            "300": "#9AA4AE",
-            "400": "#6B7785",
-            "500": "#4A5560",
-            "600": "#20383A",
-            "700": "#323A41",
-            "800": "#22282E",
-            "900": "#1A1F24",
-            "950": "#0F1316",
+            "50": "#F5F5F3",
+            "100": "#EDEDEB",
+            "200": "#E2E2DE",
+            "300": "#A6A6A8",
+            "400": "#76767A",
+            "500": "#56565A",
+            "600": "#3A3A3C",
+            "700": "#3B3B3B",
+            "800": "#2A2A2A",
+            "900": "#1F1F1F",
+            "950": "#121212",
         },
-        # Lime is the action colour (with ink text, admin-palette.css); teal and ink for the deeper steps.
+        # Lime is the only action colour (with ink text, admin-palette.css); neutral ink for the deeper steps.
         "primary": {
-            "50": "#C7F36B",
-            "100": "#C7F36B",
-            "200": "#79D9D2",
-            "300": "#79D9D2",
-            "400": "#79D9D2",
-            "500": "#20383A",
-            "600": "#20383A",
-            "700": "#071C1E",
-            "800": "#071C1E",
-            "900": "#071C1E",
-            "950": "#071C1E",
+            "50": "#B6FF3B",
+            "100": "#B6FF3B",
+            "200": "#B6FF3B",
+            "300": "#B6FF3B",
+            "400": "#B6FF3B",
+            "500": "#3A3A3C",
+            "600": "#3A3A3C",
+            "700": "#141414",
+            "800": "#141414",
+            "900": "#141414",
+            "950": "#141414",
         },
     },
     "DASHBOARD_CALLBACK": "moderation.dashboard.dashboard_callback",
@@ -520,6 +533,8 @@ UNFOLD = {
                 "title": _("News"),
                 "items": [
                     {"title": _("News posts"), "icon": "campaign", "link": reverse_lazy("admin:news_newspost_changelist")},
+                    {"title": _("Announcements"), "icon": "notifications_active",
+                     "link": reverse_lazy("admin:announcements_announcement_changelist")},
                 ],
             },
             {

@@ -107,6 +107,9 @@
 .hallmark-info__summary::-webkit-details-marker { display: none; }
 
 .hallmark-info__summary .hallmark { min-width: 0; }
+.hallmark-info__main { display: grid; gap: var(--s-2); flex: 1 1 auto; min-width: 0; }
+.hallmark-info__meaning { color: var(--muted); font-size: var(--fs--1); line-height: var(--lh-snug); }
+.proofs__note { margin: 0; font-size: var(--fs--1); }
 .hallmark-info__summary .hallmark__fact { overflow-wrap: anywhere; }
 
 .hallmark-info__toggle {
@@ -412,6 +415,11 @@
 
 .method[hidden] { display: none; }
 
+/* Phones: a small indent, so the steps and the record keep their width. */
+@media (max-width: 29.99em) {
+  .method { margin-left: var(--s-2); padding-left: var(--s-3); }
+}
+
 .method__steps { margin: 0; padding-left: 1.2em; display: grid; gap: var(--s-3); }
 
 /* The record to add at the DNS host: name and value, each with a copy button. */
@@ -494,8 +502,7 @@
 }
 
 /* Stamp dates, check progress and private next steps. */
-.project__hallmarks .stamp--full { width: min(100%, 16rem); }
-.project__hallmarks .stamp__name { white-space: normal; overflow-wrap: anywhere; }
+.project__hallmarks .stamp__name { white-space: normal; overflow-wrap: break-word; }
 .hallmark-info__summary { gap: var(--s-2); }
 .proofs .record__head { padding-bottom: var(--s-3); }
 .proofs .record__body { padding-top: var(--s-2); }
@@ -513,7 +520,8 @@
 /* Editor navigation and compact time input fields. */
 .project-form-nav { display: none; }
 .project-form-nav a { display: inline-flex; align-items: center; min-height: var(--control-h); }
-.project-form .panel { margin: 0; }
+/* The sections are separate cards: one gap between them, never margins (so no card touches its neighbour). */
+.project-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--card-gap); min-width: 0; }
 .project-form__count { display: block; text-align: end; }
 .project-build-time { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
 .project-form-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }

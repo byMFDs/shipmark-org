@@ -370,7 +370,7 @@ class BadgeComponentTests(TestCase):
                                              "Verified account"))
         self.assertEqual(found["moderator"], (f"Verified since {date_format(moderator, 'DATE_FORMAT')}", "Moderator",
                                               "Moderator"))
-        self.assertIn("March 3, 2025", found["official"][0])  # the date it was granted, not today
+        self.assertIn("3 Mar 2025", found["official"][0])  # the date it was granted, not today
         self.assertIn('class="icon"', html)
 
     # Confirm the date format in the page language.

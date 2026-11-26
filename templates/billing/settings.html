@@ -35,7 +35,7 @@
             {% if live.status == "past_due" %}<p class="notice" role="status">{% translate "The last payment did not go through. Update your card in the billing portal to keep Pro." %}</p>{% endif %}
           {% else %}
             <p>{% translate "Free" context "price" %}</p>
-            <p><a class="btn btn--primary btn--halo" href="{% url 'billing:pricing' %}">{% translate "See Pro" %}</a></p>
+            <p><a class="btn btn--primary btn--halo" href="{{ pro_buy_url }}">{% translate "See Pro" %}</a></p>
           {% endif %}
           </div>
         </section>

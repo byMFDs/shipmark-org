@@ -2,6 +2,7 @@
 <section class="record proofs strike" aria-labelledby="proofs-title" data-loop>
   <div class="record__head"><h2 class="label" id="proofs-title">{% translate "Proof" %}</h2></div>
   <div class="record__body">
+    <p class="proofs__note muted">{% translate "Marks prove the project is yours and live. They are not a rating of code quality or business results." %}</p>
     {# A stamp opens its explanation and a link to the full rules. #}
     <div class="project__hallmarks">{% for row in dated_marks %}{% include "projects/_hallmark_info.html" with h=row.mark %}{% endfor %}</div>
     {% if commit_share %}

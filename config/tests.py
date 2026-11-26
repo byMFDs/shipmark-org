@@ -160,6 +160,15 @@ class ProductionSettingsTests(SimpleTestCase):
                "ALLOWED_HOSTS": "example.com", "LOG_DIR": str(settings.LOG_DIR), **S3_ENV, **extra}
         return run_isolated_python("import runpy; runpy.run_path('manage.py', run_name='__main__')", *args, **env)
 
+    # Every cookie the site sets is HTTPS-only in production; session and language cookies are hidden from scripts.
+    def test_cookies_are_secure_in_production(self):
+        code = ("from django.conf import settings as s; print(s.SESSION_COOKIE_SECURE, s.CSRF_COOKIE_SECURE, "
+                "s.LANGUAGE_COOKIE_SECURE, s.SESSION_COOKIE_HTTPONLY, s.LANGUAGE_COOKIE_HTTPONLY, "
+                "s.LANGUAGE_COOKIE_SAMESITE, s.SECURE_SSL_REDIRECT, s.SECURE_PROXY_SSL_HEADER, s.X_FRAME_OPTIONS)")
+        result = self._manage("shell", "-c", code, **SMTP_ENV)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("True True True True True Lax True ('HTTP_X_FORWARDED_PROTO', 'https') DENY", result.stdout)
+
     # Check there are no warnings with the full configuration.
     def test_check_deploy_has_no_warnings(self):
         result = self._manage("check", "--deploy", CLIENT_IP_HEADER="HTTP_X_FORWARDED_FOR", **SMTP_ENV)

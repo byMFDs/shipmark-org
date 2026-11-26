@@ -49,6 +49,11 @@
 
 .hero__lede { margin-top: var(--s-3); max-width: 46ch; }
 
+/* Phones: a smaller headline that still fills two or three lines. */
+@media (max-width: 47.99em) {
+  .hero__title { font-size: clamp(1.75rem, 8.4cqi, 2.75rem); }
+}
+
 /* Put the hero actions in one row; longer translations wrap inside the button. */
 .hero__actions {
   display: grid;
@@ -87,7 +92,7 @@
     align-items: center;
   }
   .hero__text { grid-column: 1 / span 6; }
-  .hero__figure { grid-column: 8 / span 5; }
+  .hero__figure { grid-column: 7 / span 6; }
   .hero__actions { margin-top: var(--s-6); }
 }
 
@@ -111,7 +116,7 @@
 
 .proof-card__tagline { color: var(--muted); }
 
-.proof-card__stamps { margin-top: var(--s-2); }
+.proof-card__stamps { margin-top: var(--s-2); }  /* layout: components.css */
 
 .proof-card__checked { color: var(--accent-text); }
 
@@ -238,63 +243,93 @@
   .steps__text { font-size: var(--fs-0); }
 }
 
-/* ---------- What is checked: three stamps with their criteria and a "self-declared" frame ---------- */
+/* ---------- What is checked: one row per mark (badge + rule) and the "self-declared" frame beside them ---------- */
+
+.checked-grid { display: grid; gap: var(--s-4); align-items: start; }
 
 .proof-list {
   display: grid;
-  gap: var(--s-4);
+  gap: var(--s-3);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* Each mark sits in a quiet framed row: the badge, then the plain rule behind it. */
 .proof-list__item {
   display: grid;
-  gap: var(--s-2);
-  justify-items: start;
-  align-content: start;
-}
-
-.proof-list__rule { color: var(--muted); font-size: var(--fs--1); max-width: 44ch; }
-
-/* Tighten inner padding and the stamp glyphs on a phone. */
-@media (max-width: 47.99em) {
-  .proof-list .stamp--full { min-width: 0; gap: var(--s-2); padding: var(--s-2) var(--s-4) var(--s-2) var(--s-2); }
-  .proof-list .stamp--full .stamp__glyph { width: 1.5rem; height: 1.5rem; padding: 0.25rem; }
-}
-
-@media (min-width: 48em) {
-  .proof-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-6); }
-  .proof-list__item { gap: var(--s-3); }
-  .proof-list__rule { font-size: var(--fs-0); }
-}
-
-/* Self-declared: a dashed frame (like a mark not earned), the four labels as chips, one sentence and the link. */
-.declared-box {
-  display: grid;
   gap: var(--s-3);
-  justify-items: start;
-  margin-top: var(--s-5);
+  align-items: center;
+  padding: var(--s-3);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+.proof-list__item .stamp { max-width: 24rem; }
+.proof-list__rule { margin: 0; color: var(--muted); font-size: var(--fs--1); max-width: 52ch; }
+.proof-list__meaning { display: block; margin-bottom: var(--s-1); color: var(--text); font-weight: 600; }
+.proof-list .stamp__name { white-space: normal; overflow-wrap: break-word; }
+
+/* The self-declared card: a label, four rows the author fills in, one line of explanation, and the link to the
+   rules pinned to the bottom under a hairline. From 64em it is as tall as the three proof rows beside it. */
+.declared-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
   padding: var(--s-4);
   border: 1px dashed var(--line-strong);
   border-radius: var(--radius-card);
 }
 
+.declared-box__label { display: flex; align-items: center; gap: var(--s-2); margin: 0; }
+.declared-box__label .icon { flex: none; width: var(--icon-s); height: var(--icon-s); }
+
 .declared-box__list {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
   gap: var(--s-2);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.declared-box__list .chip { min-height: 1.625rem; font-size: var(--fs--2); }
+.declared-box__list li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 2.5rem;
+  padding: var(--s-2) var(--s-3);
+  background: var(--tint);
+  border-radius: var(--radius-field);
+  font-size: var(--fs--1);
+}
+.declared-box__list .icon { flex: none; width: var(--icon-s); height: var(--icon-s); color: var(--muted); }
 
-.declared-box__text { font-size: var(--fs--1); max-width: 60ch; }
+.declared-box__text { margin: 0; font-size: var(--fs--1); max-width: 60ch; }
+
+.declared-box__more {
+  align-self: stretch;
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--line);
+}
 
 @media (min-width: 48em) {
-  .declared-box { margin-top: var(--s-6); padding: var(--s-5); }
+  .proof-list__item { grid-template-columns: minmax(15rem, 24rem) minmax(0, 1fr); gap: var(--s-5); padding: var(--s-4); }
+  .proof-list__rule { font-size: var(--fs-0); }
+  .declared-box { padding: var(--s-5); }
+}
+
+/* Tablets and small laptops: the card sits under the rows at full width, its four rows two by two. */
+@media (min-width: 40em) and (max-width: 79.99em) {
+  .declared-box__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* From 80em the card stands beside the rows, as tall as they are: the label and the rows at the top, the
+   explanation and the link at the bottom. */
+@media (min-width: 80em) {
+  .checked-grid { grid-template-columns: minmax(0, 2.1fr) minmax(17rem, 1fr); gap: var(--s-5); align-items: stretch; }
+  .declared-box__list { gap: var(--s-3); }
+  .declared-box__list li { min-height: 3rem; }
+  .declared-box__text { margin-top: auto; }
 }
 
 /* ---------- Who it is for: two cards side by side from 48em ---------- */
@@ -447,43 +482,47 @@
   .faq-block__more { grid-column: 5 / span 8; }
 }
 
-/* ---------- Closing: the brand line and the main action on a dark strip ---------- */
+/* ---------- Closing: a centred brand line on a full-width grid, one sentence and the main action ----------
+   The page's own grid, a touch firmer, between two hairlines; the content is centred and narrow. The button keeps
+   its halo ring. Phones: smaller type, padding and grid cells. */
 
 .closing {
+  --closing-grid: color-mix(in srgb, var(--line) 75%, transparent);
   margin-top: var(--section);
-  padding-block: var(--s-6);
+  padding-block: clamp(3.5rem, 2rem + 7vw, 7.5rem);
+  border-block: 1px solid var(--line);
+  background-image:
+    linear-gradient(var(--closing-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--closing-grid) 1px, transparent 1px);
+  background-size: 3.5rem 3.5rem;
+  background-position: center center;
 }
 
-@media (min-width: 48em) {
-  .closing { padding-block: var(--s-8); }
-}
-
-.closing__grid {
+.closing__inner {
   display: grid;
-  gap: var(--s-5);
+  justify-items: center;
+  gap: var(--s-4);
+  text-align: center;
 }
+
+.closing__eyebrow { margin: 0; }
 
 .closing__title {
-  font-size: var(--fs-h1);
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 1.2rem + 4vw, 4.5rem);
+  font-weight: 500;
   line-height: 1.05;
+  letter-spacing: var(--track-display);
+  text-wrap: balance;
 }
 
-.closing__title > span { display: block; }
+.closing__lede { margin: 0; max-width: 46ch; color: var(--muted); font-size: clamp(1rem, 0.95rem + 0.3vw, 1.125rem); }
 
-.closing__action {
-  display: grid;
-  justify-items: start;
-  gap: var(--s-3);
-}
+.closing__action { display: flex; justify-content: center; margin-top: var(--s-3); }
 
-@media (min-width: 64em) {
-  .closing__grid {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    align-items: center;
-  }
-  .closing__title { grid-column: 1 / span 8; font-size: clamp(2.5rem, 4.4vw, 4.25rem); }
-  .closing__action { grid-column: 9 / span 4; justify-items: stretch; }
-  .closing__action .btn--lg { justify-content: space-between; }
+@media (max-width: 29.99em) {
+  .closing { background-size: 2.5rem 2.5rem; }
 }
 
 /* ---------- Uptime example in the "Example" card ----------

@@ -1,6 +1,6 @@
 # Cookie-Richtlinie
 
-Zuletzt aktualisiert am 21. November 2026.
+Zuletzt aktualisiert am 26. November 2026.
 
 Übersetzung zur Orientierung; maßgeblich ist die englische Fassung.
 
@@ -22,6 +22,7 @@ Diese Richtlinie gilt für unsere Website. Verlinkte Websites, darunter GitHub b
 | Name | Wofür | Wie lange |
 |---|---|---|
 | `theme` (Local Storage) | Merkt sich das helle oder dunkle Design | Bis du es löschst. Wird nie an unseren Server gesendet |
+| `announcements-seen` (Local Storage) | Merkt sich, welche Ankündigungen des Teams du schon gesehen hast, damit jede nur einmal erscheint | Bis du es löschst. Wird nie an unseren Server gesendet |
 
 ## Badges {#badges}
 

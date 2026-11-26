@@ -11,7 +11,7 @@ from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import connection
 from django.conf import settings
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
@@ -632,7 +632,8 @@ class PinnedTests(ProfileTestCase):
         self.assertIn('id="pinned-title"', html)
         self.assertContains(self.profile(), "Pinned")
 
-    # Reject other people's projects, drafts and too many pins.
+    # Reject other people's projects, drafts and too many pins (the free limit while Pro tools are closed).
+    @override_settings(PRO_FEATURES_FOR_ALL=False)
     def test_cannot_pin_others_drafts_or_more_than_three(self):
         for pks in ([self.others.pk], [self.draft.pk], [p.pk for p in self.p]):
             response = self.post(pinned=pks)

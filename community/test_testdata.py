@@ -425,7 +425,7 @@ class ModerationMenuCountTests(SimpleTestCase):
                 for panel in (False, True):
                     for count in (0, 4):
                         with self.subTest(language=language, mobile=panel, count=count):
-                            html = render_to_string("includes/site_nav.html", {
+                            html = render_to_string("includes/header_actions.html", {
                                 "signed_in": True, "in_panel": panel, "mod_url": "/mod/", "mod_count": count,
                                 "me": {"user": None, "name": "Person"},
                             })

@@ -206,7 +206,7 @@ a {
 }
 
 @media (hover: hover) {
-  a:hover { text-decoration-color: var(--signal); }
+  a:hover { text-decoration-color: var(--link-line); }
 }
 
 strong, b { font-weight: 600; }
@@ -353,7 +353,7 @@ hr {
 }
 
 @media (max-width: 47.99em) {
-  .lede { font-size: 1.0625rem; }
+  .lede { font-size: clamp(1rem, 0.94rem + 0.3vw, 1.0625rem); }
 }
 
 .prose { max-width: var(--measure); }
@@ -452,3 +452,53 @@ html:not(.js) .needs-js { display: none !important; }
 }
 
 .prose th:first-child, .prose td:first-child { padding-left: 0; }
+
+/* ---------- Page backdrop: a thin grid behind the header and the top of every page; a lamp in the dark theme ---------- */
+/* Two layers on the body, painted under all content and scrolling with the page (no fixed layers, no animation, no
+   repaint while scrolling): ::before is the grid, fading out downwards; ::after is the lamp, a soft warm-neutral cone
+   of light from the top centre that lights the grid under it and fades into the dark. In the light theme --grid-lit and
+   --lamp are transparent, so only the very faint grid remains. Gradients and masks only.
+   Horizontal lines start one cell below the header (--rows-top): a grid line a few pixels from the header's hairline
+   read as a double line. Vertical lines and the lamp run from the top of the page. */
+body::before,
+body::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: -1;
+  height: min(68rem, 140vh);
+  pointer-events: none;
+}
+body::before {
+  --grid: 3.5rem;
+  --rows-top: calc(env(safe-area-inset-top, 0px) + var(--header-h) + var(--grid) - 1px);
+  background-image:
+    repeating-linear-gradient(var(--grid-line) 0 1px, transparent 1px var(--grid)),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 100% calc(100% - var(--rows-top)), var(--grid) var(--grid);
+  background-position: 0 var(--rows-top), center top;
+  background-repeat: no-repeat, repeat;
+  -webkit-mask-image: linear-gradient(to bottom, black 0, black 35%, transparent 100%);
+  mask-image: linear-gradient(to bottom, black 0, black 35%, transparent 100%);
+}
+body::after {
+  --grid: 3.5rem;
+  --rows-top: calc(env(safe-area-inset-top, 0px) + var(--header-h) + var(--grid) - 1px);
+  background-image:
+    radial-gradient(ellipse 34% 62% at 50% -6%, var(--lamp), transparent 72%),
+    repeating-linear-gradient(var(--grid-lit) 0 1px, transparent 1px var(--grid)),
+    linear-gradient(90deg, var(--grid-lit) 1px, transparent 1px);
+  background-size: 100% 100%, 100% calc(100% - var(--rows-top)), var(--grid) var(--grid);
+  background-position: center top, 0 var(--rows-top), center top;
+  background-repeat: no-repeat, no-repeat, repeat;
+  -webkit-mask-image: radial-gradient(ellipse 42% 78% at 50% 0%, black 0, color-mix(in srgb, black 55%, transparent) 45%, transparent 100%);
+  mask-image: radial-gradient(ellipse 42% 78% at 50% 0%, black 0, color-mix(in srgb, black 55%, transparent) 45%, transparent 100%);
+}
+@media (max-width: 47.99em) {
+  body::before, body::after { --grid: 2.5rem; height: min(48rem, 120vh); }
+}
+@media print {
+  body::before, body::after { content: none; }
+}

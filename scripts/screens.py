@@ -118,6 +118,8 @@ PAGES = {
     "email-confirm": ("anon", lambda s: s["confirm_url"]),
     # Subscription: both periods, payment state, owner pages and the admin.
     "pricing": ("anon", lambda s: "/pricing/"),
+    # polish/core-fixes: the page every Pro button leads to while billing is off.
+    "coming-soon": ("anon", lambda s: "/billing/coming-soon/"),
     "pricing-month": ("newcomer", lambda s: "/pricing/?period=month"),
     "settings-billing": ("builder", lambda s: "/settings/billing/"),
     "settings-billing-free": ("newcomer", lambda s: "/settings/billing/"),
@@ -139,8 +141,11 @@ PAGES = {
     "admin-billing-subscriptions": ("admin", lambda s: "/" + s["admin_url"] + "billing/subscription/"),
     "admin-billing-events": ("admin", lambda s: "/" + s["admin_url"] + "billing/billingevent/"),
 }
-PAGES_WITH_BILLING = {page for page in PAGES if page.startswith(("billing-", "settings-billing", "portfolio-",
-                                                                "pricing", "admin-billing-"))}
+# Pages that exist only with billing on. Pricing (a preview) and the portfolio PDF stay with billing off.
+PAGES_WITH_BILLING = {page for page in PAGES if page.startswith(("billing-", "settings-billing", "pricing-month",
+                                                                "portfolio-locked", "admin-billing-"))}
+# Pages that exist only with billing off (with billing on they redirect to Pricing).
+PAGES_WITHOUT_BILLING = {"coming-soon"}
 PAGES_WITH_EMAIL = {"settings-notifications", "unsubscribe", "email-confirm"}
 ROLES = ("anon", "builder", "newcomer", "admin")
 # Pages that need no fixtures (a brand-new site, --empty).
@@ -175,6 +180,8 @@ def django_env(empty=False):
         "EMAIL_PROVIDER": "console",
         "BILLING_ENABLED": os.getenv("SHIPMARK_SCREEN_BILLING", "true"),
         "BILLING_PROVIDER": "fake",
+        # Opened here only so the billing pages can be photographed (the site's default is closed).
+        "BILLING_CHECKOUT_OPEN": os.getenv("SHIPMARK_SCREEN_CHECKOUT", "true"),
     })
     return env
 
@@ -722,6 +729,8 @@ def main():
     if args.billing_off:
         os.environ["SHIPMARK_SCREEN_BILLING"] = "false"
         pages = [page for page in pages if page not in PAGES_WITH_BILLING]
+    else:
+        pages = [page for page in pages if page not in PAGES_WITHOUT_BILLING]
     if args.email_off:
         os.environ["SHIPMARK_SCREEN_EMAIL"] = "false"
         pages = [page for page in pages if page not in PAGES_WITH_EMAIL]

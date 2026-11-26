@@ -1,0 +1,10 @@
+{# What each mark proves, in one plain sentence each, and what marks never say (How proof works). #}{% load i18n ui %}
+<section class="marks-meaning" aria-labelledby="marks-meaning-title">
+  <h2 class="marks-meaning__title" id="marks-meaning-title">{% translate "What the marks mean" %}</h2>
+  <ul class="marks-meaning__list">
+    <li class="marks-meaning__item">{% hallmark_stamp "authored" "medium" %}<p>{% hallmark_meaning "authored" %}</p></li>
+    <li class="marks-meaning__item">{% hallmark_stamp "live" "medium" %}<p>{% hallmark_meaning "live" %}</p></li>
+    <li class="marks-meaning__item">{% hallmark_stamp "steady" "medium" %}<p>{% hallmark_meaning "steady" %}</p></li>
+  </ul>
+  <p class="marks-meaning__note">{% translate "Marks prove two things: the project is yours, and it is live. They do not rate code quality, design or business results." %}</p>
+</section>

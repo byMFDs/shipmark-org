@@ -246,6 +246,34 @@ def status_label(value):
     return User.Status(value).label if value in User.Status.values else ""
 
 
+# ---------- Capture: render a piece of template once and reuse the text ----------
+
+class CaptureNode(template.Node):
+    """Render the enclosed nodes (blocks included) into a context variable instead of the page."""
+
+    # Keep the nodes and the variable name.
+    def __init__(self, nodelist, name):
+        self.nodelist = nodelist
+        self.name = name
+
+    # Render the nodes once into the variable (already escaped, so it is marked safe) and output nothing.
+    def render(self, context):
+        context[self.name] = mark_safe(" ".join(self.nodelist.render(context).split()))
+        return ""
+
+
+# {% capture name %}...{% endcapture %}: the text of a block once, for several meta tags (Open Graph and Twitter).
+@register.tag
+def capture(parser, token):
+    """{% capture og_title %}{% block og_title %}…{% endblock %}{% endcapture %} then {{ og_title }} twice."""
+    bits = token.split_contents()
+    if len(bits) != 2:
+        raise template.TemplateSyntaxError("capture takes one variable name")
+    nodelist = parser.parse(("endcapture",))
+    parser.delete_first_token()
+    return CaptureNode(nodelist, bits[1])
+
+
 # ---------- Hallmark ----------
 
 # Display names. The internal id "authored" stays; the mark proves repository ownership
@@ -255,6 +283,17 @@ HALLMARK_LABELS = {
     "live": _("Domain verified"),
     "steady": _("Steady"),
 }
+
+# What each mark proves, in one plain sentence (badge tooltips, the home page, How proof works). Marks prove ownership
+# and that the project is live; they never rate code quality or business results.
+HALLMARK_MEANINGS = {
+    "authored": _("Proves you own the GitHub repository."),
+    "live": _("Proves you control the website's domain."),
+    "steady": _("Proves the website stays online, checked again and again."),
+}
+
+# The icon inside each proof badge: the official GitHub mark, a globe, signal bars.
+HALLMARK_ICONS = {"authored": "github", "live": "globe", "steady": "signal"}
 
 # Sizes of the {% hallmark %} chip (s: lists, m: default, l: project page with a fact).
 # The cartouche geometry below is still used by the SVG badges (projects/badges.py).
@@ -364,27 +403,18 @@ def hallmark(kind, size="m", earned=True, fact=""):
     }
 
 
-STAMP_VARIANTS = ("compact", "full")
+STAMP_VARIANTS = ("compact", "medium", "full")  # small (cards), medium (rows), large (hero, project page)
 
 
-# The mark's sign for a stamp (an outline for fill-rule evenodd in a 24×24 box).
-@lru_cache(maxsize=8)
-def stamp_glyph(kind):
-    """The mark's sign for a stamp (an outline for fill-rule evenodd in a 24×24 box).
-
-    The hallmark's own glyph (commit node, ring with a dot, three bars), the same shapes as the SVG badges."""
-    return _glyph(kind, 12, 12, 18, 1.75)
-
-
-# Hallmark stamp: compact, full (with dates) or "not yet".
+# Proof badge: compact, medium or full (with dates), earned or "not yet".
 @register.inclusion_tag("includes/hallmark_stamp.html")
 def hallmark_stamp(kind, variant="compact", earned=True, earned_at=None, confirmed_at=None):
     """Hallmark stamp: compact, full (with dates) or "not yet".
 
-    {% hallmark_stamp "live" "full" True hallmark.earned_at row.last_confirmed_at %}: the brand's stamp for a hallmark
-    (styles: components.css "Hallmark stamp"). Dates are passed in by the page (they come from proof.py and the
-    verification rows); a missing date simply leaves its line out. Not earned: dashed, "Not yet", never a date.
-    The small {% hallmark %} chip stays for dense places that already use it."""
+    {% hallmark_stamp "live" "full" True hallmark.earned_at row.last_confirmed_at %}: the proof badge for a hallmark
+    (styles: components.css "Proof badge"). Sizes: compact (cards), medium (rows), full (hero, project page). Dates are
+    passed in by the page (from proof.py and the verification rows); a missing date simply leaves its line out.
+    Not earned: dashed, "Not yet", never a date."""
     if kind not in HALLMARK_LABELS or variant not in STAMP_VARIANTS:
         raise ValueError(f"Unknown hallmark {kind!r} or stamp variant {variant!r}")
     earned = bool(earned)
@@ -393,10 +423,18 @@ def hallmark_stamp(kind, variant="compact", earned=True, earned_at=None, confirm
         "variant": variant,
         "earned": earned,
         "label": HALLMARK_LABELS[kind],
-        "glyph": stamp_glyph(kind),
+        "meaning": HALLMARK_MEANINGS[kind],
+        "icon_name": HALLMARK_ICONS[kind],
         "earned_at": earned_at if earned else None,
         "confirmed_at": confirmed_at if earned else None,
     }
+
+
+# What a mark proves, in one plain sentence.
+@register.simple_tag
+def hallmark_meaning(kind):
+    """{% hallmark_meaning "live" %}: the one-sentence meaning of a mark (what it proves, and nothing more)."""
+    return HALLMARK_MEANINGS[kind]
 
 
 # The mark's name without the mark itself.
@@ -461,6 +499,14 @@ def breadcrumbs_ld(*pairs):
     from pages import seo
     crumbs = list(zip(pairs[0::2], pairs[1::2]))
     return mark_safe('<script type="application/ld+json">' + seo.json_ld(seo.breadcrumb_ld(crumbs)) + "</script>")
+
+
+# JSON-LD ProfilePage with the Person: {% person_ld person profile_url %}.
+@register.simple_tag
+def person_ld(person, path):
+    """JSON-LD ProfilePage whose main entity is the person (name, @username, profile address, headline)."""
+    from pages import seo
+    return mark_safe('<script type="application/ld+json">' + seo.json_ld(seo.person_ld(person, path)) + "</script>")
 
 
 # The canonical address of the current page.
@@ -594,14 +640,25 @@ def site_header(context, demo="", compact=False):
     }
 
 
-# Data for the language and theme switches (footer and phone menu: includes/prefs.html).
+# The order of the header's language menu: English, then Ukrainian and Russian, then the rest.
+LANGUAGE_MENU_ORDER = ("en", "uk", "ru", "pl", "de", "es", "fr", "pt-br")
+
+
+# Data for the header's language menu and theme button (includes/language_menu.html, includes/theme_toggle.html).
 def _prefs_context(context, demo=False):
-    """Data for the language and theme switches (footer and phone menu: includes/prefs.html)."""
+    """Data for the language menu and theme button in the header."""
     request = context.get("request")
+    current = get_language()
+    names = dict(settings.LANGUAGES)
+    order = [code for code in LANGUAGE_MENU_ORDER if code in names] + [c for c in names if c not in LANGUAGE_MENU_ORDER]
+    menu = [{"code": code, "short": code.split("-")[0].upper(), "name": names[code], "current": code == current}
+            for code in order]
     return {
         "set_language_url": "#" if demo else _url("set_language"),
         "languages": settings.LANGUAGES,
-        "current_language": get_language(),
+        "language_menu": menu,
+        "current_language": current,
+        "current_language_name": names.get(current, current),
         "next_url": request.get_full_path() if request else "/",
         "csrf_token": context.get("csrf_token"),
     }

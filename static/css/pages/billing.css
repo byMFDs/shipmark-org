@@ -89,9 +89,10 @@
 .plan-card__list { display: grid; gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
 .plan-card__list li { display: flex; gap: var(--s-2); align-items: flex-start; }
 .plan-card__list .icon { flex: none; width: var(--icon-s); height: var(--icon-s); margin-top: 0.3em; color: var(--accent-text); }
-/* Show the Pro price higher on a phone; the comparison table repeats the Free list. */
+/* Show the Pro price higher on a phone; the comparison table repeats the Free list. The preview (buying closed) has
+   no table, so it keeps the list. */
 @media (max-width: 47.99em) {
-  .plan-card--free .plan-card__list { display: none; }
+  .plans:not(.plans--preview) .plan-card--free .plan-card__list { display: none; }
 }
 /* The action at the bottom of the card lines up with its neighbour. */
 .plan-card__actions {
@@ -178,3 +179,31 @@
 .fake-provider { border-style: dashed; }
 .fake-provider h1 { font-size: var(--fs-h1-narrow); margin: 0; }
 .fake-provider__actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+
+/* ---------- Pricing while subscriptions are off: a calm note above the plans ---------- */
+.pricing__notice { display: flex; align-items: flex-start; gap: var(--s-2); margin-bottom: var(--s-5); }
+.pricing__notice .icon { flex: none; width: var(--icon-m); height: var(--icon-m); }
+
+/* ---------- "Subscriptions are coming soon": one centred card ---------- */
+.coming-soon {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-3);
+  max-width: 34rem;
+  margin: var(--s-6) auto;
+  padding: var(--s-6) var(--s-5);
+  text-align: center;
+}
+.coming-soon h1 { margin: 0; font-size: var(--fs-h1-narrow); }
+.coming-soon p { margin: 0; max-width: 46ch; }
+.coming-soon__mark {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.coming-soon__mark .icon { width: var(--icon-l); height: var(--icon-l); }
+.coming-soon__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-3); margin-top: var(--s-3); }

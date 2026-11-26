@@ -37,7 +37,7 @@ class OneFlowTests(ProjectTestCase):
     # Check the shared upload and publish form.
     def test_file_input_and_publish_button_belong_to_the_main_form(self):
         html = self.client.get(self.edit_url).content.decode()
-        self.assertIn('enctype="multipart/form-data" class="project-form stack" id="project-form"', html)
+        self.assertIn('enctype="multipart/form-data" class="project-form" id="project-form"', html)
         self.assertRegex(html, r'<input type="file" name="screenshots"[^>]*multiple')
         self.assertIn('name="publish"', html.split('id="project-form"')[1].split("</form>")[0])
         self.assertNotIn(reverse("projects:screenshot_add", args=[self.owner.username, self.project.slug]), html)

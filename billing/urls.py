@@ -1,4 +1,4 @@
-"""Pro routes; each view gives 404 by itself while BILLING_ENABLED is off."""
+"""Pro routes. Until BILLING_CHECKOUT_OPEN, checkout redirects to "coming soon"; BILLING_ENABLED off hides the rest."""
 from django.urls import path
 
 from . import views
@@ -8,6 +8,7 @@ app_name = "billing"
 urlpatterns = [
     path("pricing/", views.pricing_page, name="pricing"),
     path("billing/checkout/", views.checkout, name="checkout"),
+    path("billing/coming-soon/", views.coming_soon, name="coming_soon"),
     path("billing/thanks/", views.thanks, name="thanks"),
     path("billing/portal/", views.portal, name="portal"),
     path("billing/cancel/", views.cancel, name="cancel"),

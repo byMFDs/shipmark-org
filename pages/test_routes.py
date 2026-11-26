@@ -178,7 +178,8 @@ class RouteMatrixTests(TestCase):
         ]
 
     # Check optional pages with billing and email enabled for every role.
-    @override_settings(DEBUG=True, BILLING_ENABLED=True, BILLING_PROVIDER="fake", EMAIL_NOTIFICATIONS_ENABLED=True)
+    @override_settings(DEBUG=True, BILLING_ENABLED=True, BILLING_PROVIDER="fake", EMAIL_NOTIFICATIONS_ENABLED=True,
+                       BILLING_CHECKOUT_OPEN=True)
     def test_optional_features(self):
         member_page = expect(302, 200)
         member_post = expect(302, 405)

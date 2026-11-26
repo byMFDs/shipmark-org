@@ -93,12 +93,11 @@ def pairs(theme, t, brand, band_bg):
         ("text", "fixed", brand["brand-paper"], "fixed", brand["brand-rule"], 4.5),
         ("text", "fixed", brand["brand-paper"], "fixed", brand["brand-ink"], 4.5),
         ("text", "fixed", brand["brand-ink"], "fixed", brand["brand-lime"], 4.5),
-        ("text", "fixed", brand["brand-ink"], "fixed", brand["brand-teal"], 4.5),
         ("text", "fixed", brand["brand-rule"], "fixed", brand["brand-paper"], 4.5),
         ("text", "fixed", brand["brand-paper"], "band-bg", band_bg, 4.5),
-        # The idle shimmer: half-transparent paper sweeping over the lime / teal button under its ink label.
-        ("text", "shimmer label", t["on-accent"], "shimmer/accent", over((243, 246, 247, 0.5), t["accent"]), 4.5),
-        ("text", "shimmer label", t["on-accent"], "shimmer/accent-hover", over((243, 246, 247, 0.5), t["accent-hover"]), 4.5),
+        # The idle shimmer: half-transparent paper sweeping over the lime button under its ink label.
+        ("text", "shimmer label", t["on-accent"], "shimmer/accent", over((245, 245, 243, 0.5), t["accent"]), 4.5),
+        ("text", "shimmer label", t["on-accent"], "shimmer/accent-hover", over((245, 245, 243, 0.5), t["accent-hover"]), 4.5),
     ]
     for bg in LAYERS:
         for edge in ("line-strong", "danger", "warn", "pro"):

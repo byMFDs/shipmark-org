@@ -10,43 +10,43 @@
 <style>
   body { margin: 0; padding: 0; }
   @media (prefers-color-scheme: dark) {
-    .bg { background: #0F1316 !important; }
-    .card { background: #1A1F24 !important; border-color: #323A41 !important; }
-    .ink, h1, h2, td, p, li { color: #E6EDF3 !important; }
-    a { color: #E6EDF3 !important; }
-    .muted, .muted a { color: #9AA4AE !important; }
-    .tile { background: #22282E !important; border-color: #323A41 !important; }
-    .btn { background: #C7F36B !important; border-color: #9DC447 !important; }
-    .btn a, .mark { color: #071C1E !important; }
-    .mark { background: #C7F36B !important; border-color: #9DC447 !important; }
+    .bg { background: #121212 !important; }
+    .card { background: #1F1F1F !important; border-color: #3B3B3B !important; }
+    .ink, h1, h2, td, p, li { color: #EDEDEB !important; }
+    a { color: #EDEDEB !important; }
+    .muted, .muted a { color: #A6A6A8 !important; }
+    .tile { background: #2A2A2A !important; border-color: #3B3B3B !important; }
+    .btn { background: #B6FF3B !important; border-color: #141414 !important; }
+    .btn a, .mark { color: #141414 !important; }
+    .mark { background: #B6FF3B !important; border-color: #141414 !important; }
   }
 </style>
 </head>
-<body class="bg" style="margin:0;padding:0;background:#F3F6F7;">
+<body class="bg" style="margin:0;padding:0;background:#F5F5F3;">
 {% if preheader %}<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;">{{ preheader }}</div>{% endif %}
-<table role="presentation" class="bg" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F3F6F7;">
+<table role="presentation" class="bg" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F5F5F3;">
   <tr>
     <td align="center" style="padding:24px 12px;">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
         {# The site name as text: no images, so nothing loads from the network. #}
         <tr>
-          <td class="ink" style="padding:0 4px 16px;font-family:Manrope,Inter,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:20px;font-weight:700;letter-spacing:-0.01em;color:#071C1E;">
-            <a href="{{ site_url }}" style="color:#071C1E;text-decoration:none;">{{ site_name|lower }}</a>
+          <td class="ink" style="padding:0 4px 16px;font-family:Manrope,Inter,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:20px;font-weight:700;letter-spacing:-0.01em;color:#141414;">
+            <a href="{{ site_url }}" style="color:#141414;text-decoration:none;">{{ site_name|lower }}</a>
           </td>
         </tr>
         {# The card with the email content. #}
         <tr>
-          <td class="card" style="background:#FFFFFF;border:1px solid #D3DBDC;border-radius:14px;padding:28px 24px;font-family:Inter,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.55;color:#071C1E;">
+          <td class="card" style="background:#FFFFFF;border:1px solid #E2E2DE;border-radius:14px;padding:28px 24px;font-family:Inter,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.55;color:#141414;">
             {% block content %}{% endblock %}
           </td>
         </tr>
         {# Why this email came, unsubscribing from this category, settings. #}
         <tr>
-          <td class="muted" style="padding:16px 8px 0;font-family:Inter,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#20383A;">
+          <td class="muted" style="padding:16px 8px 0;font-family:Inter,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#56565A;">
             {% if category %}
               {% blocktranslate with name=category_label %}You get this email because “{{ name }}” is on in your email settings.{% endblocktranslate %}
-              <a href="{{ unsubscribe_url }}" style="color:#20383A;">{% translate "Unsubscribe from these emails" %}</a> ·
-              <a href="{{ settings_url }}" style="color:#20383A;">{% translate "Email settings" %}</a>
+              <a href="{{ unsubscribe_url }}" style="color:#56565A;">{% translate "Unsubscribe from these emails" %}</a> ·
+              <a href="{{ settings_url }}" style="color:#56565A;">{% translate "Email settings" %}</a>
             {% elif billing_mail %}
               {% translate "You get this email because it is about your subscription. Receipts come from the payment provider." %}
             {% else %}

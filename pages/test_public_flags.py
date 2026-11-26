@@ -56,9 +56,9 @@ class ConfigFlagTests(SimpleTestCase):
                     self.assertFalse(env_flag(name))
 
 
-# Check both features at their normal site entry points.
+# Check both features at their normal site entry points (Pro tools closed: the strictest "no trace" mode).
 @override_settings(BILLING_ENABLED=False, COMMUNITY_ENABLED=False, EMAIL_NOTIFICATIONS_ENABLED=False,
-                   BILLING_PROVIDER="stripe")
+                   BILLING_PROVIDER="stripe", PRO_FEATURES_FOR_ALL=False, BILLING_CHECKOUT_OPEN=False)
 class PublicFlagTests(TestCase):
     # Prepare public pages and a member who has a saved subscription and community thread.
     @classmethod
@@ -103,7 +103,7 @@ class PublicFlagTests(TestCase):
                             self.assertNotIn(disabled_path, html)
                         self.assertNotIn("data-accent=", html)
                         self.assertNotIn("data-locked=", html)
-                for path in ("/pricing/?lang=ru", "/settings/billing/", "/settings/portfolio/",
+                for path in ("/billing/thanks/?lang=ru", "/settings/billing/", "/settings/portfolio/",
                              "/community/rules/?lang=ru", self.thread.get_absolute_url()):
                     with self.subTest(language=language, user=user, path=path):
                         response = client.get(path)
@@ -145,3 +145,34 @@ class PublicFlagTests(TestCase):
         self.assertContains(self.client.get("/settings/"), "/settings/billing/")
         self.assertContains(self.client.get(reverse("accounts:profile", args=[self.owner.username])), 'data-accent="lime"')
         self.assertEqual(self.client.get("/settings/portfolio/").status_code, 200)
+
+
+# Pro tools open to everyone while subscriptions are off (the production default): tools without any Pro wording.
+@override_settings(BILLING_ENABLED=False, COMMUNITY_ENABLED=False, BILLING_PROVIDER="stripe", PRO_FEATURES_FOR_ALL=True,
+                   BILLING_CHECKOUT_OPEN=False)
+class ProToolsOpenFlagTests(TestCase):
+    # Prepare a member who chose an accent and the Pro mark but never paid.
+    @classmethod
+    def setUpTestData(cls):
+        cls.member = make_user("open-member", profile_accent="lime", show_pro_badge=True)
+        make_project(cls.member)
+
+    # Public and private pages offer the tools, never a price, a payment link or the purple Pro mark.
+    def test_open_tools_without_payment_traces(self):
+        profile = reverse("accounts:profile", args=[self.member.username])
+        guest = Client()
+        for path in ("/", "/explore/", "/builders/", profile, "/sitemap.xml", "/robots.txt"):
+            with self.subTest(path=path):
+                html = guest.get(path).content.decode()
+                self.assertIsNone(billing_trace(html, "en"))
+                self.assertNotIn("/pricing/", html)
+        self.client.force_login(self.member)
+        self.assertContains(self.client.get(profile), 'data-accent="lime"')
+        self.assertNotContains(self.client.get(profile), "pro-badge")
+        for path in ("/settings/", "/settings/?section=share", "/settings/?section=pinned", "/settings/insights/",
+                     "/settings/portfolio/"):
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                self.assertEqual(response.status_code, 200)
+                for fragment in ("/pricing/", "/settings/billing/", "Available with Pro", "data-locked="):
+                    self.assertNotContains(response, fragment)

@@ -277,12 +277,14 @@ def _email(sub, kind):
     from django.urls import reverse
     from emails.outbox import enqueue
 
+    from . import flags
+
     enqueue(sub.user, kind, {
         "plan_name": sub.plan.name if sub.plan else "Shipmark Pro",
         "period_end": sub.current_period_end,
         "grace_until": sub.grace_until,
         "billing_url": absolute_url(reverse("billing:settings")),
-        "pricing_url": absolute_url(reverse("billing:pricing")),
+        "pricing_url": absolute_url(reverse(flags.buy_route())),
     })
 
 

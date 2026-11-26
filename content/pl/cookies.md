@@ -1,6 +1,6 @@
 # Polityka plików cookie
 
-Ostatnia aktualizacja: 21 listopada 2026.
+Ostatnia aktualizacja: 26 listopada 2026.
 
 Tłumaczenie dla wygody; obowiązuje wersja angielska.
 
@@ -22,6 +22,7 @@ Ta polityka dotyczy naszej witryny. Zewnętrzne strony, w tym GitHub podczas log
 | Nazwa | Do czego służy | Jak długo |
 |---|---|---|
 | `theme` (local storage) | Zapamiętuje jasny lub ciemny motyw | Dopóki go nie wyczyścisz. Nigdy nie trafia na nasz serwer |
+| `announcements-seen` (local storage) | Zapamiętuje, które ogłoszenia zespołu już widziałeś, żeby każde otworzyło się tylko raz | Dopóki go nie wyczyścisz. Nigdy nie trafia na nasz serwer |
 
 ## Plakietki {#badges}
 

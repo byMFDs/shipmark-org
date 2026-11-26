@@ -1,6 +1,6 @@
 # Política de cookies
 
-Última actualización el 21 de noviembre de 2026.
+Última actualización el 26 de noviembre de 2026.
 
 Traducción de cortesía; prevalece la versión en inglés.
 
@@ -22,6 +22,7 @@ Esta política se aplica a nuestro sitio. Los sitios enlazados, incluido GitHub 
 | Nombre | Para qué sirve | Cuánto dura |
 |---|---|---|
 | `theme` (almacenamiento local) | Recuerda el tema claro u oscuro | Hasta que lo borres. Nunca se envía a nuestro servidor |
+| `announcements-seen` (almacenamiento local) | Recuerda qué anuncios del equipo ya viste, para que cada uno se abra solo una vez | Hasta que lo borres. Nunca se envía a nuestro servidor |
 
 ## Insignias {#badges}
 

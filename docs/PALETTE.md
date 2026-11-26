@@ -1,153 +1,201 @@
-# Palette (upgrade part 2, 2026-11-20)
+# Palette (polish/core-fixes, 2026-11-26)
 
 The source of every colour is `static/css/tokens.css`. This page explains the roles and keeps the measured matrix;
 `python scripts/contrast.py` recomputes it (and fails below AA), `pages/test_tokens.py` and
 `pages/test_palette_motion.py` check it on every test run. Rules and components: `docs/DESIGN.md`.
 
-## The five brand colours (unchanged)
+## One lime, calm neutrals
+
+`#B6FF3B` is the only green and the only bright colour on the site: primary actions, earned proof badges, the focus
+ring, "up" signals. Everything else is a neutral (no green or teal tint; `pages/test_tokens.py` checks the hue of every
+token). Red and amber stay for danger and warnings, purple only for the Pro mark of people who bought Pro.
 
 | Name | Hex | Role |
 |---|---|---|
-| Ink | `#071C1E` | Light-theme text, text on lime, focus edge |
-| Rule | `#20383A` | Light-theme muted text, accent text, danger |
-| Paper | `#F3F6F7` | Light-theme page |
-| Lime | `#C7F36B` | The one action colour and earned proof (buttons, hallmarks, stamps, focus ring), always with ink text |
-| Teal | `#79D9D2` | Signal: uptime and "up"; hover of the lime button; dark-theme accent text |
+| Ink | `#141414` | Light-theme text, text on lime, focus edge |
+| Rule | `#3A3A3C` | Strong neutral for accent text and proof edges in the light theme |
+| Paper | `#F5F5F3` | Light-theme page |
+| Lime | `#B6FF3B` | The one action and proof colour, always with ink text |
 
-They are also theme-independent tokens (`--brand-ink`, `--brand-rule`, `--brand-paper`, `--brand-lime`,
-`--brand-teal`) for the few things that never follow the theme: illustrations of other products on the landing,
-the README badge picture, the always-dark lightbox.
+They are also theme-independent tokens (`--brand-ink`, `--brand-rule`, `--brand-paper`, `--brand-lime`) for the few
+things that never follow the theme: illustrations on the landing, the README badge picture, the always-dark lightbox.
 
 ## Roles
 
 | Token | Light | Dark | What it is for |
 |---|---|---|---|
-| `paper` | `#F3F6F7` | `#0F1316` | The page |
-| `surface` | `#FFFFFF` | `#1A1F24` | Cards, records, panels (one step above the page) |
-| `raised` | `#FFFFFF` | `#22282E` | Menus, popovers, toasts, tooltips (light: white + shadow; dark: one more step) |
-| `field` | `#F8FAFA` | `#14191E` | Inputs, selects, code values: a quiet well, half a step toward the page |
-| `text` | `#071C1E` | `#E6EDF3` | Text (dark: soft, not pure white) |
-| `muted` | `#20383A` | `#9AA4AE` | Secondary text |
-| `line` | `#D3DBDC` | `#323A41` | Hairlines and card frames (decorative, never a control edge) |
-| `line-strong` | `#6A7A7C` | `#6B7785` | Edges of controls (fields, secondary buttons, checkboxes), 3:1 |
-| `accent` / `proof-bg` / `focus` | `#C7F36B` | `#C7F36B` | Primary action, earned marks and stamps, focus ring |
-| `on-accent` / `proof` / `focus-edge` | `#071C1E` | `#071C1E` | Ink on lime; the ink edge behind the focus ring |
-| `proof-edge` | `#5B7A1A` | `#9DC447` | The one thin edge of an earned stamp, >= 3:1 against every layer |
-| `accent-hover` | `#79D9D2` | `#79D9D2` | Primary button on hover |
-| `accent-text` | `#20383A` | `#79D9D2` | Eyebrows and small accents |
-| `danger` | `#20383A` | `#79D9D2` | Errors and destructive actions (no red in this palette: words and icons carry the meaning) |
-| `signal` | `#79D9D2` | `#79D9D2` | Uptime bars, "up" dots, the status dot |
-| `halo-track` | `#6A7A7C` | `#6B7785` | Resting ring of a secondary halo button (the 3:1 control edge) |
-| `halo-lit` / `halo-glow` / `halo-spark` | `#071C1E` / `#24877F` / `#2E9C93` | `#6B7785` / `#79D9D2` / `#C7F36B` | Lit halo ring: track, comet body, comet head (each >= 3:1 on every layer; part 7) |
-| `band-bg` | `#0F1316` | `#0F1316` | Dark statement strips on the landing (dark tokens in both themes) |
+| `paper` | `#F5F5F3` | `#121212` | The page |
+| `surface` | `#FFFFFF` | `#1F1F1F` | Cards, records, panels (one step above the page) |
+| `raised` | `#FFFFFF` | `#2A2A2A` | Menus, popovers, toasts (light: white + shadow; dark: one more step) |
+| `field` | `#FAFAF8` | `#171717` | Inputs, selects, code values: a quiet well |
+| `text` | `#141414` | `#EDEDEB` | Text (dark: soft, not pure white) |
+| `muted` | `#56565A` | `#A6A6A8` | Secondary text |
+| `line` | `#E2E2DE` | `#3B3B3B` | Hairlines and card frames (decorative) |
+| `line-strong` | `#86868A` | `#76767A` | Edges of controls, 3:1 |
+| `accent` / `proof-bg` / `focus` / `signal` | `#B6FF3B` | `#B6FF3B` | Primary action, earned badges, focus ring, "up" |
+| `on-accent` / `proof` / `focus-edge` | `#141414` | `#141414` | Ink on lime; the ink edge behind the focus ring |
+| `accent-hover` | `#C6FF66` | `#C6FF66` | Primary button on hover (a lighter tint of the same lime) |
+| `accent-text` | `#3A3A3C` | `#D6D6D4` | Eyebrows and small accents (neutral) |
+| `proof-edge` | `#3A3A3C` | `#B6FF3B` | Edge of proof shapes that sit on the page, >= 3:1 |
+| `link-line` | `#141414` | `#B6FF3B` | The underline a link gets on hover |
+| `halo-track` / `halo-lit` / `halo-glow` / `halo-spark` | `#86868A` / `#141414` / `#48484B` / `#848488` | `#76767A` / `#76767A` / `#D6D6D4` / `#B6FF3B` | The halo ring (motion unchanged; colours neutral, the lime head in the dark) |
+| `grid-line` / `grid-lit` / `lamp` | ink 5% / none / none | white 3% / warm 8.5% / warm 6.5% | The page grid and the lamp of light in the dark theme |
+| `band-bg` | `#121212` | `#121212` | Dark strips (dark tokens in both themes) |
 | `tint` | ink 5% | text 6% | Hover and pressed fills, inline code |
-| `note-bg` / `note-fg` / `note-edge` | lime / ink / none | surface / text / lime | The proof note: lime in light, a card with a lime edge in dark (no big lime fill on graphite) |
-
-Graphite dark theme: the brief named page about `#0F1316`, cards `#161B20`, raised `#1D2329`, hairline `#2A3138`,
-control edge `#4A5560`, muted `#9AA4AE`, text `#E6EDF3`. Kept: page, muted, text. Changed, measured:
-cards `#1A1F24` and raised `#22282E` (the brief's values sit 1.08:1 and 1.09:1 apart, so cards melted into the page;
-now 1.12:1 each, the bar `pages/test_tokens.py` sets), hairline `#323A41` (1.44:1 on a card instead of 1.32:1), control
-edge `#6B7785` (the brief's `#4A5560` is 2.08:1 on a menu, below the 3:1 a control edge needs; now 3.26:1 at worst).
-The tone stays cool blue-grey, close to the ink of the brand.
 
 ## Measured text matrix (both themes)
 
 WCAG relative sRGB luminance: `(Lmax + 0.05) / (Lmin + 0.05)`. Generated by `python scripts/contrast.py --markdown`
 (text pairs only; control edges, focus and depth are in the script's full table). `tint/<layer>` is the tint
-composited over that layer; `fixed` rows are the brand constants used by illustrations; `shimmer` is the idle sweep
-over the primary button.
+composited over that layer; `fixed` rows are the brand constants used by illustrations.
 
 | Theme | Foreground role | Hex | Background role | Hex | Contrast |
 |---|---|---|---|---|---:|
-| light | text | #071C1E | paper | #F3F6F7 | 16.20:1 |
-| light | text | #071C1E | surface | #FFFFFF | 17.59:1 |
-| light | text | #071C1E | raised | #FFFFFF | 17.59:1 |
-| light | text | #071C1E | field | #F8FAFA | 16.79:1 |
-| light | text | #071C1E | tint/paper | #E7EBEC | 14.65:1 |
-| light | text | #071C1E | tint/surface | #F3F4F4 | 15.96:1 |
-| light | text | #071C1E | tint/raised | #F3F4F4 | 15.96:1 |
-| light | muted | #20383A | paper | #F3F6F7 | 11.45:1 |
-| light | muted | #20383A | surface | #FFFFFF | 12.44:1 |
-| light | muted | #20383A | raised | #FFFFFF | 12.44:1 |
-| light | muted | #20383A | field | #F8FAFA | 11.87:1 |
-| light | muted | #20383A | tint/paper | #E7EBEC | 10.36:1 |
-| light | muted | #20383A | tint/surface | #F3F4F4 | 11.29:1 |
-| light | muted | #20383A | tint/raised | #F3F4F4 | 11.29:1 |
-| light | accent-text | #20383A | paper | #F3F6F7 | 11.45:1 |
-| light | accent-text | #20383A | surface | #FFFFFF | 12.44:1 |
-| light | accent-text | #20383A | raised | #FFFFFF | 12.44:1 |
-| light | accent-text | #20383A | field | #F8FAFA | 11.87:1 |
-| light | accent-text | #20383A | tint/paper | #E7EBEC | 10.36:1 |
-| light | accent-text | #20383A | tint/surface | #F3F4F4 | 11.29:1 |
-| light | accent-text | #20383A | tint/raised | #F3F4F4 | 11.29:1 |
-| light | danger | #20383A | paper | #F3F6F7 | 11.45:1 |
-| light | danger | #20383A | surface | #FFFFFF | 12.44:1 |
-| light | danger | #20383A | raised | #FFFFFF | 12.44:1 |
-| light | danger | #20383A | field | #F8FAFA | 11.87:1 |
-| light | danger | #20383A | tint/paper | #E7EBEC | 10.36:1 |
-| light | danger | #20383A | tint/surface | #F3F4F4 | 11.29:1 |
-| light | danger | #20383A | tint/raised | #F3F4F4 | 11.29:1 |
-| light | proof | #071C1E | proof-bg | #C7F36B | 13.79:1 |
-| light | on-accent | #071C1E | accent | #C7F36B | 13.79:1 |
-| light | on-accent | #071C1E | accent-hover | #79D9D2 | 10.61:1 |
-| light | on-danger | #F3F6F7 | danger | #20383A | 11.45:1 |
-| light | on-danger | #F3F6F7 | danger-hover | #071C1E | 16.20:1 |
-| light | paper | #F3F6F7 | text | #071C1E | 16.20:1 |
-| light | fixed | #F3F6F7 | fixed | #20383A | 11.45:1 |
-| light | fixed | #F3F6F7 | fixed | #071C1E | 16.20:1 |
-| light | fixed | #071C1E | fixed | #C7F36B | 13.79:1 |
-| light | fixed | #071C1E | fixed | #79D9D2 | 10.61:1 |
-| light | fixed | #20383A | fixed | #F3F6F7 | 11.45:1 |
-| light | fixed | #F3F6F7 | band-bg | #0F1316 | 17.19:1 |
-| light | shimmer label | #071C1E | shimmer/accent | #DDF4B1 | 14.78:1 |
-| light | shimmer label | #071C1E | shimmer/accent-hover | #B6E8E4 | 13.11:1 |
-| dark | text | #E6EDF3 | paper | #0F1316 | 15.80:1 |
-| dark | text | #E6EDF3 | surface | #1A1F24 | 14.05:1 |
-| dark | text | #E6EDF3 | raised | #22282E | 12.60:1 |
-| dark | text | #E6EDF3 | field | #14191E | 14.97:1 |
-| dark | text | #E6EDF3 | tint/paper | #1C2023 | 13.88:1 |
-| dark | text | #E6EDF3 | tint/surface | #262B30 | 12.08:1 |
-| dark | text | #E6EDF3 | tint/raised | #2E343A | 10.65:1 |
-| dark | muted | #9AA4AE | paper | #0F1316 | 7.37:1 |
-| dark | muted | #9AA4AE | surface | #1A1F24 | 6.56:1 |
-| dark | muted | #9AA4AE | raised | #22282E | 5.88:1 |
-| dark | muted | #9AA4AE | field | #14191E | 6.99:1 |
-| dark | muted | #9AA4AE | tint/paper | #1C2023 | 6.48:1 |
-| dark | muted | #9AA4AE | tint/surface | #262B30 | 5.64:1 |
-| dark | muted | #9AA4AE | tint/raised | #2E343A | 4.97:1 |
-| dark | accent-text | #79D9D2 | paper | #0F1316 | 11.26:1 |
-| dark | accent-text | #79D9D2 | surface | #1A1F24 | 10.01:1 |
-| dark | accent-text | #79D9D2 | raised | #22282E | 8.98:1 |
-| dark | accent-text | #79D9D2 | field | #14191E | 10.67:1 |
-| dark | accent-text | #79D9D2 | tint/paper | #1C2023 | 9.90:1 |
-| dark | accent-text | #79D9D2 | tint/surface | #262B30 | 8.61:1 |
-| dark | accent-text | #79D9D2 | tint/raised | #2E343A | 7.59:1 |
-| dark | danger | #79D9D2 | paper | #0F1316 | 11.26:1 |
-| dark | danger | #79D9D2 | surface | #1A1F24 | 10.01:1 |
-| dark | danger | #79D9D2 | raised | #22282E | 8.98:1 |
-| dark | danger | #79D9D2 | field | #14191E | 10.67:1 |
-| dark | danger | #79D9D2 | tint/paper | #1C2023 | 9.90:1 |
-| dark | danger | #79D9D2 | tint/surface | #262B30 | 8.61:1 |
-| dark | danger | #79D9D2 | tint/raised | #2E343A | 7.59:1 |
-| dark | proof | #071C1E | proof-bg | #C7F36B | 13.79:1 |
-| dark | on-accent | #071C1E | accent | #C7F36B | 13.79:1 |
-| dark | on-accent | #071C1E | accent-hover | #79D9D2 | 10.61:1 |
-| dark | on-danger | #071C1E | danger | #79D9D2 | 10.61:1 |
-| dark | on-danger | #071C1E | danger-hover | #C7F36B | 13.79:1 |
-| dark | paper | #0F1316 | text | #E6EDF3 | 15.80:1 |
-| dark | fixed | #F3F6F7 | fixed | #20383A | 11.45:1 |
-| dark | fixed | #F3F6F7 | fixed | #071C1E | 16.20:1 |
-| dark | fixed | #071C1E | fixed | #C7F36B | 13.79:1 |
-| dark | fixed | #071C1E | fixed | #79D9D2 | 10.61:1 |
-| dark | fixed | #20383A | fixed | #F3F6F7 | 11.45:1 |
-| dark | fixed | #F3F6F7 | band-bg | #0F1316 | 17.19:1 |
-| dark | shimmer label | #071C1E | shimmer/accent | #DDF4B1 | 14.78:1 |
-| dark | shimmer label | #071C1E | shimmer/accent-hover | #B6E8E4 | 13.11:1 |
+| light | text | #141414 | paper | #F5F5F3 | 16.88:1 |
+| light | text | #141414 | surface | #FFFFFF | 18.42:1 |
+| light | text | #141414 | raised | #FFFFFF | 18.42:1 |
+| light | text | #141414 | field | #FAFAF8 | 17.63:1 |
+| light | text | #141414 | tint/paper | #EAEAE8 | 15.29:1 |
+| light | text | #141414 | tint/surface | #F3F3F3 | 16.60:1 |
+| light | text | #141414 | tint/raised | #F3F3F3 | 16.60:1 |
+| light | muted | #56565A | paper | #F5F5F3 | 6.69:1 |
+| light | muted | #56565A | surface | #FFFFFF | 7.31:1 |
+| light | muted | #56565A | raised | #FFFFFF | 7.31:1 |
+| light | muted | #56565A | field | #FAFAF8 | 6.99:1 |
+| light | muted | #56565A | tint/paper | #EAEAE8 | 6.06:1 |
+| light | muted | #56565A | tint/surface | #F3F3F3 | 6.58:1 |
+| light | muted | #56565A | tint/raised | #F3F3F3 | 6.58:1 |
+| light | accent-text | #3A3A3C | paper | #F5F5F3 | 10.40:1 |
+| light | accent-text | #3A3A3C | surface | #FFFFFF | 11.35:1 |
+| light | accent-text | #3A3A3C | raised | #FFFFFF | 11.35:1 |
+| light | accent-text | #3A3A3C | field | #FAFAF8 | 10.86:1 |
+| light | accent-text | #3A3A3C | tint/paper | #EAEAE8 | 9.42:1 |
+| light | accent-text | #3A3A3C | tint/surface | #F3F3F3 | 10.23:1 |
+| light | accent-text | #3A3A3C | tint/raised | #F3F3F3 | 10.23:1 |
+| light | danger | #B42332 | paper | #F5F5F3 | 5.96:1 |
+| light | danger | #B42332 | surface | #FFFFFF | 6.51:1 |
+| light | danger | #B42332 | raised | #FFFFFF | 6.51:1 |
+| light | danger | #B42332 | field | #FAFAF8 | 6.23:1 |
+| light | danger | #B42332 | tint/paper | #EAEAE8 | 5.40:1 |
+| light | danger | #B42332 | tint/surface | #F3F3F3 | 5.86:1 |
+| light | danger | #B42332 | tint/raised | #F3F3F3 | 5.86:1 |
+| light | danger-text | #9E2030 | paper | #F5F5F3 | 7.12:1 |
+| light | danger-text | #9E2030 | surface | #FFFFFF | 7.77:1 |
+| light | danger-text | #9E2030 | raised | #FFFFFF | 7.77:1 |
+| light | danger-text | #9E2030 | field | #FAFAF8 | 7.43:1 |
+| light | danger-text | #9E2030 | tint/paper | #EAEAE8 | 6.45:1 |
+| light | danger-text | #9E2030 | tint/surface | #F3F3F3 | 7.00:1 |
+| light | danger-text | #9E2030 | tint/raised | #F3F3F3 | 7.00:1 |
+| light | warn-text | #7B4B00 | paper | #F5F5F3 | 6.75:1 |
+| light | warn-text | #7B4B00 | surface | #FFFFFF | 7.37:1 |
+| light | warn-text | #7B4B00 | raised | #FFFFFF | 7.37:1 |
+| light | warn-text | #7B4B00 | field | #FAFAF8 | 7.05:1 |
+| light | warn-text | #7B4B00 | tint/paper | #EAEAE8 | 6.12:1 |
+| light | warn-text | #7B4B00 | tint/surface | #F3F3F3 | 6.64:1 |
+| light | warn-text | #7B4B00 | tint/raised | #F3F3F3 | 6.64:1 |
+| light | proof | #141414 | proof-bg | #B6FF3B | 15.23:1 |
+| light | on-accent | #141414 | accent | #B6FF3B | 15.23:1 |
+| light | on-accent | #141414 | accent-hover | #C6FF66 | 15.70:1 |
+| light | on-danger | #FFFFFF | danger-bg | #B42332 | 6.51:1 |
+| light | on-danger | #FFFFFF | danger-hover | #911929 | 8.84:1 |
+| light | danger-text | #9E2030 | danger-tint | #FCE7E9 | 6.57:1 |
+| light | warn-text | #7B4B00 | warn-bg | #FFF1D3 | 6.59:1 |
+| light | pro-text | #FFFFFF | pro | #6D28D9 | 7.10:1 |
+| light | paper | #F5F5F3 | text | #141414 | 16.88:1 |
+| light | fixed | #F5F5F3 | fixed | #3A3A3C | 10.40:1 |
+| light | fixed | #F5F5F3 | fixed | #141414 | 16.88:1 |
+| light | fixed | #141414 | fixed | #B6FF3B | 15.23:1 |
+| light | fixed | #3A3A3C | fixed | #F5F5F3 | 10.40:1 |
+| light | fixed | #F5F5F3 | band-bg | #121212 | 17.16:1 |
+| light | shimmer label | #141414 | shimmer/accent | #D6FA97 | 15.77:1 |
+| light | shimmer label | #141414 | shimmer/accent-hover | #DEFAAC | 16.12:1 |
+| light | pa-lime-link | #3A3A3C | paper | #F5F5F3 | 10.40:1 |
+| light | pa-lime-link | #3A3A3C | surface | #FFFFFF | 11.35:1 |
+| light | pa-teal-link | #6B5B3E | paper | #F5F5F3 | 6.03:1 |
+| light | pa-teal-link | #6B5B3E | surface | #FFFFFF | 6.58:1 |
+| light | pa-mist-link | #4E5359 | paper | #F5F5F3 | 7.11:1 |
+| light | pa-mist-link | #4E5359 | surface | #FFFFFF | 7.76:1 |
+| light | pa-olive-link | #5C5C58 | paper | #F5F5F3 | 6.15:1 |
+| light | pa-olive-link | #5C5C58 | surface | #FFFFFF | 6.72:1 |
+| light | pa-ink-link | #2E2E30 | paper | #F5F5F3 | 12.41:1 |
+| light | pa-ink-link | #2E2E30 | surface | #FFFFFF | 13.55:1 |
+| dark | text | #EDEDEB | paper | #121212 | 15.98:1 |
+| dark | text | #EDEDEB | surface | #1F1F1F | 14.06:1 |
+| dark | text | #EDEDEB | raised | #2A2A2A | 12.24:1 |
+| dark | text | #EDEDEB | field | #171717 | 15.29:1 |
+| dark | text | #EDEDEB | tint/paper | #1F1F1F | 14.06:1 |
+| dark | text | #EDEDEB | tint/surface | #2B2B2B | 12.08:1 |
+| dark | text | #EDEDEB | tint/raised | #363636 | 10.31:1 |
+| dark | muted | #A6A6A8 | paper | #121212 | 7.71:1 |
+| dark | muted | #A6A6A8 | surface | #1F1F1F | 6.78:1 |
+| dark | muted | #A6A6A8 | raised | #2A2A2A | 5.91:1 |
+| dark | muted | #A6A6A8 | field | #171717 | 7.38:1 |
+| dark | muted | #A6A6A8 | tint/paper | #1F1F1F | 6.78:1 |
+| dark | muted | #A6A6A8 | tint/surface | #2B2B2B | 5.83:1 |
+| dark | muted | #A6A6A8 | tint/raised | #363636 | 4.97:1 |
+| dark | accent-text | #D6D6D4 | paper | #121212 | 12.87:1 |
+| dark | accent-text | #D6D6D4 | surface | #1F1F1F | 11.33:1 |
+| dark | accent-text | #D6D6D4 | raised | #2A2A2A | 9.86:1 |
+| dark | accent-text | #D6D6D4 | field | #171717 | 12.32:1 |
+| dark | accent-text | #D6D6D4 | tint/paper | #1F1F1F | 11.33:1 |
+| dark | accent-text | #D6D6D4 | tint/surface | #2B2B2B | 9.73:1 |
+| dark | accent-text | #D6D6D4 | tint/raised | #363636 | 8.30:1 |
+| dark | danger | #FF8390 | paper | #121212 | 7.94:1 |
+| dark | danger | #FF8390 | surface | #1F1F1F | 6.99:1 |
+| dark | danger | #FF8390 | raised | #2A2A2A | 6.08:1 |
+| dark | danger | #FF8390 | field | #171717 | 7.60:1 |
+| dark | danger | #FF8390 | tint/paper | #1F1F1F | 6.99:1 |
+| dark | danger | #FF8390 | tint/surface | #2B2B2B | 6.00:1 |
+| dark | danger | #FF8390 | tint/raised | #363636 | 5.12:1 |
+| dark | danger-text | #FF9DA7 | paper | #121212 | 9.49:1 |
+| dark | danger-text | #FF9DA7 | surface | #1F1F1F | 8.35:1 |
+| dark | danger-text | #FF9DA7 | raised | #2A2A2A | 7.27:1 |
+| dark | danger-text | #FF9DA7 | field | #171717 | 9.08:1 |
+| dark | danger-text | #FF9DA7 | tint/paper | #1F1F1F | 8.35:1 |
+| dark | danger-text | #FF9DA7 | tint/surface | #2B2B2B | 7.17:1 |
+| dark | danger-text | #FF9DA7 | tint/raised | #363636 | 6.12:1 |
+| dark | warn-text | #F4C45A | paper | #121212 | 11.50:1 |
+| dark | warn-text | #F4C45A | surface | #1F1F1F | 10.12:1 |
+| dark | warn-text | #F4C45A | raised | #2A2A2A | 8.81:1 |
+| dark | warn-text | #F4C45A | field | #171717 | 11.00:1 |
+| dark | warn-text | #F4C45A | tint/paper | #1F1F1F | 10.12:1 |
+| dark | warn-text | #F4C45A | tint/surface | #2B2B2B | 8.69:1 |
+| dark | warn-text | #F4C45A | tint/raised | #363636 | 7.42:1 |
+| dark | proof | #141414 | proof-bg | #B6FF3B | 15.23:1 |
+| dark | on-accent | #141414 | accent | #B6FF3B | 15.23:1 |
+| dark | on-accent | #141414 | accent-hover | #C6FF66 | 15.70:1 |
+| dark | on-danger | #FFFFFF | danger-bg | #BA3043 | 5.85:1 |
+| dark | on-danger | #FFFFFF | danger-hover | #A82336 | 7.10:1 |
+| dark | danger-text | #FF9DA7 | danger-tint | #401F28 | 7.36:1 |
+| dark | warn-text | #F4C45A | warn-bg | #382C15 | 8.37:1 |
+| dark | pro-text | #FFFFFF | pro | #8A50F0 | 4.68:1 |
+| dark | paper | #121212 | text | #EDEDEB | 15.98:1 |
+| dark | fixed | #F5F5F3 | fixed | #3A3A3C | 10.40:1 |
+| dark | fixed | #F5F5F3 | fixed | #141414 | 16.88:1 |
+| dark | fixed | #141414 | fixed | #B6FF3B | 15.23:1 |
+| dark | fixed | #3A3A3C | fixed | #F5F5F3 | 10.40:1 |
+| dark | fixed | #F5F5F3 | band-bg | #121212 | 17.16:1 |
+| dark | shimmer label | #141414 | shimmer/accent | #D6FA97 | 15.77:1 |
+| dark | shimmer label | #141414 | shimmer/accent-hover | #DEFAAC | 16.12:1 |
+| dark | pa-lime-link | #B6FF3B | paper | #121212 | 15.48:1 |
+| dark | pa-lime-link | #B6FF3B | surface | #1F1F1F | 13.62:1 |
+| dark | pa-teal-link | #D9CBB0 | paper | #121212 | 11.70:1 |
+| dark | pa-teal-link | #D9CBB0 | surface | #1F1F1F | 10.30:1 |
+| dark | pa-mist-link | #C3C7CC | paper | #121212 | 11.03:1 |
+| dark | pa-mist-link | #C3C7CC | surface | #1F1F1F | 9.70:1 |
+| dark | pa-olive-link | #A8A8A2 | paper | #121212 | 7.84:1 |
+| dark | pa-olive-link | #A8A8A2 | surface | #1F1F1F | 6.90:1 |
+| dark | pa-ink-link | #C4C4C6 | paper | #121212 | 10.76:1 |
+| dark | pa-ink-link | #C4C4C6 | surface | #1F1F1F | 9.46:1 |
 
-**84 measured text pairs; all at least 4.5:1.** Control edges (`line-strong` on every layer) are at least 3.26:1,
-focus rings at least 11.67:1, the halo comet head on its lit track at least 3.58:1.
+**136 measured text pairs; all at least 4.5:1.** Control edges, focus rings and the halo are in the script's
+full table (`python scripts/contrast.py`), all at or above 3:1.
 
 ## Motion
 
-Unchanged by part 2 except the stamp strike (a hallmark stamp is struck once when it first comes into view) and the
-card hover (a layer with the firmer frame and the soft shadow fades in). Rules: `docs/DESIGN.md` "Motion".
+One set of tokens in `tokens.css`: `--t-fast` 120 ms (presses), `--t-base` 200 ms (hovers, menus), `--t-slow` 280 ms
+(theme change, the announcement window), `--t-enter` 420 ms (content coming into view), with `--ease-out`,
+`--ease-in-out` and `--ease-press`. Kept: the halo ring (unchanged), section reveal on first view, uptime bars, the
+like pop, menus. Added: card hover lift, the theme cross-fade, the announcement window, the badge strike on the project
+page. Removed: the page-arrival line and fade, long list staggers, the idle shimmer, the empty-state wiggle. Only
+transform and opacity move; reduced motion shows the final state. Rules: `docs/DESIGN.md` "Motion".

@@ -3,7 +3,7 @@
   {# SVG preview and what the badge is for. #}
   <div class="record__head"><h2 id="embed-title{{ embed_id }}" class="label">{% translate "Embed badge" %}</h2></div>
   <div class="record__body">
-    <p class="embed__hint muted">{% if builder_badge %}{% translate "Shows verified projects and the current shipping streak." %}{% else %}{% translate "Paste it into a README or a website. It shows the hallmarks you have now and refreshes within an hour." %}{% endif %}</p>
+    <p class="embed__hint muted">{% if builder_badge %}{% translate "Shows verified projects and the current shipping streak." %}{% else %}{% translate "Paste it into a README or a website. It shows the marks you have now and refreshes within an hour." %}{% endif %}</p>
     <p class="embed__preview"><img src="{{ embed.badge_path }}" alt="{{ embed.alt }}" height="28"></p>
     <ul class="embed__how">
       <li><span class="label">{% translate "Markdown" %}</span> {% translate "for a GitHub README: open README.md, paste it at the top, commit." %}</li>

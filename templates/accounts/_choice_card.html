@@ -1,7 +1,7 @@
-{# Show one labeled form choice, or a link to Pricing if the choice is locked. #}
+{# Show one labeled form choice, or a link to buy Pro if the choice is locked. #}
 {% load i18n ui %}
 {% if locked %}
-  <a class="settings-choice settings-choice--locked" href="{% url 'billing:pricing' %}">
+  <a class="settings-choice settings-choice--locked" href="{{ buy_url }}">
 {% else %}
   <label class="settings-choice" for="{{ option.id_for_label }}">
     {{ option.tag }}

@@ -22,6 +22,7 @@ urlpatterns = [
     # Only GitHub's OAuth routes (not allauth.urls: that would add email/password pages).
     # Callback: /accounts/github/login/callback/
     path("accounts/", include("allauth.socialaccount.providers.github.urls")),
+    path("", include("announcements.urls")),
     path("", include("accounts.urls")),
     path("", include("projects.urls")),
     path("", include("social.urls")),

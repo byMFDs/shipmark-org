@@ -10,7 +10,7 @@
     </article>
   {% empty %}
     <div class="empty">
-      <p class="empty__text">{% translate "No hallmarks earned yet. Verify a repository or a live domain to earn the first stamp." %}</p>
+      <p class="empty__text">{% translate "No marks yet. Link the repository or verify the domain to earn the first one." %}</p>
       <a class="btn btn--secondary" href="{% url 'pages:how_proof_works' %}">{% translate "How proof works" %}</a>
     </div>
   {% endfor %}

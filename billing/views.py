@@ -1,6 +1,6 @@
 """Pro pages: Pricing, payment (redirect to the provider), "Thank you", Settings → Billing, portal, webhook, fake.
 
-Every view is a 404 while billing is off (`billing_on`). Pro changes only through webhooks: the "Thank you" page reads
+Account views are a 404 while billing is off (`billing_on`); buying also needs BILLING_CHECKOUT_OPEN. Pro changes only through webhooks: the "Thank you" page reads
 the database and never trusts the redirect it came from. Card details never touch this site.
 """
 import json
@@ -22,7 +22,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from accounts.features import PRO_BADGE, can_use
+from accounts.features import PRO_BADGE, can_use, pro_features_open
 from accounts.forms import SETTINGS_SECTIONS
 from accounts.roles import can_write
 from config.ratelimit import is_limited
@@ -49,13 +49,15 @@ def billing_on(view):
     return wrapper
 
 
-# Decorator: the pretend provider works only locally (DEBUG and BILLING_PROVIDER=fake).
+# Decorator: the pretend provider works only locally (DEBUG and BILLING_PROVIDER=fake) and with checkout open.
 def fake_only(view):
     # Check that the route is served by the local simulation.
     @wraps(view)
     def wrapper(request, *args, **kwargs):
         if not (flags.enabled() and flags.provider_name() == "fake" and settings.DEBUG):
             raise Http404
+        if not flags.checkout_open():
+            return redirect("billing:coming_soon")
         return view(request, *args, **kwargs)
 
     return wrapper
@@ -85,10 +87,21 @@ def _offer(period):
     }
 
 
+# Pricing page while buying is closed: the same plans without prices; every Pro button leads to "coming soon".
+def _pricing_preview(request):
+    plan = Plan.objects.filter(is_active=True).order_by("pk").first()
+    benefits = [line.strip() for line in plan.description.splitlines() if line.strip()] if plan else []
+    return render(request, "billing/pricing.html", {
+        "preview": {"name": plan.name if plan else "Shipmark Pro", "benefits": benefits, "open": pro_features_open()},
+        "is_pro": can_use(request.user, PRO_BADGE),
+    })
+
+
 # Pricing page: Free versus Pro, a month/year switch (links, no JS), FAQ.
-@billing_on
 @require_GET
 def pricing_page(request):
+    if not flags.checkout_open():
+        return _pricing_preview(request)
     period = request.GET.get("period")
     period = period if period in Plan.Period.values else "year"
     offer = _offer(period)
@@ -98,11 +111,25 @@ def pricing_page(request):
     })
 
 
+# Checkout address: while buying is closed every visit goes to "coming soon" and nothing is bought.
+def checkout(request):
+    if not flags.checkout_open():
+        return redirect("billing:coming_soon")
+    return _checkout(request)
+
+
+# "Subscriptions are coming soon": what Pro will be, and that its tools are free for everyone today.
+@require_GET
+def coming_soon(request):
+    if flags.checkout_open():
+        return redirect("billing:pricing")
+    return render(request, "billing/coming_soon.html", {"pro_open": pro_features_open()})
+
+
 # Start a payment: check the plan and period, create a session at the provider, send the person there (303).
-@billing_on
 @login_required
 @require_POST
-def checkout(request):
+def _checkout(request):
     user = request.user
     if not can_write(user):
         raise Http404

@@ -141,7 +141,7 @@ class HeaderTests(TestCase):
         verified_projects(3)
         html = self.client.get("/explore/").content.decode()
         title, body = self.stat(html)
-        self.assertEqual(title, "Published projects with at least one earned hallmark")
+        self.assertEqual(title, "Published projects with at least one earned mark")
         self.assertIn('<span class="visually-hidden">3 verified projects</span>', body)
         self.assertIn('data-count-to="3">3</span>', body)
         self.assertIn('aria-hidden="true"', body)
