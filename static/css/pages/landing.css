@@ -265,27 +265,47 @@
 .proof-list__meaning { display: block; margin-bottom: var(--s-1); color: var(--text); font-weight: 600; }
 .proof-list .stamp__name { white-space: normal; overflow-wrap: break-word; }
 
+/* The self-declared card: a label, four rows the author fills in, one line of explanation, and the link to the
+   rules pinned to the bottom under a hairline. From 64em it is as tall as the three proof rows beside it. */
 .declared-box {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: var(--s-3);
-  justify-items: start;
   padding: var(--s-4);
   border: 1px dashed var(--line-strong);
   border-radius: var(--radius-card);
 }
 
+.declared-box__label { display: flex; align-items: center; gap: var(--s-2); margin: 0; }
+.declared-box__label .icon { flex: none; width: var(--icon-s); height: var(--icon-s); }
+
 .declared-box__list {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
   gap: var(--s-2);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.declared-box__list .chip { min-height: 1.625rem; font-size: var(--fs--2); }
+.declared-box__list li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 2.5rem;
+  padding: var(--s-2) var(--s-3);
+  background: var(--tint);
+  border-radius: var(--radius-field);
+  font-size: var(--fs--1);
+}
+.declared-box__list .icon { flex: none; width: var(--icon-s); height: var(--icon-s); color: var(--muted); }
 
-.declared-box__text { font-size: var(--fs--1); max-width: 60ch; }
+.declared-box__text { margin: 0; font-size: var(--fs--1); max-width: 60ch; }
+
+.declared-box__more {
+  align-self: stretch;
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--line);
+}
 
 @media (min-width: 48em) {
   .proof-list__item { grid-template-columns: minmax(15rem, 24rem) minmax(0, 1fr); gap: var(--s-5); padding: var(--s-4); }
@@ -293,9 +313,18 @@
   .declared-box { padding: var(--s-5); }
 }
 
-@media (min-width: 64em) {
-  .checked-grid { grid-template-columns: minmax(0, 2.1fr) minmax(17rem, 1fr); gap: var(--s-5); }
-  .declared-box { height: 100%; align-content: start; }
+/* Tablets and small laptops: the card sits under the rows at full width, its four rows two by two. */
+@media (min-width: 40em) and (max-width: 79.99em) {
+  .declared-box__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* From 80em the card stands beside the rows, as tall as they are: the label and the rows at the top, the
+   explanation and the link at the bottom. */
+@media (min-width: 80em) {
+  .checked-grid { grid-template-columns: minmax(0, 2.1fr) minmax(17rem, 1fr); gap: var(--s-5); align-items: stretch; }
+  .declared-box__list { gap: var(--s-3); }
+  .declared-box__list li { min-height: 3rem; }
+  .declared-box__text { margin-top: auto; }
 }
 
 /* ---------- Who it is for: two cards side by side from 48em ---------- */

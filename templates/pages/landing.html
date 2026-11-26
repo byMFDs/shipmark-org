@@ -78,15 +78,15 @@
         </li>
       </ul>
       <div class="declared-box">
-        <p class="label">{% translate "Self-declared, never checked" %}</p>
+        <p class="label declared-box__label">{% icon "info" %}{% translate "Self-declared, never checked" %}</p>
         <ul class="declared-box__list">
-          <li class="chip">{% translate "Built with (AI tools)" %}</li>
-          <li class="chip">{% translate "Build time" %}</li>
-          <li class="chip">{% translate "How it was built" %}</li>
-          <li class="chip">{% translate "Description, screenshots" %}</li>
+          <li>{% icon "wrench" %}<span>{% translate "Built with (AI tools)" %}</span></li>
+          <li>{% icon "clock" %}<span>{% translate "Build time" %}</span></li>
+          <li>{% icon "file-text" %}<span>{% translate "How it was built" %}</span></li>
+          <li>{% icon "image" %}<span>{% translate "Description, screenshots" %}</span></li>
         </ul>
         <p class="muted declared-box__text">{% translate "The author writes these and the page labels them. No mark says who made the code." %}</p>
-        {% if proof_url %}<a class="link-arrow" href="{{ proof_url }}"><span>{% translate "How proof works" %}</span>{% icon "arrow-right" "arrow" %}</a>{% endif %}
+        {% if proof_url %}<a class="link-arrow declared-box__more" href="{{ proof_url }}"><span>{% translate "How proof works" %}</span>{% icon "arrow-right" "arrow" %}</a>{% endif %}
       </div>
       </div>
     </div>
