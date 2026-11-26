@@ -283,6 +283,9 @@ LANGUAGES = [
 ]
 LOCALE_PATHS = [BASE_DIR / "locale"]
 LANGUAGE_COOKIE_AGE = 60 * 60 * 24 * 365
+# Only the server reads the language cookie (no script does), so scripts cannot see it; it is not sent cross-site.
+LANGUAGE_COOKIE_HTTPONLY = True
+LANGUAGE_COOKIE_SAMESITE = "Lax"
 CONTENT_DIR = BASE_DIR / "content"
 TIME_ZONE = "UTC"
 USE_I18N = True

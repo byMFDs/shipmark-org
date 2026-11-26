@@ -100,6 +100,7 @@ SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_SSL_REDIRECT = True
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
+LANGUAGE_COOKIE_SECURE = True
 # HSTS: start with a short time (default 1 hour), raise it to 31536000 (1 year) once everything works over HTTPS.
 # Do not submit the domain to hstspreload.org before that: preload is very hard to undo.
 SECURE_HSTS_SECONDS = env.int("SECURE_HSTS_SECONDS", default=3600)  # noqa: F405

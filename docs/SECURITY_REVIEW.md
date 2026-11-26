@@ -33,3 +33,28 @@
 - Вебхуки Brevo і Postmark автентифікуються Basic Auth через HTTPS, а не підписом тіла (так працює anymail для цих провайдерів). Для першого релізу пошта вимкнена; перед увімкненням краще обрати Resend або SendGrid, де перевіряється підпис.
 - Ліміти частоти живуть у кеші бази даних; при дуже великому навантаженні кеш варто винести в окреме сховище.
 - Юридичні тексти — чернетки для перевірки юристом.
+
+## Review 2026-11-26 (polish/core-fixes)
+
+Tools: `manage.py check --deploy` (prod settings, dummy env): no issues. `pip-audit` (installed packages and
+`requirements/prod.txt`): no known vulnerabilities. `bandit` on application code: no real findings (`mark_safe` only on
+nh3-cleaned Markdown, our own SVG files, escaped JSON-LD and already-escaped template output; one parameterised raw
+`DELETE` on the cache table; the B613 hit is the regex that strips bidi characters).
+
+Checked by hand: CSRF on every state-changing view (the three exemptions are signed webhooks and RFC 8058 one-click
+unsubscribe); owner checks on project edit/delete, screenshots, checks and settings (route matrix tests); `next`
+redirects validated with `url_has_allowed_host_and_scheme`; every `|safe` is sanitised or our own content; uploads are
+re-encoded images (PNG/JPEG/WebP, 5 MB, pixel limit) or size-limited text served to staff as downloads with nosniff;
+outgoing fetches (domain meta tag, uptime, avatar) go through `verification.net.safe_fetch` (non-global IPs blocked,
+address pinned, no automatic redirects); rate limits on likes, follows, support, checks, uploads, announcements, admin
+login; OAuth state by allauth with login on POST only; `DEBUG` forced off, `ALLOWED_HOSTS` and a private `ADMIN_URL`
+required in production; CSP, frame denial, nosniff, referrer and permissions policies.
+
+Fixed: the language cookie is now HttpOnly and SameSite=Lax everywhere and Secure in production (test added).
+
+Left on purpose:
+- HSTS starts at 1 hour by design; set the Config Var `SECURE_HSTS_SECONDS=31536000` once HTTPS is confirmed on every
+  subdomain (preload needs a year).
+- The site CSP has no `form-action`: sign-in and checkout POST to this site and then redirect to GitHub, Stripe or
+  Paddle, and browsers apply `form-action` to those redirects, so a strict value would break them. Add it only with the
+  provider hosts listed and a browser test of both flows.
