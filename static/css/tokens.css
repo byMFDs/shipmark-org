@@ -134,6 +134,7 @@
   --pro-text: #FFFFFF;
   --focus: #B6FF3B;
   --signal: #B6FF3B;
+  --link-line: #141414;
   --focus-edge: #141414;
   --halo-track: #86868A;
   --halo-lit: #141414;
@@ -153,7 +154,8 @@
   --tint: rgb(20 20 20 / 0.05);
   --scrim: rgb(12 12 12 / 0.45);
   /* The thin page grid and the lamp light (dark theme only) behind the hero and main areas. */
-  --grid-line: rgb(20 20 20 / 0.055);
+  --grid-line: rgb(20 20 20 / 0.05);
+  --grid-lit: rgb(20 20 20 / 0);
   --lamp: rgb(255 248 235 / 0);
   --note-bg: var(--proof-bg);
   --note-fg: var(--proof);
@@ -198,6 +200,7 @@
   --pro-text: #FFFFFF;
   --focus: #B6FF3B;
   --signal: #B6FF3B;
+  --link-line: #B6FF3B;
   --focus-edge: #141414;
   --halo-track: #76767A;
   --halo-lit: #76767A;
@@ -215,8 +218,9 @@
   --pa-ink-link: #C4C4C6;
   --tint: rgb(237 237 235 / 0.06);
   --scrim: rgb(0 0 0 / 0.6);
-  --grid-line: rgb(255 255 255 / 0.045);
-  --lamp: rgb(255 246 230 / 0.075);
+  --grid-line: rgb(255 255 255 / 0.03);
+  --grid-lit: rgb(255 244 226 / 0.085);
+  --lamp: rgb(255 244 226 / 0.065);
   --note-bg: var(--surface);
   --note-fg: var(--text);
   --note-edge: var(--proof-bg);
@@ -258,6 +262,7 @@
     --pro-text: #FFFFFF;
     --focus: #B6FF3B;
     --signal: #B6FF3B;
+    --link-line: #B6FF3B;
     --focus-edge: #141414;
     --halo-track: #76767A;
     --halo-lit: #76767A;
@@ -275,8 +280,9 @@
     --pa-ink-link: #C4C4C6;
     --tint: rgb(237 237 235 / 0.06);
     --scrim: rgb(0 0 0 / 0.6);
-    --grid-line: rgb(255 255 255 / 0.045);
-    --lamp: rgb(255 246 230 / 0.075);
+    --grid-line: rgb(255 255 255 / 0.03);
+    --grid-lit: rgb(255 244 226 / 0.085);
+    --lamp: rgb(255 244 226 / 0.065);
     --note-bg: var(--surface);
     --note-fg: var(--text);
     --note-edge: var(--proof-bg);

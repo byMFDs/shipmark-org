@@ -206,7 +206,7 @@ a {
 }
 
 @media (hover: hover) {
-  a:hover { text-decoration-color: var(--signal); }
+  a:hover { text-decoration-color: var(--link-line); }
 }
 
 strong, b { font-weight: 600; }
@@ -452,3 +452,47 @@ html:not(.js) .needs-js { display: none !important; }
 }
 
 .prose th:first-child, .prose td:first-child { padding-left: 0; }
+
+/* ---------- Page backdrop: a thin grid behind the header and the top of every page; a lamp in the dark theme ---------- */
+/* Two layers on the body, painted under all content and scrolling with the page (no fixed layers, no animation, no
+   repaint while scrolling): ::before is the grid, fading out downwards; ::after is the lamp, a soft warm-neutral cone
+   of light from the top centre that lights the grid under it and fades into the dark. In the light theme --grid-lit and
+   --lamp are transparent, so only the very faint grid remains. Gradients and masks only. */
+body::before,
+body::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: -1;
+  height: min(68rem, 140vh);
+  pointer-events: none;
+}
+body::before {
+  --grid: 3.5rem;
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: var(--grid) var(--grid);
+  background-position: center top;
+  -webkit-mask-image: linear-gradient(to bottom, black 0, black 35%, transparent 100%);
+  mask-image: linear-gradient(to bottom, black 0, black 35%, transparent 100%);
+}
+body::after {
+  --grid: 3.5rem;
+  background-image:
+    radial-gradient(ellipse 34% 62% at 50% -6%, var(--lamp), transparent 72%),
+    linear-gradient(var(--grid-lit) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-lit) 1px, transparent 1px);
+  background-size: 100% 100%, var(--grid) var(--grid), var(--grid) var(--grid);
+  background-position: center top;
+  -webkit-mask-image: radial-gradient(ellipse 42% 78% at 50% 0%, black 0, color-mix(in srgb, black 55%, transparent) 45%, transparent 100%);
+  mask-image: radial-gradient(ellipse 42% 78% at 50% 0%, black 0, color-mix(in srgb, black 55%, transparent) 45%, transparent 100%);
+}
+@media (max-width: 47.99em) {
+  body::before, body::after { --grid: 2.5rem; height: min(48rem, 120vh); }
+}
+@media print {
+  body::before, body::after { content: none; }
+}
