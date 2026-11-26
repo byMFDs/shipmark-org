@@ -91,7 +91,7 @@
     {% elif preview %}
       {# Buying is closed: the plans without prices; every Pro button leads to "coming soon". #}
       <p class="pricing__notice notice">{% icon "clock" %}<span>{% if preview.open %}{% translate "Subscriptions are coming soon. Until then every Pro tool is free for everyone with an account." %}{% else %}{% translate "Subscriptions are coming soon." %}{% endif %}</span></p>
-      <div class="plans">
+      <div class="plans plans--preview">
         <section class="plan-card plan-card--free" aria-labelledby="plan-free">
           <h2 class="plan-card__amount" id="plan-free">{% translate "Free" context "price" %}</h2>
           <p class="plan-card__note muted">{% translate "Everything you need to prove your work." %}</p>

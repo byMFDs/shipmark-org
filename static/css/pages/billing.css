@@ -89,9 +89,10 @@
 .plan-card__list { display: grid; gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
 .plan-card__list li { display: flex; gap: var(--s-2); align-items: flex-start; }
 .plan-card__list .icon { flex: none; width: var(--icon-s); height: var(--icon-s); margin-top: 0.3em; color: var(--accent-text); }
-/* Show the Pro price higher on a phone; the comparison table repeats the Free list. */
+/* Show the Pro price higher on a phone; the comparison table repeats the Free list. The preview (buying closed) has
+   no table, so it keeps the list. */
 @media (max-width: 47.99em) {
-  .plan-card--free .plan-card__list { display: none; }
+  .plans:not(.plans--preview) .plan-card--free .plan-card__list { display: none; }
 }
 /* The action at the bottom of the card lines up with its neighbour. */
 .plan-card__actions {
