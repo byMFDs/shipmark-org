@@ -22,7 +22,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from accounts.features import PRO_BADGE, can_use
+from accounts.features import PRO_BADGE, can_use, pro_features_open
 from accounts.forms import SETTINGS_SECTIONS
 from accounts.roles import can_write
 from config.ratelimit import is_limited
@@ -85,10 +85,21 @@ def _offer(period):
     }
 
 
+# Pricing page while subscriptions are off: the same plans without prices; every Pro button leads to "coming soon".
+def _pricing_preview(request):
+    plan = Plan.objects.filter(is_active=True).order_by("pk").first()
+    benefits = [line.strip() for line in plan.description.splitlines() if line.strip()] if plan else []
+    return render(request, "billing/pricing.html", {
+        "preview": {"name": plan.name if plan else "Shipmark Pro", "benefits": benefits, "open": pro_features_open()},
+        "is_pro": can_use(request.user, PRO_BADGE),
+    })
+
+
 # Pricing page: Free versus Pro, a month/year switch (links, no JS), FAQ.
-@billing_on
 @require_GET
 def pricing_page(request):
+    if not flags.enabled():
+        return _pricing_preview(request)
     period = request.GET.get("period")
     period = period if period in Plan.Period.values else "year"
     offer = _offer(period)
@@ -98,11 +109,25 @@ def pricing_page(request):
     })
 
 
+# Checkout address: with subscriptions off every visit goes to "coming soon" and nothing is bought.
+def checkout(request):
+    if not flags.enabled():
+        return redirect("billing:coming_soon")
+    return _checkout(request)
+
+
+# "Subscriptions are coming soon": what Pro will be, and that its tools are free for everyone today.
+@require_GET
+def coming_soon(request):
+    if flags.enabled():
+        return redirect("billing:pricing")
+    return render(request, "billing/coming_soon.html", {"pro_open": pro_features_open()})
+
+
 # Start a payment: check the plan and period, create a session at the provider, send the person there (303).
-@billing_on
 @login_required
 @require_POST
-def checkout(request):
+def _checkout(request):
     user = request.user
     if not can_write(user):
         raise Http404

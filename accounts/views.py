@@ -20,7 +20,8 @@ from insights import stats as insight_stats
 from insights.models import InsightCounter
 from insights.track import track
 from config.ratelimit import is_limited
-from accounts.features import BADGE_STYLES, PORTFOLIO_PDF, PRO_BADGE, PROFILE_ACCENTS, can_use, pinned_limit
+from accounts.features import (BADGE_STYLES, PORTFOLIO_PDF, PRO_BADGE, PROFILE_ACCENTS, can_use, pinned_limit,
+                               pro_features_offered)
 from billing import flags as billing_flags
 from accounts.roles import can_write
 from moderation.visibility import visible_users
@@ -109,7 +110,7 @@ def settings_page(request):
     else:
         form = SettingsForm(instance=user, can_edit_profile=editable, section=section)
     pro_embeds, styles_locked = [], False
-    if section == "share" and billing_flags.enabled():
+    if section == "share" and pro_features_offered():
         if can_use(user, BADGE_STYLES):
             labels = {"compact": _("Compact badge"), "dark": _("Dark badge"), "streak": _("Streak badge")}
             pro_embeds = [(style, labels[style], embed_snippets(user, style=style)) for style in labels]
@@ -301,12 +302,12 @@ def dismiss_completion(request):
     return redirect("accounts:profile", username=request.user.username)
 
 
-# Printable portfolio page (Pro): owner only; without Pro an offer; without the flag a 404.
+# Printable portfolio page (Pro tool): owner only; without access an offer; 404 while Pro tools are not offered.
 @login_required
 @require_GET
 def portfolio(request):
     """A print view built from the signed-in member's public profile and projects."""
-    if not billing_flags.enabled():
+    if not pro_features_offered():
         raise Http404
     person = public_person(request.user.username)
     from projects.proof import commit_share

@@ -1,0 +1,30 @@
+{# "Subscriptions are coming soon": shown for every Pro button while billing is off. #}{% extends "base.html" %}
+{% load i18n static ui %}
+
+{% block title %}{% translate "Subscriptions are coming soon" %} · {{ brand.SITE_NAME }}{% endblock %}
+{% block meta_description %}{% translate "Shipmark Pro subscriptions are not on sale yet. Every Pro tool is free for signed-in members right now." %}{% endblock %}
+{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/pages/billing.css' %}">{% endblock %}
+
+{% block content %}
+  <div class="container shell shell--narrow">
+    <section class="coming-soon panel" aria-labelledby="soon-title">
+      <span class="coming-soon__mark" aria-hidden="true">{% icon "clock" %}</span>
+      <h1 id="soon-title">{% translate "Subscriptions are coming soon" %}</h1>
+      <p class="lede">{% translate "You can't buy Pro yet. We are still getting payments ready." %}</p>
+      {% if pro_open %}
+        <p>{% translate "Good news: every Pro tool is free for everyone with an account right now. Longer insights, 10 pinned projects, profile colours, the portfolio PDF and extra badge styles are already yours." %}</p>
+      {% endif %}
+      <p class="muted">{% translate "Nothing was charged, and nothing will be without your clear consent." %}</p>
+      <div class="coming-soon__actions">
+        {% if user.is_authenticated %}
+          <a class="btn btn--primary" href="{% url 'social:feed' %}">{% translate "Back to Shipmark" %}{% icon "arrow-right" %}</a>
+          <a class="btn btn--quiet" href="{% url 'accounts:settings' %}">{% translate "Open settings" %}</a>
+        {% else %}
+          <a class="btn btn--primary" href="{% url 'pages:landing' %}">{% translate "Back to Shipmark" %}{% icon "arrow-right" %}</a>
+          <a class="btn btn--quiet" href="{% url 'billing:pricing' %}">{% translate "See what Pro includes" %}</a>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+{% endblock %}

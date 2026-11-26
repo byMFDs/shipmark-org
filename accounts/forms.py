@@ -17,7 +17,7 @@ from projects.tags import parse_tag_names
 
 from . import avatars
 from .avatars import download_github_avatar, github_avatar_url
-from .features import FREE_PINS, PRO_PINS, PROFILE_ACCENTS, can_use, pinned_limit
+from .features import FREE_PINS, PRO_PINS, PROFILE_ACCENTS, can_use, pinned_limit, pro_features_offered
 from .contact import clean_contact
 from .links import MAX_LINKS, clean_link
 from .models import PinnedProject, ProfileLink, User
@@ -208,10 +208,8 @@ class SettingsForm(StyledFormMixin, forms.ModelForm):
         self.pin_limit = pinned_limit(user) if user.pk else FREE_PINS
         self.pro_pins = PRO_PINS
         self.can_accent = bool(user.pk) and can_use(user, PROFILE_ACCENTS)
-        from billing.flags import enabled as billing_enabled
-
-        if not billing_enabled():
-            del self.fields["profile_accent"]  # no trace of Pro while billing is off
+        if not pro_features_offered():
+            del self.fields["profile_accent"]  # no trace of Pro while it is neither sold nor open to everyone
         else:
             accent = self.fields["profile_accent"]
             accent.choices = [("", _("Standard")), *(

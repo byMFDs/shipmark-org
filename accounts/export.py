@@ -11,6 +11,7 @@ from allauth.socialaccount.models import SocialAccount
 from django.db.models import Prefetch
 from django.utils import timezone
 
+from accounts.features import pro_features_offered
 from billing import flags as billing_flags
 from billing.models import BillingCustomer, OpenCheckout, Subscription
 from community import flags as community_flags
@@ -309,7 +310,9 @@ def build_export(user, absolute=lambda url: url):
     }
     if community_on or any(community.values()):
         data["community"] = community
+    if pro_features_offered():
+        data["profile"]["profile_accent"] = user.profile_accent
     if billing_on:
-        data["profile"].update(profile_accent=user.profile_accent, show_pro_badge=user.show_pro_badge)
+        data["profile"]["show_pro_badge"] = user.show_pro_badge
         data["billing"] = _billing(user)
     return data

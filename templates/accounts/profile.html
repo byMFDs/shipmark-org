@@ -52,7 +52,7 @@
             {% if is_me %}
               <a class="btn btn--primary" href="{% url 'accounts:settings' %}">{% translate "Edit profile" %}</a>
               <a class="btn btn--secondary" href="{% url 'accounts:settings' %}?section=share">{% translate "Share" %}</a>
-              {% if billing_enabled %}<a class="btn btn--secondary" href="{% url 'accounts:portfolio' %}">{% translate "Portfolio PDF" %}</a>{% endif %}
+              {% if pro_offered %}<a class="btn btn--secondary" href="{% url 'accounts:portfolio' %}">{% translate "Portfolio PDF" %}</a>{% endif %}
             {% else %}
               {% include "social/_follow.html" with count_target="followers-count" %}
               {% if contact %}<a class="btn btn--secondary" href="{% url 'accounts:contact' person.username %}" rel="nofollow ugc noopener">{% translate "Contact" %}</a>{% endif %}

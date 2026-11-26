@@ -30,18 +30,20 @@ from .providers.paddle import PaddleProvider
 from .providers.stripe import StripeProvider
 
 
-# Check the switched-off mode even for an account with a saved Pro.
-@override_settings(BILLING_ENABLED=False, BILLING_PROVIDER="stripe")
+# Check the switched-off mode with Pro tools closed (PRO_FEATURES_FOR_ALL=False), even for an account with a saved Pro.
+@override_settings(BILLING_ENABLED=False, BILLING_PROVIDER="stripe", PRO_FEATURES_FOR_ALL=False)
 class BillingOffTests(TestCase):
-    # Every new URL returns 404 before sign-in and the CSRF check.
+    # Every payment URL returns 404 before sign-in and the CSRF check; Pricing and checkout lead to "coming soon".
     def test_routes_are_404_for_get_and_post(self):
         browser = Client(enforce_csrf_checks=True)
-        paths = ("/pricing/", "/billing/checkout/", "/billing/thanks/", "/billing/portal/", "/billing/cancel/",
+        paths = ("/billing/thanks/", "/billing/portal/", "/billing/cancel/",
                  "/billing/webhook/stripe/", "/billing/fake/portal/", "/settings/billing/", "/settings/portfolio/")
         for path in paths:
             with self.subTest(path=path):
                 self.assertEqual(browser.get(path).status_code, 404)
                 self.assertEqual(browser.post(path).status_code, 404)
+        self.assertContains(browser.get("/pricing/"), 'href="/billing/coming-soon/"')
+        self.assertRedirects(browser.get("/billing/checkout/"), "/billing/coming-soon/")
         self.assertFalse(BillingEvent.objects.exists())
 
     # Ordinary pages show no Pro links, marks, accents or legal text.
@@ -77,7 +79,8 @@ class BillingOffTests(TestCase):
 
 
 # Exercise fake through the same URLs, signatures, models and templates as a real payment.
-@override_settings(DEBUG=True, BILLING_ENABLED=True, BILLING_PROVIDER="fake", EMAIL_NOTIFICATIONS_ENABLED=True)
+@override_settings(DEBUG=True, BILLING_ENABLED=True, BILLING_PROVIDER="fake", EMAIL_NOTIFICATIONS_ENABLED=True,
+                   PRO_FEATURES_FOR_ALL=False)
 class FakeBillingTests(TestCase):
     # Create confirmed prices and an account without a subscription.
     def setUp(self):
@@ -373,10 +376,12 @@ class ProviderTests(TestCase):
                 self.assertEqual(len(adapter().parse_webhook(body, headers)), 1)
                 self.assertEqual(self.client.post(path, body, content_type="application/json", headers=headers).status_code, 200)
 
-    # Fake never opens payment routes and pages outside DEBUG.
+    # Fake never opens payment routes outside DEBUG: Pricing is the preview and checkout leads to "coming soon".
     @override_settings(BILLING_ENABLED=True, BILLING_PROVIDER="fake", DEBUG=False)
     def test_fake_is_disabled_in_production(self):
-        self.assertEqual(self.client.get(reverse("billing:pricing")).status_code, 404)
+        self.assertIn("preview", self.client.get(reverse("billing:pricing")).context)
+        self.assertRedirects(self.client.post(reverse("billing:checkout")), reverse("billing:coming_soon"))
+        self.assertEqual(self.client.get("/billing/fake/portal/").status_code, 404)
         self.assertEqual(self.client.post(reverse("billing:webhook", args=["fake"])).status_code, 404)
 
     # Prepare a confirmed plan for the provider request test.
@@ -465,3 +470,75 @@ class SeedFakeBillingTests(TestCase):
             with self.subTest(month=month), self.assertRaises(CommandError):
                 call_command("seed_fake_billing", month=month, stdout=StringIO())
         self.assertFalse(Plan.objects.exists())
+
+
+# Pro tools free for every signed-in person (PRO_FEATURES_FOR_ALL) and "coming soon" for every Pro button.
+@override_settings(BILLING_ENABLED=False, BILLING_PROVIDER="stripe", PRO_FEATURES_FOR_ALL=True)
+class ProForEveryoneTests(TestCase):
+    # A member without any subscription.
+    def setUp(self):
+        self.member = make_user("everyone", email="everyone@example.com")
+
+    # Every Pro tool works without a subscription; the paid marks and guests stay out.
+    def test_feature_available_without_subscription(self):
+        from accounts.features import STATUS_MARKS
+
+        self.assertFalse(Subscription.objects.exists())
+        for feature in PRO_FEATURES - STATUS_MARKS:
+            with self.subTest(feature=feature):
+                self.assertTrue(can_use(self.member, feature))
+                self.assertFalse(can_use(AnonymousUser(), feature))
+        for feature in STATUS_MARKS:
+            self.assertFalse(can_use(self.member, feature))
+        self.assertEqual(pinned_limit(self.member), 10)
+        self.client.force_login(self.member)
+        self.assertContains(self.client.get(reverse("accounts:portfolio")), "Save as PDF")
+        self.assertContains(self.client.get("/settings/?section=pinned"), "Up to 10 of your published projects")
+        url = reverse("accounts:settings")
+        self.assertContains(self.client.get(url), 'type="radio" name="profile_accent"', count=6)
+        self.assertRedirects(self.client.post(url, {"section": "profile", "profile_accent": "lime"}), url)
+        self.member.refresh_from_db()
+        self.assertEqual(self.member.profile_accent, "lime")
+        self.assertContains(self.client.get(reverse("accounts:profile", args=[self.member.username])), 'data-accent="lime"')
+
+    # The Pro mark next to a name appears only for someone who really has Pro.
+    @override_settings(DEBUG=True, BILLING_ENABLED=True, BILLING_PROVIDER="fake")
+    def test_pro_badge_only_for_real_subscribers(self):
+        self.member.show_pro_badge = True
+        self.member.save(update_fields=["show_pro_badge"])
+        profile = reverse("accounts:profile", args=[self.member.username])
+        self.assertNotContains(self.client.get(profile), 'class="pro-badge"')
+        services.grant_manual(self.member, None, timezone.now() + timedelta(days=3), "", None)
+        self.assertContains(self.client.get(profile), 'class="pro-badge"')
+
+    # Every "Get Pro" button on Pricing leads to the "coming soon" page, which says the tools are free.
+    def test_buy_button_goes_to_coming_soon_page(self):
+        for user in (None, self.member):
+            if user:
+                self.client.force_login(user)
+            pricing_page = self.client.get(reverse("billing:pricing"))
+            self.assertContains(pricing_page, 'href="/billing/coming-soon/"')
+            self.assertNotContains(pricing_page, 'action="/billing/checkout/"')
+            soon = self.client.get(reverse("billing:coming_soon"))
+            self.assertContains(soon, "Subscriptions are coming soon")
+            self.assertContains(soon, "every Pro tool is free")
+            self.assertContains(soon, '<meta name="robots" content="noindex">')
+            self.assertEqual(soon["X-Robots-Tag"], "noindex")
+
+    # Checkout opens nothing while billing is off: no provider call, no checkout row, no subscription.
+    @patch("billing.providers.get_provider", side_effect=AssertionError("Billing is off"))
+    def test_checkout_blocked_when_billing_off(self, provider):
+        browser = Client(enforce_csrf_checks=False)
+        browser.force_login(self.member)
+        for method in (browser.get, browser.post):
+            response = method(reverse("billing:checkout"), {"offer": "anything"})
+            self.assertRedirects(response, reverse("billing:coming_soon"))
+        provider.assert_not_called()
+        self.assertFalse(OpenCheckout.objects.exists())
+        self.assertFalse(Subscription.objects.exists())
+
+    # With billing on, "coming soon" steps aside for the real Pricing page and its test purchase.
+    @override_settings(DEBUG=True, BILLING_ENABLED=True, BILLING_PROVIDER="fake")
+    def test_coming_soon_redirects_while_billing_is_on(self):
+        self.assertRedirects(self.client.get(reverse("billing:coming_soon")), reverse("billing:pricing"),
+                             fetch_redirect_response=False)

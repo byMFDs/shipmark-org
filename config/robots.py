@@ -11,7 +11,7 @@ from django.conf import settings
 NOINDEX_PREFIXES = (
     "/mod/", "/settings/", "/login/", "/logout/", "/signup/", "/accounts/", "/new/", "/terms/accept/",
     "/support/sent/", "/i18n/", "/_dev/", "/styleguide/", "/feed/", "/community/new/", "/community/notifications/", "/builders/",
-    "/email/", "/i/",
+    "/email/", "/i/", "/billing/",
 )
 
 # robots.txt: what crawlers should not fetch. Search result pages are the ones with a query string.

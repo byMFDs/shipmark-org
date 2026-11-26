@@ -381,6 +381,9 @@ PADDLE_ENVIRONMENT = env.str("PADDLE_ENVIRONMENT", default="sandbox").strip().lo
 PADDLE_CHECKOUT_URL = env.str("PADDLE_CHECKOUT_URL", default="").strip()
 # Days of Pro after a failed payment while the provider retries the card (past_due).
 BILLING_GRACE_DAYS = max(0, env.int("BILLING_GRACE_DAYS", default=7))
+# Every Pro tool (insights history, 10 pins, accents, portfolio PDF, badge styles) free for every signed-in person.
+# On unless set to false/0/no. Read only by accounts.features.pro_features_open(); the Pro mark still needs a purchase.
+PRO_FEATURES_FOR_ALL = env.str("PRO_FEATURES_FOR_ALL", default="true").strip().lower() not in {"false", "0", "no", "off"}
 # Refund rules shown in Terms when billing is on. Empty: content/<lang>/_refund-policy.md (edit that file instead).
 LEGAL_REFUND_POLICY_TEXT = env.str("LEGAL_REFUND_POLICY_TEXT", default="")
 
