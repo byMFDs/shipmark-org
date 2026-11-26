@@ -542,3 +542,24 @@ class ProForEveryoneTests(TestCase):
     def test_coming_soon_redirects_while_billing_is_on(self):
         self.assertRedirects(self.client.get(reverse("billing:coming_soon")), reverse("billing:pricing"),
                              fetch_redirect_response=False)
+
+
+# The local test purchase still starts while every Pro tool is open to everyone.
+@override_settings(DEBUG=True, BILLING_ENABLED=True, BILLING_PROVIDER="fake", PRO_FEATURES_FOR_ALL=True)
+class TestPurchaseWithOpenToolsTests(TestCase):
+    # A member without Pro, and a plan with confirmed fake prices.
+    def setUp(self):
+        cache.clear()
+        self.member = make_user("open-buyer", email="open-buyer@example.com")
+        self.client.force_login(self.member)
+        self.plan = Plan.objects.create(code="pro", monthly_amount=900, yearly_amount=9000)
+        pricing.sync_plan(self.plan)
+
+    # Pricing shows the real price and checkout opens the fake provider's page.
+    def test_checkout_still_opens_the_fake_payment_page(self):
+        page = self.client.get(reverse("billing:pricing"), {"period": "month"})
+        self.assertNotIn("preview", page.context)
+        self.assertContains(page, 'action="/billing/checkout/"')
+        response = self.client.post(reverse("billing:checkout"), {"offer": page.context["offer"]["token"]})
+        self.assertEqual(response.status_code, 303)
+        self.assertTrue(response["Location"].startswith("/billing/fake/checkout/"))
