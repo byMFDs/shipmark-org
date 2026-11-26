@@ -1,4 +1,4 @@
-"""Pro routes; with BILLING_ENABLED off only Pricing, checkout (a redirect) and "coming soon" answer."""
+"""Pro routes. Until BILLING_CHECKOUT_OPEN, checkout redirects to "coming soon"; BILLING_ENABLED off hides the rest."""
 from django.urls import path
 
 from . import views

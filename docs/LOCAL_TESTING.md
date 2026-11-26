@@ -67,6 +67,9 @@ environment). Залиште **Follow the environment**, щоб керувати
 
 ## 4. Підписка Pro через fake
 
+За замовчуванням оплата закрита: кнопки Buy / Get Pro ведуть на «Subscriptions are coming soon». Щоб перевірити
+тестову оплату, додайте в `.env.local` рядок `BILLING_CHECKOUT_OPEN=true` і перезапустіть сервер.
+
 Під `demo-member`: футер → **Pricing** → місяць (9.99) або рік (99.90) → **Get Pro** → уявна сторінка оплати →
 **Pay** → сторінка «Thank you». Далі **Settings → Billing**: стан, «портал» (скасувати, поновити, невдалий платіж,
 завершити, повернути кошти), скасування наприкінці періоду. В адмінці: **Billing → Plans / Subscriptions** (ручна

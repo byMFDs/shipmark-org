@@ -58,7 +58,7 @@ class ConfigFlagTests(SimpleTestCase):
 
 # Check both features at their normal site entry points (Pro tools closed: the strictest "no trace" mode).
 @override_settings(BILLING_ENABLED=False, COMMUNITY_ENABLED=False, EMAIL_NOTIFICATIONS_ENABLED=False,
-                   BILLING_PROVIDER="stripe", PRO_FEATURES_FOR_ALL=False)
+                   BILLING_PROVIDER="stripe", PRO_FEATURES_FOR_ALL=False, BILLING_CHECKOUT_OPEN=False)
 class PublicFlagTests(TestCase):
     # Prepare public pages and a member who has a saved subscription and community thread.
     @classmethod
@@ -148,7 +148,8 @@ class PublicFlagTests(TestCase):
 
 
 # Pro tools open to everyone while subscriptions are off (the production default): tools without any Pro wording.
-@override_settings(BILLING_ENABLED=False, COMMUNITY_ENABLED=False, BILLING_PROVIDER="stripe", PRO_FEATURES_FOR_ALL=True)
+@override_settings(BILLING_ENABLED=False, COMMUNITY_ENABLED=False, BILLING_PROVIDER="stripe", PRO_FEATURES_FOR_ALL=True,
+                   BILLING_CHECKOUT_OPEN=False)
 class ProToolsOpenFlagTests(TestCase):
     # Prepare a member who chose an accent and the Pro mark but never paid.
     @classmethod

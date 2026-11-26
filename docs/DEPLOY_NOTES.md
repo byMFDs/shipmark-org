@@ -247,6 +247,7 @@ Set them in the real environment or in `/srv/shipmark/.env` (gitignored; real va
 | `RESEND_WEBHOOK_SIGNING_SECRET` | with Resend webhook | The dashboard signing secret (`whsec_...`). The app verifies the raw body and timestamp |
 | `SENDGRID_TRACKING_WEBHOOK_VERIFICATION_KEY` | with SendGrid webhook | The public verification key for signed event delivery |
 | `BILLING_ENABLED`, `BILLING_PROVIDER` | no | Default `false`, `stripe`. Select `stripe` or `paddle` in production. `fake` works in local `DEBUG` only. See Billing below |
+| `BILLING_CHECKOUT_OPEN` | no | Default `false`: Buy / Get Pro and checkout show "Subscriptions are coming soon". Set `true` (with `BILLING_ENABLED=true`) to sell |
 | `BILLING_CURRENCY`, `BILLING_GRACE_DAYS` | no | Defaults `usd`, `7`. Starting currency for new plans and days of access after a failed payment |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | with Stripe | API key and signing secret for the correct environment |
 | `STRIPE_AUTOMATIC_TAX` | when using Stripe Tax | Default `false`. Set `true` after configuring tax registrations. Synchronized prices use inclusive tax behavior |
@@ -685,7 +686,7 @@ https://<user>:<пароль>@shipmark.org/email/webhooks/resend/tracking/     #
 
    ```bash
    export DATABASE_URL=sqlite:///db-upgrade.sqlite3
-   export DEBUG=true BILLING_ENABLED=true BILLING_PROVIDER=fake
+   export DEBUG=true BILLING_ENABLED=true BILLING_PROVIDER=fake BILLING_CHECKOUT_OPEN=true
    export SITE_URL=http://localhost:8000
    python manage.py migrate
    python manage.py seed_fake_billing

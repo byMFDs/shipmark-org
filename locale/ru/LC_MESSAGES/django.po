@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shipmark\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-26 14:47+0000\n"
+"POT-Creation-Date: 2026-11-26 15:58+0000\n"
 "PO-Revision-Date: 2026-11-10 18:00+0000\n"
 "Last-Translator: Shipmark\n"
 "Language-Team: Russian\n"
@@ -77,7 +77,7 @@ msgid "Pictures"
 msgstr "Изображения"
 
 #: accounts/admin.py:189 community/test_testdata.py:432
-#: config/settings/base.py:486 templates/includes/header_actions.html:11
+#: config/settings/base.py:489 templates/includes/header_actions.html:11
 #: templates/includes/header_actions.html:25
 #: templates/moderation/banned.html:10 templates/moderation/mod/queue.html:3
 #: templates/moderation/mod/queue.html:10
@@ -127,7 +127,7 @@ msgstr "Потеряно"
 msgid "Clear contact addresses"
 msgstr "Очистить контактные адреса"
 
-#: accounts/admin.py:313 accounts/views.py:106 billing/views.py:214
+#: accounts/admin.py:313 accounts/views.py:106 billing/views.py:216
 #: emails/views.py:65
 msgid "Saved"
 msgstr "Сохранено"
@@ -611,8 +611,8 @@ msgstr "Спасибо. Вы приняли обновлённые Услови�
 msgid "Too many downloads in a short time. Try again later."
 msgstr "Слишком много загрузок за короткое время. Попробуйте позже."
 
-#: accounts/views.py:182 billing/views.py:144 billing/views.py:210
-#: billing/views.py:268
+#: accounts/views.py:182 billing/views.py:146 billing/views.py:212
+#: billing/views.py:270
 msgid "Too many attempts. Try again later."
 msgstr "Слишком много попыток. Попробуйте позже."
 
@@ -694,7 +694,7 @@ msgstr "Сохраните, чтобы увидеть предпросмотр."
 msgid "Learn more"
 msgstr "Подробнее"
 
-#: announcements/apps.py:10 config/settings/base.py:530
+#: announcements/apps.py:10 config/settings/base.py:533
 msgid "Announcements"
 msgstr "Объявления"
 
@@ -1041,7 +1041,7 @@ msgstr "Отозвано: %(n)s."
 msgid "Error"
 msgstr "Ошибка"
 
-#: billing/admin.py:429 billing/admin.py:432 config/settings/base.py:556
+#: billing/admin.py:429 billing/admin.py:432 config/settings/base.py:559
 msgid "Webhook health"
 msgstr "Состояние вебхуков"
 
@@ -1061,7 +1061,7 @@ msgstr "Отмены за последние 7 дней"
 msgid "Billing events with errors"
 msgstr "Платёжные события с ошибками"
 
-#: billing/apps.py:10 config/settings/base.py:546
+#: billing/apps.py:10 config/settings/base.py:549
 #: templates/accounts/_settings_nav.html:6 templates/billing/settings.html:4
 msgid "Billing"
 msgstr "Оплата"
@@ -1205,18 +1205,18 @@ msgstr "платёжное событие"
 msgid "billing events"
 msgstr "платёжные события"
 
-#: billing/views.py:137
+#: billing/views.py:139
 msgid ""
 "This offer changed or expired. Review the current price before continuing."
 msgstr ""
 "Предложение изменилось или истекло. Проверьте актуальную цену, прежде чем "
 "продолжить."
 
-#: billing/views.py:141
+#: billing/views.py:143
 msgid "You already have Pro."
 msgstr "У вас уже есть Pro."
 
-#: billing/views.py:155
+#: billing/views.py:157
 msgid ""
 "The payment page could not be opened. Nothing was charged. Try again in a "
 "minute."
@@ -1224,15 +1224,15 @@ msgstr ""
 "Не удалось открыть страницу оплаты. Списания не было. Попробуйте через "
 "минуту."
 
-#: billing/views.py:178
+#: billing/views.py:180
 msgid "The payment provider returned an invalid link."
 msgstr "Платёжный провайдер вернул недействительную ссылку."
 
-#: billing/views.py:251
+#: billing/views.py:253
 msgid "The billing portal could not be opened. Try again in a minute."
 msgstr "Не удалось открыть платёжный портал. Попробуйте через минуту."
 
-#: billing/views.py:273
+#: billing/views.py:275
 msgid ""
 "The cancellation did not go through. Nothing changed. Try again, or use "
 "Manage subscription."
@@ -1240,7 +1240,7 @@ msgstr ""
 "Не удалось отменить подписку. Состояние осталось прежним. Попробуйте ещё раз "
 "или нажмите «Управлять подпиской»."
 
-#: billing/views.py:275
+#: billing/views.py:277
 msgid ""
 "Cancellation sent. Pro stays until the end of the paid period; this page "
 "shows it once the payment provider confirms."
@@ -1342,7 +1342,7 @@ msgstr ""
 msgid "Choose a reply from the same thread."
 msgstr "Выберите ответ из этой же темы."
 
-#: community/apps.py:10 config/settings/base.py:499 pages/models.py:52
+#: community/apps.py:10 config/settings/base.py:502 pages/models.py:52
 #: pages/templatetags/ui.py:559 pages/templatetags/ui.py:564
 #: templates/community/home.html:4 templates/community/home.html:5
 #: templates/community/home.html:12 templates/community/home.html:13
@@ -1427,7 +1427,7 @@ msgid "Markdown works. Links, lists, bold and code are allowed; HTML is not."
 msgstr ""
 "Работает Markdown. Можно ссылки, списки, жирный текст и код; HTML нельзя."
 
-#: community/forms.py:86 config/settings/base.py:504
+#: community/forms.py:86 config/settings/base.py:507
 #: templates/community/notifications.html:22
 msgid "Images"
 msgstr "Изображения"
@@ -1598,181 +1598,181 @@ msgstr "Войдите, чтобы это сделать."
 msgid "Proof, not promises."
 msgstr "Доказательства, а не обещания."
 
-#: config/settings/base.py:405
+#: config/settings/base.py:408
 msgid "Admin"
 msgstr "Админка"
 
-#: config/settings/base.py:459 config/settings/base.py:461
+#: config/settings/base.py:462 config/settings/base.py:464
 #: moderation/dashboard.py:56
 msgid "Users"
 msgstr "Пользователи"
 
-#: config/settings/base.py:462
+#: config/settings/base.py:465
 msgid "Badges"
 msgstr "Значки"
 
-#: config/settings/base.py:466 config/settings/base.py:468
+#: config/settings/base.py:469 config/settings/base.py:471
 #: templates/accounts/portfolio.html:39 templates/accounts/portfolio.html:46
 #: templates/accounts/profile.html:70 templates/accounts/profile.html:84
 #: templates/accounts/profile.html:100 templates/pages/explore.html:29
 msgid "Projects"
 msgstr "Проекты"
 
-#: config/settings/base.py:469 templates/accounts/profile.html:86
+#: config/settings/base.py:472 templates/accounts/profile.html:86
 #: templates/accounts/profile.html:133 templates/projects/_build_log.html:4
 msgid "Build log"
 msgstr "Дневник проекта"
 
-#: config/settings/base.py:470 projects/forms.py:58
+#: config/settings/base.py:473 projects/forms.py:58
 #: templates/projects/detail.html:95
 msgid "Tags"
 msgstr "Теги"
 
-#: config/settings/base.py:471
+#: config/settings/base.py:474
 msgid "Tools"
 msgstr "Инструменты"
 
-#: config/settings/base.py:475
+#: config/settings/base.py:478
 msgid "Verification"
 msgstr "Подтверждение"
 
-#: config/settings/base.py:477
+#: config/settings/base.py:480
 msgid "Review queue"
 msgstr "Очередь проверки"
 
-#: config/settings/base.py:479
+#: config/settings/base.py:482
 msgid "Repositories"
 msgstr "Репозитории"
 
-#: config/settings/base.py:480
+#: config/settings/base.py:483
 msgid "Domains"
 msgstr "Домены"
 
-#: config/settings/base.py:481
+#: config/settings/base.py:484
 msgid "Uptime checks"
 msgstr "Проверки доступности"
 
-#: config/settings/base.py:482
+#: config/settings/base.py:485
 msgid "Blocked repos and domains"
 msgstr "Заблокированные репозитории и домены"
 
-#: config/settings/base.py:488 templates/moderation/mod/queue.html:11
+#: config/settings/base.py:491 templates/moderation/mod/queue.html:11
 msgid "Reports"
 msgstr "Жалобы"
 
-#: config/settings/base.py:490 templates/moderation/mod/_history.html:7
+#: config/settings/base.py:493 templates/moderation/mod/_history.html:7
 msgid "Sanctions"
 msgstr "Санкции"
 
-#: config/settings/base.py:491 templates/moderation/mod/_history.html:15
+#: config/settings/base.py:494 templates/moderation/mod/_history.html:15
 msgid "Removed projects"
 msgstr "Убранные проекты"
 
-#: config/settings/base.py:493
+#: config/settings/base.py:496
 msgid "Notices"
 msgstr "Уведомления"
 
-#: config/settings/base.py:494
+#: config/settings/base.py:497
 msgid "Follows"
 msgstr "Подписки"
 
-#: config/settings/base.py:495 projects/admin.py:169
+#: config/settings/base.py:498 projects/admin.py:169
 msgid "Likes"
 msgstr "Отметки «Нравится»"
 
-#: config/settings/base.py:501 templates/community/_boards.html:3
+#: config/settings/base.py:504 templates/community/_boards.html:3
 #: templates/community/_layout.html:11 templates/community/_layout.html:16
 msgid "Boards"
 msgstr "Разделы"
 
-#: config/settings/base.py:502 templates/community/home.html:53
+#: config/settings/base.py:505 templates/community/home.html:53
 msgid "Threads"
 msgstr "Темы"
 
-#: config/settings/base.py:503
+#: config/settings/base.py:506
 msgid "Replies"
 msgstr "Ответы"
 
-#: config/settings/base.py:509
+#: config/settings/base.py:512
 msgid "Test data"
 msgstr "Тестовые данные"
 
-#: config/settings/base.py:511
+#: config/settings/base.py:514
 msgid "Test users"
 msgstr "Тестовые пользователи"
 
-#: config/settings/base.py:513
+#: config/settings/base.py:516
 msgid "Test threads"
 msgstr "Тестовые темы"
 
-#: config/settings/base.py:515
+#: config/settings/base.py:518
 msgid "Test replies"
 msgstr "Тестовые ответы"
 
-#: config/settings/base.py:520 pages/templatetags/ui.py:566 support/apps.py:10
+#: config/settings/base.py:523 pages/templatetags/ui.py:566 support/apps.py:10
 #: templates/support/form.html:4 templates/support/form.html:13
 #: templates/support/sent.html:13
 msgid "Support"
 msgstr "Поддержка"
 
-#: config/settings/base.py:522
+#: config/settings/base.py:525
 msgid "Inbox"
 msgstr "Входящие"
 
-#: config/settings/base.py:527 news/apps.py:10 pages/templatetags/ui.py:558
+#: config/settings/base.py:530 news/apps.py:10 pages/templatetags/ui.py:558
 #: pages/templatetags/ui.py:563 templates/news/list.html:4
 #: templates/news/list.html:5 templates/news/list.html:15
 #: templates/social/feed.html:19 templates/social/feed.html:36
 msgid "News"
 msgstr "Новости"
 
-#: config/settings/base.py:529
+#: config/settings/base.py:532
 msgid "News posts"
 msgstr "Новости"
 
-#: config/settings/base.py:536
+#: config/settings/base.py:539
 msgid "Email & insights"
 msgstr "Почта и статистика"
 
-#: config/settings/base.py:538
+#: config/settings/base.py:541
 msgid "Email queue"
 msgstr "Очередь писем"
 
-#: config/settings/base.py:539
+#: config/settings/base.py:542
 msgid "Digest log"
 msgstr "Журнал дайджестов"
 
-#: config/settings/base.py:540 templates/emails/confirm.html:15
+#: config/settings/base.py:543 templates/emails/confirm.html:15
 #: templates/emails/mail/base.html:49 templates/emails/mail/base.txt:6
 #: templates/emails/unsubscribe.html:4 templates/emails/unsubscribe.html:28
 msgid "Email settings"
 msgstr "Настройки писем"
 
-#: config/settings/base.py:541
+#: config/settings/base.py:544
 msgid "Insight counters"
 msgstr "Счётчики статистики"
 
-#: config/settings/base.py:548
+#: config/settings/base.py:551
 msgid "Plans"
 msgstr "Тарифы"
 
-#: config/settings/base.py:550
+#: config/settings/base.py:553
 msgid "Subscriptions"
 msgstr "Подписки"
 
-#: config/settings/base.py:553
+#: config/settings/base.py:556
 msgid "Billing events"
 msgstr "Платёжные события"
 
-#: config/settings/base.py:563
+#: config/settings/base.py:566
 msgid "Site"
 msgstr "Сайт"
 
-#: config/settings/base.py:565 pages/models.py:67
+#: config/settings/base.py:568 pages/models.py:67
 msgid "Site settings"
 msgstr "Настройки сайта"
 
-#: config/settings/base.py:570 config/settings/base.py:572
+#: config/settings/base.py:573 config/settings/base.py:575
 msgid "Audit log"
 msgstr "Журнал аудита"
 
@@ -2811,7 +2811,7 @@ msgid "Privacy"
 msgstr "Конфиденциальность"
 
 #: pages/templatetags/ui.py:567 templates/accounts/login.html:22
-#: templates/billing/pricing.html:142
+#: templates/billing/pricing.html:143
 msgid "Terms"
 msgstr "Условия"
 
@@ -4749,7 +4749,7 @@ msgstr "Цветовые акценты профиля"
 msgid "Portfolio PDF for clients"
 msgstr "Портфолио в PDF для заказчиков"
 
-#: templates/billing/pricing.html:61
+#: templates/billing/pricing.html:61 templates/billing/pricing.html:126
 msgid "Manage in Settings"
 msgstr "Управлять в настройках"
 
@@ -4842,24 +4842,24 @@ msgstr "Скоро"
 msgid "Free for everyone with an account until subscriptions open."
 msgstr "Бесплатно для всех с аккаунтом, пока не откроются подписки."
 
-#: templates/billing/pricing.html:126
+#: templates/billing/pricing.html:127
 msgid "Get Pro"
 msgstr "Получить Pro"
 
-#: templates/billing/pricing.html:132
+#: templates/billing/pricing.html:133
 msgid "Pro is currently unavailable."
 msgstr "Pro сейчас недоступен."
 
-#: templates/billing/pricing.html:138 templates/community/rules.html:16
+#: templates/billing/pricing.html:139 templates/community/rules.html:16
 #: templates/pages/landing.html:158
 msgid "Questions"
 msgstr "Вопросы"
 
-#: templates/billing/pricing.html:139
+#: templates/billing/pricing.html:140
 msgid "How do I cancel?"
 msgstr "Как отменить подписку?"
 
-#: templates/billing/pricing.html:140
+#: templates/billing/pricing.html:141
 msgid ""
 "In Settings → Billing, any time. Pro stays until the end of the period you "
 "paid for, and nothing renews after it."
@@ -4867,11 +4867,11 @@ msgstr ""
 "В любой момент в разделе Настройки → Оплата. Pro действует до конца "
 "оплаченного периода, после чего подписка не продлится."
 
-#: templates/billing/pricing.html:141
+#: templates/billing/pricing.html:142
 msgid "Can I get a refund?"
 msgstr "Можно ли вернуть деньги?"
 
-#: templates/billing/pricing.html:142
+#: templates/billing/pricing.html:143
 msgid ""
 "Write to us through the support form. Refund rules are in the Terms; a full "
 "refund ends Pro at once."
@@ -4879,11 +4879,11 @@ msgstr ""
 "Напишите через форму поддержки. Правила возврата есть в Условиях. Полный "
 "возврат сразу завершает Pro."
 
-#: templates/billing/pricing.html:143
+#: templates/billing/pricing.html:144
 msgid "What happens to my data when Pro ends?"
 msgstr "Что будет с моими данными после окончания Pro?"
 
-#: templates/billing/pricing.html:144
+#: templates/billing/pricing.html:145
 #, python-format
 msgid ""
 "Your profile shows up to three pinned projects and uses the standard accent. "
@@ -4894,11 +4894,11 @@ msgstr ""
 "стандартному. Если платёж не прошёл, Pro действует ещё %(days)s дн., пока "
 "платёжный сервис повторяет попытку."
 
-#: templates/billing/pricing.html:145
+#: templates/billing/pricing.html:146
 msgid "Do I get an invoice or receipt?"
 msgstr "Получу ли я счёт или квитанцию?"
 
-#: templates/billing/pricing.html:146
+#: templates/billing/pricing.html:147
 msgid ""
 "Find invoices and receipts in the billing portal (Settings → Billing → "
 "Manage subscription)."

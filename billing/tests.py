@@ -7,7 +7,9 @@ from datetime import timedelta
 from io import StringIO
 from unittest.mock import Mock, patch
 
+from django.conf import settings
 from django.contrib.auth.models import AnonymousUser
+from django.core import signing
 from django.core.cache import cache
 from django.core.management import call_command
 from django.core.management.base import CommandError
@@ -80,7 +82,7 @@ class BillingOffTests(TestCase):
 
 # Exercise fake through the same URLs, signatures, models and templates as a real payment.
 @override_settings(DEBUG=True, BILLING_ENABLED=True, BILLING_PROVIDER="fake", EMAIL_NOTIFICATIONS_ENABLED=True,
-                   PRO_FEATURES_FOR_ALL=False)
+                   PRO_FEATURES_FOR_ALL=False, BILLING_CHECKOUT_OPEN=True)
 class FakeBillingTests(TestCase):
     # Create confirmed prices and an account without a subscription.
     def setUp(self):
@@ -377,7 +379,7 @@ class ProviderTests(TestCase):
                 self.assertEqual(self.client.post(path, body, content_type="application/json", headers=headers).status_code, 200)
 
     # Fake never opens payment routes outside DEBUG: Pricing is the preview and checkout leads to "coming soon".
-    @override_settings(BILLING_ENABLED=True, BILLING_PROVIDER="fake", DEBUG=False)
+    @override_settings(BILLING_ENABLED=True, BILLING_PROVIDER="fake", DEBUG=False, BILLING_CHECKOUT_OPEN=True)
     def test_fake_is_disabled_in_production(self):
         self.assertIn("preview", self.client.get(reverse("billing:pricing")).context)
         self.assertRedirects(self.client.post(reverse("billing:checkout")), reverse("billing:coming_soon"))
@@ -537,15 +539,16 @@ class ProForEveryoneTests(TestCase):
         self.assertFalse(OpenCheckout.objects.exists())
         self.assertFalse(Subscription.objects.exists())
 
-    # With billing on, "coming soon" steps aside for the real Pricing page and its test purchase.
-    @override_settings(DEBUG=True, BILLING_ENABLED=True, BILLING_PROVIDER="fake")
+    # With checkout opened on purpose, "coming soon" steps aside for the real Pricing page and its test purchase.
+    @override_settings(DEBUG=True, BILLING_ENABLED=True, BILLING_PROVIDER="fake", BILLING_CHECKOUT_OPEN=True)
     def test_coming_soon_redirects_while_billing_is_on(self):
         self.assertRedirects(self.client.get(reverse("billing:coming_soon")), reverse("billing:pricing"),
                              fetch_redirect_response=False)
 
 
-# The local test purchase still starts while every Pro tool is open to everyone.
-@override_settings(DEBUG=True, BILLING_ENABLED=True, BILLING_PROVIDER="fake", PRO_FEATURES_FOR_ALL=True)
+# The opt-in test purchase still starts while every Pro tool is open to everyone.
+@override_settings(DEBUG=True, BILLING_ENABLED=True, BILLING_PROVIDER="fake", PRO_FEATURES_FOR_ALL=True,
+                   BILLING_CHECKOUT_OPEN=True)
 class TestPurchaseWithOpenToolsTests(TestCase):
     # A member without Pro, and a plan with confirmed fake prices.
     def setUp(self):
@@ -563,3 +566,62 @@ class TestPurchaseWithOpenToolsTests(TestCase):
         response = self.client.post(reverse("billing:checkout"), {"offer": page.context["offer"]["token"]})
         self.assertEqual(response.status_code, 303)
         self.assertTrue(response["Location"].startswith("/billing/fake/checkout/"))
+
+
+# Billing on with the fake provider (the local .env case) but checkout not opened: nobody reaches a payment page.
+# BILLING_CHECKOUT_OPEN is deliberately not overridden here: these tests check the default.
+@override_settings(DEBUG=True, BILLING_ENABLED=True, BILLING_PROVIDER="fake")
+class CheckoutClosedByDefaultTests(TestCase):
+    # A signed-in member and a plan with confirmed fake prices, as on a developer's machine.
+    def setUp(self):
+        cache.clear()
+        self.member = make_user("closed-buyer", email="closed-buyer@example.com")
+        self.client.force_login(self.member)
+        self.plan = Plan.objects.create(code="pro", monthly_amount=900, yearly_amount=9000)
+        pricing.sync_plan(self.plan)
+        self.plan.refresh_from_db()
+
+    # The default is closed.
+    def test_checkout_is_closed_by_default(self):
+        self.assertFalse(settings.BILLING_CHECKOUT_OPEN)
+
+    # Pricing offers "Get Pro" as a link to "coming soon", with no payment form; that page opens and is noindex.
+    def test_get_pro_leads_to_coming_soon(self):
+        for period in ("month", "year"):
+            page = self.client.get(reverse("billing:pricing"), {"period": period})
+            self.assertContains(page, 'href="/billing/coming-soon/">Get Pro</a>')
+            self.assertNotContains(page, 'action="/billing/checkout/"')
+        soon = self.client.get(reverse("billing:coming_soon"))
+        self.assertContains(soon, "Subscriptions are coming soon")
+        self.assertEqual(soon["X-Robots-Tag"], "noindex")
+
+    # The checkout address and both pretend pages redirect (302), even with a valid offer or a signed fake link.
+    def test_checkout_urls_never_show_the_fake_provider(self):
+        offer = pricing.offer_token(self.plan, "fake", "year")
+        token = signing.dumps({"u": self.member.pk, "offer": offer, "id": "x"}, salt=fake.CHECKOUT_SALT)
+        urls = (reverse("billing:checkout"), reverse("billing:fake_checkout", args=[token]), reverse("billing:fake_portal"))
+        for url in urls:
+            for method in (self.client.get, self.client.post):
+                with self.subTest(url=url, method=method.__name__):
+                    response = method(url, {"offer": offer, "action": "pay"})
+                    self.assertRedirects(response, reverse("billing:coming_soon"))
+        self.assertFalse(OpenCheckout.objects.exists())
+        self.assertFalse(Subscription.objects.exists())
+
+    # "See Pro" in Settings → Billing and the locked choices point to "coming soon" too.
+    @override_settings(PRO_FEATURES_FOR_ALL=False)
+    def test_see_pro_and_locked_choices_lead_to_coming_soon(self):
+        billing_page = self.client.get(reverse("billing:settings"))
+        self.assertContains(billing_page, 'href="/billing/coming-soon/"')
+        self.assertNotContains(billing_page, 'href="/pricing/">See Pro')
+        profile_settings = self.client.get(reverse("accounts:settings"))
+        self.assertContains(profile_settings, 'settings-choice--locked" href="/billing/coming-soon/"', count=5)
+
+    # Pro tools stay open to the member, without the purple mark; a real subscriber keeps the mark and the manage link.
+    def test_tools_open_and_mark_only_for_real_subscribers(self):
+        self.assertTrue(can_use(self.member, "portfolio_pdf"))
+        self.assertFalse(can_use(self.member, "pro_badge"))
+        services.grant_manual(self.member, self.plan, timezone.now() + timedelta(days=3), "", None)
+        page = self.client.get(reverse("billing:pricing"))
+        self.assertContains(page, "Manage in Settings")
+        self.assertNotContains(page, ">Get Pro</a>")

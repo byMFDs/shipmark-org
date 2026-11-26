@@ -1,4 +1,4 @@
-{# "Subscriptions are coming soon": shown for every Pro button while billing is off. #}{% extends "base.html" %}
+{# "Subscriptions are coming soon": shown for every Pro button until BILLING_CHECKOUT_OPEN. #}{% extends "base.html" %}
 {% load i18n static ui %}
 
 {% block title %}{% translate "Subscriptions are coming soon" %} · {{ brand.SITE_NAME }}{% endblock %}

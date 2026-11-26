@@ -180,6 +180,8 @@ def django_env(empty=False):
         "EMAIL_PROVIDER": "console",
         "BILLING_ENABLED": os.getenv("SHIPMARK_SCREEN_BILLING", "true"),
         "BILLING_PROVIDER": "fake",
+        # Opened here only so the billing pages can be photographed (the site's default is closed).
+        "BILLING_CHECKOUT_OPEN": os.getenv("SHIPMARK_SCREEN_CHECKOUT", "true"),
     })
     return env
 

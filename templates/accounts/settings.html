@@ -112,7 +112,7 @@
               <legend class="visually-hidden">{{ form.profile_accent.label }}</legend>
               {% for radio in form.profile_accent %}
                 {% if radio.data.value and not form.can_accent %}
-                  {% include "accounts/_choice_card.html" with option=radio swatch=True locked=True only %}
+                  {% include "accounts/_choice_card.html" with option=radio swatch=True locked=True buy_url=pro_buy_url only %}
                 {% else %}
                   {% include "accounts/_choice_card.html" with option=radio swatch=True only %}
                 {% endif %}

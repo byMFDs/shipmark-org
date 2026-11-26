@@ -89,7 +89,7 @@
         </table>
       </section>
     {% elif preview %}
-      {# Subscriptions are off: the plans without prices; every Pro button leads to "coming soon". #}
+      {# Buying is closed: the plans without prices; every Pro button leads to "coming soon". #}
       <p class="pricing__notice notice">{% icon "clock" %}<span>{% if preview.open %}{% translate "Subscriptions are coming soon. Until then every Pro tool is free for everyone with an account." %}{% else %}{% translate "Subscriptions are coming soon." %}{% endif %}</span></p>
       <div class="plans">
         <section class="plan-card plan-card--free" aria-labelledby="plan-free">
@@ -103,7 +103,7 @@
             <li>{% icon "check" %}{% translate "3 pinned projects, SVG badges" %}</li>
           </ul>
           <div class="plan-card__actions">
-            {% if user.is_authenticated %}<p class="plan-card__current mono">{% translate "Your plan" %}</p>
+            {% if user.is_authenticated %}{% if not is_pro %}<p class="plan-card__current mono">{% translate "Your plan" %}</p>{% endif %}
             {% else %}{% include "pages/_sign_in.html" with secondary=True next=request.get_full_path %}{% endif %}
           </div>
         </section>
@@ -123,7 +123,8 @@
             {% endif %}
           </ul>
           <div class="plan-card__actions">
-            <a class="btn btn--primary btn--halo btn--block" href="{% url 'billing:coming_soon' %}">{% translate "Get Pro" %}</a>
+            {% if is_pro and billing_enabled %}<a class="btn btn--secondary btn--block" href="{% url 'billing:settings' %}">{% translate "Manage in Settings" %}</a>
+            {% else %}<a class="btn btn--primary btn--halo btn--block" href="{% url 'billing:coming_soon' %}">{% translate "Get Pro" %}</a>{% endif %}
           </div>
         </section>
       </div>
