@@ -7,36 +7,35 @@
 /* Light admin theme. */
 :root {
   --color-white: #FFFFFF;
-  --color-black: #071C1E;
-  --sm-paper: #F3F6F7;
+  --color-black: #141414;
+  --sm-paper: #F5F5F3;
   --sm-surface: #FFFFFF;
   --sm-raised: #FFFFFF;
-  --sm-field: #F8FAFA;
-  --sm-text: #071C1E;
-  --sm-muted: #20383A;
-  --sm-line: #D3DBDC;
-  --sm-line-strong: #6A7A7C;
-  --sm-accent-text: #20383A;
-  --sm-lime: #C7F36B;
-  --sm-ink: #071C1E;
-  --sm-teal: #79D9D2;
-  --sm-tint: rgb(7 28 30 / 0.05);
-  --sm-shadow-hover: 0 1px 2px rgb(7 28 30 / 0.04), 0 10px 24px -14px rgb(7 28 30 / 0.28);
+  --sm-field: #FAFAF8;
+  --sm-text: #141414;
+  --sm-muted: #56565A;
+  --sm-line: #E2E2DE;
+  --sm-line-strong: #86868A;
+  --sm-accent-text: #3A3A3C;
+  --sm-lime: #B6FF3B;
+  --sm-ink: #141414;
+  --sm-tint: rgb(20 20 20 / 0.05);
+  --sm-shadow-hover: 0 1px 2px rgb(20 20 20 / 0.04), 0 10px 24px -14px rgb(20 20 20 / 0.28);
   --sm-check-edge: var(--sm-ink);
 }
 
 /* Graphite dark admin theme (unfold sets html.dark). */
 html.dark {
-  --sm-paper: #0F1316;
-  --sm-surface: #1A1F24;
-  --sm-raised: #22282E;
-  --sm-field: #14191E;
-  --sm-text: #E6EDF3;
-  --sm-muted: #9AA4AE;
-  --sm-line: #323A41;
-  --sm-line-strong: #6B7785;
-  --sm-accent-text: #79D9D2;
-  --sm-tint: rgb(230 237 243 / 0.06);
+  --sm-paper: #121212;
+  --sm-surface: #1F1F1F;
+  --sm-raised: #2A2A2A;
+  --sm-field: #171717;
+  --sm-text: #EDEDEB;
+  --sm-muted: #A6A6A8;
+  --sm-line: #3B3B3B;
+  --sm-line-strong: #76767A;
+  --sm-accent-text: #D6D6D4;
+  --sm-tint: rgb(237 237 235 / 0.06);
   --sm-shadow-hover: 0 1px 2px rgb(0 0 0 / 0.25), 0 12px 28px -16px rgb(0 0 0 / 0.7);
   --sm-check-edge: var(--sm-lime);
 }
@@ -98,7 +97,7 @@ table thead th { color: var(--sm-muted) !important; }
 table tbody tr:hover { background-color: var(--sm-tint) !important; }
 
 /* Links, focus, selection. */
-a:hover { text-decoration-color: var(--sm-teal); }
+a:hover { text-decoration-color: var(--sm-lime); }
 :focus-visible { outline-color: var(--sm-lime) !important; box-shadow: 0 0 0 4px var(--sm-ink) !important; }
 ::selection { background: var(--sm-lime); color: var(--sm-ink); }
 

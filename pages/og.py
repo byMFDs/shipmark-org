@@ -25,9 +25,9 @@ from .brand_icons import mark_path, path_mask
 
 logger = logging.getLogger(__name__)
 SIZE = (1200, 630)
-RENDER_VERSION = 2
+RENDER_VERSION = 3  # 3: neutral palette with the #B6FF3B lime
 FONT_PATH = Path(__file__).with_name("og_fonts") / "Manrope.ttf"
-PAPER, INK, RULE, LIME = "#F3F6F7", "#071C1E", "#20383A", "#C7F36B"
+PAPER, INK, RULE, LIME = "#F5F5F3", "#141414", "#3A3A3C", "#B6FF3B"
 
 
 # Keep only the data that goes into the PNG or decides its address.

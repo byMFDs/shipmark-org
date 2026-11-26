@@ -7,13 +7,13 @@
   --font-display: "Manrope", "Manrope Fallback", "Helvetica Neue", Arial, sans-serif;
   --font-mono: "IBM Plex Mono", "Plex Mono Fallback", ui-monospace, Menlo, Consolas, monospace;
 
-  /* Brand constants: the five supplied colours, the same in both themes. Only for things that must not follow
-     the theme (illustrations of other products, the always-dark lightbox, the README badge picture). */
-  --brand-ink: #071C1E;
-  --brand-rule: #20383A;
-  --brand-paper: #F3F6F7;
-  --brand-lime: #C7F36B;
-  --brand-teal: #79D9D2;
+  /* Brand constants, the same in both themes: neutral ink, rule and paper plus the one lime. Only for things that
+     must not follow the theme (illustrations of other products, the always-dark lightbox, the README badge picture).
+     #B6FF3B is the only green and the only bright colour on the site; everything else is a calm neutral. */
+  --brand-ink: #141414;
+  --brand-rule: #3A3A3C;
+  --brand-paper: #F5F5F3;
+  --brand-lime: #B6FF3B;
 
   /* Type scale, ratio 1.25. Root is 16px, 17px from 64em (see base.css). */
   --fs--2: 0.75rem;   /* mono labels only: the smallest text on the site (12px) */
@@ -104,21 +104,21 @@
 :root,
 [data-theme="light"] {
   color-scheme: light;
-  --paper: #F3F6F7;
+  --paper: #F5F5F3;
   --surface: #FFFFFF;
   --raised: #FFFFFF;
-  --field: #F8FAFA;
-  --text: #071C1E;
-  --muted: #20383A;
-  --line: #D3DBDC;
-  --line-strong: #6A7A7C;
-  --accent: #C7F36B;
-  --accent-hover: #79D9D2;
-  --on-accent: #071C1E;
-  --accent-text: #20383A;
-  --proof-bg: #C7F36B;
-  --proof: #071C1E;
-  --proof-edge: #5B7A1A;
+  --field: #FAFAF8;
+  --text: #141414;
+  --muted: #56565A;
+  --line: #E2E2DE;
+  --line-strong: #86868A;
+  --accent: #B6FF3B;
+  --accent-hover: #C6FF66;
+  --on-accent: #141414;
+  --accent-text: #3A3A3C;
+  --proof-bg: #B6FF3B;
+  --proof: #141414;
+  --proof-edge: #3A3A3C;
   /* Use red for removal and amber for data tools. */
   --danger: #B42332;
   --danger-bg: #B42332;
@@ -129,57 +129,60 @@
   --warn: #9A6200;
   --warn-bg: #FFF1D3;
   --warn-text: #7B4B00;
-  /* Purple and white identify the Pro badge. */
+  /* Purple and white identify the Pro badge (only for people who bought Pro). */
   --pro: #6D28D9;
   --pro-text: #FFFFFF;
-  --focus: #C7F36B;
-  --signal: #79D9D2;
-  --focus-edge: #071C1E;
-  --halo-track: #6A7A7C;
-  --halo-lit: #071C1E;
-  --halo-glow: #24877F;
-  --halo-spark: #2E9C93;
-  /* Profile accents (Pro, upgrade part 7): band/ring fill and link colour per palette; links >= 4.5:1. */
-  --pa-lime: #C7F36B;
-  --pa-lime-link: #4A6316;
-  --pa-teal: #79D9D2;
-  --pa-teal-link: #1F6F69;
-  --pa-mist: #9AA4AE;
-  --pa-mist-link: #3D5557;
-  --pa-olive: #5B7A1A;
-  --pa-olive-link: #5B7A1A;
-  --pa-ink: #20383A;
-  --pa-ink-link: #20383A;
-  --tint: rgb(7 28 30 / 0.05);
-  --scrim: rgb(7 28 30 / 0.4);
+  --focus: #B6FF3B;
+  --signal: #B6FF3B;
+  --focus-edge: #141414;
+  --halo-track: #86868A;
+  --halo-lit: #141414;
+  --halo-glow: #48484B;
+  --halo-spark: #848488;
+  /* Profile accents (Pro tools): band/ring fill and link colour per palette; links >= 4.5:1. */
+  --pa-lime: #B6FF3B;
+  --pa-lime-link: #3A3A3C;
+  --pa-teal: #D9CBB0;
+  --pa-teal-link: #6B5B3E;
+  --pa-mist: #9AA0A6;
+  --pa-mist-link: #4E5359;
+  --pa-olive: #7A7A75;
+  --pa-olive-link: #5C5C58;
+  --pa-ink: #2E2E30;
+  --pa-ink-link: #2E2E30;
+  --tint: rgb(20 20 20 / 0.05);
+  --scrim: rgb(12 12 12 / 0.45);
+  /* The thin page grid and the lamp light (dark theme only) behind the hero and main areas. */
+  --grid-line: rgb(20 20 20 / 0.055);
+  --lamp: rgb(255 248 235 / 0);
   --note-bg: var(--proof-bg);
   --note-fg: var(--proof);
   --note-edge: transparent;
-  --shadow-pop: 0 1px 2px rgb(7 28 30 / 0.06), 0 12px 32px -12px rgb(7 28 30 / 0.24);
-  --shadow-hover: 0 1px 2px rgb(7 28 30 / 0.04), 0 10px 24px -14px rgb(7 28 30 / 0.28);
+  --shadow-pop: 0 1px 2px rgb(20 20 20 / 0.06), 0 12px 32px -12px rgb(20 20 20 / 0.24);
+  --shadow-hover: 0 1px 2px rgb(20 20 20 / 0.04), 0 10px 24px -14px rgb(20 20 20 / 0.28);
 }
 
-/* ---------- Dark theme: soft graphite with a cool tint; each layer one step lighter ---------- */
+/* ---------- Dark theme: neutral soft graphite, no tint; each layer one step lighter ---------- */
 [data-theme="dark"],
 .band,
 .lightbox,
 :root.dark {
   color-scheme: dark;
-  --paper: #0F1316;
-  --surface: #1A1F24;
-  --raised: #22282E;
-  --field: #14191E;
-  --text: #E6EDF3;
-  --muted: #9AA4AE;
-  --line: #323A41;
-  --line-strong: #6B7785;
-  --accent: #C7F36B;
-  --accent-hover: #79D9D2;
-  --on-accent: #071C1E;
-  --accent-text: #79D9D2;
-  --proof-bg: #C7F36B;
-  --proof: #071C1E;
-  --proof-edge: #9DC447;
+  --paper: #121212;
+  --surface: #1F1F1F;
+  --raised: #2A2A2A;
+  --field: #171717;
+  --text: #EDEDEB;
+  --muted: #A6A6A8;
+  --line: #3B3B3B;
+  --line-strong: #76767A;
+  --accent: #B6FF3B;
+  --accent-hover: #C6FF66;
+  --on-accent: #141414;
+  --accent-text: #D6D6D4;
+  --proof-bg: #B6FF3B;
+  --proof: #141414;
+  --proof-edge: #B6FF3B;
   /* Use red for removal and amber for data tools. */
   --danger: #FF8390;
   --danger-bg: #BA3043;
@@ -190,28 +193,30 @@
   --warn: #E0A526;
   --warn-bg: #382C15;
   --warn-text: #F4C45A;
-  /* Purple and white identify the Pro badge. */
-  --pro: #864BEF;
+  /* Purple and white identify the Pro badge (only for people who bought Pro). */
+  --pro: #8A50F0;
   --pro-text: #FFFFFF;
-  --focus: #C7F36B;
-  --signal: #79D9D2;
-  --focus-edge: #071C1E;
-  --halo-track: #6B7785;
-  --halo-lit: #6B7785;
-  --halo-glow: #79D9D2;
-  --halo-spark: #C7F36B;
-  --pa-lime: #C7F36B;
-  --pa-lime-link: #C7F36B;
-  --pa-teal: #79D9D2;
-  --pa-teal-link: #79D9D2;
-  --pa-mist: #C3CDD0;
-  --pa-mist-link: #C3CDD0;
-  --pa-olive: #9DC447;
-  --pa-olive-link: #9DC447;
-  --pa-ink: #9AA4AE;
-  --pa-ink-link: #B8C2CC;
-  --tint: rgb(230 237 243 / 0.06);
-  --scrim: rgb(0 0 0 / 0.55);
+  --focus: #B6FF3B;
+  --signal: #B6FF3B;
+  --focus-edge: #141414;
+  --halo-track: #76767A;
+  --halo-lit: #76767A;
+  --halo-glow: #D6D6D4;
+  --halo-spark: #B6FF3B;
+  --pa-lime: #B6FF3B;
+  --pa-lime-link: #B6FF3B;
+  --pa-teal: #D9CBB0;
+  --pa-teal-link: #D9CBB0;
+  --pa-mist: #C3C7CC;
+  --pa-mist-link: #C3C7CC;
+  --pa-olive: #A8A8A2;
+  --pa-olive-link: #A8A8A2;
+  --pa-ink: #A6A6A8;
+  --pa-ink-link: #C4C4C6;
+  --tint: rgb(237 237 235 / 0.06);
+  --scrim: rgb(0 0 0 / 0.6);
+  --grid-line: rgb(255 255 255 / 0.045);
+  --lamp: rgb(255 246 230 / 0.075);
   --note-bg: var(--surface);
   --note-fg: var(--text);
   --note-edge: var(--proof-bg);
@@ -223,21 +228,21 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]):not(.light) {
     color-scheme: dark;
-    --paper: #0F1316;
-    --surface: #1A1F24;
-    --raised: #22282E;
-    --field: #14191E;
-    --text: #E6EDF3;
-    --muted: #9AA4AE;
-    --line: #323A41;
-    --line-strong: #6B7785;
-    --accent: #C7F36B;
-    --accent-hover: #79D9D2;
-    --on-accent: #071C1E;
-    --accent-text: #79D9D2;
-    --proof-bg: #C7F36B;
-    --proof: #071C1E;
-    --proof-edge: #9DC447;
+    --paper: #121212;
+    --surface: #1F1F1F;
+    --raised: #2A2A2A;
+    --field: #171717;
+    --text: #EDEDEB;
+    --muted: #A6A6A8;
+    --line: #3B3B3B;
+    --line-strong: #76767A;
+    --accent: #B6FF3B;
+    --accent-hover: #C6FF66;
+    --on-accent: #141414;
+    --accent-text: #D6D6D4;
+    --proof-bg: #B6FF3B;
+    --proof: #141414;
+    --proof-edge: #B6FF3B;
     /* Use red for removal and amber for data tools. */
     --danger: #FF8390;
     --danger-bg: #BA3043;
@@ -248,28 +253,30 @@
     --warn: #E0A526;
     --warn-bg: #382C15;
     --warn-text: #F4C45A;
-    /* Purple and white identify the Pro badge. */
-    --pro: #864BEF;
+    /* Purple and white identify the Pro badge (only for people who bought Pro). */
+    --pro: #8A50F0;
     --pro-text: #FFFFFF;
-    --focus: #C7F36B;
-    --signal: #79D9D2;
-    --focus-edge: #071C1E;
-    --halo-track: #6B7785;
-    --halo-lit: #6B7785;
-    --halo-glow: #79D9D2;
-    --halo-spark: #C7F36B;
-    --pa-lime: #C7F36B;
-    --pa-lime-link: #C7F36B;
-    --pa-teal: #79D9D2;
-    --pa-teal-link: #79D9D2;
-    --pa-mist: #C3CDD0;
-    --pa-mist-link: #C3CDD0;
-    --pa-olive: #9DC447;
-    --pa-olive-link: #9DC447;
-    --pa-ink: #9AA4AE;
-    --pa-ink-link: #B8C2CC;
-    --tint: rgb(230 237 243 / 0.06);
-    --scrim: rgb(0 0 0 / 0.55);
+    --focus: #B6FF3B;
+    --signal: #B6FF3B;
+    --focus-edge: #141414;
+    --halo-track: #76767A;
+    --halo-lit: #76767A;
+    --halo-glow: #D6D6D4;
+    --halo-spark: #B6FF3B;
+    --pa-lime: #B6FF3B;
+    --pa-lime-link: #B6FF3B;
+    --pa-teal: #D9CBB0;
+    --pa-teal-link: #D9CBB0;
+    --pa-mist: #C3C7CC;
+    --pa-mist-link: #C3C7CC;
+    --pa-olive: #A8A8A2;
+    --pa-olive-link: #A8A8A2;
+    --pa-ink: #A6A6A8;
+    --pa-ink-link: #C4C4C6;
+    --tint: rgb(237 237 235 / 0.06);
+    --scrim: rgb(0 0 0 / 0.6);
+    --grid-line: rgb(255 255 255 / 0.045);
+    --lamp: rgb(255 246 230 / 0.075);
     --note-bg: var(--surface);
     --note-fg: var(--text);
     --note-edge: var(--proof-bg);
@@ -279,10 +286,10 @@
 }
 
 /* Dark strips (.band) have the same graphite background in both themes. */
-:root, [data-theme="light"] { --band-bg: #0F1316; }
-[data-theme="dark"] { --band-bg: #0F1316; }
+:root, [data-theme="light"] { --band-bg: #121212; }
+[data-theme="dark"] { --band-bg: #121212; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --band-bg: #0F1316; }
+  :root:not([data-theme="light"]) { --band-bg: #121212; }
 }
 
 /* ---------- Print: always light colours (PDF portfolio and any page), whatever the theme ---------- */
@@ -292,14 +299,14 @@
     --paper: #FFFFFF;
     --surface: #FFFFFF;
     --raised: #FFFFFF;
-    --field: #F8FAFA;
-    --text: #071C1E;
-    --muted: #20383A;
-    --line: #D3DBDC;
-    --line-strong: #6A7A7C;
-    --accent-text: #20383A;
-    --proof-bg: #C7F36B;
-    --proof: #071C1E;
-    --proof-edge: #5B7A1A;
+    --field: #FAFAF8;
+    --text: #141414;
+    --muted: #56565A;
+    --line: #E2E2DE;
+    --line-strong: #86868A;
+    --accent-text: #3A3A3C;
+    --proof-bg: #B6FF3B;
+    --proof: #141414;
+    --proof-edge: #3A3A3C;
   }
 }

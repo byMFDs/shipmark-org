@@ -47,9 +47,9 @@ class User(AbstractUser):
     # Profile page accent (Pro): ready-made palettes within the brand; empty means the standard look.
     class Accent(models.TextChoices):
         LIME = "lime", _("Lime")
-        TEAL = "teal", _("Teal")
+        TEAL = "teal", _("Sand")  # key kept for saved profiles; the colour is a warm neutral now
         MIST = "mist", _("Mist")
-        OLIVE = "olive", _("Olive")
+        OLIVE = "olive", _("Stone")  # key kept for saved profiles; the colour is a neutral grey now
         INK = "ink", _("Ink")
 
     # Where the avatar comes from.
