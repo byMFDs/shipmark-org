@@ -4,13 +4,14 @@
 {% block title %}{{ project.name }} — {{ project.tagline }} · {{ brand.SITE_NAME }}{% endblock %}
 {% block og_title %}{{ project.name }} — {{ project.tagline }} · {{ brand.SITE_NAME }}{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{% static 'css/pages/project.css' %}">{% if screenshots %}<link rel="stylesheet" href="{% static 'css/lightbox.css' %}">{% endif %}{% if embed %}<link rel="stylesheet" href="{% static 'css/pages/embed.css' %}">{% endif %}{% endblock %}
-{% block og_description %}{{ project.tagline }}{% endblock %}
+{% block og_description %}{{ seo_description }}{% endblock %}
 {% block og_image %}{% if share_image_url %}{% include "includes/_og_image.html" %}{% else %}{{ block.super }}{% endif %}{% endblock %}
-{% block meta_description %}{{ project.tagline }}{% endblock %}
+{% block meta_description %}{{ seo_description }}{% endblock %}
 {% block meta %}
   {% if not public_project %}<meta name="robots" content="noindex">{% else %}
     {% url 'accounts:profile' person.username as profile_url %}
     {% breadcrumbs_ld brand.SITE_NAME "/" person.display_name|default:person.username profile_url project.name project.get_absolute_url %}
+    {% if project_ld %}<script type="application/ld+json">{{ project_ld|safe }}</script>{% endif %}
   {% endif %}
 {% endblock %}
 

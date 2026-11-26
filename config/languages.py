@@ -6,14 +6,16 @@ from community import flags as community_flags
 from config.site import absolute_url
 
 DOCUMENT_PATHS = frozenset(("/", "/about/", "/how-proof-works/", "/legal/privacy/", "/legal/terms/",
-                            "/legal/cookies/", "/community/rules/", "/pricing/"))
+                            "/legal/cookies/", "/community/rules/", "/pricing/",
+                            # Fully translated interfaces with public lists (the listed items keep their own text).
+                            "/explore/", "/builders/", "/news/", "/support/", "/community/"))
 
 
 # Build alternate links only for pages with a complete translation of the document.
 def document_alternates(path):
     if path not in DOCUMENT_PATHS:
         return []
-    if path == "/community/rules/" and not community_flags.enabled():
+    if path in ("/community/rules/", "/community/") and not community_flags.enabled():
         return []
     if path == "/pricing/" and not billing_flags.enabled():
         return []

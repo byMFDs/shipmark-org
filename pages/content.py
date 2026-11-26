@@ -126,12 +126,14 @@ def render_markdown(text):
 def description_from(html):
     """The first paragraph of the page as a short meta description (up to 160 characters).
 
-    The first paragraph of the page as plain text, cut at a word boundary."""
-    match = re.search(r"<p>(.*?)</p>", html, re.S)
-    if not match:
+    The first paragraph of at least 70 characters as plain text (short date or reference lines are skipped),
+    cut at a word boundary."""
+    paragraphs = [" ".join(re.sub(r"<[^>]+>", "", raw).split()) for raw in re.findall(r"<p>(.*?)</p>", html, re.S)]
+    paragraphs = [unescape(text) for text in paragraphs if text]
+    if not paragraphs:
         return ""
-    text = " ".join(re.sub(r"<[^>]+>", "", match.group(1)).split())
-    text = unescape(text)
+    # Skip short lead lines ("Last updated …", "Part of the Terms."): the first paragraph that says something.
+    text = next((text for text in paragraphs if len(text) >= 70), paragraphs[0])
     if len(text) <= 160:
         return text
     return text[:157].rsplit(" ", 1)[0].rstrip(" ,;:.") + "…"

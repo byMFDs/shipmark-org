@@ -2,12 +2,13 @@
 {% load i18n static ui %}
 
 {% block title %}{% if tab == "people" %}{% if q %}“{{ q }}” · {% endif %}{% translate "Builders" %} · {% elif params.q %}“{{ params.q }}” · {% endif %}{% translate "Discover" %} · {{ brand.SITE_NAME }}{% endblock %}
-{% block og_title %}{% translate "Discover" %} · {{ brand.SITE_NAME }}{% endblock %}
-{% block og_description %}{% translate "Projects people shipped with AI tools, with verified hallmarks. Search by name, or filter by tag, tool and hallmark." %}{% endblock %}
+{% block og_title %}{% if tab == "people" %}{% translate "Builders" %} · {% endif %}{% translate "Discover" %} · {{ brand.SITE_NAME }}{% endblock %}
+{% block og_description %}{% if tab == "people" %}{% translate "Find builders by their skills, availability and verified work." %}{% else %}{% translate "Projects people shipped with AI tools, with verified hallmarks. Search by name, or filter by tag, tool and hallmark." %}{% endif %}{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{% static 'css/pages/feed.css' %}"><link rel="stylesheet" href="{% static 'css/pages/explore.css' %}">{% endblock %}
 {% block meta_description %}{% if tab == "people" %}{% translate "Find builders by their skills, availability and verified work." %}{% else %}{% translate "Projects people shipped with AI tools, with verified hallmarks. Search by name, or filter by tag, tool and hallmark." %}{% endif %}{% endblock %}
 {% block meta %}
-  {% if tab == "people" or params.q or params.page > 1 or filtered or not projects %}<meta name="robots" content="noindex, follow">{% endif %}
+  {% if tab == "people" %}{% if q or page > 1 or active_filters or not results %}<meta name="robots" content="noindex, follow">{% endif %}
+  {% elif params.q or params.page > 1 or filtered or not projects %}<meta name="robots" content="noindex, follow">{% endif %}
 {% endblock %}
 
 {% block content %}

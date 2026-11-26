@@ -615,7 +615,15 @@ def _render_detail(request, project, log_form=None, status=200):
     like_count, liked = like_state(project, request.user)
     public = project.is_published and not project.owner.is_suspended and not project.owner_banned
     related = published_projects().filter(owner_id=project.owner_id).exclude(pk=project.pk)
+    from pages import seo
+    from pages.templatetags.ui import HALLMARK_LABELS
+
+    mark_labels = [HALLMARK_LABELS[h.kind] for h in hallmarks if h.earned]
+    owner_path = reverse("accounts:profile", args=[project.owner.username])
     return render(request, "projects/detail.html", {
+        "seo_description": seo.project_description(project, mark_labels),
+        "project_ld": seo.json_ld(seo.project_ld(project, project.get_absolute_url(), owner_path, mark_labels))
+        if public else "",
         "project": project,
         "person": project.owner,
         "is_owner": is_owner,

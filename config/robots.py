@@ -10,7 +10,7 @@ from django.conf import settings
 # Paths whose responses always carry X-Robots-Tag: noindex (on top of the meta tag in their templates).
 NOINDEX_PREFIXES = (
     "/mod/", "/settings/", "/login/", "/logout/", "/signup/", "/accounts/", "/new/", "/terms/accept/",
-    "/support/sent/", "/i18n/", "/_dev/", "/styleguide/", "/feed/", "/community/new/", "/community/notifications/", "/builders/",
+    "/support/sent/", "/i18n/", "/_dev/", "/styleguide/", "/feed/", "/community/new/", "/community/notifications/",
     "/email/", "/i/", "/billing/",
 )
 

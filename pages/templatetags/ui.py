@@ -246,6 +246,34 @@ def status_label(value):
     return User.Status(value).label if value in User.Status.values else ""
 
 
+# ---------- Capture: render a piece of template once and reuse the text ----------
+
+class CaptureNode(template.Node):
+    """Render the enclosed nodes (blocks included) into a context variable instead of the page."""
+
+    # Keep the nodes and the variable name.
+    def __init__(self, nodelist, name):
+        self.nodelist = nodelist
+        self.name = name
+
+    # Render the nodes once into the variable (already escaped, so it is marked safe) and output nothing.
+    def render(self, context):
+        context[self.name] = mark_safe(" ".join(self.nodelist.render(context).split()))
+        return ""
+
+
+# {% capture name %}...{% endcapture %}: the text of a block once, for several meta tags (Open Graph and Twitter).
+@register.tag
+def capture(parser, token):
+    """{% capture og_title %}{% block og_title %}…{% endblock %}{% endcapture %} then {{ og_title }} twice."""
+    bits = token.split_contents()
+    if len(bits) != 2:
+        raise template.TemplateSyntaxError("capture takes one variable name")
+    nodelist = parser.parse(("endcapture",))
+    parser.delete_first_token()
+    return CaptureNode(nodelist, bits[1])
+
+
 # ---------- Hallmark ----------
 
 # Display names. The internal id "authored" stays; the mark proves repository ownership
@@ -471,6 +499,14 @@ def breadcrumbs_ld(*pairs):
     from pages import seo
     crumbs = list(zip(pairs[0::2], pairs[1::2]))
     return mark_safe('<script type="application/ld+json">' + seo.json_ld(seo.breadcrumb_ld(crumbs)) + "</script>")
+
+
+# JSON-LD ProfilePage with the Person: {% person_ld person profile_url %}.
+@register.simple_tag
+def person_ld(person, path):
+    """JSON-LD ProfilePage whose main entity is the person (name, @username, profile address, headline)."""
+    from pages import seo
+    return mark_safe('<script type="application/ld+json">' + seo.json_ld(seo.person_ld(person, path)) + "</script>")
 
 
 # The canonical address of the current page.

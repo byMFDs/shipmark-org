@@ -31,14 +31,21 @@
   <meta property="og:site_name" content="{{ brand.SITE_NAME }}">
   <meta property="og:type" content="{% block og_type %}website{% endblock %}">
   <meta property="og:url" content="{% block og_url %}{% canonical_url %}{% endblock %}">
-  <meta property="og:title" content="{% block og_title %}{{ brand.SITE_NAME }}{% endblock %}">
-  <meta property="og:description" content="{% block og_description %}{{ brand.TAGLINE }}{% endblock %}">
-  {% block og_image %}{% static_v brand.OG_DEFAULT_IMAGE as og_default %}
-  <meta property="og:image" content="{% absolute_url og_default %}">
+  {# Each title and description is rendered once and shared by Open Graph and the Twitter (X) card. #}
+  {% capture og_title_text %}{% block og_title %}{{ brand.SITE_NAME }}{% endblock %}{% endcapture %}
+  {% capture og_description_text %}{% block og_description %}{{ brand.TAGLINE }}{% endblock %}{% endcapture %}
+  <meta property="og:title" content="{{ og_title_text }}">
+  <meta property="og:description" content="{{ og_description_text }}">
+  {% block og_image %}{% static_v brand.OG_DEFAULT_IMAGE as og_default %}{% absolute_url og_default as og_default_url %}
+  <meta property="og:image" content="{{ og_default_url }}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{ brand.SITE_NAME }}: {{ brand.TAGLINE }}">
+  <meta name="twitter:image" content="{{ og_default_url }}">
   {% endblock %}
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ og_title_text }}">
+  <meta name="twitter:description" content="{{ og_description_text }}">
   {% block meta %}{% endblock %}
   <script type="module" src="{% static 'js/theme.js' %}"></script>
   <script type="module" src="{% static 'js/menu.js' %}"></script>

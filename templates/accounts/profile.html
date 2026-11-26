@@ -13,6 +13,7 @@
   {% if not projects %}<meta name="robots" content="noindex, follow">{% endif %}
   {% url 'accounts:profile' person.username as profile_url %}
   {% breadcrumbs_ld brand.SITE_NAME "/" person.display_name|default:person.username profile_url %}
+  {% person_ld person profile_url %}
 {% endblock %}
 
 {% block content %}

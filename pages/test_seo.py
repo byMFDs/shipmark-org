@@ -116,12 +116,14 @@ class SitemapTests(TestCase):
             self.assertNotIn(SITE + removed.get_absolute_url(), urls)
             self.assertNotIn(SITE + demo.get_absolute_url(), urls)
 
-    # Leave out private and technical pages.
+    # Leave out private and technical pages and every search or filter address; list Discover and Builders.
     def test_never_lists_private_or_utility_pages(self):
         urls = self.urls()
-        for fragment in ("/settings", "/login", "/signup", "/support", "/mod/", "/new/", "/explore", "/feed", "/edit"):
+        for fragment in ("/settings", "/login", "/signup", "/support", "/mod/", "/new/", "/feed", "/edit", "?"):
             with self.subTest(fragment=fragment):
                 self.assertFalse([u for u in urls if fragment in u], urls)
+        self.assertIn(SITE + "/explore/", urls)
+        self.assertIn(SITE + "/builders/", urls)
 
 
 @override_settings(SITE_URL=SITE)
@@ -200,7 +202,7 @@ class CanonicalAndMetaTests(TestCase):
                 self.assertTrue(descriptions[0].strip())
                 self.assertLessEqual(len(descriptions[0]), 300)
             seen[name] = descriptions[0]
-        self.assertEqual(seen["project"], "Count things, calmly")
+        self.assertEqual(seen["project"], "Count things, calmly. A project by ana on Shipmark.")
         self.assertEqual(seen["profile"], "Building small tools · 0 verified projects")
         self.assertEqual(len(set(seen.values())), len(seen), seen)
 
@@ -282,12 +284,17 @@ class CanonicalAndMetaTests(TestCase):
 
     # Confirm the breadcrumb trail of a profile and a project.
     def test_breadcrumbs_on_project_and_profile(self):
-        (project_ld,) = self.ld(self.html(self.project.get_absolute_url()))
-        names = [(i["position"], i["name"], i["item"]) for i in project_ld["itemListElement"]]
+        blocks = {block["@type"]: block for block in self.ld(self.html(self.project.get_absolute_url()))}
+        self.assertEqual(set(blocks), {"BreadcrumbList", "CreativeWork"})
+        names = [(i["position"], i["name"], i["item"]) for i in blocks["BreadcrumbList"]["itemListElement"]]
         self.assertEqual(names, [(1, "Shipmark", SITE + "/"), (2, "ana", SITE + "/u/ana/"),
                                  (3, "Tallyhook", SITE + self.project.get_absolute_url())])
-        (profile_ld,) = self.ld(self.html("/u/ana/"))
-        self.assertEqual([i["name"] for i in profile_ld["itemListElement"]], ["Shipmark", "ana"])
+        work = blocks["CreativeWork"]
+        self.assertEqual((work["name"], work["author"]["url"]), ("Tallyhook", SITE + "/u/ana/"))
+        profile = {block["@type"]: block for block in self.ld(self.html("/u/ana/"))}
+        self.assertEqual([i["name"] for i in profile["BreadcrumbList"]["itemListElement"]], ["Shipmark", "ana"])
+        self.assertEqual(profile["ProfilePage"]["mainEntity"]["@type"], "Person")
+        self.assertEqual(profile["ProfilePage"]["mainEntity"]["alternateName"], "@ana")
 
     # Check JSON-LD is protected from closing the script tag.
     def test_json_ld_cannot_close_the_script_tag(self):
@@ -386,3 +393,44 @@ class IconPathTests(TestCase):
                 self.assertEqual(response.status_code, 302)
                 self.assertEqual(response["Location"], target)
                 self.assertEqual(self.client.get(target).status_code, 200)
+
+
+@override_settings(SITE_URL=SITE)
+class SocialCardAndIndexingTests(TestCase):
+    """Open Graph and Twitter (X) cards on every public page; Builders indexable unless filtered; hreflang."""
+
+    # A published project with an owner, so profile and project pages exist.
+    @classmethod
+    def setUpTestData(cls):
+        cls.owner = make_user("cardy", status=User.Status.values[0])
+        cls.project = make_project(cls.owner, "Cardline")
+
+    # Every public page names itself to Twitter as it does to Open Graph, with an image.
+    def test_twitter_tags_match_open_graph(self):
+        for path in ("/", "/explore/", "/builders/", "/news/", "/how-proof-works/", "/legal/privacy/",
+                     "/u/cardy/", self.project.get_absolute_url()):
+            html = self.client.get(path).content.decode()
+            meta = dict(re.findall(r'<meta (?:property|name)="((?:og|twitter):[\w:]+)" content="([^"]*)"', html))
+            with self.subTest(path=path):
+                self.assertEqual(meta["twitter:card"], "summary_large_image")
+                self.assertEqual(meta["twitter:title"], meta["og:title"])
+                self.assertEqual(meta["twitter:description"], meta["og:description"])
+                self.assertTrue(meta["twitter:image"].startswith(SITE))
+                self.assertTrue(meta["og:image"].startswith(SITE))
+
+    # The Builders directory is indexable; searches, filters and later pages are not.
+    def test_builders_is_indexable_only_without_filters(self):
+        plain = self.client.get("/builders/")
+        self.assertNotIn("X-Robots-Tag", plain.headers)
+        self.assertNotContains(plain, 'name="robots"')
+        for query in ("?hire=1", "?q=card"):
+            with self.subTest(query=query):
+                self.assertContains(self.client.get("/builders/" + query), '<meta name="robots" content="noindex, follow">')
+
+    # Discover and Builders carry alternates for all eight languages plus x-default.
+    def test_hreflang_on_discover_and_builders(self):
+        for path in ("/explore/", "/builders/"):
+            html = self.client.get(path).content.decode()
+            codes = re.findall(r'<link rel="alternate" hreflang="([\w-]+)"', html)
+            with self.subTest(path=path):
+                self.assertEqual(sorted(codes), sorted(["en", "uk", "pl", "de", "es", "fr", "pt-br", "ru", "x-default"]))

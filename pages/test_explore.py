@@ -396,7 +396,8 @@ class OpenGraphTests(TestCase):
         self.assertIn(f'<meta property="og:image" content="{before}">', html)
         self.assertIn('<meta property="og:image:width" content="1200">', html)
         self.assertNotIn(f'<meta property="og:image" content="{settings.SITE_URL}{shot.image.url}">', html)
-        self.assertIn('<meta property="og:description" content="A tagline">', html)
+        self.assertIn('<meta property="og:description" content="A tagline. A project by ', html)
+        self.assertIn('<meta name="twitter:description" content="A tagline. A project by ', html)
 
     # Add the number of verified projects to the sharing card description.
     def test_profile_type_and_bio(self):
