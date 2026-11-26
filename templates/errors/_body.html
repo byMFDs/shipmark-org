@@ -9,8 +9,8 @@
     </div>
     {# A mark comes down to stamp the record, does not take, and lifts away: the dashed "Not yet" stays. #}
     <div class="error-stamp" aria-hidden="true">
-      {% hallmark mark "m" False %}
-      <span class="error-stamp__ghost">{% hallmark mark "m" True %}</span>
+      {% hallmark_stamp mark "medium" False %}
+      <span class="error-stamp__ghost">{% hallmark_stamp mark "medium" True %}</span>
     </div>
     <div class="error-page__actions">
       <a class="btn btn--primary" href="{{ home_url|default:'/' }}">{% if home_is_feed %}{% translate "See projects for you" %}{% else %}{% translate "Go to the front page" %}{% endif %}</a>

@@ -40,7 +40,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .error-stamp__ghost { animation: stamp-miss 1300ms var(--ease-out) 450ms both; }
-  .error-stamp > .hallmark { animation: stamp-shake 1300ms var(--ease-press) 450ms both; }
+  .error-stamp > .stamp { animation: stamp-shake 1300ms var(--ease-press) 450ms both; }
 }
 
 @keyframes stamp-miss {

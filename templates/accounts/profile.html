@@ -102,7 +102,7 @@
           <ul class="project-grid">{% for project in other_projects %}<li>{% include "projects/_card.html" %}</li>{% endfor %}</ul>
         {% elif not pinned %}
           <div class="empty">
-            <div class="empty__marks">{% hallmark "authored" "s" False %}{% hallmark "live" "s" False %}{% hallmark "steady" "s" False %}</div>
+            <div class="empty__marks">{% hallmark_stamp "authored" "compact" False %}{% hallmark_stamp "live" "compact" False %}{% hallmark_stamp "steady" "compact" False %}</div>
             <h3>{% translate "No projects yet" %}</h3>
             {% if is_me %}
               <p class="empty__text">{% translate "Add something you shipped. It earns its first mark once we confirm the repository is yours." %}</p>

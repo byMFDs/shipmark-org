@@ -263,7 +263,7 @@
 .proof-list__item .stamp { max-width: 24rem; }
 .proof-list__rule { margin: 0; color: var(--muted); font-size: var(--fs--1); max-width: 52ch; }
 .proof-list__meaning { display: block; margin-bottom: var(--s-1); color: var(--text); font-weight: 600; }
-.proof-list .stamp__name { white-space: normal; overflow-wrap: anywhere; }
+.proof-list .stamp__name { white-space: normal; overflow-wrap: break-word; }
 
 .declared-box {
   display: grid;

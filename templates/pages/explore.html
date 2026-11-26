@@ -71,7 +71,7 @@
       </div>
     {% else %}
       <div class="empty">
-        <div class="empty__marks">{% hallmark "authored" "s" False %}{% hallmark "live" "s" False %}{% hallmark "steady" "s" False %}</div>
+        <div class="empty__marks">{% hallmark_stamp "authored" "compact" False %}{% hallmark_stamp "live" "compact" False %}{% hallmark_stamp "steady" "compact" False %}</div>
         <p class="empty__text">{% translate "Nothing has been published yet." %}</p>
       </div>
     {% endif %}
