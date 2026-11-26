@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shipmark\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-26 14:38+0000\n"
+"POT-Creation-Date: 2026-11-26 14:47+0000\n"
 "PO-Revision-Date: 2026-11-10 21:30+0000\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -78,7 +78,7 @@ msgid "Pictures"
 msgstr "Obrazy"
 
 #: accounts/admin.py:189 community/test_testdata.py:432
-#: config/settings/base.py:484 templates/includes/header_actions.html:11
+#: config/settings/base.py:486 templates/includes/header_actions.html:11
 #: templates/includes/header_actions.html:25
 #: templates/moderation/banned.html:10 templates/moderation/mod/queue.html:3
 #: templates/moderation/mod/queue.html:10
@@ -691,7 +691,7 @@ msgstr "Zapisz, aby zobaczyć podgląd."
 msgid "Learn more"
 msgstr "Dowiedz się więcej"
 
-#: announcements/apps.py:10 config/settings/base.py:528
+#: announcements/apps.py:10 config/settings/base.py:530
 msgid "Announcements"
 msgstr "Ogłoszenia"
 
@@ -1040,7 +1040,7 @@ msgstr "Odebrano: %(n)s."
 msgid "Error"
 msgstr "Błąd"
 
-#: billing/admin.py:429 billing/admin.py:432 config/settings/base.py:554
+#: billing/admin.py:429 billing/admin.py:432 config/settings/base.py:556
 msgid "Webhook health"
 msgstr "Stan webhooków"
 
@@ -1060,7 +1060,7 @@ msgstr "Anulowania w ostatnich 7 dniach"
 msgid "Billing events with errors"
 msgstr "Zdarzenia rozliczeń z błędami"
 
-#: billing/apps.py:10 config/settings/base.py:544
+#: billing/apps.py:10 config/settings/base.py:546
 #: templates/accounts/_settings_nav.html:6 templates/billing/settings.html:4
 msgid "Billing"
 msgstr "Rozliczenia"
@@ -1339,7 +1339,7 @@ msgstr ""
 msgid "Choose a reply from the same thread."
 msgstr "Wybierz odpowiedź z tego samego wątku."
 
-#: community/apps.py:10 config/settings/base.py:497 pages/models.py:52
+#: community/apps.py:10 config/settings/base.py:499 pages/models.py:52
 #: pages/templatetags/ui.py:559 pages/templatetags/ui.py:564
 #: templates/community/home.html:4 templates/community/home.html:5
 #: templates/community/home.html:12 templates/community/home.html:13
@@ -1422,7 +1422,7 @@ msgid "Markdown works. Links, lists, bold and code are allowed; HTML is not."
 msgstr ""
 "Działa Markdown. Linki, listy, pogrubienie i kod są dozwolone; HTML nie."
 
-#: community/forms.py:86 config/settings/base.py:502
+#: community/forms.py:86 config/settings/base.py:504
 #: templates/community/notifications.html:22
 msgid "Images"
 msgstr "Obrazy"
@@ -1592,181 +1592,181 @@ msgstr "Zaloguj się, aby to zrobić."
 msgid "Proof, not promises."
 msgstr "Dowody, nie obietnice."
 
-#: config/settings/base.py:403
+#: config/settings/base.py:405
 msgid "Admin"
 msgstr "Administracja"
 
-#: config/settings/base.py:457 config/settings/base.py:459
+#: config/settings/base.py:459 config/settings/base.py:461
 #: moderation/dashboard.py:56
 msgid "Users"
 msgstr "Użytkownicy"
 
-#: config/settings/base.py:460
+#: config/settings/base.py:462
 msgid "Badges"
 msgstr "Odznaki"
 
-#: config/settings/base.py:464 config/settings/base.py:466
+#: config/settings/base.py:466 config/settings/base.py:468
 #: templates/accounts/portfolio.html:39 templates/accounts/portfolio.html:46
 #: templates/accounts/profile.html:70 templates/accounts/profile.html:84
 #: templates/accounts/profile.html:100 templates/pages/explore.html:29
 msgid "Projects"
 msgstr "Projekty"
 
-#: config/settings/base.py:467 templates/accounts/profile.html:86
+#: config/settings/base.py:469 templates/accounts/profile.html:86
 #: templates/accounts/profile.html:133 templates/projects/_build_log.html:4
 msgid "Build log"
 msgstr "Dziennik rozwoju"
 
-#: config/settings/base.py:468 projects/forms.py:58
+#: config/settings/base.py:470 projects/forms.py:58
 #: templates/projects/detail.html:95
 msgid "Tags"
 msgstr "Tagi"
 
-#: config/settings/base.py:469
+#: config/settings/base.py:471
 msgid "Tools"
 msgstr "Narzędzia"
 
-#: config/settings/base.py:473
+#: config/settings/base.py:475
 msgid "Verification"
 msgstr "Weryfikacja"
 
-#: config/settings/base.py:475
+#: config/settings/base.py:477
 msgid "Review queue"
 msgstr "Kolejka weryfikacji"
 
-#: config/settings/base.py:477
+#: config/settings/base.py:479
 msgid "Repositories"
 msgstr "Repozytoria"
 
-#: config/settings/base.py:478
+#: config/settings/base.py:480
 msgid "Domains"
 msgstr "Domeny"
 
-#: config/settings/base.py:479
+#: config/settings/base.py:481
 msgid "Uptime checks"
 msgstr "Sprawdzenia dostępności"
 
-#: config/settings/base.py:480
+#: config/settings/base.py:482
 msgid "Blocked repos and domains"
 msgstr "Zablokowane repozytoria i domeny"
 
-#: config/settings/base.py:486 templates/moderation/mod/queue.html:11
+#: config/settings/base.py:488 templates/moderation/mod/queue.html:11
 msgid "Reports"
 msgstr "Zgłoszenia"
 
-#: config/settings/base.py:488 templates/moderation/mod/_history.html:7
+#: config/settings/base.py:490 templates/moderation/mod/_history.html:7
 msgid "Sanctions"
 msgstr "Sankcje"
 
-#: config/settings/base.py:489 templates/moderation/mod/_history.html:15
+#: config/settings/base.py:491 templates/moderation/mod/_history.html:15
 msgid "Removed projects"
 msgstr "Usunięte projekty"
 
-#: config/settings/base.py:491
+#: config/settings/base.py:493
 msgid "Notices"
 msgstr "Powiadomienia"
 
-#: config/settings/base.py:492
+#: config/settings/base.py:494
 msgid "Follows"
 msgstr "Obserwowania"
 
-#: config/settings/base.py:493 projects/admin.py:169
+#: config/settings/base.py:495 projects/admin.py:169
 msgid "Likes"
 msgstr "Polubienia"
 
-#: config/settings/base.py:499 templates/community/_boards.html:3
+#: config/settings/base.py:501 templates/community/_boards.html:3
 #: templates/community/_layout.html:11 templates/community/_layout.html:16
 msgid "Boards"
 msgstr "Działy"
 
-#: config/settings/base.py:500 templates/community/home.html:53
+#: config/settings/base.py:502 templates/community/home.html:53
 msgid "Threads"
 msgstr "Wątki"
 
-#: config/settings/base.py:501
+#: config/settings/base.py:503
 msgid "Replies"
 msgstr "Odpowiedzi"
 
-#: config/settings/base.py:507
+#: config/settings/base.py:509
 msgid "Test data"
 msgstr "Dane testowe"
 
-#: config/settings/base.py:509
+#: config/settings/base.py:511
 msgid "Test users"
 msgstr "Użytkownicy testowi"
 
-#: config/settings/base.py:511
+#: config/settings/base.py:513
 msgid "Test threads"
 msgstr "Wątki testowe"
 
-#: config/settings/base.py:513
+#: config/settings/base.py:515
 msgid "Test replies"
 msgstr "Odpowiedzi testowe"
 
-#: config/settings/base.py:518 pages/templatetags/ui.py:566 support/apps.py:10
+#: config/settings/base.py:520 pages/templatetags/ui.py:566 support/apps.py:10
 #: templates/support/form.html:4 templates/support/form.html:13
 #: templates/support/sent.html:13
 msgid "Support"
 msgstr "Wsparcie"
 
-#: config/settings/base.py:520
+#: config/settings/base.py:522
 msgid "Inbox"
 msgstr "Skrzynka"
 
-#: config/settings/base.py:525 news/apps.py:10 pages/templatetags/ui.py:558
+#: config/settings/base.py:527 news/apps.py:10 pages/templatetags/ui.py:558
 #: pages/templatetags/ui.py:563 templates/news/list.html:4
 #: templates/news/list.html:5 templates/news/list.html:15
 #: templates/social/feed.html:19 templates/social/feed.html:36
 msgid "News"
 msgstr "Aktualności"
 
-#: config/settings/base.py:527
+#: config/settings/base.py:529
 msgid "News posts"
 msgstr "Wpisy z aktualnościami"
 
-#: config/settings/base.py:534
+#: config/settings/base.py:536
 msgid "Email & insights"
 msgstr "Poczta i statystyki"
 
-#: config/settings/base.py:536
+#: config/settings/base.py:538
 msgid "Email queue"
 msgstr "Kolejka e-maili"
 
-#: config/settings/base.py:537
+#: config/settings/base.py:539
 msgid "Digest log"
 msgstr "Dziennik podsumowań"
 
-#: config/settings/base.py:538 templates/emails/confirm.html:15
+#: config/settings/base.py:540 templates/emails/confirm.html:15
 #: templates/emails/mail/base.html:49 templates/emails/mail/base.txt:6
 #: templates/emails/unsubscribe.html:4 templates/emails/unsubscribe.html:28
 msgid "Email settings"
 msgstr "Ustawienia e-mail"
 
-#: config/settings/base.py:539
+#: config/settings/base.py:541
 msgid "Insight counters"
 msgstr "Liczniki statystyk"
 
-#: config/settings/base.py:546
+#: config/settings/base.py:548
 msgid "Plans"
 msgstr "Plany"
 
-#: config/settings/base.py:548
+#: config/settings/base.py:550
 msgid "Subscriptions"
 msgstr "Subskrypcje"
 
-#: config/settings/base.py:551
+#: config/settings/base.py:553
 msgid "Billing events"
 msgstr "Zdarzenia rozliczeń"
 
-#: config/settings/base.py:561
+#: config/settings/base.py:563
 msgid "Site"
 msgstr "Serwis"
 
-#: config/settings/base.py:563 pages/models.py:67
+#: config/settings/base.py:565 pages/models.py:67
 msgid "Site settings"
 msgstr "Ustawienia serwisu"
 
-#: config/settings/base.py:568 config/settings/base.py:570
+#: config/settings/base.py:570 config/settings/base.py:572
 msgid "Audit log"
 msgstr "Dziennik audytu"
 
@@ -3892,11 +3892,10 @@ msgstr "Tablica dowodów"
 
 #: templates/accounts/_proof_wall.html:13
 msgid ""
-"No hallmarks earned yet. Verify a repository or a live domain to earn the "
-"first stamp."
+"No marks yet. Link the repository or verify the domain to earn the first one."
 msgstr ""
-"Nie ma jeszcze pieczęci. Zweryfikuj repozytorium lub aktywną domenę, aby "
-"zdobyć pierwszą."
+"Brak znaków. Podłącz repozytorium albo zweryfikuj domenę, aby zdobyć "
+"pierwszy."
 
 #: templates/accounts/_settings_nav.html:2 templates/accounts/settings.html:4
 #: templates/accounts/settings.html:12 templates/billing/settings.html:11
@@ -4235,11 +4234,11 @@ msgstr "Brak projektów"
 
 #: templates/accounts/profile.html:108
 msgid ""
-"Add something you shipped. It gets its first hallmark when you link the "
-"repository."
+"Add something you shipped. It earns its first mark once we confirm the "
+"repository is yours."
 msgstr ""
-"Dodaj coś, co udało się wypuścić. Pierwszy znak pojawi się po powiązaniu "
-"repozytorium."
+"Dodaj coś, co udało Ci się wypuścić. Pierwszy znak pojawi się, gdy "
+"potwierdzimy, że repozytorium jest Twoje."
 
 #: templates/accounts/profile.html:110 templates/social/feed.html:48
 msgid "Add your first project"
@@ -4536,14 +4535,13 @@ msgstr "Brak otwartych zgłoszeń."
 #: templates/base.html:7
 #, python-format
 msgid ""
-"%(name)s is a public record of projects built with AI tools and actually "
-"shipped. Each project earns marks from facts we check: who owns the "
-"repository, who controls the domain, and whether the site stays up."
+"%(name)s is a public page for projects built with AI. Marks show facts we "
+"check: who owns the repository, who controls the domain, and whether the "
+"site is up."
 msgstr ""
-"%(name)s to publiczny rejestr projektów zbudowanych z narzędziami AI i "
-"naprawdę wypuszczonych w świat. Każdy projekt zdobywa znaki na podstawie "
-"sprawdzonych faktów: do kogo należy repozytorium, kto kontroluje domenę i "
-"czy strona działa bez przerw."
+"%(name)s to publiczna strona na projekty zbudowane z AI. Znaki pokazują "
+"sprawdzane przez nas fakty: do kogo należy repozytorium, kto zarządza domeną "
+"i czy strona działa."
 
 #: templates/base.html:60
 msgid "Skip to content"
@@ -4695,8 +4693,8 @@ msgid "Repository and domain checks, uptime"
 msgstr "Weryfikacja repozytorium, domeny i dostępności"
 
 #: templates/billing/pricing.html:29 templates/billing/pricing.html:100
-msgid "Hallmarks, stamps and their history"
-msgstr "Znaki, pieczęcie i ich historia"
+msgid "Marks and their history"
+msgstr "Znaki i ich historia"
 
 #: templates/billing/pricing.html:30 templates/billing/pricing.html:101
 msgid "Public portfolio, Discover and Builders"
@@ -6199,8 +6197,8 @@ msgid "Switch light or dark theme"
 msgstr "Przełącz jasny lub ciemny motyw"
 
 #: templates/includes/user_count.html:5
-msgid "Published projects with at least one earned hallmark"
-msgstr "Opublikowane projekty z co najmniej jednym zdobytym znakiem"
+msgid "Published projects with at least one earned mark"
+msgstr "Opublikowane projekty z co najmniej jednym znakiem"
 
 #: templates/insights/_change.html:1
 msgid "more than last week"
@@ -6778,11 +6776,11 @@ msgstr ""
 #: templates/pages/explore.html:6 templates/pages/explore.html:8
 #: templates/pages/explore.html:22
 msgid ""
-"Projects people shipped with AI tools, with verified hallmarks. Search by "
-"name, or filter by tag, tool and hallmark."
+"Projects people built with AI, with checked marks. Search by name, or filter "
+"by tag, tool and mark."
 msgstr ""
-"Projekty zrobione z narzędziami AI, ze zweryfikowanymi znakami. Szukaj po "
-"nazwie albo filtruj po tagu, narzędziu i znaku."
+"Projekty zbudowane z AI, ze sprawdzonymi znakami. Szukaj po nazwie albo "
+"filtruj po tagu, narzędziu i znaku."
 
 #: templates/pages/explore.html:27
 msgid "What to discover"
@@ -6793,8 +6791,8 @@ msgid "Featured by the team"
 msgstr "Wybrane przez zespół"
 
 #: templates/pages/explore.html:55
-msgid "most hallmarks first, then newest"
-msgstr "najpierw najwięcej znaków, potem najnowsze"
+msgid "most marks first, then newest"
+msgstr "najpierw z największą liczbą znaków, potem najnowsze"
 
 #: templates/pages/explore.html:69
 msgid "No published projects match these filters."
@@ -6810,8 +6808,8 @@ msgstr "Na tej stronie"
 
 #: templates/pages/landing.html:4
 #, python-format
-msgid "%(name)s: proof-of-work portfolio for AI builders"
-msgstr "%(name)s: portfolio z dowodami dla twórców pracujących z AI"
+msgid "%(name)s: show what you built with AI, with proof"
+msgstr "%(name)s: pokaż, co zbudowałeś z AI, z dowodami"
 
 #: templates/pages/landing.html:5
 #, python-format
@@ -7378,11 +7376,11 @@ msgstr "Pokazuje zweryfikowane projekty i obecną serię publikacji."
 
 #: templates/projects/_embed_badge.html:6
 msgid ""
-"Paste it into a README or a website. It shows the hallmarks you have now and "
+"Paste it into a README or a website. It shows the marks you have now and "
 "refreshes within an hour."
 msgstr ""
-"Wklej ją do README albo na stronę. Pokazuje znaki, które masz teraz, i "
-"odświeża się w ciągu godziny."
+"Wklej ją do README albo na stronę. Pokazuje Twoje obecne znaki i odświeża "
+"się w ciągu godziny."
 
 #: templates/projects/_embed_badge.html:9
 #: templates/projects/_embed_badge.html:15

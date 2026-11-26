@@ -1,7 +1,7 @@
 {# Home page for guests: hero with a verified project card, how it works, what is checked, who it is for, recent projects, badge, FAQ, closing. #}{% extends "base.html" %}
 {% load i18n static ui %}
 
-{% block title %}{% blocktranslate with name=brand.SITE_NAME trimmed %}{{ name }}: proof-of-work portfolio for AI builders{% endblocktranslate %}{% endblock %}
+{% block title %}{% blocktranslate with name=brand.SITE_NAME trimmed %}{{ name }}: show what you built with AI, with proof{% endblocktranslate %}{% endblock %}
 {% block og_title %}{% blocktranslate with name=brand.SITE_NAME trimmed %}{{ name }}: proof of what you shipped with AI{% endblocktranslate %}{% endblock %}
 {% block og_description %}{% blocktranslate with name=brand.SITE_NAME trimmed %}{{ name }} is a free public page for projects you built with AI. We check that the repository and the domain are yours and that the site is up.{% endblocktranslate %}{% endblock %}
 {% block meta_description %}{% blocktranslate with name=brand.SITE_NAME trimmed %}{{ name }} is a free public page for projects you built with AI. We check that the repository and the domain are yours and that the site is up.{% endblocktranslate %}{% endblock %}

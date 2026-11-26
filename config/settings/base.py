@@ -287,6 +287,8 @@ CONTENT_DIR = BASE_DIR / "content"
 TIME_ZONE = "UTC"
 USE_I18N = True
 USE_TZ = True
+# Our own English date format ("26 Nov 2026"); other languages keep Django's locale formats.
+FORMAT_MODULE_PATH = ["config.formats"]
 
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]

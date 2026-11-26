@@ -1,7 +1,7 @@
 {# "<n> verified projects" in the header (shown only from PUBLIC_VERIFIED_COUNT_MIN). #}{% load i18n %}{% comment %}"<n> verified projects" (pages/stats.py): published projects with at least one earned hallmark. The dot is a static mark (no pulse, no blink).
 The visible number counts up once (count.js) over a hidden copy of the final text that keeps the width, so nothing
 moves; screen readers get the sentence with the exact number instead.{% endcomment %}
-<p class="site-count" title="{% translate 'Published projects with at least one earned hallmark' %}">
+<p class="site-count" title="{% translate 'Published projects with at least one earned mark' %}">
   <span class="visually-hidden">{{ user_stat.exact }}</span>
   <span class="site-count__dot" aria-hidden="true"></span>
   <span class="site-count__text" aria-hidden="true">{{ user_stat.before }}<span class="site-count__n"><span class="site-count__ghost">{{ user_stat.text }}</span><span class="site-count__value"{% if user_stat.animate %} data-count-to="{{ user_stat.value }}"{% endif %}>{{ user_stat.text }}</span></span>{{ user_stat.after }}</span>

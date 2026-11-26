@@ -105,7 +105,7 @@
             <div class="empty__marks">{% hallmark "authored" "s" False %}{% hallmark "live" "s" False %}{% hallmark "steady" "s" False %}</div>
             <h3>{% translate "No projects yet" %}</h3>
             {% if is_me %}
-              <p class="empty__text">{% translate "Add something you shipped. It gets its first hallmark when you link the repository." %}</p>
+              <p class="empty__text">{% translate "Add something you shipped. It earns its first mark once we confirm the repository is yours." %}</p>
               {% maybe_url "projects:new" as new_url %}
               {% if new_url %}<a class="btn btn--primary" href="{{ new_url }}">{% icon "plus" %}{% translate "Add your first project" %}</a>{% endif %}
             {% else %}
