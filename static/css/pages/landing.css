@@ -477,43 +477,47 @@
   .faq-block__more { grid-column: 5 / span 8; }
 }
 
-/* ---------- Closing: the brand line and the main action on a dark strip ---------- */
+/* ---------- Closing: a centred brand line on a full-width grid, one sentence and the main action ----------
+   The page's own grid, a touch firmer, between two hairlines; the content is centred and narrow. The button keeps
+   its halo ring. Phones: smaller type, padding and grid cells. */
 
 .closing {
+  --closing-grid: color-mix(in srgb, var(--line) 75%, transparent);
   margin-top: var(--section);
-  padding-block: var(--s-6);
+  padding-block: clamp(3.5rem, 2rem + 7vw, 7.5rem);
+  border-block: 1px solid var(--line);
+  background-image:
+    linear-gradient(var(--closing-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--closing-grid) 1px, transparent 1px);
+  background-size: 3.5rem 3.5rem;
+  background-position: center center;
 }
 
-@media (min-width: 48em) {
-  .closing { padding-block: var(--s-8); }
-}
-
-.closing__grid {
+.closing__inner {
   display: grid;
-  gap: var(--s-5);
+  justify-items: center;
+  gap: var(--s-4);
+  text-align: center;
 }
+
+.closing__eyebrow { margin: 0; }
 
 .closing__title {
-  font-size: var(--fs-h1);
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 1.2rem + 4vw, 4.5rem);
+  font-weight: 500;
   line-height: 1.05;
+  letter-spacing: var(--track-display);
+  text-wrap: balance;
 }
 
-.closing__title > span { display: block; }
+.closing__lede { margin: 0; max-width: 46ch; color: var(--muted); font-size: clamp(1rem, 0.95rem + 0.3vw, 1.125rem); }
 
-.closing__action {
-  display: grid;
-  justify-items: start;
-  gap: var(--s-3);
-}
+.closing__action { display: flex; justify-content: center; margin-top: var(--s-3); }
 
-@media (min-width: 64em) {
-  .closing__grid {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    align-items: center;
-  }
-  .closing__title { grid-column: 1 / span 8; font-size: clamp(2.5rem, 4.4vw, 4.25rem); }
-  .closing__action { grid-column: 9 / span 4; justify-items: stretch; }
-  .closing__action .btn--lg { justify-content: space-between; }
+@media (max-width: 29.99em) {
+  .closing { background-size: 2.5rem 2.5rem; }
 }
 
 /* ---------- Uptime example in the "Example" card ----------

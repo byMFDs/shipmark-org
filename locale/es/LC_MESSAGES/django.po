@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shipmark\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-26 15:58+0000\n"
+"POT-Creation-Date: 2026-11-26 17:46+0000\n"
 "PO-Revision-Date: 2026-11-10 21:30+0000\n"
 "Last-Translator: \n"
 "Language-Team: Spanish\n"
@@ -7086,12 +7086,21 @@ msgid "Read the full rules"
 msgstr "Leer las reglas completas"
 
 #: templates/pages/landing.html:188
+msgid "Your work already exists"
+msgstr "Tu trabajo ya existe"
+
+#: templates/pages/landing.html:189
 msgid "Less claim."
 msgstr "Menos promesas."
 
-#: templates/pages/landing.html:188
+#: templates/pages/landing.html:189
 msgid "More shipped."
 msgstr "Más lanzamientos."
+
+#: templates/pages/landing.html:190
+msgid "Turn the projects you built into evidence people can inspect."
+msgstr ""
+"Convierte los proyectos que creaste en pruebas que cualquiera puede revisar."
 
 #: templates/pages/styleguide.html:23
 msgid "Logo"

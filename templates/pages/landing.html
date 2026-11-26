@@ -182,10 +182,12 @@
     </div>
   </section>
 
-  {# ---------- Closing: the brand line and the main action ---------- #}
-  <section class="band closing" aria-labelledby="closing-title">
-    <div class="container closing__grid">
+  {# ---------- Closing: a centred brand line on the grid, one sentence and the main action ---------- #}
+  <section class="closing" aria-labelledby="closing-title">
+    <div class="container closing__inner">
+      <p class="eyebrow closing__eyebrow">{% translate "Your work already exists" %}</p>
       <h2 class="closing__title" id="closing-title"><span>{% translate "Less claim." %}</span> <span>{% translate "More shipped." %}</span></h2>
+      <p class="closing__lede">{% translate "Turn the projects you built into evidence people can inspect." %}</p>
       <div class="closing__action">
         {% include "pages/_sign_in.html" with label=create_label next=new_url size="lg" %}
       </div>
