@@ -1,4 +1,4 @@
-{# Header navigation and actions: the open panel (from 80em) or the phone menu (in_panel). #}{% load i18n ui %}
+{# Header navigation: the centred links in the open bar, or the full phone menu (in_panel). #}{% load i18n ui %}
 {% if in_panel and links %}{% include "includes/people_search.html" %}{% endif %}
 {% if links %}
   <nav class="site-nav" aria-label="{% translate 'Main' %}">
@@ -9,42 +9,7 @@
     </ul>
   </nav>
 {% endif %}
-{% if user_stat %}{% include "includes/user_count.html" %}{% endif %}
-{% if not in_panel and links %}{% include "includes/people_search.html" %}{% endif %}
-<div class="site-header__actions">
-  {% if signed_in %}
-    {% if new_url %}<a class="btn btn--primary btn--halo" href="{{ new_url }}">{% icon "plus" %}{% translate "New project" %}</a>{% endif %}
-    {% if in_panel %}
-      {# Phone menu: the account links are listed openly. #}
-      <ul class="user-links">
-        <li class="user-links__who">{% user_avatar me.user 32 name=me.name %}<span>{{ me.name }}{% user_marks me.user %}</span></li>
-        {% if profile_url %}<li><a href="{{ profile_url }}">{% translate "Your profile" %}</a></li>{% endif %}
-        {% if notifications_url %}<li><a href="{{ notifications_url }}">{% translate "Replies to you" %}{% if has_new_replies %} <span class="mono">{% translate "new" %}</span>{% endif %}</a></li>{% endif %}
-        {% if mod_url %}<li><a href="{{ mod_url }}">{% translate "Moderation" %}{% include "includes/mod_count.html" %}</a></li>{% endif %}
-        {% if settings_url %}<li><a href="{{ settings_url }}">{% translate "Settings" %}</a></li>{% endif %}
-        {% if logout_url %}<li><a href="{{ logout_url }}">{% translate "Sign out" %}</a></li>{% endif %}
-      </ul>
-    {% else %}
-      {# Desktop: avatar button opens a small menu. A <details>, so it works without JS; menu.js adds Escape and outside click. #}
-      <details class="user-menu" data-menu>
-        <summary class="user-menu__button" aria-label="{% if has_new_replies %}{% blocktranslate with name=me.name %}Account menu for {{ name }}, new replies{% endblocktranslate %}{% else %}{% blocktranslate with name=me.name %}Account menu for {{ name }}{% endblocktranslate %}{% endif %}">
-          {% user_avatar me.user 32 name=me.name %}{% if has_new_replies %}<span class="user-menu__dot" aria-hidden="true"></span>{% endif %}{% icon "chevron-down" %}
-        </summary>
-        <ul class="user-menu__panel">
-          <li class="user-menu__who">{{ me.name }}{% user_marks me.user %}</li>
-          {% if profile_url %}<li><a class="user-menu__item" href="{{ profile_url }}">{% translate "Your profile" %}</a></li>{% endif %}
-          {% if notifications_url %}<li><a class="user-menu__item" href="{{ notifications_url }}">{% translate "Replies to you" %}{% if has_new_replies %} <span class="mono">{% translate "new" %}</span>{% endif %}</a></li>{% endif %}
-          {% if mod_url %}<li><a class="user-menu__item" href="{{ mod_url }}">{% translate "Moderation" %}{% include "includes/mod_count.html" %}</a></li>{% endif %}
-          {% if settings_url %}<li><a class="user-menu__item" href="{{ settings_url }}">{% translate "Settings" %}</a></li>{% endif %}
-          {% if logout_url %}<li><a class="user-menu__item" href="{{ logout_url }}">{% translate "Sign out" %}</a></li>{% endif %}
-        </ul>
-      </details>
-    {% endif %}
-  {% elif login_url %}
-    <a class="btn btn--secondary btn--halo" href="{{ login_url }}">{% icon "github" %}{% translate "Sign in with GitHub" %}{% icon "arrow-up-right" "arrow" %}</a>
-  {% endif %}
-</div>
 {% if in_panel %}
-  {# Phone menu: language and theme at the bottom of the panel (the footer has them too). #}
-  <div class="site-menu__prefs">{% include "includes/prefs.html" with where="menu" %}</div>
+  {% if user_stat %}{% include "includes/user_count.html" %}{% endif %}
+  {% include "includes/header_actions.html" %}
 {% endif %}

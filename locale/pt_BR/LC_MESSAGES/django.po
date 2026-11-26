@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shipmark\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-26 14:15+0000\n"
+"POT-Creation-Date: 2026-11-26 14:24+0000\n"
 "PO-Revision-Date: 2026-11-10 21:30+0000\n"
 "Last-Translator: \n"
 "Language-Team: Brazilian Portuguese\n"
@@ -76,9 +76,10 @@ msgid "Pictures"
 msgstr "Imagens"
 
 #: accounts/admin.py:189 community/test_testdata.py:432
-#: config/settings/base.py:484 templates/includes/site_nav.html:23
-#: templates/includes/site_nav.html:37 templates/moderation/banned.html:10
-#: templates/moderation/mod/queue.html:3 templates/moderation/mod/queue.html:10
+#: config/settings/base.py:484 templates/includes/header_actions.html:11
+#: templates/includes/header_actions.html:25
+#: templates/moderation/banned.html:10 templates/moderation/mod/queue.html:3
+#: templates/moderation/mod/queue.html:10
 #: templates/moderation/mod/report.html:3
 msgid "Moderation"
 msgstr "Moderação"
@@ -194,7 +195,7 @@ msgid "Share & badge"
 msgstr "Compartilhamento e selo"
 
 #: accounts/forms.py:35 support/admin.py:82
-#: templates/accounts/settings.html:216
+#: templates/accounts/settings.html:215
 msgid "Account"
 msgstr "Conta"
 
@@ -1276,7 +1277,7 @@ msgstr "Objetos de teste excluídos. Contadores atualizados."
 msgid "Delete test data"
 msgstr "Excluir dados de teste"
 
-#: community/admin_testdata.py:188 templates/accounts/settings.html:218
+#: community/admin_testdata.py:188 templates/accounts/settings.html:217
 msgid "Username"
 msgstr "Nome de usuário"
 
@@ -3588,7 +3589,7 @@ msgstr "Marcar como respondida"
 #: support/admin.py:167 templates/includes/_lightbox.html:7
 #: templates/includes/announcement.html:6
 #: templates/includes/badge_popover.html:7
-#: templates/includes/site_header.html:20 templates/includes/toast.html:1
+#: templates/includes/site_header.html:34 templates/includes/toast.html:1
 msgid "Close"
 msgstr "Fechar"
 
@@ -3871,7 +3872,8 @@ msgstr ""
 #: templates/accounts/_settings_nav.html:2 templates/accounts/settings.html:4
 #: templates/accounts/settings.html:12 templates/billing/settings.html:11
 #: templates/emails/invalid_link.html:14 templates/emails/notifications.html:11
-#: templates/includes/site_nav.html:24 templates/includes/site_nav.html:38
+#: templates/includes/header_actions.html:12
+#: templates/includes/header_actions.html:26
 msgid "Settings"
 msgstr "Configurações"
 
@@ -3944,20 +3946,21 @@ msgstr ""
 
 #: templates/accounts/accept_terms.html:28
 #: templates/accounts/delete_account.html:43
-#: templates/accounts/settings.html:230
+#: templates/accounts/settings.html:229
 msgid "Download my data"
 msgstr "Baixar meus dados"
 
 #: templates/accounts/accept_terms.html:29
 #: templates/accounts/delete_account.html:4
 #: templates/accounts/delete_account.html:13
-#: templates/accounts/settings.html:235 templates/accounts/settings.html:237
+#: templates/accounts/settings.html:234 templates/accounts/settings.html:236
 msgid "Delete account"
 msgstr "Excluir conta"
 
 #: templates/accounts/accept_terms.html:30 templates/accounts/logout.html:4
-#: templates/accounts/logout.html:16 templates/accounts/settings.html:221
-#: templates/includes/site_nav.html:25 templates/includes/site_nav.html:39
+#: templates/accounts/logout.html:16 templates/accounts/settings.html:220
+#: templates/includes/header_actions.html:13
+#: templates/includes/header_actions.html:27
 msgid "Sign out"
 msgstr "Sair"
 
@@ -4340,7 +4343,8 @@ msgstr "Fixe até 10 projetos."
 msgid "Publish a project first, then you can pin it here."
 msgstr "Publique um projeto primeiro, depois você poderá fixá-lo aqui."
 
-#: templates/accounts/settings.html:193 templates/includes/prefs.html:10
+#: templates/accounts/settings.html:193 templates/includes/language_menu.html:6
+#: templates/includes/language_menu.html:10
 msgid "Language"
 msgstr "Idioma"
 
@@ -4349,7 +4353,6 @@ msgid "Save settings"
 msgstr "Salvar configurações"
 
 #: templates/accounts/settings.html:206 templates/accounts/settings.html:208
-#: templates/includes/prefs.html:23
 msgid "Theme"
 msgstr "Tema"
 
@@ -4357,30 +4360,26 @@ msgstr "Tema"
 msgid "Saved in this browser only."
 msgstr "Salvo apenas neste navegador."
 
-#: templates/accounts/settings.html:209 templates/includes/prefs.html:24
-msgid "System"
-msgstr "Sistema"
-
-#: templates/accounts/settings.html:210 templates/includes/prefs.html:25
+#: templates/accounts/settings.html:209
 msgid "Light"
 msgstr "Claro"
 
-#: templates/accounts/settings.html:211 templates/includes/prefs.html:26
+#: templates/accounts/settings.html:210
 msgid "Dark"
 msgstr "Escuro"
 
-#: templates/accounts/settings.html:226
+#: templates/accounts/settings.html:225
 msgid "Your data"
 msgstr "Seus dados"
 
-#: templates/accounts/settings.html:227
+#: templates/accounts/settings.html:226
 msgid ""
 "One file (JSON) with your profile, projects, build log, likes and follows."
 msgstr ""
 "Um arquivo (JSON) com seu perfil, projetos, diário de desenvolvimento, "
 "curtidas e quem você segue."
 
-#: templates/accounts/settings.html:236
+#: templates/accounts/settings.html:235
 msgid "Removes your profile and all your projects."
 msgstr "Remove seu perfil e todos os seus projetos."
 
@@ -4510,7 +4509,7 @@ msgstr ""
 "verificados: de quem é o repositório, quem controla o domínio e se o site "
 "continua no ar."
 
-#: templates/base.html:54
+#: templates/base.html:53
 msgid "Skip to content"
 msgstr "Ir para o conteúdo"
 
@@ -5030,12 +5029,14 @@ msgstr "Todas as seções"
 
 #: templates/community/_boards.html:11 templates/community/notifications.html:4
 #: templates/community/notifications.html:11
-#: templates/includes/site_nav.html:22 templates/includes/site_nav.html:36
+#: templates/includes/header_actions.html:10
+#: templates/includes/header_actions.html:24
 msgid "Replies to you"
 msgstr "Respostas para você"
 
-#: templates/community/_boards.html:11 templates/includes/site_nav.html:22
-#: templates/includes/site_nav.html:36
+#: templates/community/_boards.html:11
+#: templates/includes/header_actions.html:10
+#: templates/includes/header_actions.html:24
 msgid "new"
 msgstr "novo"
 
@@ -5050,9 +5051,10 @@ msgid "New thread"
 msgstr "Novo tópico"
 
 #: templates/community/_boards.html:17 templates/community/thread.html:90
-#: templates/includes/site_header.html:15 templates/includes/site_nav.html:44
-#: templates/pages/_sign_in.html:11 templates/pages/_sign_in.html:14
-#: templates/social/feed.html:26 templates/socialaccount/login.html:12
+#: templates/includes/header_actions.html:32
+#: templates/includes/site_header.html:29 templates/pages/_sign_in.html:11
+#: templates/pages/_sign_in.html:14 templates/social/feed.html:26
+#: templates/socialaccount/login.html:12
 msgid "Sign in with GitHub"
 msgstr "Entrar com o GitHub"
 
@@ -6081,6 +6083,33 @@ msgstr "Corrija estes problemas e tente de novo."
 msgid "Not yet"
 msgstr "Ainda não"
 
+#: templates/includes/header_actions.html:4
+#: templates/includes/site_header.html:28 templates/projects/form.html:4
+#: templates/projects/form.html:12 templates/social/feed.html:24
+#: templates/social/feed.html:51
+msgid "New project"
+msgstr "Novo projeto"
+
+#: templates/includes/header_actions.html:9
+#: templates/includes/header_actions.html:23 templates/social/feed.html:23
+msgid "Your profile"
+msgstr "Seu perfil"
+
+#: templates/includes/header_actions.html:18
+#, python-format
+msgid "Account menu for %(name)s, new replies"
+msgstr "Menu da conta de %(name)s, novas respostas"
+
+#: templates/includes/header_actions.html:18
+#, python-format
+msgid "Account menu for %(name)s"
+msgstr "Menu da conta de %(name)s"
+
+#: templates/includes/language_menu.html:6
+#, python-format
+msgid "Language: %(name)s"
+msgstr "Idioma: %(name)s"
+
 #: templates/includes/mod_count.html:1
 msgid "open reports"
 msgstr "denúncias abertas"
@@ -6097,10 +6126,6 @@ msgstr "Encontrar pessoas"
 msgid "Find people by username"
 msgstr "Encontrar pessoas pelo nome de usuário"
 
-#: templates/includes/prefs.html:20
-msgid "Change"
-msgstr "Alterar"
-
 #: templates/includes/shipped_week.html:7
 #, python-format
 msgid "Shipped this week · Week %(week)s"
@@ -6114,18 +6139,13 @@ msgstr "Lançados recentemente"
 msgid "Discover projects"
 msgstr "Descobrir projetos"
 
-#: templates/includes/site_footer.html:10 templates/includes/site_header.html:6
+#: templates/includes/site_footer.html:10
+#: templates/includes/site_header.html:10
 #, python-format
 msgid "%(name)s home"
 msgstr "Página inicial de %(name)s"
 
-#: templates/includes/site_header.html:14 templates/includes/site_nav.html:16
-#: templates/projects/form.html:4 templates/projects/form.html:12
-#: templates/social/feed.html:24 templates/social/feed.html:51
-msgid "New project"
-msgstr "Novo projeto"
-
-#: templates/includes/site_header.html:19
+#: templates/includes/site_header.html:33
 msgid "Menu"
 msgstr "Menu"
 
@@ -6133,20 +6153,13 @@ msgstr "Menu"
 msgid "Main"
 msgstr "Principal"
 
-#: templates/includes/site_nav.html:21 templates/includes/site_nav.html:35
-#: templates/social/feed.html:23
-msgid "Your profile"
-msgstr "Seu perfil"
+#: templates/includes/theme_toggle.html:4
+msgid "Dark theme"
+msgstr "Tema escuro"
 
-#: templates/includes/site_nav.html:30
-#, python-format
-msgid "Account menu for %(name)s, new replies"
-msgstr "Menu da conta de %(name)s, novas respostas"
-
-#: templates/includes/site_nav.html:30
-#, python-format
-msgid "Account menu for %(name)s"
-msgstr "Menu da conta de %(name)s"
+#: templates/includes/theme_toggle.html:4
+msgid "Switch light or dark theme"
+msgstr "Alternar entre tema claro e escuro"
 
 #: templates/includes/user_count.html:5
 msgid "Published projects with at least one earned hallmark"

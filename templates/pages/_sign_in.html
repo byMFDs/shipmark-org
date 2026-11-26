@@ -7,8 +7,8 @@ landing hero only, it is one of the three loops on screen).{% endcomment %}
     {% csrf_token %}
     <input type="hidden" name="process" value="login">
     {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-    <button class="btn {% if secondary %}btn--secondary{% else %}btn--primary{% endif %} btn--halo{% if idle %} btn--halo-idle{% endif %}{% if size == 'lg' %} btn--lg{% endif %}" type="submit">{% if label %}{{ label }}{% icon "arrow-up-right" "arrow" %}{% else %}{% icon "github" %}{% translate "Sign in with GitHub" %}{% endif %}</button>
+    <button class="btn {% if secondary %}btn--secondary{% else %}btn--primary{% endif %} btn--halo{% if idle %} btn--halo-idle{% endif %}{% if size == 'lg' %} btn--lg{% endif %}" type="submit">{% if label %}{% icon "github" %}{{ label }}{% icon "arrow-right" "arrow" %}{% else %}{% icon "github" %}{% translate "Sign in with GitHub" %}{% endif %}</button>
   </form>
 {% else %}
-  <a class="btn {% if secondary %}btn--secondary{% else %}btn--primary{% endif %} btn--halo{% if idle %} btn--halo-idle{% endif %}{% if size == 'lg' %} btn--lg{% endif %}" href="{% url 'account_login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">{% if label %}{{ label }}{% icon "arrow-up-right" "arrow" %}{% else %}{% icon "github" %}{% translate "Sign in with GitHub" %}{% endif %}</a>
+  <a class="btn {% if secondary %}btn--secondary{% else %}btn--primary{% endif %} btn--halo{% if idle %} btn--halo-idle{% endif %}{% if size == 'lg' %} btn--lg{% endif %}" href="{% url 'account_login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">{% if label %}{% icon "github" %}{{ label }}{% icon "arrow-right" "arrow" %}{% else %}{% icon "github" %}{% translate "Sign in with GitHub" %}{% endif %}</a>
 {% endif %}

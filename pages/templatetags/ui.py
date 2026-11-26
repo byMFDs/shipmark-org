@@ -604,14 +604,25 @@ def site_header(context, demo="", compact=False):
     }
 
 
-# Data for the language and theme switches (footer and phone menu: includes/prefs.html).
+# The order of the header's language menu: English, then Ukrainian and Russian, then the rest.
+LANGUAGE_MENU_ORDER = ("en", "uk", "ru", "pl", "de", "es", "fr", "pt-br")
+
+
+# Data for the header's language menu and theme button (includes/language_menu.html, includes/theme_toggle.html).
 def _prefs_context(context, demo=False):
-    """Data for the language and theme switches (footer and phone menu: includes/prefs.html)."""
+    """Data for the language menu and theme button in the header."""
     request = context.get("request")
+    current = get_language()
+    names = dict(settings.LANGUAGES)
+    order = [code for code in LANGUAGE_MENU_ORDER if code in names] + [c for c in names if c not in LANGUAGE_MENU_ORDER]
+    menu = [{"code": code, "short": code.split("-")[0].upper(), "name": names[code], "current": code == current}
+            for code in order]
     return {
         "set_language_url": "#" if demo else _url("set_language"),
         "languages": settings.LANGUAGES,
-        "current_language": get_language(),
+        "language_menu": menu,
+        "current_language": current,
+        "current_language_name": names.get(current, current),
         "next_url": request.get_full_path() if request else "/",
         "csrf_token": context.get("csrf_token"),
     }

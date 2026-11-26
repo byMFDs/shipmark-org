@@ -16,7 +16,7 @@
     <div class="settings-layout">
       {% include "accounts/_settings_nav.html" %}
       <div class="settings-content insights">
-        {% if project %}<p><a class="link-arrow" href="{% url 'insights:page' %}"><span>{% translate "All insights" %}</span>{% icon "arrow-up-right" "arrow" %}</a></p>{% endif %}
+        {% if project %}<p><a class="link-arrow link-arrow--back" href="{% url 'insights:page' %}">{% icon "arrow-left" "arrow" %}<span>{% translate "All insights" %}</span></a></p>{% endif %}
 
         {# Empty state: no views yet, so we suggest sharing the profile link. #}
         {% if empty %}

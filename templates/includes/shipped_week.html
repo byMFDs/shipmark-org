@@ -7,7 +7,7 @@
         {% if ship_week %}{% blocktranslate with week=ship_week %}Shipped this week · Week {{ week }}{% endblocktranslate %}
         {% else %}{% translate "Recently shipped" %}{% endif %}
       </h2>
-      {% if landing %}<a class="link-arrow" href="{% url 'pages:explore' %}">{% translate "Discover projects" %}{% icon "arrow-up-right" "arrow" %}</a>{% endif %}
+      {% if landing %}<a class="link-arrow" href="{% url 'pages:explore' %}">{% translate "Discover projects" %}{% icon "arrow-right" "arrow" %}</a>{% endif %}
     </header>
     {# Cards scroll inside the section on a narrow screen. #}
     <ul class="project-grid project-grid--scroll{% if not landing %} project-grid--week{% endif %}">

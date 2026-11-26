@@ -1,6 +1,6 @@
-{# Footer: brand, three link columns, "© year Shipmark", language and theme. #}{% load i18n ui %}{% comment %}One 12-column grid (components.css "Footer"): brand block and three link columns of 3 each from
+{# Footer: brand, three link columns and "© year Shipmark" (language and theme are in the header). #}{% load i18n ui %}{% comment %}One 12-column grid (components.css "Footer"): brand block and three link columns of 3 each from
 64em, brand across the top and three columns of 4 from 48em, brand + two columns on phones. Bottom bar: "© <year>
-<SITE_NAME>" (never a person's name) left, language and theme right; on phones both controls share one row.{% endcomment %}
+<SITE_NAME>" (never a person's name).{% endcomment %}
 <footer class="site-footer{% if flush %} site-footer--flush{% endif %}">
   <div class="container site-footer__inner" data-reveal>
     <div class="site-footer__brand">
@@ -26,13 +26,9 @@
       </nav>
     {% endfor %}
 
-    {# Bottom row: only the site name (no personal names) and the language and theme switches. #}
+    {# Bottom row: only the site name (no personal names); language and theme live in the header. #}
     <div class="site-footer__bar">
       <p class="site-footer__copy">&copy; {{ year }} {{ brand.SITE_NAME }}</p>
-
-      <div class="site-footer__controls">
-        {% include "includes/prefs.html" with where="footer" %}
-      </div>
     </div>
   </div>
 </footer>
