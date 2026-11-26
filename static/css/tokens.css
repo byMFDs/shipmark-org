@@ -51,6 +51,9 @@
   /* Between page sections: 40px on phones (was 64), 64px from 48em, 96px from 64em. */
   --section: 2.5rem;
 
+  /* The gap between stacked cards (form sections, settings panels): 16px on phones, 24px from 48em. */
+  --card-gap: var(--s-4);
+
   /* Corners follow the size of the object, so nested corners stay concentric (inner = outer - gap).
      Cards, panels, records, menus, popovers, toasts 14 · buttons 10 · fields, code, notices 8 · thumbnails,
      checkboxes, tooltips 6 · bars and inline code 3 · chips, tags, statuses, hallmarks: pill · avatars: round. */
@@ -96,7 +99,7 @@
 
 /* Tablet and desktop: wider container padding, larger gaps between sections, a taller header. */
 @media (min-width: 48em) {
-  :root { --pad: 1.5rem; --section: var(--s-8); --header-h: 4rem; }
+  :root { --pad: 1.5rem; --section: var(--s-8); --header-h: 4rem; --card-gap: var(--s-5); }
 }
 
 @media (min-width: 64em) {

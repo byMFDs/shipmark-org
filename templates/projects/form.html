@@ -30,7 +30,7 @@
 
       <div class="sheet__body">
 
-      <form method="post" enctype="multipart/form-data" class="project-form stack" id="project-form" novalidate data-project-form data-preview-url="{% url 'projects:preview' %}"
+      <form method="post" enctype="multipart/form-data" class="project-form" id="project-form" novalidate data-project-form data-preview-url="{% url 'projects:preview' %}"
             data-unsaved="{% translate "You chose images but did not upload them yet. Press Save first, or press this button again to continue without them." %}">
         {% csrf_token %}
         {% include "includes/form_errors.html" %}

@@ -515,7 +515,8 @@
 /* Editor navigation and compact time input fields. */
 .project-form-nav { display: none; }
 .project-form-nav a { display: inline-flex; align-items: center; min-height: var(--control-h); }
-.project-form .panel { margin: 0; }
+/* The sections are separate cards: one gap between them, never margins (so no card touches its neighbour). */
+.project-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--card-gap); min-width: 0; }
 .project-form__count { display: block; text-align: end; }
 .project-build-time { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
 .project-form-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }

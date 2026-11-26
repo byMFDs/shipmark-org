@@ -320,6 +320,8 @@
 }
 
 .field__label { font-weight: 500; }
+/* A fieldset's legend sits outside its grid, so it needs its own space to match label-to-hint in other fields. */
+.field > legend { margin-bottom: var(--s-2); }
 
 .field__hint {
   color: var(--muted);
@@ -2221,7 +2223,7 @@ html:not(.js) .toasts:not(:empty) {
 .sheet__intro { display: grid; gap: var(--s-3); align-content: start; min-width: 0; }
 .sheet__intro > h1 { font-size: var(--fs-h1-narrow); overflow-wrap: anywhere; }
 .sheet__intro > :is(h1, p) { margin: 0; }
-.sheet__body { display: grid; gap: var(--s-5); min-width: 0; align-content: start; }
+.sheet__body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--card-gap); min-width: 0; align-content: start; }
 
 @media (min-width: 64em) {
   .sheet { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s-6); }

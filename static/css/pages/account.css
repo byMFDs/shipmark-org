@@ -48,7 +48,7 @@
 
 /* ---------- Settings: groups, links, live preview ---------- */
 
-.settings-form { display: grid; gap: var(--s-5); min-width: 0; }
+.settings-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--card-gap); min-width: 0; }
 .settings-form__actions { display: flex; flex-wrap: wrap; gap: var(--s-2); min-width: 0; }
 
 /* Show the cover near the upload and let the focus hint span all the choices. */
@@ -89,7 +89,7 @@
 
 /* The settings side navigation becomes a horizontal row on a phone. */
 .settings-layout { display: grid; gap: var(--s-5); align-items: start; min-width: 0; }
-.settings-content { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); overflow-wrap: anywhere; }
+.settings-content { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--card-gap); overflow-wrap: anywhere; }
 .settings-nav {
   display: flex; gap: var(--s-2); overflow-x: auto; padding: var(--s-1);
   border-bottom: 1px solid var(--line);
