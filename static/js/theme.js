@@ -44,12 +44,18 @@ function apply(theme) {
   });
 }
 
-// Switch to a theme and remember it (instantly, with a short cross-fade where welcome).
+// Switch to a theme and remember it: the old colours fade into the new ones where view transitions exist and motion
+// is welcome (motion.css "Theme change"), otherwise at once.
 function choose(next) {
   save(next);
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (document.startViewTransition && !calm) document.startViewTransition(() => apply(next));
-  else apply(next);
+  if (!document.startViewTransition || calm) {
+    apply(next);
+    return;
+  }
+  root.classList.add("theme-switching");
+  const transition = document.startViewTransition(() => apply(next));
+  transition.finished.finally(() => root.classList.remove("theme-switching"));
 }
 
 // The header button flips the theme; the two buttons in Settings pick one.

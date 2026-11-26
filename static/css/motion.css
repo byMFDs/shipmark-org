@@ -17,35 +17,17 @@
 ::view-transition-new(root) { animation: none; }
 ::view-transition-old(root) { opacity: 0; }
 
-@media (prefers-reduced-motion: no-preference) {
-  html.motion-arrival body::before {
-    content: "";
-    position: fixed;
-    inset: env(safe-area-inset-top, 0) 0 auto;
-    height: 1px;
-    z-index: 100;
-    background: var(--line);
-    pointer-events: none;
-    transform-origin: left;
-    animation: page-rule 300ms var(--ease-out) both;
-  }
-  html.motion-back body::before { transform-origin: right; }
-  html.motion-arrival .site-main { animation: page-resolve 300ms linear both; }
-}
-@keyframes page-rule {
-  0% { transform: scaleX(0); opacity: 1; }
-  90% { transform: scaleX(1); opacity: 1; }
-  100% { transform: scaleX(1); opacity: 0; }
-}
-@keyframes page-resolve {
-  0%, 90% { opacity: 0; }
-  100% { opacity: 1; }
-}
 @media (prefers-reduced-motion: reduce) {
-  html.motion-arrival body::before { animation: none !important; opacity: 0; transform: scaleX(1); }
-  html.motion-arrival .site-main { animation: none !important; opacity: 1; transform: none; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
+
+/* Theme change: the old colours fade into the new ones (theme.js marks the html while the switch runs). */
+@media (prefers-reduced-motion: no-preference) {
+  html.theme-switching::view-transition-old(root) { opacity: 1; animation: theme-out var(--t-slow) var(--ease-in-out) both; }
+  html.theme-switching::view-transition-new(root) { animation: theme-in var(--t-slow) var(--ease-in-out) both; }
+}
+@keyframes theme-out { to { opacity: 0; } }
+@keyframes theme-in { from { opacity: 0; } }
 
 /* The header stays put while the page under it changes. */
 ::view-transition-group(site-header) { animation: none; }
@@ -71,43 +53,22 @@
 html.js.is-paused *,
 html.js.is-paused *::before,
 html.js.is-paused *::after,
-.js .btn[data-loop]:not(.is-inview) > .motion-shimmer::before {
+.js .btn[data-loop]:not(.is-inview)::before {
   animation-play-state: paused !important;
 }
 
 /* Reveal sections and their items with a small delay. */
-/* ---------- Sections: 18px rise, 520ms, 70ms child stagger; once on entry ---------- */
+/* ---------- Sections: a soft 12px rise and fade on first view, children a moment apart; once ---------- */
 @media (prefers-reduced-motion: no-preference) {
-  .motion-reveal { transition: opacity 520ms var(--ease-out), transform 520ms var(--ease-out); }
-  .motion-reveal:not(.is-revealed) { opacity: 0; transform: translateY(18px); }
+  .motion-reveal { transition: opacity var(--t-enter) var(--ease-out), transform var(--t-enter) var(--ease-out); }
+  .motion-reveal:not(.is-revealed) { opacity: 0; transform: translateY(12px); }
   .motion-reveal .motion-child {
-    transition: opacity 520ms var(--ease-out) var(--reveal-at, 0ms);
+    transition: opacity var(--t-enter) var(--ease-out) var(--reveal-at, 0ms);
   }
   .motion-reveal:not(.is-revealed) .motion-child { opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .motion-reveal, .motion-child { animation: none !important; transition: none !important; opacity: 1; transform: none; }
-}
-
-/* Strike earned stamps one after another. */
-/* ---------- The strike: earned marks pressed in one after another, once ---------- */
-/* Put .strike on any block with hallmarks. The base styles are the final state. */
-
-.strike .hallmark.is-earned:nth-child(1) { --strike-at: 0ms; }
-.strike .hallmark.is-earned:nth-child(2) { --strike-at: 120ms; }
-.strike .hallmark.is-earned:nth-child(3) { --strike-at: 240ms; }
-.strike .hallmark-info:nth-child(1) .hallmark.is-earned { --strike-at: 0ms; }
-.strike .hallmark-info:nth-child(2) .hallmark.is-earned { --strike-at: 120ms; }
-.strike .hallmark-info:nth-child(3) .hallmark.is-earned { --strike-at: 240ms; }
-
-.strike .hallmark.is-earned .hallmark__chip {
-  animation: hm-press 420ms var(--ease-press) var(--strike-at, 0ms) both;
-}
-@keyframes hm-press {
-  0% { transform: translateY(-8px); opacity: 0; }
-  65% { transform: translateY(2px); opacity: 1; }
-  82% { transform: translateY(-1px); opacity: 1; }
-  100% { transform: none; opacity: 1; }
 }
 
 .pulse-dot {
@@ -169,22 +130,22 @@ html.js.is-paused *::after,
   }
 }
 
-/* ---------- Stamp strike: an earned stamp is "struck" once, when it first appears on screen ---------- */
+/* ---------- Stamp strike: on the project page an earned badge is "struck" once, when it first appears ---------- */
 /* motion.js puts html.motion-stamps once it watches the stamps, and .is-stamped on each one as it comes into view
    (60 ms apart within a row). Until then an earned stamp waits invisible, only while motion is welcome and only when
    the script runs: without JS, with reduced motion or with a failed script it is simply there (the base style is the
    final state). Transform and opacity only, once. */
 @media (prefers-reduced-motion: no-preference) {
-  html.motion-stamps .stamp.is-earned:not(.is-stamped) { opacity: 0; }
-  html.motion-stamps .stamp.is-earned.is-stamped {
+  html.motion-stamps .project__hallmarks .stamp.is-earned:not(.is-stamped) { opacity: 0; }
+  html.motion-stamps .project__hallmarks .stamp.is-earned.is-stamped {
     animation: stamp-strike 460ms var(--ease-press) var(--stamp-at, 0ms) both;
   }
 }
 
 @keyframes stamp-strike {
-  0% { opacity: 0; transform: translateY(-6px) scale(1.16) rotate(-2deg); }
-  55% { opacity: 1; transform: translateY(1px) scale(0.96) rotate(0deg); }
-  78% { opacity: 1; transform: scale(1.015); }
+  0% { opacity: 0; transform: translateY(-6px) scale(1.12) rotate(-1.5deg); }
+  55% { opacity: 1; transform: translateY(1px) scale(0.97); }
+  80% { opacity: 1; transform: scale(1.01); }
   100% { opacity: 1; transform: none; }
 }
 
@@ -224,40 +185,20 @@ html.js.is-paused *::after,
    Content is never hidden for longer than the 0.6 s an entrance takes, and clicks work during it. */
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Page enter: the head, then the content, rise a few pixels into place. */
-  .shell > :not(.motion-reveal) { animation: rise 420ms var(--ease-out) backwards; }
-  .shell > :nth-child(2) { animation-delay: 60ms; }
-  .shell > :nth-child(3) { animation-delay: 120ms; }
-  .shell > :nth-child(n + 4) { animation-delay: 160ms; }
+  /* Page enter: the head, then the content, rise a few pixels into place (no list staggers: lists come in with it). */
+  .shell > :not(.motion-reveal) { animation: rise var(--t-enter) var(--ease-out) backwards; }
+  .shell > :nth-child(2) { animation-delay: 40ms; }
+  .shell > :nth-child(n + 3) { animation-delay: 80ms; }
 
-  /* Lists: cards and rows come in one after another (the first eight; later ones, also "Load more", together). */
-  :is(.feed-list, .plate-list, .news__list, .mod-list, .explore__list) > * { animation: rise 380ms var(--ease-out) 140ms backwards; }
-  :is(.feed-list, .plate-list, .news__list, .mod-list, .explore__list) > :nth-child(2) { animation-delay: 190ms; }
-  :is(.feed-list, .plate-list, .news__list, .mod-list, .explore__list) > :nth-child(3) { animation-delay: 240ms; }
-  :is(.feed-list, .plate-list, .news__list, .mod-list, .explore__list) > :nth-child(4) { animation-delay: 290ms; }
-  :is(.feed-list, .plate-list, .news__list, .mod-list, .explore__list) > :nth-child(5) { animation-delay: 340ms; }
-  :is(.feed-list, .plate-list, .news__list, .mod-list, .explore__list) > :nth-child(6) { animation-delay: 380ms; }
-  :is(.feed-list, .plate-list, .news__list, .mod-list, .explore__list) > :nth-child(7) { animation-delay: 420ms; }
-  :is(.feed-list, .plate-list, .news__list, .mod-list, .explore__list) > :nth-child(n + 8) { animation-delay: 460ms; }
-
-  /* Empty state: the three dashed marks are set down one by one, the first one is pressed once and does not take. */
-  .empty__marks > * { animation: rise 360ms var(--ease-out) backwards; }
-  .empty__marks > :nth-child(1) { animation-delay: 200ms; }
-  .empty__marks > :nth-child(2) { animation-delay: 280ms; }
-  .empty__marks > :nth-child(3) { animation-delay: 360ms; }
-  .empty__marks > :first-child .hallmark__chip { animation: try-stamp 520ms var(--ease-press) 900ms; }
+  /* Empty state: the three dashed marks are set down one by one. */
+  .empty__marks > * { animation: rise var(--t-enter) var(--ease-out) backwards; }
+  .empty__marks > :nth-child(2) { animation-delay: 60ms; }
+  .empty__marks > :nth-child(3) { animation-delay: 120ms; }
 }
 
 @keyframes rise {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
-}
-
-@keyframes try-stamp {
-  0% { transform: none; }
-  35% { transform: scale(0.94); }
-  65% { transform: scale(1.03); }
-  100% { transform: none; }
 }
 
 /* Cards respond to hover: a clearer border and a soft shadow fade in, and the cover zooms in slightly. */
@@ -271,7 +212,7 @@ html.js.is-paused *::after,
 .explore__list > .plate-row,
 .profile .plate-list > .plate-row {
   position: relative;
-  transition: transform var(--t-fast) var(--ease-press);
+  transition: transform var(--t-base) var(--ease-out);
 }
 
 .feed-card::after,
@@ -312,7 +253,12 @@ html.js.is-paused *::after,
   .plate-row:hover .project-thumb img { transform: scale(1.03); }
 }
 
-:is(.feed-card, .news-card, .card, .thread-card):has(a:not(.btn):active) { transform: scale(0.995); }
+/* Cards that open a page lift 2px under the pointer (a card that is only a frame, like the home example, stays). */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(.feed-card, .news-card, .thread-card, .project-card):hover { transform: translateY(-2px); }
+}
+
+:is(.feed-card, .news-card, .card, .thread-card):has(a:not(.btn):active) { transform: translateY(0) scale(0.995); }
 
 /* Animate changed elements without leaving the page. */
 /* ---------- Answers to changes made in place ---------- */

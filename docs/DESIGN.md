@@ -6,9 +6,9 @@ graphite dark theme. Rules:
 - Depth = layered surfaces (page < card < menu) + hairlines. No bevels, no gradient washes. A soft shadow only on
   floating things (menus, popovers, toasts) and on a hovered card. One gradient on purpose: the halo ring of a few
   buttons (Components).
-- Lime (`--accent`, `#C7F36B`) is the one action colour and the colour of earned proof (hallmarks, stamps, proof
-  notes, focus ring), always with ink text on it. Teal (`--signal`, `#79D9D2`) means "up" (uptime, status dots).
-  No other accents. In the dark theme only buttons and stamps carry large lime fills.
+- Lime (`--accent`, `#B6FF3B`) is the only green and the only bright colour: the action colour and the colour of
+  earned proof (proof badges, proof notes, focus ring, "up" signals), always with ink text on it. Everything else is a
+  calm neutral without tint (polish/core-fixes). No other accents. In the dark theme only buttons and stamps carry large lime fills.
 - Corners follow the size of the object (Geometry). People are round.
 - Mono uppercase labels (12px, tracked) name things: record headers, meta lines, eyebrows, stamp dates. Never on long
   sentences. Headlines are Manrope, body is Inter. Text is left-aligned.
@@ -26,14 +26,15 @@ Layers:
 
 | Layer | Light | Dark | Used by |
 |---|---|---|---|
-| `--paper` | `#F3F6F7` | `#0F1316` | the page |
-| `--surface` | `#FFFFFF` | `#1A1F24` | cards, records, panels, plates, feed and thread cards |
-| `--raised` | `#FFFFFF` + shadow | `#22282E` + shadow | menus, popovers, toasts, the phone menu, tooltips |
-| `--field` | `#F8FAFA` | `#14191E` | inputs, selects, textareas, checkboxes, code values, the theme switch track |
-| `--line` | `#D3DBDC` | `#323A41` | hairlines and card frames (decorative) |
-| `--line-strong` | `#6A7A7C` | `#6B7785` | edges of controls only: fields, secondary buttons, checkboxes, halo ring (3:1) |
+| `--paper` | `#F5F5F3` | `#121212` | the page (with the thin grid; a lamp of light in the dark theme) |
+| `--surface` | `#FFFFFF` | `#1F1F1F` | cards, records, panels, plates, feed and thread cards |
+| `--raised` | `#FFFFFF` + shadow | `#2A2A2A` + shadow | menus, popovers, toasts, the phone menu, tooltips |
+| `--field` | `#FAFAF8` | `#171717` | inputs, selects, textareas, checkboxes, code values, the theme switch track |
+| `--line` | `#E2E2DE` | `#3B3B3B` | hairlines and card frames (decorative) |
+| `--line-strong` | `#86868A` | `#76767A` | edges of controls only: fields, secondary buttons, checkboxes, halo ring (3:1) |
 
-### Measured contrast (WCAG 2.x; AA = 4.5:1 text, 3:1 UI). From `scripts/contrast.py`, 2026-11-20.
+### Measured contrast (WCAG 2.x; AA = 4.5:1 text, 3:1 UI). Current values: `docs/PALETTE.md` and `scripts/contrast.py`
+(the table below is from 2026-11-20, before the neutral palette).
 
 | Pair | Light | Dark | Min |
 |---|---|---|---|
@@ -144,11 +145,10 @@ The brand's own mark for earned proof, like an assay mark struck on metal: flat,
   checkout buttons. At rest the ring is 1px, exactly like the edge of a plain secondary button beside it (primary: its
   ink edge). Lit (hover, focus, loading) it is 2px and a comet runs round it without end (one linear turn in 2.4 s, so the
   end of a turn is its start). The turning layer is always there and paused at rest: when the pointer leaves, the light
-  stops in place and fades out (320 ms) instead of jumping back. Colours (upgrade part 7, `--halo-lit` track,
-  `--halo-glow` body, `--halo-spark` head): light theme ink track with a deep-teal comet (`#071C1E` / `#24877F` /
-  `#2E9C93`; teal darkened until it is >= 3:1 on paper and white, so the ring never "breaks" into the light page as the
-  old pale teal did); dark theme the 3:1 control edge with a teal body and a lime head (`#6B7785` / `#79D9D2` /
-  `#C7F36B`). Every colour >= 3:1 on paper, surface and raised (`scripts/contrast.py`). Without conic-gradient: a static
+  stops in place and fades out (320 ms) instead of jumping back. Colours (`--halo-lit` track, `--halo-glow` body,
+  `--halo-spark` head; neutral since polish/core-fixes, the motion itself unchanged): light theme ink track with a grey
+  comet (`#141414` / `#48484B` / `#848488`); dark theme the 3:1 control edge with a light grey body and a lime head
+  (`#76767A` / `#D6D6D4` / `#B6FF3B`). Every colour >= 3:1 on paper, surface and raised (`scripts/contrast.py`). Without conic-gradient: a static
   2px ring in the track colour. Reduced motion: the same ring, standing still. Forced colours: a plain border.
 - Fields: `--field` well, 3:1 edge, 8px corners, >= 16px text; hover and focus firm the edge to `--text`, focus adds the
   lime ring. Error = danger edge + message with an icon under the field (`aria-invalid`, `aria-describedby`); a failed

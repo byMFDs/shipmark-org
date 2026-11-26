@@ -73,7 +73,7 @@ function open() {
   remember(id);
   report();
   requestAnimationFrame(() => requestAnimationFrame(() => dialog.classList.add("is-open")));
-  dialog.querySelector(".announce__close")?.focus({ preventScroll: true });
+  dialog.querySelector(".announce__panel")?.focus({ preventScroll: true }); // Tab goes on to the close button
 }
 
 if (dialog && typeof dialog.showModal === "function") {

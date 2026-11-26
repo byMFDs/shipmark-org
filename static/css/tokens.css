@@ -82,12 +82,16 @@
   --icon-m: 1.25rem;
   --icon-l: 1.5rem;
 
-  /* Motion. Durations are short; loops are slow. See motion.css. */
+  /* Motion: the one set of durations and curves for the whole site (motion.css, components.css, page CSS).
+     fast: presses and small state changes · base: hovers, menus · slow: theme change, the announcement window ·
+     enter: content and sections coming into view. Only transform and opacity move. */
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-press: cubic-bezier(0.3, 0, 0.2, 1);
   --t-fast: 120ms;
   --t-base: 200ms;
   --t-slow: 280ms;
+  --t-enter: 420ms;
 }
 
 /* Tablet and desktop: wider container padding, larger gaps between sections, a taller header. */

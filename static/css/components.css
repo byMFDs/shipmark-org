@@ -281,37 +281,7 @@
   .btn--halo::after { display: none; }
 }
 
-/* A shimmer on the page's main button (one loop per page). */
-.motion-shimmer {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  overflow: hidden;
-  pointer-events: none;
-}
-.motion-shimmer::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 18%;
-  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--brand-paper) 50%, transparent), transparent);
-  opacity: 0;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .js .btn[data-loop] > .motion-shimmer::before {
-    animation: primary-shimmer 3.6s linear infinite;
-    animation-play-state: paused;
-  }
-  .js .btn[data-loop].is-inview > .motion-shimmer::before { animation-play-state: running; }
-}
-@keyframes primary-shimmer {
-  0%, 65% { transform: translateX(-110%) skewX(-12deg); opacity: 0; }
-  68% { transform: translateX(-110%) skewX(-12deg); opacity: 0.5; }
-  94% { transform: translateX(660%) skewX(-12deg); opacity: 0.5; }
-  100% { transform: translateX(660%) skewX(-12deg); opacity: 0; }
-}
 @media (prefers-reduced-motion: reduce) {
-  .motion-shimmer::before { animation: none !important; opacity: 0; transform: none; }
   .btn--halo::before { animation: none !important; }
   .btn[data-busy-ring]::after { animation: none !important; transform: none; }
 }
@@ -2907,6 +2877,7 @@ html:not(.js) .toasts:not(:empty) {
 }
 .announce.is-open .announce__scrim { opacity: 1; }
 .announce.is-open .announce__panel { opacity: 1; transform: none; }
+.announce__panel:focus { outline: none; }
 .announce__image { display: block; width: 100%; height: auto; max-height: 16rem; object-fit: cover; background: var(--field); }
 .announce__content { display: grid; gap: var(--s-3); padding: var(--s-5); }
 .announce__eyebrow { margin: 0; color: var(--muted); }
@@ -2930,6 +2901,6 @@ html:not(.js) .toasts:not(:empty) {
   .announce__actions .btn { flex: 1 1 auto; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .announce__scrim, .announce__panel { transition: none; }
+  .announce__scrim, .announce__panel { animation: none !important; transition: none; }
   .announce__panel { transform: none; }
 }

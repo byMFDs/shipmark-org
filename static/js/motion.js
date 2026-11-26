@@ -8,14 +8,6 @@
 const root = document.documentElement;
 // Add the ring to buttons with the GitHub mark.
 document.querySelectorAll('.btn:has(svg path[d^="M6.766 11.328"])').forEach((el) => el.classList.add("btn--halo"));
-const primary = document.querySelector(".btn--halo-idle.btn--primary") || document.querySelector("#main .btn--primary");
-if (primary) {
-  primary.setAttribute("data-loop", "");
-  const sweep = document.createElement("span");
-  sweep.className = "motion-shimmer";
-  sweep.setAttribute("aria-hidden", "true");
-  primary.append(sweep);
-}
 const loops = document.querySelectorAll(".btn[data-loop]");
 // Run one reveal of a section and its inner items.
 const sections = [...document.querySelectorAll("#main section")];
@@ -95,11 +87,11 @@ if (!calm.matches && counters.length && "IntersectionObserver" in window) {
   counters.forEach((el) => countObserver.observe(el));
 }
 
-// Stamp strike: each earned stamp is "struck" once, when it first appears on screen.
-// Earned hallmark stamps (.stamp.is-earned) are struck once when they first come into view: html.motion-stamps hides
+// Stamp strike: on the project page each earned badge is "struck" once, when it first appears on screen.
+// Earned badges in the Proof panel (.project__hallmarks .stamp.is-earned) are struck once when they come into view: html.motion-stamps hides
 // the ones still waiting (motion.css), .is-stamped plays the strike. Stamps in one row follow each other 60 ms apart.
 // Reduced motion or no IntersectionObserver: nothing is hidden, nothing plays.
-const stamps = [...document.querySelectorAll(".stamp.is-earned")];
+const stamps = [...document.querySelectorAll(".project__hallmarks .stamp.is-earned")];
 if (stamps.length && !calm.matches && "IntersectionObserver" in window) {
   stamps.forEach((stamp) => {
     const row = stamp.parentElement ? [...stamp.parentElement.querySelectorAll(":scope > .stamp.is-earned")] : [];
@@ -116,29 +108,6 @@ if (stamps.length && !calm.matches && "IntersectionObserver" in window) {
   stamps.forEach((stamp) => stampObserver.observe(stamp));
   root.classList.add("motion-stamps");
 }
-
-// Direction is presentation-only: never intercept links, submit forms, or fetch anything.
-try {
-  const direction = sessionStorage.getItem("motion-direction");
-  sessionStorage.removeItem("motion-direction");
-  if (direction) {
-    root.classList.toggle("motion-back", direction === "back");
-    root.classList.add("motion-arrival");
-  }
-} catch (e) {}
-// Remember the direction of a move for the tab animation.
-document.addEventListener("click", (event) => {
-  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  const link = event.target.closest("a[href]");
-  if (!link || link.target || link.hasAttribute("download")) return;
-  const destination = new URL(link.href, location.href);
-  if (destination.origin !== location.origin || (destination.pathname === location.pathname && destination.search === location.search)) return;
-  const nav = link.closest("nav");
-  const links = nav ? [...nav.querySelectorAll("a[href]")] : [];
-  const current = links.findIndex((item) => item.getAttribute("aria-current") === "page");
-  const next = links.indexOf(link);
-  try { sessionStorage.setItem("motion-direction", current >= 0 && next < current ? "back" : "forward"); } catch (e) {}
-});
 
 // Mark a launch entry when it first appears in the visible part of the log.
 const timelineObserver = "IntersectionObserver" in window ? new IntersectionObserver((entries, observer) => {

@@ -2,7 +2,7 @@
 <dialog class="announce" id="announcement" aria-labelledby="announce-title"{% if announcement.body %} aria-describedby="announce-text"{% endif %}
         data-announcement="{{ announcement.pk }}" data-seen-url="{% url 'announcements:seen' announcement.pk %}"{% if signed_in %} data-signed-in{% endif %}>
   <div class="announce__scrim" data-announce-close aria-hidden="true"></div>
-  <div class="announce__panel">
+  <div class="announce__panel" tabindex="-1">
     <button class="announce__close btn btn--quiet btn--icon" type="button" data-announce-close aria-label="{% translate 'Close' %}" title="{% translate 'Close' %}">{% icon "close" %}</button>
     {% if announcement.image %}<img class="announce__image" src="{{ announcement.image.url }}" alt="{{ announcement.image_alt }}"{% if announcement.image_width %} width="{{ announcement.image_width }}" height="{{ announcement.image_height }}"{% endif %} decoding="async">{% endif %}
     <div class="announce__content">
