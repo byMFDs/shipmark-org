@@ -256,6 +256,17 @@ HALLMARK_LABELS = {
     "steady": _("Steady"),
 }
 
+# What each mark proves, in one plain sentence (badge tooltips, the home page, How proof works). Marks prove ownership
+# and that the project is live; they never rate code quality or business results.
+HALLMARK_MEANINGS = {
+    "authored": _("Proves you own the GitHub repository."),
+    "live": _("Proves you control the website's domain."),
+    "steady": _("Proves the website stays online, checked again and again."),
+}
+
+# The icon inside each proof badge: the official GitHub mark, a globe, signal bars.
+HALLMARK_ICONS = {"authored": "github", "live": "globe", "steady": "signal"}
+
 # Sizes of the {% hallmark %} chip (s: lists, m: default, l: project page with a fact).
 # The cartouche geometry below is still used by the SVG badges (projects/badges.py).
 HALLMARK_HEIGHTS = {"s": 16, "m": 24, "l": 40}
@@ -364,27 +375,18 @@ def hallmark(kind, size="m", earned=True, fact=""):
     }
 
 
-STAMP_VARIANTS = ("compact", "full")
+STAMP_VARIANTS = ("compact", "medium", "full")  # small (cards), medium (rows), large (hero, project page)
 
 
-# The mark's sign for a stamp (an outline for fill-rule evenodd in a 24×24 box).
-@lru_cache(maxsize=8)
-def stamp_glyph(kind):
-    """The mark's sign for a stamp (an outline for fill-rule evenodd in a 24×24 box).
-
-    The hallmark's own glyph (commit node, ring with a dot, three bars), the same shapes as the SVG badges."""
-    return _glyph(kind, 12, 12, 18, 1.75)
-
-
-# Hallmark stamp: compact, full (with dates) or "not yet".
+# Proof badge: compact, medium or full (with dates), earned or "not yet".
 @register.inclusion_tag("includes/hallmark_stamp.html")
 def hallmark_stamp(kind, variant="compact", earned=True, earned_at=None, confirmed_at=None):
     """Hallmark stamp: compact, full (with dates) or "not yet".
 
-    {% hallmark_stamp "live" "full" True hallmark.earned_at row.last_confirmed_at %}: the brand's stamp for a hallmark
-    (styles: components.css "Hallmark stamp"). Dates are passed in by the page (they come from proof.py and the
-    verification rows); a missing date simply leaves its line out. Not earned: dashed, "Not yet", never a date.
-    The small {% hallmark %} chip stays for dense places that already use it."""
+    {% hallmark_stamp "live" "full" True hallmark.earned_at row.last_confirmed_at %}: the proof badge for a hallmark
+    (styles: components.css "Proof badge"). Sizes: compact (cards), medium (rows), full (hero, project page). Dates are
+    passed in by the page (from proof.py and the verification rows); a missing date simply leaves its line out.
+    Not earned: dashed, "Not yet", never a date."""
     if kind not in HALLMARK_LABELS or variant not in STAMP_VARIANTS:
         raise ValueError(f"Unknown hallmark {kind!r} or stamp variant {variant!r}")
     earned = bool(earned)
@@ -393,10 +395,18 @@ def hallmark_stamp(kind, variant="compact", earned=True, earned_at=None, confirm
         "variant": variant,
         "earned": earned,
         "label": HALLMARK_LABELS[kind],
-        "glyph": stamp_glyph(kind),
+        "meaning": HALLMARK_MEANINGS[kind],
+        "icon_name": HALLMARK_ICONS[kind],
         "earned_at": earned_at if earned else None,
         "confirmed_at": confirmed_at if earned else None,
     }
+
+
+# What a mark proves, in one plain sentence.
+@register.simple_tag
+def hallmark_meaning(kind):
+    """{% hallmark_meaning "live" %}: the one-sentence meaning of a mark (what it proves, and nothing more)."""
+    return HALLMARK_MEANINGS[kind]
 
 
 # The mark's name without the mark itself.

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shipmark\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-26 13:53+0000\n"
+"POT-Creation-Date: 2026-11-26 14:15+0000\n"
 "PO-Revision-Date: 2026-11-10 18:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: Ukrainian\n"
@@ -113,11 +113,11 @@ msgstr "Тижні релізів поспіль"
 msgid "Hallmark history"
 msgstr "Історія штампів"
 
-#: accounts/admin.py:293 templates/includes/hallmark_stamp.html:5
+#: accounts/admin.py:293 templates/includes/hallmark_stamp.html:6
 msgid "Earned"
 msgstr "Отримано"
 
-#: accounts/admin.py:294 templates/includes/hallmark_stamp.html:5
+#: accounts/admin.py:294 templates/includes/hallmark_stamp.html:6
 msgid "Last confirmed"
 msgstr "Востаннє підтверджено"
 
@@ -476,16 +476,16 @@ msgid "Lime"
 msgstr "Лайм"
 
 #: accounts/models.py:50
-msgid "Teal"
-msgstr "Бірюзовий"
+msgid "Sand"
+msgstr "Пісок"
 
 #: accounts/models.py:51
 msgid "Mist"
 msgstr "Імла"
 
 #: accounts/models.py:52
-msgid "Olive"
-msgstr "Оливковий"
+msgid "Stone"
+msgstr "Камінь"
 
 #: accounts/models.py:53
 msgid "Ink"
@@ -1344,7 +1344,7 @@ msgid "Choose a reply from the same thread."
 msgstr "Виберіть відповідь із цієї ж теми."
 
 #: community/apps.py:10 config/settings/base.py:497 pages/models.py:52
-#: pages/templatetags/ui.py:513 pages/templatetags/ui.py:518
+#: pages/templatetags/ui.py:523 pages/templatetags/ui.py:528
 #: templates/community/home.html:4 templates/community/home.html:5
 #: templates/community/home.html:12 templates/community/home.html:13
 #: templates/community/notifications.html:10 templates/community/thread.html:4
@@ -1710,7 +1710,7 @@ msgstr "Тестові теми"
 msgid "Test replies"
 msgstr "Тестові відповіді"
 
-#: config/settings/base.py:518 pages/templatetags/ui.py:520 support/apps.py:10
+#: config/settings/base.py:518 pages/templatetags/ui.py:530 support/apps.py:10
 #: templates/support/form.html:4 templates/support/form.html:13
 #: templates/support/sent.html:13
 msgid "Support"
@@ -1720,8 +1720,8 @@ msgstr "Підтримка"
 msgid "Inbox"
 msgstr "Вхідні"
 
-#: config/settings/base.py:525 news/apps.py:10 pages/templatetags/ui.py:512
-#: pages/templatetags/ui.py:517 templates/news/list.html:4
+#: config/settings/base.py:525 news/apps.py:10 pages/templatetags/ui.py:522
+#: pages/templatetags/ui.py:527 templates/news/list.html:4
 #: templates/news/list.html:5 templates/news/list.html:15
 #: templates/social/feed.html:19 templates/social/feed.html:36
 msgid "News"
@@ -2746,54 +2746,67 @@ msgstr "щойно"
 msgid "%(time)s ago"
 msgstr "%(time)s тому"
 
-#: pages/templatetags/ui.py:512 pages/templatetags/ui.py:517
+#: pages/templatetags/ui.py:262
+msgid "Proves you own the GitHub repository."
+msgstr "Підтверджує, що репозиторій на GitHub належить вам."
+
+#: pages/templatetags/ui.py:263
+msgid "Proves you control the website's domain."
+msgstr "Підтверджує, що ви керуєте доменом сайту."
+
+#: pages/templatetags/ui.py:264
+msgid "Proves the website stays online, checked again and again."
+msgstr ""
+"Підтверджує, що сайт стабільно працює: ми перевіряємо його знову і знову."
+
+#: pages/templatetags/ui.py:522 pages/templatetags/ui.py:527
 #: templates/social/feed.html:4 templates/social/feed.html:5
 #: templates/social/feed.html:12
 msgid "For You"
 msgstr "Для вас"
 
-#: pages/templatetags/ui.py:512 pages/templatetags/ui.py:517
+#: pages/templatetags/ui.py:522 pages/templatetags/ui.py:527
 #: templates/pages/explore.html:4 templates/pages/explore.html:5
 #: templates/pages/explore.html:17 templates/social/feed.html:21
 msgid "Discover"
 msgstr "Пошук"
 
-#: pages/templatetags/ui.py:517
+#: pages/templatetags/ui.py:527
 msgid "Product"
 msgstr "Продукт"
 
-#: pages/templatetags/ui.py:518 templates/billing/pricing.html:4
+#: pages/templatetags/ui.py:528 templates/billing/pricing.html:4
 #: templates/billing/pricing.html:11
 msgid "Pricing"
 msgstr "Тарифи"
 
-#: pages/templatetags/ui.py:519
+#: pages/templatetags/ui.py:529
 msgid "Company"
 msgstr "Компанія"
 
-#: pages/templatetags/ui.py:519
+#: pages/templatetags/ui.py:529
 msgid "About"
 msgstr "Про проєкт"
 
-#: pages/templatetags/ui.py:519 templates/accounts/_proof_wall.html:14
-#: templates/pages/landing.html:88 templates/social/feed.html:139
+#: pages/templatetags/ui.py:529 templates/accounts/_proof_wall.html:14
+#: templates/pages/landing.html:89 templates/social/feed.html:139
 msgid "How proof works"
 msgstr "Як працюють підтвердження"
 
-#: pages/templatetags/ui.py:521
+#: pages/templatetags/ui.py:531
 msgid "Legal"
 msgstr "Правове"
 
-#: pages/templatetags/ui.py:521 templates/accounts/login.html:22
+#: pages/templatetags/ui.py:531 templates/accounts/login.html:22
 msgid "Privacy"
 msgstr "Приватність"
 
-#: pages/templatetags/ui.py:521 templates/accounts/login.html:22
+#: pages/templatetags/ui.py:531 templates/accounts/login.html:22
 #: templates/billing/pricing.html:142
 msgid "Terms"
 msgstr "Умови"
 
-#: pages/templatetags/ui.py:522
+#: pages/templatetags/ui.py:532
 msgid "Cookies"
 msgstr "Файли cookie"
 
@@ -2968,7 +2981,7 @@ msgstr "Як використовувався ШІ"
 msgid "Hardest part"
 msgstr "Найскладніше"
 
-#: projects/forms.py:82 templates/pages/landing.html:83
+#: projects/forms.py:82 templates/pages/landing.html:84
 #: templates/projects/_case.html:11
 msgid "Build time"
 msgstr "Час розробки"
@@ -4847,7 +4860,7 @@ msgid "Pro is currently unavailable."
 msgstr "Pro наразі недоступний."
 
 #: templates/billing/pricing.html:138 templates/community/rules.html:16
-#: templates/pages/landing.html:156
+#: templates/pages/landing.html:158
 msgid "Questions"
 msgstr "Питання"
 
@@ -6116,7 +6129,7 @@ msgstr "Модератори можуть розглядати скарги."
 msgid "Please fix these problems and try again."
 msgstr "Виправте ці помилки та спробуйте ще раз."
 
-#: templates/includes/hallmark.html:1 templates/includes/hallmark_stamp.html:5
+#: templates/includes/hallmark.html:1 templates/includes/hallmark_stamp.html:6
 msgid "Not yet"
 msgstr "Ще ні"
 
@@ -6610,7 +6623,7 @@ msgstr "Лише приклад даних. Це не справжній кор�
 msgid "Verified project"
 msgstr "Перевірений проєкт"
 
-#: templates/pages/_hero_card.html:17 templates/pages/landing.html:134
+#: templates/pages/_hero_card.html:17 templates/pages/landing.html:136
 msgid "Example"
 msgstr "Приклад"
 
@@ -6816,7 +6829,7 @@ msgstr ""
 "%(name)s перевіряє домен, репозиторій і доступність ваших проєктів і "
 "перетворює їх на портфоліо, якому довіряють клієнти й роботодавці."
 
-#: templates/pages/landing.html:25 templates/pages/landing.html:115
+#: templates/pages/landing.html:25 templates/pages/landing.html:117
 msgid "Browse builders"
 msgstr "Переглянути розробників"
 
@@ -6866,7 +6879,7 @@ msgstr ""
 "Кожну позначку дає перевірка, яка не зупиняється. Коли факт перестає бути "
 "правдою, позначка зникає."
 
-#: templates/pages/landing.html:68
+#: templates/pages/landing.html:69
 msgid ""
 "The linked public GitHub repository, not a fork, belongs to your GitHub "
 "account or holds your project's verification file."
@@ -6874,7 +6887,7 @@ msgstr ""
 "Прив'язаний публічний репозиторій на GitHub, не форк, належить вашому "
 "акаунту GitHub або містить файл підтвердження вашого проєкту."
 
-#: templates/pages/landing.html:72
+#: templates/pages/landing.html:73
 #, python-format
 msgid ""
 "You proved control of the project's domain with a DNS record or a meta tag, "
@@ -6883,7 +6896,7 @@ msgstr ""
 "Ви довели контроль над доменом проєкту DNS-записом або meta-тегом, і це "
 "підтверджено за останні %(days)s днів."
 
-#: templates/pages/landing.html:76
+#: templates/pages/landing.html:77
 #, python-format
 msgid ""
 "Domain verified, and at least %(percent)s%% of uptime checks succeeded over "
@@ -6892,24 +6905,24 @@ msgstr ""
 "«Домен підтверджено», і щонайменше %(percent)s%% перевірок доступності за "
 "останні %(days)s днів успішні, а перевірок було щонайменше %(checks)s."
 
-#: templates/pages/landing.html:80
+#: templates/pages/landing.html:81
 msgid "Self-declared, never checked"
 msgstr "Зазначено автором, не перевіряється"
 
-#: templates/pages/landing.html:82
+#: templates/pages/landing.html:83
 msgid "Built with (AI tools)"
 msgstr "Створено з (AI-інструменти)"
 
-#: templates/pages/landing.html:84 templates/projects/_case.html:4
+#: templates/pages/landing.html:85 templates/projects/_case.html:4
 #: templates/projects/form.html:72
 msgid "How it was built"
 msgstr "Як це створювалось"
 
-#: templates/pages/landing.html:85
+#: templates/pages/landing.html:86
 msgid "Description, screenshots"
 msgstr "Опис, скриншоти"
 
-#: templates/pages/landing.html:87
+#: templates/pages/landing.html:88
 msgid ""
 "The author writes these and the page labels them. No mark says who made the "
 "code."
@@ -6917,51 +6930,51 @@ msgstr ""
 "Це пише автор, і сторінка це позначає. Жодна позначка не каже, хто створив "
 "код."
 
-#: templates/pages/landing.html:96
+#: templates/pages/landing.html:98
 msgid "Who it is for"
 msgstr "Для кого це"
 
-#: templates/pages/landing.html:99
+#: templates/pages/landing.html:101
 msgid "For builders"
 msgstr "Для розробників"
 
-#: templates/pages/landing.html:100
+#: templates/pages/landing.html:102
 msgid "Show real work, not a list of skills."
 msgstr "Покажіть справжню роботу, а не перелік навичок."
 
-#: templates/pages/landing.html:102
+#: templates/pages/landing.html:104
 msgid "Every project you shipped, with proof on it"
 msgstr "Кожен запущений проєкт — з доказом на ньому"
 
-#: templates/pages/landing.html:103
+#: templates/pages/landing.html:105
 msgid "Win clients or a job with links that check out"
 msgstr "Здобувайте клієнтів чи роботу посиланнями, які витримують перевірку"
 
-#: templates/pages/landing.html:104
+#: templates/pages/landing.html:106
 msgid "A live badge for your GitHub README"
 msgstr "Живий бейдж для README на GitHub"
 
-#: templates/pages/landing.html:109
+#: templates/pages/landing.html:111
 msgid "For people who hire"
 msgstr "Для тих, хто наймає"
 
-#: templates/pages/landing.html:110
+#: templates/pages/landing.html:112
 msgid "Find people with proof, not promises."
 msgstr "Знаходьте людей з доказами, а не з обіцянками."
 
-#: templates/pages/landing.html:112
+#: templates/pages/landing.html:114
 msgid "See what someone shipped and whether it is still up"
 msgstr "Дивіться, що людина запустила і чи воно досі працює"
 
-#: templates/pages/landing.html:113
+#: templates/pages/landing.html:115
 msgid "No account needed to browse"
 msgstr "Для перегляду акаунт не потрібен"
 
-#: templates/pages/landing.html:128
+#: templates/pages/landing.html:130
 msgid "Take your proof to GitHub"
 msgstr "Візьміть докази на GitHub"
 
-#: templates/pages/landing.html:129
+#: templates/pages/landing.html:131
 msgid ""
 "A live badge for your README shows the marks you hold today and updates by "
 "itself."
@@ -6969,25 +6982,25 @@ msgstr ""
 "Живий бейдж у README показує позначки, які ви маєте сьогодні, і оновлюється "
 "сам."
 
-#: templates/pages/landing.html:141
+#: templates/pages/landing.html:143
 #, python-format
 msgid "Example %(name)s badge: Repo owner, Domain verified, Steady"
 msgstr "Приклад бейджа %(name)s: Repo owner, Domain verified, Steady"
 
-#: templates/pages/landing.html:148
+#: templates/pages/landing.html:150
 #, python-format
 msgid "The live badge of %(name)s and the Markdown line that shows it"
 msgstr "Живий бейдж %(name)s і рядок Markdown, який його показує"
 
-#: templates/pages/landing.html:148
+#: templates/pages/landing.html:150
 msgid "An example badge and the Markdown line that shows it"
 msgstr "Приклад бейджа й рядок Markdown, який його показує"
 
-#: templates/pages/landing.html:159
+#: templates/pages/landing.html:161
 msgid "What exactly do you check?"
 msgstr "Що саме ви перевіряєте?"
 
-#: templates/pages/landing.html:160
+#: templates/pages/landing.html:162
 msgid ""
 "Three facts: the linked public GitHub repository belongs to your GitHub "
 "account or holds your project's verification file; you control the project's "
@@ -6999,11 +7012,11 @@ msgstr ""
 "проєкту (TXT-запис у DNS або meta-тег); і сайт відповідає на наші перевірки "
 "доступності. Усе інше на сторінці проєкту пише його автор."
 
-#: templates/pages/landing.html:163
+#: templates/pages/landing.html:165
 msgid "Do I need a public repository?"
 msgstr "Чи потрібен публічний репозиторій?"
 
-#: templates/pages/landing.html:164
+#: templates/pages/landing.html:166
 msgid ""
 "Only for Repo owner: we read public data from GitHub. A project with a "
 "private repository can still earn Domain verified and Steady."
@@ -7012,11 +7025,11 @@ msgstr ""
 "Проєкт із приватним репозиторієм усе одно може отримати «Домен підтверджено» "
 "і «Стабільний»."
 
-#: templates/pages/landing.html:167
+#: templates/pages/landing.html:169
 msgid "What if my site goes down?"
 msgstr "Що, якщо мій сайт впаде?"
 
-#: templates/pages/landing.html:168
+#: templates/pages/landing.html:170
 #, python-format
 msgid ""
 "A short outage changes nothing at once. Steady needs at least %(percent)s%% "
@@ -7031,11 +7044,11 @@ msgstr ""
 "сайт падає часто. Якщо домен не вдається підтвердити %(live)s днів, зникає й "
 "«Домен підтверджено». Обидві повертаються, щойно перевірки знову проходять."
 
-#: templates/pages/landing.html:171
+#: templates/pages/landing.html:173
 msgid "Can I remove a project or my account?"
 msgstr "Чи можна прибрати проєкт або акаунт?"
 
-#: templates/pages/landing.html:172
+#: templates/pages/landing.html:174
 msgid ""
 "Yes. You can unpublish or delete any project. In Settings you can download "
 "your data and delete your account; your projects are removed with it."
@@ -7044,15 +7057,15 @@ msgstr ""
 "можна завантажити свої дані й видалити акаунт — разом із ним видаляються й "
 "проєкти."
 
-#: templates/pages/landing.html:175
+#: templates/pages/landing.html:177
 msgid "Read the full rules"
 msgstr "Усі правила"
 
-#: templates/pages/landing.html:182
+#: templates/pages/landing.html:184
 msgid "Less claim."
 msgstr "Менше заяв."
 
-#: templates/pages/landing.html:182
+#: templates/pages/landing.html:184
 msgid "More shipped."
 msgstr "Більше запусків."
 

@@ -494,7 +494,6 @@
 }
 
 /* Stamp dates, check progress and private next steps. */
-.project__hallmarks .stamp--full { width: min(100%, 16rem); }
 .project__hallmarks .stamp__name { white-space: normal; overflow-wrap: anywhere; }
 .hallmark-info__summary { gap: var(--s-2); }
 .proofs .record__head { padding-bottom: var(--s-3); }

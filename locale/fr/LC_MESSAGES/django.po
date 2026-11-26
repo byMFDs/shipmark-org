@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shipmark\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-26 13:53+0000\n"
+"POT-Creation-Date: 2026-11-26 14:15+0000\n"
 "PO-Revision-Date: 2026-11-10 21:30+0000\n"
 "Last-Translator: \n"
 "Language-Team: French\n"
@@ -110,11 +110,11 @@ msgstr "Semaines de publication"
 msgid "Hallmark history"
 msgstr "Historique des sceaux"
 
-#: accounts/admin.py:293 templates/includes/hallmark_stamp.html:5
+#: accounts/admin.py:293 templates/includes/hallmark_stamp.html:6
 msgid "Earned"
 msgstr "Obtenu"
 
-#: accounts/admin.py:294 templates/includes/hallmark_stamp.html:5
+#: accounts/admin.py:294 templates/includes/hallmark_stamp.html:6
 msgid "Last confirmed"
 msgstr "Dernière confirmation"
 
@@ -475,16 +475,16 @@ msgid "Lime"
 msgstr "Citron vert"
 
 #: accounts/models.py:50
-msgid "Teal"
-msgstr "Turquoise"
+msgid "Sand"
+msgstr "Sable"
 
 #: accounts/models.py:51
 msgid "Mist"
 msgstr "Brume"
 
 #: accounts/models.py:52
-msgid "Olive"
-msgstr "Olive"
+msgid "Stone"
+msgstr "Pierre"
 
 #: accounts/models.py:53
 msgid "Ink"
@@ -1352,7 +1352,7 @@ msgid "Choose a reply from the same thread."
 msgstr "Choisissez une réponse du même fil."
 
 #: community/apps.py:10 config/settings/base.py:497 pages/models.py:52
-#: pages/templatetags/ui.py:513 pages/templatetags/ui.py:518
+#: pages/templatetags/ui.py:523 pages/templatetags/ui.py:528
 #: templates/community/home.html:4 templates/community/home.html:5
 #: templates/community/home.html:12 templates/community/home.html:13
 #: templates/community/notifications.html:10 templates/community/thread.html:4
@@ -1721,7 +1721,7 @@ msgstr "Fils de test"
 msgid "Test replies"
 msgstr "Réponses de test"
 
-#: config/settings/base.py:518 pages/templatetags/ui.py:520 support/apps.py:10
+#: config/settings/base.py:518 pages/templatetags/ui.py:530 support/apps.py:10
 #: templates/support/form.html:4 templates/support/form.html:13
 #: templates/support/sent.html:13
 msgid "Support"
@@ -1731,8 +1731,8 @@ msgstr "Assistance"
 msgid "Inbox"
 msgstr "Boîte de réception"
 
-#: config/settings/base.py:525 news/apps.py:10 pages/templatetags/ui.py:512
-#: pages/templatetags/ui.py:517 templates/news/list.html:4
+#: config/settings/base.py:525 news/apps.py:10 pages/templatetags/ui.py:522
+#: pages/templatetags/ui.py:527 templates/news/list.html:4
 #: templates/news/list.html:5 templates/news/list.html:15
 #: templates/social/feed.html:19 templates/social/feed.html:36
 msgid "News"
@@ -2756,54 +2756,67 @@ msgstr "à l’instant"
 msgid "%(time)s ago"
 msgstr "il y a %(time)s"
 
-#: pages/templatetags/ui.py:512 pages/templatetags/ui.py:517
+#: pages/templatetags/ui.py:262
+msgid "Proves you own the GitHub repository."
+msgstr "Prouve que le dépôt GitHub vous appartient."
+
+#: pages/templatetags/ui.py:263
+msgid "Proves you control the website's domain."
+msgstr "Prouve que vous contrôlez le domaine du site."
+
+#: pages/templatetags/ui.py:264
+msgid "Proves the website stays online, checked again and again."
+msgstr ""
+"Prouve que le site reste en ligne : nous le vérifions encore et encore."
+
+#: pages/templatetags/ui.py:522 pages/templatetags/ui.py:527
 #: templates/social/feed.html:4 templates/social/feed.html:5
 #: templates/social/feed.html:12
 msgid "For You"
 msgstr "Pour vous"
 
-#: pages/templatetags/ui.py:512 pages/templatetags/ui.py:517
+#: pages/templatetags/ui.py:522 pages/templatetags/ui.py:527
 #: templates/pages/explore.html:4 templates/pages/explore.html:5
 #: templates/pages/explore.html:17 templates/social/feed.html:21
 msgid "Discover"
 msgstr "Découvrir"
 
-#: pages/templatetags/ui.py:517
+#: pages/templatetags/ui.py:527
 msgid "Product"
 msgstr "Produit"
 
-#: pages/templatetags/ui.py:518 templates/billing/pricing.html:4
+#: pages/templatetags/ui.py:528 templates/billing/pricing.html:4
 #: templates/billing/pricing.html:11
 msgid "Pricing"
 msgstr "Tarifs"
 
-#: pages/templatetags/ui.py:519
+#: pages/templatetags/ui.py:529
 msgid "Company"
 msgstr "Entreprise"
 
-#: pages/templatetags/ui.py:519
+#: pages/templatetags/ui.py:529
 msgid "About"
 msgstr "À propos"
 
-#: pages/templatetags/ui.py:519 templates/accounts/_proof_wall.html:14
-#: templates/pages/landing.html:88 templates/social/feed.html:139
+#: pages/templatetags/ui.py:529 templates/accounts/_proof_wall.html:14
+#: templates/pages/landing.html:89 templates/social/feed.html:139
 msgid "How proof works"
 msgstr "Comment fonctionne la preuve"
 
-#: pages/templatetags/ui.py:521
+#: pages/templatetags/ui.py:531
 msgid "Legal"
 msgstr "Mentions légales"
 
-#: pages/templatetags/ui.py:521 templates/accounts/login.html:22
+#: pages/templatetags/ui.py:531 templates/accounts/login.html:22
 msgid "Privacy"
 msgstr "Confidentialité"
 
-#: pages/templatetags/ui.py:521 templates/accounts/login.html:22
+#: pages/templatetags/ui.py:531 templates/accounts/login.html:22
 #: templates/billing/pricing.html:142
 msgid "Terms"
 msgstr "Conditions"
 
-#: pages/templatetags/ui.py:522
+#: pages/templatetags/ui.py:532
 msgid "Cookies"
 msgstr "Cookies"
 
@@ -2967,7 +2980,7 @@ msgstr "Utilisation de l’IA"
 msgid "Hardest part"
 msgstr "La plus grande difficulté"
 
-#: projects/forms.py:82 templates/pages/landing.html:83
+#: projects/forms.py:82 templates/pages/landing.html:84
 #: templates/projects/_case.html:11
 msgid "Build time"
 msgstr "Temps de développement"
@@ -4867,7 +4880,7 @@ msgid "Pro is currently unavailable."
 msgstr "Pro est indisponible pour le moment."
 
 #: templates/billing/pricing.html:138 templates/community/rules.html:16
-#: templates/pages/landing.html:156
+#: templates/pages/landing.html:158
 msgid "Questions"
 msgstr "Questions"
 
@@ -6142,7 +6155,7 @@ msgstr "Les modérateurs peuvent examiner les signalements."
 msgid "Please fix these problems and try again."
 msgstr "Corrigez ces problèmes et réessayez."
 
-#: templates/includes/hallmark.html:1 templates/includes/hallmark_stamp.html:5
+#: templates/includes/hallmark.html:1 templates/includes/hallmark_stamp.html:6
 msgid "Not yet"
 msgstr "Pas encore"
 
@@ -6632,7 +6645,7 @@ msgstr ""
 msgid "Verified project"
 msgstr "Projet vérifié"
 
-#: templates/pages/_hero_card.html:17 templates/pages/landing.html:134
+#: templates/pages/_hero_card.html:17 templates/pages/landing.html:136
 msgid "Example"
 msgstr "Exemple"
 
@@ -6839,7 +6852,7 @@ msgstr ""
 "%(name)s contrôle le domaine, le dépôt et la disponibilité de vos projets et "
 "en fait un portfolio auquel clients et employeurs peuvent se fier."
 
-#: templates/pages/landing.html:25 templates/pages/landing.html:115
+#: templates/pages/landing.html:25 templates/pages/landing.html:117
 msgid "Browse builders"
 msgstr "Parcourir les créateurs"
 
@@ -6890,7 +6903,7 @@ msgstr ""
 "Chaque poinçon vient d’un contrôle qui continue. Si le fait n’est plus vrai, "
 "le poinçon disparaît."
 
-#: templates/pages/landing.html:68
+#: templates/pages/landing.html:69
 msgid ""
 "The linked public GitHub repository, not a fork, belongs to your GitHub "
 "account or holds your project's verification file."
@@ -6898,7 +6911,7 @@ msgstr ""
 "Le dépôt GitHub public lié, qui n’est pas un fork, appartient à votre compte "
 "GitHub ou contient le fichier de vérification de votre projet."
 
-#: templates/pages/landing.html:72
+#: templates/pages/landing.html:73
 #, python-format
 msgid ""
 "You proved control of the project's domain with a DNS record or a meta tag, "
@@ -6907,7 +6920,7 @@ msgstr ""
 "Vous avez prouvé le contrôle du domaine du projet par un enregistrement DNS "
 "ou une balise meta, confirmé au cours des %(days)s derniers jours."
 
-#: templates/pages/landing.html:76
+#: templates/pages/landing.html:77
 #, python-format
 msgid ""
 "Domain verified, and at least %(percent)s%% of uptime checks succeeded over "
@@ -6916,24 +6929,24 @@ msgstr ""
 "Domain verified, et au moins %(percent)s %% des contrôles de disponibilité "
 "des %(days)s derniers jours ont réussi, sur au moins %(checks)s contrôles."
 
-#: templates/pages/landing.html:80
+#: templates/pages/landing.html:81
 msgid "Self-declared, never checked"
 msgstr "Déclaré par l’auteur, jamais contrôlé"
 
-#: templates/pages/landing.html:82
+#: templates/pages/landing.html:83
 msgid "Built with (AI tools)"
 msgstr "Créé avec (outils d’IA)"
 
-#: templates/pages/landing.html:84 templates/projects/_case.html:4
+#: templates/pages/landing.html:85 templates/projects/_case.html:4
 #: templates/projects/form.html:72
 msgid "How it was built"
 msgstr "Comment il a été fait"
 
-#: templates/pages/landing.html:85
+#: templates/pages/landing.html:86
 msgid "Description, screenshots"
 msgstr "Description, captures d’écran"
 
-#: templates/pages/landing.html:87
+#: templates/pages/landing.html:88
 msgid ""
 "The author writes these and the page labels them. No mark says who made the "
 "code."
@@ -6941,51 +6954,51 @@ msgstr ""
 "C’est l’auteur qui l’écrit, et la page le signale. Aucun poinçon ne dit qui "
 "a fait le code."
 
-#: templates/pages/landing.html:96
+#: templates/pages/landing.html:98
 msgid "Who it is for"
 msgstr "Pour qui"
 
-#: templates/pages/landing.html:99
+#: templates/pages/landing.html:101
 msgid "For builders"
 msgstr "Pour celles et ceux qui créent"
 
-#: templates/pages/landing.html:100
+#: templates/pages/landing.html:102
 msgid "Show real work, not a list of skills."
 msgstr "Montrez un vrai travail, pas une liste de compétences."
 
-#: templates/pages/landing.html:102
+#: templates/pages/landing.html:104
 msgid "Every project you shipped, with proof on it"
 msgstr "Chaque projet lancé, avec sa preuve"
 
-#: templates/pages/landing.html:103
+#: templates/pages/landing.html:105
 msgid "Win clients or a job with links that check out"
 msgstr "Décrochez des clients ou un poste avec des liens qui tiennent la route"
 
-#: templates/pages/landing.html:104
+#: templates/pages/landing.html:106
 msgid "A live badge for your GitHub README"
 msgstr "Un badge à jour pour votre README GitHub"
 
-#: templates/pages/landing.html:109
+#: templates/pages/landing.html:111
 msgid "For people who hire"
 msgstr "Pour celles et ceux qui recrutent"
 
-#: templates/pages/landing.html:110
+#: templates/pages/landing.html:112
 msgid "Find people with proof, not promises."
 msgstr "Trouvez des personnes avec des preuves, pas des promesses."
 
-#: templates/pages/landing.html:112
+#: templates/pages/landing.html:114
 msgid "See what someone shipped and whether it is still up"
 msgstr "Voyez ce que quelqu’un a lancé et si c’est toujours en ligne"
 
-#: templates/pages/landing.html:113
+#: templates/pages/landing.html:115
 msgid "No account needed to browse"
 msgstr "Pas besoin de compte pour parcourir"
 
-#: templates/pages/landing.html:128
+#: templates/pages/landing.html:130
 msgid "Take your proof to GitHub"
 msgstr "Emportez vos preuves sur GitHub"
 
-#: templates/pages/landing.html:129
+#: templates/pages/landing.html:131
 msgid ""
 "A live badge for your README shows the marks you hold today and updates by "
 "itself."
@@ -6993,25 +7006,25 @@ msgstr ""
 "Un badge à jour dans votre README montre les poinçons que vous avez "
 "aujourd’hui et se met à jour tout seul."
 
-#: templates/pages/landing.html:141
+#: templates/pages/landing.html:143
 #, python-format
 msgid "Example %(name)s badge: Repo owner, Domain verified, Steady"
 msgstr "Exemple de badge %(name)s : Repo owner, Domain verified, Steady"
 
-#: templates/pages/landing.html:148
+#: templates/pages/landing.html:150
 #, python-format
 msgid "The live badge of %(name)s and the Markdown line that shows it"
 msgstr "Le badge à jour de %(name)s et la ligne Markdown qui l’affiche"
 
-#: templates/pages/landing.html:148
+#: templates/pages/landing.html:150
 msgid "An example badge and the Markdown line that shows it"
 msgstr "Un badge d’exemple et la ligne Markdown qui l’affiche"
 
-#: templates/pages/landing.html:159
+#: templates/pages/landing.html:161
 msgid "What exactly do you check?"
 msgstr "Que contrôlez-vous exactement ?"
 
-#: templates/pages/landing.html:160
+#: templates/pages/landing.html:162
 msgid ""
 "Three facts: the linked public GitHub repository belongs to your GitHub "
 "account or holds your project's verification file; you control the project's "
@@ -7024,11 +7037,11 @@ msgstr ""
 "répond à nos contrôles de disponibilité. Tout le reste de la page d’un "
 "projet est écrit par son auteur."
 
-#: templates/pages/landing.html:163
+#: templates/pages/landing.html:165
 msgid "Do I need a public repository?"
 msgstr "Faut-il un dépôt public ?"
 
-#: templates/pages/landing.html:164
+#: templates/pages/landing.html:166
 msgid ""
 "Only for Repo owner: we read public data from GitHub. A project with a "
 "private repository can still earn Domain verified and Steady."
@@ -7036,11 +7049,11 @@ msgstr ""
 "Seulement pour Repo owner : nous lisons des données publiques de GitHub. Un "
 "projet avec un dépôt privé peut quand même obtenir Domain verified et Steady."
 
-#: templates/pages/landing.html:167
+#: templates/pages/landing.html:169
 msgid "What if my site goes down?"
 msgstr "Et si mon site tombe en panne ?"
 
-#: templates/pages/landing.html:168
+#: templates/pages/landing.html:170
 #, python-format
 msgid ""
 "A short outage changes nothing at once. Steady needs at least %(percent)s%% "
@@ -7056,11 +7069,11 @@ msgstr ""
 "verified disparaît aussi. Les deux reviennent dès que les contrôles "
 "réussissent à nouveau."
 
-#: templates/pages/landing.html:171
+#: templates/pages/landing.html:173
 msgid "Can I remove a project or my account?"
 msgstr "Puis-je retirer un projet ou mon compte ?"
 
-#: templates/pages/landing.html:172
+#: templates/pages/landing.html:174
 msgid ""
 "Yes. You can unpublish or delete any project. In Settings you can download "
 "your data and delete your account; your projects are removed with it."
@@ -7069,15 +7082,15 @@ msgstr ""
 "Réglages, vous pouvez télécharger vos données et supprimer votre compte ; "
 "vos projets sont supprimés avec lui."
 
-#: templates/pages/landing.html:175
+#: templates/pages/landing.html:177
 msgid "Read the full rules"
 msgstr "Lire toutes les règles"
 
-#: templates/pages/landing.html:182
+#: templates/pages/landing.html:184
 msgid "Less claim."
 msgstr "Moins de promesses."
 
-#: templates/pages/landing.html:182
+#: templates/pages/landing.html:184
 msgid "More shipped."
 msgstr "Plus de lancements."
 

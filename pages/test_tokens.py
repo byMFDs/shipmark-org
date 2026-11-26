@@ -101,14 +101,28 @@ class TokenTests(SimpleTestCase):
         self.assertNotEqual(DARK["text"], "#FFFFFF")
         self.assertLess(contrast(DARK["text"], DARK["paper"]), 17)  # softer than white on black (21:1)
 
-    # Confirm the main brand colours.
+    # Confirm the brand colours: #B6FF3B is the only green and the only bright colour; ink and paper are neutral.
     def test_brand_colours_are_unchanged(self):
         for t in THEMES.values():
-            self.assertEqual(t["accent"], "#C7F36B")
-            self.assertEqual(t["on-accent"], "#071C1E")
-            self.assertEqual(t["signal"], "#79D9D2")
-        self.assertEqual(LIGHT["paper"], "#F3F6F7")
-        self.assertEqual(LIGHT["text"], "#071C1E")
+            self.assertEqual(t["accent"], "#B6FF3B")
+            self.assertEqual(t["on-accent"], "#141414")
+            self.assertEqual(t["signal"], "#B6FF3B")
+            self.assertEqual(t["proof-bg"], "#B6FF3B")
+        self.assertEqual(LIGHT["paper"], "#F5F5F3")
+        self.assertEqual(LIGHT["text"], "#141414")
+
+    # No colour token except the lime leans green: every other value is a neutral (or the red/amber/purple roles).
+    def test_no_green_or_teal_tint_outside_the_lime(self):
+        allowed = {"#B6FF3B", "#C6FF66"}  # the lime and its hover tint
+        roles = ("danger", "warn", "pro")  # red, amber and the purple Pro mark have their own hues
+        for theme, t in THEMES.items():
+            for name, value in t.items():
+                if value.upper() in allowed or name.startswith(roles) or name.startswith("pa-teal"):
+                    continue
+                r, g, b = (int(value[i:i + 2], 16) for i in (1, 3, 5))
+                with self.subTest(theme=theme, token=name, value=value):
+                    self.assertLessEqual(g - max(r, b), 2, "green tint")
+                    self.assertLessEqual(min(g, b) - r, 6, "teal tint")
 
     # Confirm the stylesheet matches the actual tokens.
     def test_the_styleguide_table_shows_the_real_values(self):
@@ -128,9 +142,12 @@ class TokenTests(SimpleTestCase):
 
     # Detect outdated dark theme colours.
     def test_no_old_dark_value_is_left_in_the_css(self):
-        # Earlier dark themes: green-black (Polish-3) and teal-black (palette round); graphite replaced both.
+        # Earlier themes: green-black (Polish-3), teal-black (palette round), cool graphite with teal (upgrade).
         old = ("#141A17", "#1B231F", "#EFEDE4", "#2B3530", "#6D7771", "#F5803F",
-               "#15292B", "#233638", "#4E6264", "#7F8E8F", "#B1B9BA")
+               "#15292B", "#233638", "#4E6264", "#7F8E8F", "#B1B9BA",
+               # the cool graphite and teal-ink palette before the single-lime rule (polish/core-fixes)
+               "#0F1316", "#1A1F24", "#22282E", "#14191E", "#C7F36B", "#79D9D2", "#071C1E", "#20383A", "#9DC447",
+               "#5B7A1A", "#24877F", "#2E9C93")
         for path in (Path(settings.BASE_DIR) / "static" / "css").rglob("*.css"):
             if path.name == "styleguide.css":
                 continue  # the before/after comparison keeps them on purpose
@@ -158,12 +175,15 @@ class TokenTests(SimpleTestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("0 below the minimum", result.stderr)
 
-    # The stamp has one edge: no inner rim (::after), ring or shadow (part 6).
-    def test_earned_stamp_has_one_edge_and_no_ring(self):
+    # The proof badge: a lime card with one darker lime edge, a dashed inner edge and no ring or shadow.
+    def test_earned_stamp_has_an_edge_a_dashed_inner_edge_and_no_ring(self):
         css = (Path(settings.BASE_DIR) / "static" / "css" / "components.css").read_text()
-        self.assertNotIn(".stamp.is-earned::after", css)
         start = css.index(".stamp.is-earned {")
         rule = css[start:css.index("}", start)]
-        self.assertIn("border: 1px solid var(--proof-edge)", rule)
+        self.assertIn("background: var(--proof-bg)", rule)
+        self.assertIn("border: 1px solid var(--stamp-edge)", rule)
         self.assertNotIn("box-shadow", rule)
         self.assertNotIn("outline", rule)
+        inner = css[css.index(".stamp.is-earned::before {"):]
+        self.assertIn("border: 1px dashed var(--stamp-dash)", inner[:inner.index("}")])
+        self.assertIn("rotate: var(--stamp-tilt)", css[css.index(".stamp {"):css.index("}", css.index(".stamp {"))])

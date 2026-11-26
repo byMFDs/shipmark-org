@@ -39,7 +39,7 @@
         <div class="project-card__details">
           {# Show the proof this project has earned. #}
           {% if project.hallmarks.earned_count %}
-            <div class="project-card__marks{% if variant == 'hero' %} proof-card__stamps{% endif %}" role="group" aria-label="{% translate 'Proof' %}">{% for h in project.hallmarks %}{% if h.earned %}{% hallmark_stamp h.kind "compact" %}{% endif %}{% endfor %}</div>
+            <div class="project-card__marks{% if variant == 'hero' %} proof-card__stamps{% endif %}" role="group" aria-label="{% translate 'Proof' %}">{% for h in project.hallmarks %}{% if h.earned %}{% if variant == "hero" %}{% hallmark_stamp h.kind "medium" %}{% else %}{% hallmark_stamp h.kind "compact" %}{% endif %}{% endif %}{% endfor %}</div>
           {% endif %}
           {# Show the tools the author chose to list. #}
           {% if tools %}

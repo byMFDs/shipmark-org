@@ -111,7 +111,7 @@
 
 .proof-card__tagline { color: var(--muted); }
 
-.proof-card__stamps { margin-top: var(--s-2); }
+.proof-card__stamps { margin-top: var(--s-2); }  /* layout: components.css */
 
 .proof-card__checked { color: var(--accent-text); }
 
@@ -238,43 +238,36 @@
   .steps__text { font-size: var(--fs-0); }
 }
 
-/* ---------- What is checked: three stamps with their criteria and a "self-declared" frame ---------- */
+/* ---------- What is checked: one row per mark (badge + rule) and the "self-declared" frame beside them ---------- */
+
+.checked-grid { display: grid; gap: var(--s-4); align-items: start; }
 
 .proof-list {
   display: grid;
-  gap: var(--s-4);
+  gap: var(--s-3);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* Each mark sits in a quiet framed row: the badge, then the plain rule behind it. */
 .proof-list__item {
   display: grid;
-  gap: var(--s-2);
-  justify-items: start;
-  align-content: start;
+  gap: var(--s-3);
+  align-items: center;
+  padding: var(--s-3);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
 }
+.proof-list__item .stamp { max-width: 24rem; }
+.proof-list__rule { margin: 0; color: var(--muted); font-size: var(--fs--1); max-width: 52ch; }
+.proof-list .stamp__name { white-space: normal; overflow-wrap: anywhere; }
 
-.proof-list__rule { color: var(--muted); font-size: var(--fs--1); max-width: 44ch; }
-
-/* Tighten inner padding and the stamp glyphs on a phone. */
-@media (max-width: 47.99em) {
-  .proof-list .stamp--full { min-width: 0; gap: var(--s-2); padding: var(--s-2) var(--s-4) var(--s-2) var(--s-2); }
-  .proof-list .stamp--full .stamp__glyph { width: 1.5rem; height: 1.5rem; padding: 0.25rem; }
-}
-
-@media (min-width: 48em) {
-  .proof-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-6); }
-  .proof-list__item { gap: var(--s-3); }
-  .proof-list__rule { font-size: var(--fs-0); }
-}
-
-/* Self-declared: a dashed frame (like a mark not earned), the four labels as chips, one sentence and the link. */
 .declared-box {
   display: grid;
   gap: var(--s-3);
   justify-items: start;
-  margin-top: var(--s-5);
   padding: var(--s-4);
   border: 1px dashed var(--line-strong);
   border-radius: var(--radius-card);
@@ -294,7 +287,14 @@
 .declared-box__text { font-size: var(--fs--1); max-width: 60ch; }
 
 @media (min-width: 48em) {
-  .declared-box { margin-top: var(--s-6); padding: var(--s-5); }
+  .proof-list__item { grid-template-columns: minmax(15rem, 24rem) minmax(0, 1fr); gap: var(--s-5); padding: var(--s-4); }
+  .proof-list__rule { font-size: var(--fs-0); }
+  .declared-box { padding: var(--s-5); }
+}
+
+@media (min-width: 64em) {
+  .checked-grid { grid-template-columns: minmax(0, 2.1fr) minmax(17rem, 1fr); gap: var(--s-5); }
+  .declared-box { height: 100%; align-content: start; }
 }
 
 /* ---------- Who it is for: two cards side by side from 48em ---------- */

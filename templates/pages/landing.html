@@ -62,6 +62,7 @@
         <h2 class="landing-section__title" id="checked-title">{% translate "What we check, and what we don't" %}</h2>
         <p class="lede">{% translate "Each mark is earned by a check that keeps running. If the fact stops being true, the mark comes off." %}</p>
       </header>
+      <div class="checked-grid">
       <ul class="proof-list">
         <li class="proof-list__item">
           {% hallmark_stamp "authored" "full" %}
@@ -85,7 +86,8 @@
           <li class="chip">{% translate "Description, screenshots" %}</li>
         </ul>
         <p class="muted declared-box__text">{% translate "The author writes these and the page labels them. No mark says who made the code." %}</p>
-        {% if proof_url %}<a class="link-arrow" href="{{ proof_url }}"><span>{% translate "How proof works" %}</span>{% icon "arrow-up-right" "arrow" %}</a>{% endif %}
+        {% if proof_url %}<a class="link-arrow" href="{{ proof_url }}"><span>{% translate "How proof works" %}</span>{% icon "arrow-right" "arrow" %}</a>{% endif %}
+      </div>
       </div>
     </div>
   </section>
