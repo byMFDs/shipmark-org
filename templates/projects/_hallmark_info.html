@@ -1,7 +1,10 @@
 {# A large mark that opens its explanation. #}{% load i18n ui %}{# A large hallmark that opens its explanation. <details>: works on touch and keyboard without JS; menu.js closes it on Escape or a tap outside. #}
 <details class="hallmark-info" data-menu>
   <summary class="hallmark-info__summary">
-    {% hallmark_stamp row.kind "full" row.earned row.first row.confirmed %}
+    <span class="hallmark-info__main">
+      {% hallmark_stamp row.kind "full" row.earned row.first row.confirmed %}
+      <span class="hallmark-info__meaning">{% hallmark_meaning row.kind %}</span>
+    </span>
     <span class="hallmark-info__toggle">{% icon "chevron-down" %}<span class="visually-hidden">{% translate "What this means" %}</span></span>
   </summary>
   <div class="hallmark-info__panel">

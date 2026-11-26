@@ -3,8 +3,8 @@
 
 {% block title %}{% blocktranslate with name=brand.SITE_NAME trimmed %}{{ name }}: proof-of-work portfolio for AI builders{% endblocktranslate %}{% endblock %}
 {% block og_title %}{% blocktranslate with name=brand.SITE_NAME trimmed %}{{ name }}: proof of what you shipped with AI{% endblocktranslate %}{% endblock %}
-{% block og_description %}{% blocktranslate with name=brand.SITE_NAME trimmed %}A portfolio for people who build with AI. {{ name }} checks the domain, repository and uptime of each project, so clients and employers see proof, not claims.{% endblocktranslate %}{% endblock %}
-{% block meta_description %}{% blocktranslate with name=brand.SITE_NAME trimmed %}A portfolio for people who build with AI. {{ name }} checks the domain, repository and uptime of each project, so clients and employers see proof, not claims.{% endblocktranslate %}{% endblock %}
+{% block og_description %}{% blocktranslate with name=brand.SITE_NAME trimmed %}{{ name }} is a free public page for projects you built with AI. We check that the repository and the domain are yours and that the site is up, so clients and employers see proof.{% endblocktranslate %}{% endblock %}
+{% block meta_description %}{% blocktranslate with name=brand.SITE_NAME trimmed %}{{ name }} is a free public page for projects you built with AI. We check that the repository and the domain are yours and that the site is up, so clients and employers see proof.{% endblocktranslate %}{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{% static 'css/pages/landing.css' %}">{% endblock %}
 {% block meta %}{% home_ld %}{% endblock %}
 
@@ -17,9 +17,9 @@
   <section class="hero" aria-labelledby="hero-title">
     <div class="container hero__grid">
       <div class="hero__text">
-        <p class="eyebrow">{% translate "Proof-of-work portfolio for AI builders" %}</p>
-        <h1 class="hero__title" id="hero-title">{% translate "Proof of what you shipped with AI." %}</h1>
-        <p class="lede hero__lede">{% blocktranslate with name=brand.SITE_NAME trimmed %}{{ name }} checks the domain, repository and uptime of your projects and turns them into a portfolio that clients and employers can trust.{% endblocktranslate %}</p>
+        <p class="eyebrow">{% translate "For people who build with AI" %}</p>
+        <h1 class="hero__title" id="hero-title">{% translate "Show what you built. We check it's real." %}</h1>
+        <p class="lede hero__lede">{% blocktranslate with name=brand.SITE_NAME trimmed %}{{ name }} is a free public page for your projects. We check that the GitHub repository is yours, that you own the website, and that it works. Clients and employers see proof, not just your word.{% endblocktranslate %}</p>
         <div class="hero__actions">
           {% include "pages/_sign_in.html" with label=create_label next=new_url size="lg" idle=True %}
           <a class="btn btn--secondary btn--lg" href="{{ builders_url }}">{% translate "Browse builders" %}</a>
@@ -39,17 +39,17 @@
         <li class="steps__item">
           <span class="steps__num" aria-hidden="true">1</span>
           <h3 class="steps__name">{% translate "Add your project" %}</h3>
-          <p class="steps__text">{% translate "Its name, the live address and the GitHub repository. It takes a few minutes." %}</p>
+          <p class="steps__text">{% translate "Type its name, the website address and the GitHub repository. It takes a few minutes." %}</p>
         </li>
         <li class="steps__item">
           <span class="steps__num" aria-hidden="true">2</span>
-          <h3 class="steps__name">{% blocktranslate with name=brand.SITE_NAME %}{{ name }} checks it{% endblocktranslate %}</h3>
-          <p class="steps__text">{% translate "Repository, domain and uptime, checked by us and checked again. Nothing is self-reported." %}</p>
+          <h3 class="steps__name">{% translate "We check it" %}</h3>
+          <p class="steps__text">{% translate "We confirm the repository and the domain are yours and the site is online. Then we keep checking." %}</p>
         </li>
         <li class="steps__item">
           <span class="steps__num" aria-hidden="true">3</span>
-          <h3 class="steps__name">{% translate "Share your portfolio" %}</h3>
-          <p class="steps__text">{% translate "Send your profile link or put a live badge in your README. The marks travel with it." %}</p>
+          <h3 class="steps__name">{% translate "Share your page" %}</h3>
+          <p class="steps__text">{% translate "Send your profile link, or add a badge to your README. Each mark shows what we confirmed." %}</p>
         </li>
       </ol>
     </div>
@@ -60,21 +60,21 @@
     <div class="container">
       <header class="landing-section__head">
         <h2 class="landing-section__title" id="checked-title">{% translate "What we check, and what we don't" %}</h2>
-        <p class="lede">{% translate "Each mark is earned by a check that keeps running. If the fact stops being true, the mark comes off." %}</p>
+        <p class="lede">{% translate "Marks prove two things: the project is yours, and it is live. They do not rate code quality, design or business results. If a fact stops being true, its mark comes off." %}</p>
       </header>
       <div class="checked-grid">
       <ul class="proof-list">
         <li class="proof-list__item">
           {% hallmark_stamp "authored" "full" %}
-          <p class="proof-list__rule">{% translate "The linked public GitHub repository, not a fork, belongs to your GitHub account or holds your project's verification file." %}</p>
+          <p class="proof-list__rule"><strong class="proof-list__meaning">{% hallmark_meaning "authored" %}</strong> {% translate "The linked public GitHub repository, not a fork, belongs to your GitHub account or holds your project's verification file." %}</p>
         </li>
         <li class="proof-list__item">
           {% hallmark_stamp "live" "full" %}
-          <p class="proof-list__rule">{% blocktranslate with days=numbers.live_days trimmed %}You proved control of the project's domain with a DNS record or a meta tag, confirmed within the last {{ days }} days.{% endblocktranslate %}</p>
+          <p class="proof-list__rule"><strong class="proof-list__meaning">{% hallmark_meaning "live" %}</strong> {% blocktranslate with days=numbers.live_days trimmed %}You proved control of the project's domain with a DNS record or a meta tag, confirmed within the last {{ days }} days.{% endblocktranslate %}</p>
         </li>
         <li class="proof-list__item">
           {% hallmark_stamp "steady" "full" %}
-          <p class="proof-list__rule">{% blocktranslate with percent=numbers.steady_percent checks=numbers.steady_checks days=numbers.window_days trimmed %}Domain verified, and at least {{ percent }}% of uptime checks succeeded over the last {{ days }} days, with at least {{ checks }} checks.{% endblocktranslate %}</p>
+          <p class="proof-list__rule"><strong class="proof-list__meaning">{% hallmark_meaning "steady" %}</strong> {% blocktranslate with percent=numbers.steady_percent checks=numbers.steady_checks days=numbers.window_days trimmed %}Domain verified, and at least {{ percent }}% of uptime checks succeeded over the last {{ days }} days, with at least {{ checks }} checks.{% endblocktranslate %}</p>
         </li>
       </ul>
       <div class="declared-box">
@@ -160,6 +160,10 @@
         <details class="faq__item">
           <summary class="faq__question">{% translate "What exactly do you check?" %}{% icon "chevron-down" "faq__icon" %}</summary>
           <div class="faq__answer"><p>{% translate "Three facts: the linked public GitHub repository belongs to your GitHub account or holds your project's verification file; you control the project's domain (a DNS TXT record or a meta tag); and the site answers our uptime checks. Everything else on a project page is written by its author." %}</p></div>
+        </details>
+        <details class="faq__item">
+          <summary class="faq__question">{% translate "Do marks mean the code is good?" %}{% icon "chevron-down" "faq__icon" %}</summary>
+          <div class="faq__answer"><p>{% translate "No. Marks prove only that the project is yours and that it is live. They do not judge code quality, design, security or business results. Open the project, try it, and decide for yourself." %}</p></div>
         </details>
         <details class="faq__item">
           <summary class="faq__question">{% translate "Do I need a public repository?" %}{% icon "chevron-down" "faq__icon" %}</summary>

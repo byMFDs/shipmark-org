@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shipmark\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-26 14:24+0000\n"
+"POT-Creation-Date: 2026-11-26 14:31+0000\n"
 "PO-Revision-Date: 2026-11-10 18:00+0000\n"
 "Last-Translator: Shipmark\n"
 "Language-Team: Russian\n"
@@ -3338,7 +3338,7 @@ msgstr ""
 "Репозиторий содержит файл подтверждения этого проекта, и %(domain)s "
 "подтверждён для того же проекта."
 
-#: projects/proof.py:257 templates/projects/_proof.html:14
+#: projects/proof.py:257 templates/projects/_proof.html:15
 msgid "Uptime"
 msgstr "Доступность"
 
@@ -6638,6 +6638,18 @@ msgstr "со слов автора"
 msgid "Example project · real verification rules"
 msgstr "Пример проекта · настоящие правила проверки"
 
+#: templates/pages/_marks_meaning.html:3
+msgid "What the marks mean"
+msgstr "Что означают отметки"
+
+#: templates/pages/_marks_meaning.html:9
+msgid ""
+"Marks prove two things: the project is yours, and it is live. They do not "
+"rate code quality, design or business results."
+msgstr ""
+"Отметки подтверждают две вещи: проект ваш, и он работает. Они не оценивают "
+"качество кода, дизайн или бизнес-результаты."
+
 #: templates/pages/_people.html:2
 msgid "Search builders"
 msgstr "Искать авторов"
@@ -6771,7 +6783,7 @@ msgstr "Нет опубликованных проектов по этим фи�
 msgid "Nothing has been published yet."
 msgstr "Пока ничего не опубликовано."
 
-#: templates/pages/how_proof_works.html:20
+#: templates/pages/how_proof_works.html:21
 msgid "On this page"
 msgstr "На этой странице"
 
@@ -6788,34 +6800,36 @@ msgstr "%(name)s: доказательства того, что вы запус�
 #: templates/pages/landing.html:6 templates/pages/landing.html:7
 #, python-format
 msgid ""
-"A portfolio for people who build with AI. %(name)s checks the domain, "
-"repository and uptime of each project, so clients and employers see proof, "
-"not claims."
+"%(name)s is a free public page for projects you built with AI. We check that "
+"the repository and the domain are yours and that the site is up, so clients "
+"and employers see proof."
 msgstr ""
-"Портфолио для тех, кто создаёт с ИИ. %(name)s проверяет домен, репозиторий и "
-"доступность каждого проекта, поэтому заказчики и работодатели видят "
-"доказательства, а не заявления."
+"%(name)s — бесплатная публичная страница для проектов, созданных с AI. Мы "
+"проверяем, что репозиторий и домен ваши, а сайт работает, поэтому клиенты и "
+"работодатели видят доказательства."
 
 #: templates/pages/landing.html:14
 msgid "Create your portfolio"
 msgstr "Создать портфолио"
 
 #: templates/pages/landing.html:20
-msgid "Proof-of-work portfolio for AI builders"
-msgstr "Портфолио с доказательствами для тех, кто создаёт с ИИ"
+msgid "For people who build with AI"
+msgstr "Для тех, кто создаёт с AI"
 
 #: templates/pages/landing.html:21
-msgid "Proof of what you shipped with AI."
-msgstr "Доказательство того, что вы запустили с ИИ."
+msgid "Show what you built. We check it's real."
+msgstr "Покажите, что вы создали. Мы проверим, что это по-настоящему."
 
 #: templates/pages/landing.html:22
 #, python-format
 msgid ""
-"%(name)s checks the domain, repository and uptime of your projects and turns "
-"them into a portfolio that clients and employers can trust."
+"%(name)s is a free public page for your projects. We check that the GitHub "
+"repository is yours, that you own the website, and that it works. Clients "
+"and employers see proof, not just your word."
 msgstr ""
-"%(name)s проверяет домен, репозиторий и доступность ваших проектов и "
-"превращает их в портфолио, которому доверяют заказчики и работодатели."
+"%(name)s — бесплатная публичная страница для ваших проектов. Мы проверяем, "
+"что репозиторий на GitHub ваш, что сайт принадлежит вам и что он работает. "
+"Клиенты и работодатели видят доказательства, а не только ваши слова."
 
 #: templates/pages/landing.html:25 templates/pages/landing.html:117
 msgid "Browse builders"
@@ -6827,34 +6841,35 @@ msgstr "Добавьте проект"
 
 #: templates/pages/landing.html:42
 msgid ""
-"Its name, the live address and the GitHub repository. It takes a few minutes."
+"Type its name, the website address and the GitHub repository. It takes a few "
+"minutes."
 msgstr ""
-"Название, адрес сайта и репозиторий на GitHub. Это займёт несколько минут."
+"Укажите название, адрес сайта и репозиторий на GitHub. Это займёт несколько "
+"минут."
 
 #: templates/pages/landing.html:46
-#, python-format
-msgid "%(name)s checks it"
-msgstr "%(name)s проверяет его"
+msgid "We check it"
+msgstr "Мы проверяем"
 
 #: templates/pages/landing.html:47
 msgid ""
-"Repository, domain and uptime, checked by us and checked again. Nothing is "
-"self-reported."
+"We confirm the repository and the domain are yours and the site is online. "
+"Then we keep checking."
 msgstr ""
-"Репозиторий, домен и доступность проверяем мы, и проверяем снова. Ничего не "
-"берётся со слов автора."
+"Мы подтверждаем, что репозиторий и домен ваши, а сайт онлайн. И дальше "
+"продолжаем проверять."
 
 #: templates/pages/landing.html:51
-msgid "Share your portfolio"
-msgstr "Поделитесь портфолио"
+msgid "Share your page"
+msgstr "Поделитесь страницей"
 
 #: templates/pages/landing.html:52
 msgid ""
-"Send your profile link or put a live badge in your README. The marks travel "
-"with it."
+"Send your profile link, or add a badge to your README. Each mark shows what "
+"we confirmed."
 msgstr ""
-"Отправьте ссылку на профиль или добавьте живой значок в README. Отметки идут "
-"вместе с ним."
+"Отправьте ссылку на профиль или добавьте бейдж в README. Каждая отметка "
+"показывает, что мы подтвердили."
 
 #: templates/pages/landing.html:62
 msgid "What we check, and what we don't"
@@ -6862,11 +6877,13 @@ msgstr "Что мы проверяем, а что нет"
 
 #: templates/pages/landing.html:63
 msgid ""
-"Each mark is earned by a check that keeps running. If the fact stops being "
-"true, the mark comes off."
+"Marks prove two things: the project is yours, and it is live. They do not "
+"rate code quality, design or business results. If a fact stops being true, "
+"its mark comes off."
 msgstr ""
-"Каждую отметку даёт проверка, которая не останавливается. Когда факт "
-"перестаёт быть правдой, отметка исчезает."
+"Отметки подтверждают две вещи: проект ваш, и он работает. Они не оценивают "
+"качество кода, дизайн или бизнес-результаты. Если факт перестаёт быть "
+"правдой, отметка снимается."
 
 #: templates/pages/landing.html:69
 msgid ""
@@ -7002,10 +7019,24 @@ msgstr ""
 "проверки доступности. Всё остальное на странице проекта пишет его автор."
 
 #: templates/pages/landing.html:165
+msgid "Do marks mean the code is good?"
+msgstr "Отметки значат, что код хороший?"
+
+#: templates/pages/landing.html:166
+msgid ""
+"No. Marks prove only that the project is yours and that it is live. They do "
+"not judge code quality, design, security or business results. Open the "
+"project, try it, and decide for yourself."
+msgstr ""
+"Нет. Отметки подтверждают только то, что проект ваш и он работает. Они не "
+"оценивают качество кода, дизайн, безопасность или бизнес-результаты. "
+"Откройте проект, попробуйте и решите сами."
+
+#: templates/pages/landing.html:169
 msgid "Do I need a public repository?"
 msgstr "Нужен ли публичный репозиторий?"
 
-#: templates/pages/landing.html:166
+#: templates/pages/landing.html:170
 msgid ""
 "Only for Repo owner: we read public data from GitHub. A project with a "
 "private repository can still earn Domain verified and Steady."
@@ -7014,11 +7045,11 @@ msgstr ""
 "GitHub. Проект с приватным репозиторием всё равно может получить «Домен "
 "подтверждён» и «Стабильная работа»."
 
-#: templates/pages/landing.html:169
+#: templates/pages/landing.html:173
 msgid "What if my site goes down?"
 msgstr "Что, если мой сайт упадёт?"
 
-#: templates/pages/landing.html:170
+#: templates/pages/landing.html:174
 #, python-format
 msgid ""
 "A short outage changes nothing at once. Steady needs at least %(percent)s%% "
@@ -7034,11 +7065,11 @@ msgstr ""
 "исчезает и «Домен подтверждён». Обе возвращаются, как только проверки снова "
 "проходят."
 
-#: templates/pages/landing.html:173
+#: templates/pages/landing.html:177
 msgid "Can I remove a project or my account?"
 msgstr "Можно ли убрать проект или аккаунт?"
 
-#: templates/pages/landing.html:174
+#: templates/pages/landing.html:178
 msgid ""
 "Yes. You can unpublish or delete any project. In Settings you can download "
 "your data and delete your account; your projects are removed with it."
@@ -7046,15 +7077,15 @@ msgstr ""
 "Да. Любой проект можно снять с публикации или удалить. В Настройках можно "
 "скачать свои данные и удалить аккаунт — вместе с ним удаляются и проекты."
 
-#: templates/pages/landing.html:177
+#: templates/pages/landing.html:181
 msgid "Read the full rules"
 msgstr "Все правила"
 
-#: templates/pages/landing.html:184
+#: templates/pages/landing.html:188
 msgid "Less claim."
 msgstr "Меньше заявлений."
 
-#: templates/pages/landing.html:184
+#: templates/pages/landing.html:188
 msgid "More shipped."
 msgstr "Больше запусков."
 
@@ -7362,11 +7393,11 @@ msgstr "Скриншот 1 из %(name)s"
 msgid "Screenshot %(n)s of %(name)s"
 msgstr "Скриншот %(n)s из %(name)s"
 
-#: templates/projects/_hallmark_info.html:5 templates/projects/_proof.html:35
+#: templates/projects/_hallmark_info.html:8 templates/projects/_proof.html:36
 msgid "What this means"
 msgstr "Что это значит"
 
-#: templates/projects/_hallmark_info.html:11
+#: templates/projects/_hallmark_info.html:14
 msgid "How it is checked and how it can be lost"
 msgstr "Как это проверяется и как можно потерять"
 
@@ -7391,12 +7422,20 @@ msgstr "Для начала добавьте адрес сайта."
 msgid "Link your repository"
 msgstr "Привяжите репозиторий"
 
-#: templates/projects/_proof.html:16
+#: templates/projects/_proof.html:5
+msgid ""
+"Marks prove the project is yours and live. They are not a rating of code "
+"quality or business results."
+msgstr ""
+"Отметки подтверждают, что проект ваш и работает. Это не оценка качества кода "
+"или бизнес-результатов."
+
+#: templates/projects/_proof.html:17
 #, python-format
 msgid "Collecting data · %(total)s of %(minimum)s checks so far"
 msgstr "Собираем данные · %(total)s из %(minimum)s проверок"
 
-#: templates/projects/_proof.html:21
+#: templates/projects/_proof.html:22
 #, python-format
 msgid "of %(n)s check in the last 30 days"
 msgid_plural "of %(n)s checks in the last 30 days"
@@ -7404,16 +7443,16 @@ msgstr[0] "из %(n)s проверки за последние 30 дней"
 msgstr[1] "из %(n)s проверок за последние 30 дней"
 msgstr[2] "из %(n)s проверок за последние 30 дней"
 
-#: templates/projects/_proof.html:25
+#: templates/projects/_proof.html:26
 #, python-format
 msgid "Last checked %(time)s ago"
 msgstr "Последняя проверка: %(time)s назад"
 
-#: templates/projects/_proof.html:28
+#: templates/projects/_proof.html:29
 msgid "Uptime checks start after domain verification."
 msgstr "Проверки доступности начнутся после подтверждения домена."
 
-#: templates/projects/_proof.html:33
+#: templates/projects/_proof.html:34
 msgid "What was checked"
 msgstr "Что проверено"
 

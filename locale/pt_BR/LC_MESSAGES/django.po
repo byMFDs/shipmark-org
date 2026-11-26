@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shipmark\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-26 14:24+0000\n"
+"POT-Creation-Date: 2026-11-26 14:31+0000\n"
 "PO-Revision-Date: 2026-11-10 21:30+0000\n"
 "Last-Translator: \n"
 "Language-Team: Brazilian Portuguese\n"
@@ -3327,7 +3327,7 @@ msgstr ""
 "O repositório contém o arquivo de verificação deste projeto, e %(domain)s "
 "está verificado para o mesmo projeto."
 
-#: projects/proof.py:257 templates/projects/_proof.html:14
+#: projects/proof.py:257 templates/projects/_proof.html:15
 msgid "Uptime"
 msgstr "Disponibilidade"
 
@@ -6602,6 +6602,18 @@ msgstr "declarado pelo autor"
 msgid "Example project · real verification rules"
 msgstr "Projeto de exemplo · regras de verificação reais"
 
+#: templates/pages/_marks_meaning.html:3
+msgid "What the marks mean"
+msgstr "O que os selos significam"
+
+#: templates/pages/_marks_meaning.html:9
+msgid ""
+"Marks prove two things: the project is yours, and it is live. They do not "
+"rate code quality, design or business results."
+msgstr ""
+"Os selos comprovam duas coisas: o projeto é seu e está no ar. Eles não "
+"avaliam a qualidade do código, o design nem os resultados de negócio."
+
 #: templates/pages/_people.html:2
 msgid "Search builders"
 msgstr "Buscar criadores"
@@ -6735,7 +6747,7 @@ msgstr "Nenhum projeto publicado corresponde a estes filtros."
 msgid "Nothing has been published yet."
 msgstr "Nada foi publicado ainda."
 
-#: templates/pages/how_proof_works.html:20
+#: templates/pages/how_proof_works.html:21
 msgid "On this page"
 msgstr "Nesta página"
 
@@ -6752,35 +6764,36 @@ msgstr "%(name)s: a prova do que você lançou com IA"
 #: templates/pages/landing.html:6 templates/pages/landing.html:7
 #, python-format
 msgid ""
-"A portfolio for people who build with AI. %(name)s checks the domain, "
-"repository and uptime of each project, so clients and employers see proof, "
-"not claims."
+"%(name)s is a free public page for projects you built with AI. We check that "
+"the repository and the domain are yours and that the site is up, so clients "
+"and employers see proof."
 msgstr ""
-"Um portfólio para quem cria com IA. O %(name)s verifica o domínio, o "
-"repositório e a disponibilidade de cada projeto, para que clientes e "
-"empregadores vejam provas, não promessas."
+"%(name)s é uma página pública e gratuita para projetos que você criou com "
+"IA. Verificamos que o repositório e o domínio são seus e que o site está no "
+"ar, então clientes e empregadores veem provas."
 
 #: templates/pages/landing.html:14
 msgid "Create your portfolio"
 msgstr "Crie seu portfólio"
 
 #: templates/pages/landing.html:20
-msgid "Proof-of-work portfolio for AI builders"
-msgstr "Portfólio com provas para quem cria com IA"
+msgid "For people who build with AI"
+msgstr "Para quem cria com IA"
 
 #: templates/pages/landing.html:21
-msgid "Proof of what you shipped with AI."
-msgstr "A prova do que você lançou com IA."
+msgid "Show what you built. We check it's real."
+msgstr "Mostre o que você criou. Nós verificamos que é real."
 
 #: templates/pages/landing.html:22
 #, python-format
 msgid ""
-"%(name)s checks the domain, repository and uptime of your projects and turns "
-"them into a portfolio that clients and employers can trust."
+"%(name)s is a free public page for your projects. We check that the GitHub "
+"repository is yours, that you own the website, and that it works. Clients "
+"and employers see proof, not just your word."
 msgstr ""
-"O %(name)s verifica o domínio, o repositório e a disponibilidade dos seus "
-"projetos e os transforma em um portfólio em que clientes e empregadores "
-"podem confiar."
+"%(name)s é uma página pública e gratuita para seus projetos. Verificamos que "
+"o repositório no GitHub é seu, que o site é seu e que ele funciona. Clientes "
+"e empregadores veem provas, não só a sua palavra."
 
 #: templates/pages/landing.html:25 templates/pages/landing.html:117
 msgid "Browse builders"
@@ -6792,34 +6805,35 @@ msgstr "Adicione seu projeto"
 
 #: templates/pages/landing.html:42
 msgid ""
-"Its name, the live address and the GitHub repository. It takes a few minutes."
+"Type its name, the website address and the GitHub repository. It takes a few "
+"minutes."
 msgstr ""
-"O nome, o endereço do site e o repositório do GitHub. Leva poucos minutos."
+"Digite o nome, o endereço do site e o repositório no GitHub. Leva poucos "
+"minutos."
 
 #: templates/pages/landing.html:46
-#, python-format
-msgid "%(name)s checks it"
-msgstr "O %(name)s verifica"
+msgid "We check it"
+msgstr "Nós verificamos"
 
 #: templates/pages/landing.html:47
 msgid ""
-"Repository, domain and uptime, checked by us and checked again. Nothing is "
-"self-reported."
+"We confirm the repository and the domain are yours and the site is online. "
+"Then we keep checking."
 msgstr ""
-"Repositório, domínio e disponibilidade: nós verificamos, e verificamos de "
-"novo. Nada é autodeclarado."
+"Confirmamos que o repositório e o domínio são seus e que o site está no ar. "
+"Depois continuamos verificando."
 
 #: templates/pages/landing.html:51
-msgid "Share your portfolio"
-msgstr "Compartilhe seu portfólio"
+msgid "Share your page"
+msgstr "Compartilhe sua página"
 
 #: templates/pages/landing.html:52
 msgid ""
-"Send your profile link or put a live badge in your README. The marks travel "
-"with it."
+"Send your profile link, or add a badge to your README. Each mark shows what "
+"we confirmed."
 msgstr ""
-"Envie o link do seu perfil ou coloque um badge ao vivo no seu README. Os "
-"selos vão junto."
+"Envie o link do seu perfil ou adicione um selo ao seu README. Cada selo "
+"mostra o que confirmamos."
 
 #: templates/pages/landing.html:62
 msgid "What we check, and what we don't"
@@ -6827,11 +6841,13 @@ msgstr "O que verificamos e o que não verificamos"
 
 #: templates/pages/landing.html:63
 msgid ""
-"Each mark is earned by a check that keeps running. If the fact stops being "
-"true, the mark comes off."
+"Marks prove two things: the project is yours, and it is live. They do not "
+"rate code quality, design or business results. If a fact stops being true, "
+"its mark comes off."
 msgstr ""
-"Cada selo vem de uma verificação que não para. Se o fato deixa de ser "
-"verdade, o selo sai."
+"Os selos comprovam duas coisas: o projeto é seu e está no ar. Eles não "
+"avaliam a qualidade do código, o design nem os resultados de negócio. Se um "
+"fato deixa de ser verdade, o selo sai."
 
 #: templates/pages/landing.html:69
 msgid ""
@@ -6969,10 +6985,24 @@ msgstr ""
 "de um projeto é escrito pelo autor."
 
 #: templates/pages/landing.html:165
+msgid "Do marks mean the code is good?"
+msgstr "Os selos significam que o código é bom?"
+
+#: templates/pages/landing.html:166
+msgid ""
+"No. Marks prove only that the project is yours and that it is live. They do "
+"not judge code quality, design, security or business results. Open the "
+"project, try it, and decide for yourself."
+msgstr ""
+"Não. Os selos comprovam apenas que o projeto é seu e que está no ar. Eles "
+"não avaliam a qualidade do código, o design, a segurança nem os resultados "
+"de negócio. Abra o projeto, teste e decida você mesmo."
+
+#: templates/pages/landing.html:169
 msgid "Do I need a public repository?"
 msgstr "Preciso de um repositório público?"
 
-#: templates/pages/landing.html:166
+#: templates/pages/landing.html:170
 msgid ""
 "Only for Repo owner: we read public data from GitHub. A project with a "
 "private repository can still earn Domain verified and Steady."
@@ -6980,11 +7010,11 @@ msgstr ""
 "Só para Repo owner: lemos dados públicos do GitHub. Um projeto com "
 "repositório privado ainda pode conquistar Domain verified e Steady."
 
-#: templates/pages/landing.html:169
+#: templates/pages/landing.html:173
 msgid "What if my site goes down?"
 msgstr "E se o meu site cair?"
 
-#: templates/pages/landing.html:170
+#: templates/pages/landing.html:174
 #, python-format
 msgid ""
 "A short outage changes nothing at once. Steady needs at least %(percent)s%% "
@@ -7000,11 +7030,11 @@ msgstr ""
 "verified também sai. Os dois voltam assim que as verificações passarem de "
 "novo."
 
-#: templates/pages/landing.html:173
+#: templates/pages/landing.html:177
 msgid "Can I remove a project or my account?"
 msgstr "Posso remover um projeto ou minha conta?"
 
-#: templates/pages/landing.html:174
+#: templates/pages/landing.html:178
 msgid ""
 "Yes. You can unpublish or delete any project. In Settings you can download "
 "your data and delete your account; your projects are removed with it."
@@ -7013,15 +7043,15 @@ msgstr ""
 "você pode baixar seus dados e excluir sua conta; seus projetos são removidos "
 "junto."
 
-#: templates/pages/landing.html:177
+#: templates/pages/landing.html:181
 msgid "Read the full rules"
 msgstr "Ler as regras completas"
 
-#: templates/pages/landing.html:184
+#: templates/pages/landing.html:188
 msgid "Less claim."
 msgstr "Menos promessa."
 
-#: templates/pages/landing.html:184
+#: templates/pages/landing.html:188
 msgid "More shipped."
 msgstr "Mais entregas."
 
@@ -7326,11 +7356,11 @@ msgstr "Captura de tela 1 de %(name)s"
 msgid "Screenshot %(n)s of %(name)s"
 msgstr "Captura de tela %(n)s de %(name)s"
 
-#: templates/projects/_hallmark_info.html:5 templates/projects/_proof.html:35
+#: templates/projects/_hallmark_info.html:8 templates/projects/_proof.html:36
 msgid "What this means"
 msgstr "O que isto significa"
 
-#: templates/projects/_hallmark_info.html:11
+#: templates/projects/_hallmark_info.html:14
 msgid "How it is checked and how it can be lost"
 msgstr "Como é verificado e como pode ser perdido"
 
@@ -7355,30 +7385,38 @@ msgstr "Para começar, adicione a URL do site."
 msgid "Link your repository"
 msgstr "Vincule seu repositório"
 
-#: templates/projects/_proof.html:16
+#: templates/projects/_proof.html:5
+msgid ""
+"Marks prove the project is yours and live. They are not a rating of code "
+"quality or business results."
+msgstr ""
+"Os selos comprovam que o projeto é seu e está no ar. Não são uma avaliação "
+"da qualidade do código nem dos resultados de negócio."
+
+#: templates/projects/_proof.html:17
 #, python-format
 msgid "Collecting data · %(total)s of %(minimum)s checks so far"
 msgstr "Coletando dados · %(total)s de %(minimum)s verificações"
 
-#: templates/projects/_proof.html:21
+#: templates/projects/_proof.html:22
 #, python-format
 msgid "of %(n)s check in the last 30 days"
 msgid_plural "of %(n)s checks in the last 30 days"
 msgstr[0] "de %(n)s verificação nos últimos 30 dias"
 msgstr[1] "de %(n)s verificações nos últimos 30 dias"
 
-#: templates/projects/_proof.html:25
+#: templates/projects/_proof.html:26
 #, python-format
 msgid "Last checked %(time)s ago"
 msgstr "Última verificação há %(time)s"
 
-#: templates/projects/_proof.html:28
+#: templates/projects/_proof.html:29
 msgid "Uptime checks start after domain verification."
 msgstr ""
 "As verificações de disponibilidade começam depois que o domínio for "
 "verificado."
 
-#: templates/projects/_proof.html:33
+#: templates/projects/_proof.html:34
 msgid "What was checked"
 msgstr "O que foi verificado"
 

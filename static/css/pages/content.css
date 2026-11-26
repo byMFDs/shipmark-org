@@ -108,3 +108,25 @@
   .doc-section__head { margin-top: var(--s-7); padding-top: var(--s-5); }
   .toc { padding: var(--s-5); }
 }
+
+/* ---------- "What the marks mean": three badges with their one-line meaning, and what marks never say ---------- */
+.marks-meaning {
+  display: grid;
+  gap: var(--s-3);
+  margin-block: var(--s-5);
+  padding: var(--s-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+.doc .marks-meaning__title { margin: 0; padding: 0; border: 0; font-size: var(--fs-h3); }
+.doc .marks-meaning__list { display: grid; gap: var(--s-3); margin: 0; padding: 0; list-style: none; }
+.doc .marks-meaning__item { display: grid; gap: var(--s-2); align-items: center; margin: 0; padding: 0; }
+.doc .marks-meaning__item::marker { content: none; }
+.marks-meaning__item .stamp { justify-self: start; }
+.marks-meaning__item p { margin: 0; }
+.marks-meaning__note { margin: 0; padding-top: var(--s-3); border-top: 1px solid var(--line); color: var(--muted); }
+@media (min-width: 40em) {
+  .doc .marks-meaning__item { grid-template-columns: 13.5rem minmax(0, 1fr); gap: var(--s-4); }
+  .marks-meaning__item .stamp { width: 100%; }
+}

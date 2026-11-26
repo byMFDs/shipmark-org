@@ -13,6 +13,7 @@
   <div class="container shell shell--narrow">
     <article class="prose doc doc--sections"{% if page.language != LANGUAGE_CODE %} lang="{{ page.language }}"{% endif %}>
       {{ intro|safe }}
+      {% include "pages/_marks_meaning.html" %}
 
       {# Contents: links to sections (from ## … {#anchor} headings in the file); on a phone, pills in several rows. #}
       {% if sections %}

@@ -107,6 +107,9 @@
 .hallmark-info__summary::-webkit-details-marker { display: none; }
 
 .hallmark-info__summary .hallmark { min-width: 0; }
+.hallmark-info__main { display: grid; gap: var(--s-2); flex: 1 1 auto; min-width: 0; }
+.hallmark-info__meaning { color: var(--muted); font-size: var(--fs--1); line-height: var(--lh-snug); }
+.proofs__note { margin: 0; font-size: var(--fs--1); }
 .hallmark-info__summary .hallmark__fact { overflow-wrap: anywhere; }
 
 .hallmark-info__toggle {
