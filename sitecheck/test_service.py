@@ -11,34 +11,9 @@ from projects.models import Project
 from projects.tests import make_project, make_user
 
 from . import service
-from .test_support import ALL_SECRETS, clean_pages, fake_site, leaky_pages, live_project, verify_domain
+from .test_support import ALL_SECRETS, clean_pages, leaky_pages, live_project, use_site, verify_domain
 from .models import SiteCheck
 from .scanner.run import scan as real_scan
-
-
-# Routes every scan of a test through a fake site, and remembers which hosts were scanned and requested.
-class use_site:
-    """A context manager: scans inside it read `pages` instead of the network."""
-
-    # Build the fake site for these pages.
-    def __init__(self, pages):
-        self.fetch = fake_site(pages)
-        self.scanned = []
-        self._patch = patch.object(service, "scan", self._scan)
-
-    # Scan through the fake site and record the host.
-    def _scan(self, host, fetch=None):
-        self.scanned.append(host)
-        return real_scan(host, fetch=self.fetch)
-
-    # Start patching the service.
-    def __enter__(self):
-        self._patch.start()
-        return self
-
-    # Stop patching the service.
-    def __exit__(self, *exc):
-        self._patch.stop()
 
 
 # Who may run a check: enforced in the service, whatever the view or template does.
@@ -160,6 +135,7 @@ class LimitTests(TestCase):
     def test_unreachable_attempts_count(self):
         from verification.net import FetchError
 
+        # A fetch that never connects.
         def down(url, **kwargs):
             raise FetchError("connect")
 

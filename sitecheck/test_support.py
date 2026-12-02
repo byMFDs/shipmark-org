@@ -5,6 +5,8 @@ Named test_support so the httpx-use guard in verification/test_net.py skips it.
 from datetime import timedelta
 from urllib.parse import urlsplit
 
+from unittest.mock import patch
+
 import httpx
 from django.utils import timezone
 
@@ -12,6 +14,9 @@ from projects.tests import make_project
 from verification import domain as domains
 from verification.models import DomainVerification
 from verification.net import BlockedURL, FetchResult
+
+from . import service
+from .scanner.run import scan as real_scan
 
 # Fake keys, assembled from pieces so no real-looking secret sits in the source as one literal.
 OPENAI_KEY = "sk-proj-" + "Ab3dE6gH9jK2mN5pQ8sT1vW4yZ7" * 2
@@ -94,3 +99,28 @@ def live_project(owner, name="Tallyhook", url="https://example.com/", verified=T
     if verified:
         verify_domain(project)
     return project
+
+
+# Routes every scan of a test through a fake site, and remembers which hosts were scanned and requested.
+class use_site:
+    """A context manager: scans inside it read `pages` instead of the network."""
+
+    # Build the fake site for these pages.
+    def __init__(self, pages):
+        self.fetch = fake_site(pages)
+        self.scanned = []
+        self._patch = patch.object(service, "scan", self._scan)
+
+    # Scan through the fake site and record the host.
+    def _scan(self, host, fetch=None):
+        self.scanned.append(host)
+        return real_scan(host, fetch=self.fetch)
+
+    # Start patching the service.
+    def __enter__(self):
+        self._patch.start()
+        return self
+
+    # Stop patching the service.
+    def __exit__(self, *exc):
+        self._patch.stop()
