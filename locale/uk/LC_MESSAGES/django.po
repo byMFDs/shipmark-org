@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shipmark\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-26 17:46+0000\n"
+"POT-Creation-Date: 2026-12-02 20:51+0000\n"
 "PO-Revision-Date: 2026-11-10 18:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: Ukrainian\n"
@@ -80,7 +80,7 @@ msgid "Pictures"
 msgstr "Зображення"
 
 #: accounts/admin.py:189 community/test_testdata.py:432
-#: config/settings/base.py:489 templates/includes/header_actions.html:11
+#: config/settings/base.py:497 templates/includes/header_actions.html:11
 #: templates/includes/header_actions.html:25
 #: templates/moderation/banned.html:10 templates/moderation/mod/queue.html:3
 #: templates/moderation/mod/queue.html:10
@@ -394,7 +394,7 @@ msgid "Available with Pro"
 msgstr "Доступно з Pro"
 
 #: accounts/forms.py:312 accounts/forms.py:334 accounts/views.py:102
-#: community/views.py:37 emails/views.py:51 projects/views.py:47
+#: community/views.py:37 emails/views.py:51 projects/views.py:49
 #: social/views.py:89
 msgid "Too many changes in a short time. Try again in a few minutes."
 msgstr "Забагато змін за короткий час. Спробуйте за кілька хвилин."
@@ -697,7 +697,7 @@ msgstr "Збережіть, щоб побачити попередній пер�
 msgid "Learn more"
 msgstr "Детальніше"
 
-#: announcements/apps.py:10 config/settings/base.py:533
+#: announcements/apps.py:10 config/settings/base.py:541
 msgid "Announcements"
 msgstr "Оголошення"
 
@@ -1044,7 +1044,7 @@ msgstr "Відкликано: %(n)s."
 msgid "Error"
 msgstr "Помилка"
 
-#: billing/admin.py:429 billing/admin.py:432 config/settings/base.py:559
+#: billing/admin.py:429 billing/admin.py:432 config/settings/base.py:567
 msgid "Webhook health"
 msgstr "Стан вебхуків"
 
@@ -1064,7 +1064,7 @@ msgstr "Скасування за останні 7 днів"
 msgid "Billing events with errors"
 msgstr "Платіжні події з помилками"
 
-#: billing/apps.py:10 config/settings/base.py:549
+#: billing/apps.py:10 config/settings/base.py:557
 #: templates/accounts/_settings_nav.html:6 templates/billing/settings.html:4
 msgid "Billing"
 msgstr "Оплата"
@@ -1344,7 +1344,7 @@ msgstr ""
 msgid "Choose a reply from the same thread."
 msgstr "Виберіть відповідь із цієї ж теми."
 
-#: community/apps.py:10 config/settings/base.py:502 pages/models.py:52
+#: community/apps.py:10 config/settings/base.py:510 pages/models.py:52
 #: pages/templatetags/ui.py:559 pages/templatetags/ui.py:564
 #: templates/community/home.html:4 templates/community/home.html:5
 #: templates/community/home.html:12 templates/community/home.html:13
@@ -1428,7 +1428,7 @@ msgid "Markdown works. Links, lists, bold and code are allowed; HTML is not."
 msgstr ""
 "Працює Markdown. Можна посилання, списки, жирний текст і код; HTML не можна."
 
-#: community/forms.py:86 config/settings/base.py:507
+#: community/forms.py:86 config/settings/base.py:515
 #: templates/community/notifications.html:22
 msgid "Images"
 msgstr "Зображення"
@@ -1600,181 +1600,181 @@ msgstr "Увійдіть, щоб це зробити."
 msgid "Proof, not promises."
 msgstr "Докази, а не обіцянки."
 
-#: config/settings/base.py:408
+#: config/settings/base.py:416
 msgid "Admin"
 msgstr "Адмінка"
 
-#: config/settings/base.py:462 config/settings/base.py:464
+#: config/settings/base.py:470 config/settings/base.py:472
 #: moderation/dashboard.py:56
 msgid "Users"
 msgstr "Користувачі"
 
-#: config/settings/base.py:465
+#: config/settings/base.py:473
 msgid "Badges"
 msgstr "Бейджі"
 
-#: config/settings/base.py:469 config/settings/base.py:471
+#: config/settings/base.py:477 config/settings/base.py:479
 #: templates/accounts/portfolio.html:39 templates/accounts/portfolio.html:46
 #: templates/accounts/profile.html:70 templates/accounts/profile.html:84
 #: templates/accounts/profile.html:100 templates/pages/explore.html:29
 msgid "Projects"
 msgstr "Проєкти"
 
-#: config/settings/base.py:472 templates/accounts/profile.html:86
+#: config/settings/base.py:480 templates/accounts/profile.html:86
 #: templates/accounts/profile.html:133 templates/projects/_build_log.html:4
 msgid "Build log"
 msgstr "Журнал розробки"
 
-#: config/settings/base.py:473 projects/forms.py:58
-#: templates/projects/detail.html:95
+#: config/settings/base.py:481 projects/forms.py:58
+#: templates/projects/detail.html:96
 msgid "Tags"
 msgstr "Теги"
 
-#: config/settings/base.py:474
+#: config/settings/base.py:482
 msgid "Tools"
 msgstr "Інструменти"
 
-#: config/settings/base.py:478
+#: config/settings/base.py:486
 msgid "Verification"
 msgstr "Підтвердження"
 
-#: config/settings/base.py:480
+#: config/settings/base.py:488
 msgid "Review queue"
 msgstr "Черга перевірки"
 
-#: config/settings/base.py:482
+#: config/settings/base.py:490
 msgid "Repositories"
 msgstr "Репозиторії"
 
-#: config/settings/base.py:483
+#: config/settings/base.py:491
 msgid "Domains"
 msgstr "Домени"
 
-#: config/settings/base.py:484
+#: config/settings/base.py:492
 msgid "Uptime checks"
 msgstr "Перевірки доступності"
 
-#: config/settings/base.py:485
+#: config/settings/base.py:493
 msgid "Blocked repos and domains"
 msgstr "Заблоковані репозиторії й домени"
 
-#: config/settings/base.py:491 templates/moderation/mod/queue.html:11
+#: config/settings/base.py:499 templates/moderation/mod/queue.html:11
 msgid "Reports"
 msgstr "Скарги"
 
-#: config/settings/base.py:493 templates/moderation/mod/_history.html:7
+#: config/settings/base.py:501 templates/moderation/mod/_history.html:7
 msgid "Sanctions"
 msgstr "Санкції"
 
-#: config/settings/base.py:494 templates/moderation/mod/_history.html:15
+#: config/settings/base.py:502 templates/moderation/mod/_history.html:15
 msgid "Removed projects"
 msgstr "Вилучені проєкти"
 
-#: config/settings/base.py:496
+#: config/settings/base.py:504
 msgid "Notices"
 msgstr "Повідомлення"
 
-#: config/settings/base.py:497
+#: config/settings/base.py:505
 msgid "Follows"
 msgstr "Підписки"
 
-#: config/settings/base.py:498 projects/admin.py:169
+#: config/settings/base.py:506 projects/admin.py:169
 msgid "Likes"
 msgstr "Вподобання"
 
-#: config/settings/base.py:504 templates/community/_boards.html:3
+#: config/settings/base.py:512 templates/community/_boards.html:3
 #: templates/community/_layout.html:11 templates/community/_layout.html:16
 msgid "Boards"
 msgstr "Розділи"
 
-#: config/settings/base.py:505 templates/community/home.html:53
+#: config/settings/base.py:513 templates/community/home.html:53
 msgid "Threads"
 msgstr "Треди"
 
-#: config/settings/base.py:506
+#: config/settings/base.py:514
 msgid "Replies"
 msgstr "Відповіді"
 
-#: config/settings/base.py:512
+#: config/settings/base.py:520
 msgid "Test data"
 msgstr "Тестові дані"
 
-#: config/settings/base.py:514
+#: config/settings/base.py:522
 msgid "Test users"
 msgstr "Тестові користувачі"
 
-#: config/settings/base.py:516
+#: config/settings/base.py:524
 msgid "Test threads"
 msgstr "Тестові теми"
 
-#: config/settings/base.py:518
+#: config/settings/base.py:526
 msgid "Test replies"
 msgstr "Тестові відповіді"
 
-#: config/settings/base.py:523 pages/templatetags/ui.py:566 support/apps.py:10
+#: config/settings/base.py:531 pages/templatetags/ui.py:566 support/apps.py:10
 #: templates/support/form.html:4 templates/support/form.html:13
 #: templates/support/sent.html:13
 msgid "Support"
 msgstr "Підтримка"
 
-#: config/settings/base.py:525
+#: config/settings/base.py:533
 msgid "Inbox"
 msgstr "Вхідні"
 
-#: config/settings/base.py:530 news/apps.py:10 pages/templatetags/ui.py:558
+#: config/settings/base.py:538 news/apps.py:10 pages/templatetags/ui.py:558
 #: pages/templatetags/ui.py:563 templates/news/list.html:4
 #: templates/news/list.html:5 templates/news/list.html:15
 #: templates/social/feed.html:19 templates/social/feed.html:36
 msgid "News"
 msgstr "Новини"
 
-#: config/settings/base.py:532
+#: config/settings/base.py:540
 msgid "News posts"
 msgstr "Новини"
 
-#: config/settings/base.py:539
+#: config/settings/base.py:547
 msgid "Email & insights"
 msgstr "Пошта й статистика"
 
-#: config/settings/base.py:541
+#: config/settings/base.py:549
 msgid "Email queue"
 msgstr "Черга листів"
 
-#: config/settings/base.py:542
+#: config/settings/base.py:550
 msgid "Digest log"
 msgstr "Журнал дайджестів"
 
-#: config/settings/base.py:543 templates/emails/confirm.html:15
+#: config/settings/base.py:551 templates/emails/confirm.html:15
 #: templates/emails/mail/base.html:49 templates/emails/mail/base.txt:6
 #: templates/emails/unsubscribe.html:4 templates/emails/unsubscribe.html:28
 msgid "Email settings"
 msgstr "Налаштування листів"
 
-#: config/settings/base.py:544
+#: config/settings/base.py:552
 msgid "Insight counters"
 msgstr "Лічильники статистики"
 
-#: config/settings/base.py:551
+#: config/settings/base.py:559
 msgid "Plans"
 msgstr "Тарифи"
 
-#: config/settings/base.py:553
+#: config/settings/base.py:561
 msgid "Subscriptions"
 msgstr "Підписки"
 
-#: config/settings/base.py:556
+#: config/settings/base.py:564
 msgid "Billing events"
 msgstr "Платіжні події"
 
-#: config/settings/base.py:566
+#: config/settings/base.py:574
 msgid "Site"
 msgstr "Сайт"
 
-#: config/settings/base.py:568 pages/models.py:67
+#: config/settings/base.py:576 pages/models.py:67
 msgid "Site settings"
 msgstr "Налаштування сайту"
 
-#: config/settings/base.py:573 config/settings/base.py:575
+#: config/settings/base.py:581 config/settings/base.py:583
 msgid "Audit log"
 msgstr "Журнал аудиту"
 
@@ -3043,7 +3043,7 @@ msgstr "Вкажіть публічну веб-адресу, наприклад 
 msgid "Use the form owner/name, for example octocat/hello-world."
 msgstr "Використайте вигляд власник/назва, наприклад octocat/hello-world."
 
-#: projects/forms.py:164 projects/views.py:430
+#: projects/forms.py:164 projects/views.py:432
 msgid "A project can have at most 4 screenshots. Remove one first."
 msgstr "У проєкта може бути не більше 4 скріншотів. Спершу видаліть один."
 
@@ -3343,6 +3343,7 @@ msgstr ""
 
 #: projects/proof.py:246 projects/proof.py:249 projects/proof.py:252
 #: templates/pages/_hero_card.html:27 templates/projects/_card.html:58
+#: templates/sitecheck/report.html:32
 msgid "Domain"
 msgstr "Домен"
 
@@ -3379,23 +3380,23 @@ msgstr ""
 "У тегах можна використовувати літери, цифри, пробіли і + # . - (до 30 "
 "символів)."
 
-#: projects/views.py:84
+#: projects/views.py:86
 msgid "Moderators removed this project. It cannot be changed."
 msgstr "Модератори вилучили цей проєкт. Його не можна змінити."
 
-#: projects/views.py:156 projects/views.py:182 projects/views.py:377
+#: projects/views.py:158 projects/views.py:184 projects/views.py:379
 msgid "Published."
 msgstr "Опубліковано."
 
-#: projects/views.py:158
+#: projects/views.py:160
 msgid "Draft saved."
 msgstr "Чернетку збережено."
 
-#: projects/views.py:158
+#: projects/views.py:160
 msgid "Draft saved. Add screenshots, then publish."
 msgstr "Чернетку збережено. Додайте скріншоти, потім опублікуйте."
 
-#: projects/views.py:186
+#: projects/views.py:188
 #, python-format
 msgid "Changes saved. %(count)d screenshot added."
 msgid_plural "Changes saved. %(count)d screenshots added."
@@ -3404,15 +3405,15 @@ msgstr[1] "Зміни збережено. Додано %(count)d скріншо�
 msgstr[2] "Зміни збережено. Додано %(count)d скріншотів."
 msgstr[3] "Зміни збережено. Додано %(count)d скріншота."
 
-#: projects/views.py:189
+#: projects/views.py:191
 msgid "Changes saved."
 msgstr "Зміни збережено."
 
-#: projects/views.py:218
+#: projects/views.py:220
 msgid "The description is too long."
 msgstr "Опис задовгий."
 
-#: projects/views.py:239
+#: projects/views.py:241
 #, python-format
 msgid ""
 "%(repo)s was checked a moment ago. You can check it again in %(count)d "
@@ -3429,15 +3430,15 @@ msgstr[2] ""
 msgstr[3] ""
 "%(repo)s щойно перевіряли. Перевірити знову можна через %(count)d хвилини."
 
-#: projects/views.py:263
+#: projects/views.py:265
 msgid "Add a GitHub repository and save the project first."
 msgstr "Спершу вкажіть репозиторій GitHub і збережіть проєкт."
 
-#: projects/views.py:265
+#: projects/views.py:267
 msgid "Sign in with GitHub to check a repository."
 msgstr "Увійдіть через GitHub, щоб перевірити репозиторій."
 
-#: projects/views.py:275
+#: projects/views.py:277
 #, python-format
 msgid ""
 "That is enough checks for this hour. You can check again in %(count)d minute."
@@ -3456,17 +3457,17 @@ msgstr[3] ""
 "На цю годину перевірок досить. Перевірити знову можна через %(count)d "
 "хвилини."
 
-#: projects/views.py:285
+#: projects/views.py:287
 msgid "Repository checked. You earned Repo owner."
 msgstr "Репозиторій перевірено. Ви отримали позначку «Власник репозиторію»."
 
-#: projects/views.py:287
+#: projects/views.py:289
 msgid "Repository checked. Repo owner will appear after a short manual review."
 msgstr ""
 "Репозиторій перевірено. «Власник репозиторію» з'явиться після короткої "
 "ручної перевірки."
 
-#: projects/views.py:289
+#: projects/views.py:291
 msgid ""
 "This repository is a fork. Forks cannot earn Repo owner; link the original "
 "repository."
@@ -3474,7 +3475,7 @@ msgstr ""
 "Цей репозиторій є форком. Форки не можуть отримати «Власник репозиторію»; "
 "вкажіть оригінальний репозиторій."
 
-#: projects/views.py:291
+#: projects/views.py:293
 msgid ""
 "This repository is not owned by your personal GitHub account, and its "
 "verification file was not found."
@@ -3482,39 +3483,39 @@ msgstr ""
 "Цей репозиторій не належить вашому особистому акаунту на GitHub, і файл "
 "підтвердження в ньому не знайдено."
 
-#: projects/views.py:343
+#: projects/views.py:345
 msgid "Too many checks. Wait a few minutes, then verify again."
 msgstr "Забагато перевірок. Зачекайте кілька хвилин і перевірте знову."
 
-#: projects/views.py:358
+#: projects/views.py:360
 msgid "Verified. Your domain is confirmed again."
 msgstr "Підтверджено. Домен знову підтверджено."
 
-#: projects/views.py:358
+#: projects/views.py:360
 msgid "Verified. You earned Domain verified."
 msgstr "Підтверджено. Ви отримали позначку «Домен підтверджено»."
 
-#: projects/views.py:389
+#: projects/views.py:391
 msgid "Moved back to drafts."
 msgstr "Повернуто до чернеток."
 
-#: projects/views.py:402
+#: projects/views.py:404
 msgid "Project deleted."
 msgstr "Проєкт видалено."
 
-#: projects/views.py:419
+#: projects/views.py:421
 msgid "Choose an image first."
 msgstr "Спершу виберіть зображення."
 
-#: projects/views.py:432
+#: projects/views.py:434
 msgid "Screenshot added."
 msgstr "Скріншот додано."
 
-#: projects/views.py:454
+#: projects/views.py:456
 msgid "Screenshot removed."
 msgstr "Скріншот видалено."
 
-#: projects/views.py:512
+#: projects/views.py:514
 #, python-format
 msgid ""
 "A project can get at most %(n)s build log entries a day. Try again tomorrow."
@@ -3522,17 +3523,434 @@ msgstr ""
 "Проєкт може мати щонайбільше %(n)s записів у журналі за добу. Спробуйте "
 "завтра."
 
-#: projects/views.py:525
+#: projects/views.py:527
 msgid "Posted. Launch date set to today."
 msgstr "Опубліковано. Дату запуску змінено на сьогодні."
 
-#: projects/views.py:525
+#: projects/views.py:527
 msgid "Posted."
 msgstr "Опубліковано."
 
-#: projects/views.py:554 projects/views.py:555
+#: projects/views.py:556 projects/views.py:557
 msgid "Entry deleted."
 msgstr "Запис видалено."
+
+#: sitecheck/present.py:14
+msgid "Never print or log secret values."
+msgstr "Ніколи не виводьте й не записуйте в лог значення секретів."
+
+#: sitecheck/present.py:28
+#, python-format
+msgid "%(name)s in public code"
+msgstr "%(name)s у публічному коді"
+
+#: sitecheck/present.py:30
+msgid "Anyone who opens your site can copy this key from the page or its scripts and use it as if they were you. Treat it as already stolen: replace it with a new one, then move the code that needs it to your server."
+msgstr "Будь-хто, хто відкриє ваш сайт, може скопіювати цей ключ зі сторінки чи її скриптів і користуватися ним як вами. Вважайте його вже викраденим: замініть новим, а код, якому він потрібен, перенесіть на свій сервер."
+
+#: sitecheck/present.py:34
+#, python-format
+msgid "My live site %(host)s (detected stack: %(stack)s) exposes secret keys in the JavaScript sent to the browser:\n%(details)s\n\nPlease: 1) find where each key is used in the frontend code and move those calls to a server-side endpoint (API route or serverless function) that reads the key from a server-only environment variable (no VITE_, NEXT_PUBLIC_, REACT_APP_ or EXPO_PUBLIC_ prefix); 2) make the endpoint require a signed-in user and add basic rate limiting; 3) remove the keys from all client code and from any .env file that gets bundled; 4) tell me which keys I must rotate in each provider's dashboard."
+msgstr "Мій робочий сайт %(host)s (визначений стек: %(stack)s) віддає секретні ключі в JavaScript, який надсилається в браузер:\n%(details)s\n\nБудь ласка: 1) знайди, де кожен ключ використовується у фронтенд-коді, і перенеси ці виклики на серверну точку доступу (API-маршрут або serverless-функцію), яка читає ключ зі змінної середовища лише для сервера (без префікса VITE_, NEXT_PUBLIC_, REACT_APP_ чи EXPO_PUBLIC_); 2) зроби так, щоб ця точка вимагала авторизованого користувача, і додай базове обмеження частоти запитів; 3) прибери ключі з усього клієнтського коду й з будь-якого .env-файлу, що потрапляє у збірку; 4) скажи, які ключі я маю замінити в кабінеті кожного провайдера."
+
+#: sitecheck/present.py:43
+msgid "Google API key in public code"
+msgstr "Ключ Google API у публічному коді"
+
+#: sitecheck/present.py:45
+msgid "Google keys for Maps or Firebase are often meant to be public, but only when they are restricted to your domain and to the APIs you use. An unrestricted key can be used for paid APIs on your bill."
+msgstr "Ключі Google для Карт чи Firebase часто призначені бути публічними, але лише коли обмежені вашим доменом і потрібними вам API. Необмежений ключ можна використати для платних API за ваш рахунок."
+
+#: sitecheck/present.py:48
+#, python-format
+msgid "My live site %(host)s (detected stack: %(stack)s) contains a Google API key in public code:\n%(details)s\n\nPlease explain how to restrict this key in Google Cloud Console to my domain (HTTP referrers) and to only the APIs the site uses, and check that the key is really meant for the browser."
+msgstr "Мій робочий сайт %(host)s (визначений стек: %(stack)s) містить ключ Google API у публічному коді:\n%(details)s\n\nБудь ласка, поясни, як у Google Cloud Console обмежити цей ключ моїм доменом (HTTP-реферери) і лише тими API, які використовує сайт, та перевір, чи ключ справді призначений для браузера."
+
+#: sitecheck/present.py:53
+#, python-format
+msgid "Visible to visitors: %(name)s"
+msgstr "Видно відвідувачам: %(name)s"
+
+#: sitecheck/present.py:55
+msgid "Anyone can see internal details of your app, such as code paths and settings, on this page. Turn off debug mode in production."
+msgstr "Будь-хто може побачити на цій сторінці внутрішні деталі вашого застосунку, як-от шляхи в коді й налаштування. Вимкніть режим налагодження в продакшні."
+
+#: sitecheck/present.py:58
+#, python-format
+msgid "My live site %(host)s (detected stack: %(stack)s) shows a debug or error page to visitors:\n%(details)s\n\nPlease turn off debug mode for production (for example DEBUG=False or NODE_ENV=production), add a plain custom error page, and make sure stack traces go only to the server log."
+msgstr "Мій робочий сайт %(host)s (визначений стек: %(stack)s) показує відвідувачам сторінку налагодження чи помилки:\n%(details)s\n\nБудь ласка, вимкни режим налагодження для продакшну (наприклад DEBUG=False або NODE_ENV=production), додай просту власну сторінку помилки й зроби так, щоб трасування стека потрапляло лише в лог сервера."
+
+#: sitecheck/present.py:63
+#, python-format
+msgid "Development server in use: %(name)s"
+msgstr "Використовується сервер розробки: %(name)s"
+
+#: sitecheck/present.py:65
+msgid "Development servers are not made for real visitors: they expose extra endpoints, send unminified code and are slow. Deploy a production build instead."
+msgstr "Сервери розробки не розраховані на справжніх відвідувачів: вони відкривають зайві точки доступу, віддають нестиснутий код і повільні. Розгорніть натомість продакшн-збірку."
+
+#: sitecheck/present.py:68
+#, python-format
+msgid "My live site %(host)s (detected stack: %(stack)s) is served by a development server:\n%(details)s\n\nPlease set up a production build and start command for my host, and make sure the dev server is not reachable from the internet."
+msgstr "Мій робочий сайт %(host)s (визначений стек: %(stack)s) працює на сервері розробки:\n%(details)s\n\nБудь ласка, налаштуй продакшн-збірку й команду запуску для мого хостингу та переконайся, що сервер розробки недоступний з інтернету."
+
+#: sitecheck/present.py:73
+msgid "Source maps can be downloaded"
+msgstr "Source map-файли можна завантажити"
+
+#: sitecheck/present.py:75
+msgid "Anyone can rebuild your original frontend code, with comments and file names, from these files."
+msgstr "Будь-хто може відновити з цих файлів ваш початковий фронтенд-код разом із коментарями та назвами файлів."
+
+#: sitecheck/present.py:77
+#, python-format
+msgid "My live site %(host)s (detected stack: %(stack)s) publishes source maps:\n%(details)s\n\nPlease turn off public source maps in the production build, or upload them only to my error-tracking tool, and check that no secret or private comment is left in the frontend code."
+msgstr "Мій робочий сайт %(host)s (визначений стек: %(stack)s) публікує source map-файли:\n%(details)s\n\nБудь ласка, вимкни публічні source map у продакшн-збірці або завантажуй їх лише в мій інструмент відстеження помилок і перевір, що у фронтенд-коді не лишилося секретів чи приватних коментарів."
+
+#: sitecheck/present.py:82
+msgid "No HSTS header"
+msgstr "Немає заголовка HSTS"
+
+#: sitecheck/present.py:84
+msgid "Browsers are not told to always use HTTPS for this site, so the first request of a visit can still go over plain HTTP."
+msgstr "Браузерам не сказано завжди використовувати HTTPS для цього сайту, тож перший запит під час візиту все ще може піти незахищеним HTTP."
+
+#: sitecheck/present.py:87
+#, python-format
+msgid "My live site %(host)s (detected stack: %(stack)s) does not send the Strict-Transport-Security header.\n%(details)s\n\nPlease add \"Strict-Transport-Security: max-age=31536000; includeSubDomains\" to its responses, after checking that every subdomain works over HTTPS."
+msgstr "Мій робочий сайт %(host)s (визначений стек: %(stack)s) не надсилає заголовок Strict-Transport-Security.\n%(details)s\n\nБудь ласка, додай до його відповідей \"Strict-Transport-Security: max-age=31536000; includeSubDomains\", переконавшись, що кожен піддомен працює через HTTPS."
+
+#: sitecheck/present.py:92
+msgid "No Content-Security-Policy"
+msgstr "Немає Content-Security-Policy"
+
+#: sitecheck/present.py:94
+msgid "If someone manages to inject a script into one of your pages, nothing stops it from running and sending your visitors' data away."
+msgstr "Якщо комусь вдасться вставити скрипт на одну з ваших сторінок, ніщо не завадить йому виконатися й надіслати дані ваших відвідувачів кудись ще."
+
+#: sitecheck/present.py:97
+#, python-format
+msgid "My live site %(host)s (detected stack: %(stack)s) does not send a Content-Security-Policy header.\n%(details)s\n\nPlease add a policy that allows only the scripts, styles, images and connections my site really uses. Start in report-only mode, fix what it reports, then enforce it."
+msgstr "Мій робочий сайт %(host)s (визначений стек: %(stack)s) не надсилає заголовок Content-Security-Policy.\n%(details)s\n\nБудь ласка, додай політику, що дозволяє лише ті скрипти, стилі, зображення й з’єднання, які мій сайт справді використовує. Почни в режимі лише звітів, виправ те, про що він повідомить, а потім увімкни примусове виконання."
+
+#: sitecheck/present.py:102
+msgid "The Content-Security-Policy allows inline scripts"
+msgstr "Content-Security-Policy дозволяє вбудовані скрипти"
+
+#: sitecheck/present.py:104
+msgid "The 'unsafe-inline' setting lets injected inline scripts run, which removes most of the policy's protection."
+msgstr "Параметр 'unsafe-inline' дозволяє виконання вставлених вбудованих скриптів, через що політика втрачає більшу частину захисту."
+
+#: sitecheck/present.py:107
+#, python-format
+msgid "My live site %(host)s (detected stack: %(stack)s) has a Content-Security-Policy that allows 'unsafe-inline' scripts:\n%(details)s\n\nPlease remove 'unsafe-inline' from script-src by using nonces or hashes for my inline scripts. Test it in report-only mode first."
+msgstr "У мого робочого сайту %(host)s (визначений стек: %(stack)s) політика Content-Security-Policy дозволяє скрипти 'unsafe-inline':\n%(details)s\n\nБудь ласка, прибери 'unsafe-inline' зі script-src, використавши nonce чи хеші для моїх вбудованих скриптів. Спочатку протестуй у режимі лише звітів."
+
+#: sitecheck/present.py:112
+msgid "Other sites can embed this site in a frame"
+msgstr "Інші сайти можуть вбудувати цей сайт у фрейм"
+
+#: sitecheck/present.py:114
+msgid "A malicious page could show your app invisibly and trick signed-in visitors into clicking buttons."
+msgstr "Зловмисна сторінка може непомітно показати ваш застосунок і змусити авторизованих відвідувачів натискати кнопки."
+
+#: sitecheck/present.py:116
+#, python-format
+msgid "My live site %(host)s (detected stack: %(stack)s) can be embedded in a frame by any other site.\n%(details)s\n\nPlease add \"Content-Security-Policy: frame-ancestors 'self'\" and \"X-Frame-Options: SAMEORIGIN\" to its responses, unless the site is meant to be embedded."
+msgstr "Мій робочий сайт %(host)s (визначений стек: %(stack)s) може вбудувати у фрейм будь-який інший сайт.\n%(details)s\n\nБудь ласка, додай до його відповідей \"Content-Security-Policy: frame-ancestors 'self'\" та \"X-Frame-Options: SAMEORIGIN\", якщо сайт не призначений для вбудовування."
+
+#: sitecheck/present.py:121
+msgid "Missing small protective headers"
+msgstr "Бракує невеликих захисних заголовків"
+
+#: sitecheck/present.py:123
+msgid "These one-line headers stop browsers from guessing file types and limit what your addresses reveal to other sites."
+msgstr "Ці однорядкові заголовки не дають браузерам вгадувати типи файлів і обмежують, що ваші адреси розкривають іншим сайтам."
+
+#: sitecheck/present.py:126
+#, python-format
+msgid "My live site %(host)s (detected stack: %(stack)s) is missing these response headers:\n%(details)s\n\nPlease add \"X-Content-Type-Options: nosniff\" and \"Referrer-Policy: strict-origin-when-cross-origin\" to its responses."
+msgstr "Моєму робочому сайту %(host)s (визначений стек: %(stack)s) бракує цих заголовків відповіді:\n%(details)s\n\nБудь ласка, додай до його відповідей \"X-Content-Type-Options: nosniff\" та \"Referrer-Policy: strict-origin-when-cross-origin\"."
+
+#: sitecheck/present.py:131
+msgid "Cookies without protective flags"
+msgstr "Cookie без захисних прапорців"
+
+#: sitecheck/present.py:133
+msgid "A session cookie keeps a visitor signed in; without these flags it is easier to steal or misuse."
+msgstr "Сесійний cookie тримає відвідувача авторизованим; без цих прапорців його легше викрасти чи зловжити ним."
+
+#: sitecheck/present.py:135
+#, python-format
+msgid "My live site %(host)s (detected stack: %(stack)s) sets cookies without protective flags (cookie: missing flags):\n%(details)s\n\nPlease set Secure, HttpOnly and SameSite=Lax on session cookies, and Secure on all others."
+msgstr "Мій робочий сайт %(host)s (визначений стек: %(stack)s) встановлює cookie без захисних прапорців (cookie: бракує прапорців):\n%(details)s\n\nБудь ласка, встанови Secure, HttpOnly і SameSite=Lax для сесійних cookie, а для решти — Secure."
+
+#: sitecheck/present.py:140
+msgid "Software versions are visible in headers"
+msgstr "Версії програмного забезпечення видно в заголовках"
+
+#: sitecheck/present.py:141
+msgid "Exact version numbers let automated tools look up known bugs for that version."
+msgstr "Точні номери версій дозволяють автоматичним інструментам шукати відомі вразливості саме для цієї версії."
+
+#: sitecheck/present.py:143
+#, python-format
+msgid "My live site %(host)s (detected stack: %(stack)s) reveals software versions in its response headers:\n%(details)s\n\nPlease hide the version numbers (for example server_tokens off, or remove X-Powered-By)."
+msgstr "Мій робочий сайт %(host)s (визначений стек: %(stack)s) розкриває версії програм у заголовках відповіді:\n%(details)s\n\nБудь ласка, приховай номери версій (наприклад, server_tokens off або прибери X-Powered-By)."
+
+#: sitecheck/present.py:153
+msgid "OpenAI API key"
+msgstr "Ключ API OpenAI"
+
+#: sitecheck/present.py:154
+msgid "Anthropic API key"
+msgstr "Ключ API Anthropic"
+
+#: sitecheck/present.py:155
+msgid "OpenRouter API key"
+msgstr "Ключ API OpenRouter"
+
+#: sitecheck/present.py:156
+msgid "Groq API key"
+msgstr "Ключ API Groq"
+
+#: sitecheck/present.py:157
+msgid "xAI API key"
+msgstr "Ключ API xAI"
+
+#: sitecheck/present.py:158
+msgid "Replicate API token"
+msgstr "Токен API Replicate"
+
+#: sitecheck/present.py:159
+msgid "Hugging Face token"
+msgstr "Токен Hugging Face"
+
+#: sitecheck/present.py:160
+msgid "Stripe live secret key"
+msgstr "Робочий секретний ключ Stripe"
+
+#: sitecheck/present.py:161
+msgid "Stripe test secret key"
+msgstr "Тестовий секретний ключ Stripe"
+
+#: sitecheck/present.py:162
+msgid "AWS access key ID"
+msgstr "Ідентифікатор ключа доступу AWS"
+
+#: sitecheck/present.py:163
+msgid "GitHub token"
+msgstr "Токен GitHub"
+
+#: sitecheck/present.py:164
+msgid "Supabase secret key"
+msgstr "Секретний ключ Supabase"
+
+#: sitecheck/present.py:165
+msgid "Slack token"
+msgstr "Токен Slack"
+
+#: sitecheck/present.py:166
+msgid "Slack webhook URL"
+msgstr "URL вебхука Slack"
+
+#: sitecheck/present.py:167
+msgid "Discord webhook URL"
+msgstr "URL вебхука Discord"
+
+#: sitecheck/present.py:168
+msgid "Telegram bot token"
+msgstr "Токен бота Telegram"
+
+#: sitecheck/present.py:169
+msgid "SendGrid API key"
+msgstr "Ключ API SendGrid"
+
+#: sitecheck/present.py:170
+msgid "Resend API key"
+msgstr "Ключ API Resend"
+
+#: sitecheck/present.py:171
+msgid "Private key"
+msgstr "Приватний ключ"
+
+#: sitecheck/present.py:172
+msgid "Database connection string with a password"
+msgstr "Рядок підключення до бази даних із паролем"
+
+#: sitecheck/present.py:173
+msgid "Supabase service_role key"
+msgstr "Ключ service_role Supabase"
+
+#: sitecheck/present.py:174
+msgid "Google Gemini API key"
+msgstr "Ключ API Google Gemini"
+
+#: sitecheck/present.py:175
+msgid "Django debug page"
+msgstr "сторінка налагодження Django"
+
+#: sitecheck/present.py:176
+msgid "Werkzeug interactive debugger"
+msgstr "інтерактивний налагоджувач Werkzeug"
+
+#: sitecheck/present.py:177
+msgid "Python traceback"
+msgstr "трасування стека Python"
+
+#: sitecheck/present.py:178
+msgid "Laravel / Ignition error page"
+msgstr "сторінка помилки Laravel / Ignition"
+
+#: sitecheck/present.py:179
+msgid "PHP error with file paths"
+msgstr "помилка PHP зі шляхами до файлів"
+
+#: sitecheck/present.py:180
+msgid "PHP warning with file paths"
+msgstr "попередження PHP зі шляхами до файлів"
+
+#: sitecheck/present.py:181
+msgid "Ruby on Rails routing error page"
+msgstr "сторінка помилки маршрутизації Ruby on Rails"
+
+#: sitecheck/present.py:182
+msgid "Symfony debug toolbar"
+msgstr "панель налагодження Symfony"
+
+#: sitecheck/present.py:183
+msgid "ASP.NET detailed error page"
+msgstr "детальна сторінка помилки ASP.NET"
+
+#: sitecheck/present.py:184
+msgid "Node.js stack trace"
+msgstr "трасування стека Node.js"
+
+#: sitecheck/present.py:185
+msgid "Vite development server"
+msgstr "сервер розробки Vite"
+
+#: sitecheck/present.py:186
+msgid "Next.js development mode"
+msgstr "режим розробки Next.js"
+
+#: sitecheck/present.py:187
+msgid "Webpack dev server"
+msgstr "сервер розробки Webpack"
+
+#: sitecheck/present.py:201
+msgid "not detected"
+msgstr "не визначено"
+
+#: sitecheck/present.py:246
+msgid "The domain did not answer in DNS. Try again in a few minutes."
+msgstr "Домен не відповів у DNS. Спробуйте за кілька хвилин."
+
+#: sitecheck/present.py:247
+msgid "The domain points to a private network, so it cannot be checked from the internet."
+msgstr "Домен вказує на приватну мережу, тому його не можна перевірити з інтернету."
+
+#: sitecheck/present.py:248
+msgid "The site did not answer in time. Is it up?"
+msgstr "Сайт не відповів вчасно. Чи він працює?"
+
+#: sitecheck/present.py:249
+msgid "Could not connect to the site over HTTPS. Is it up and public?"
+msgstr "Не вдалося з’єднатися із сайтом через HTTPS. Чи він працює й публічний?"
+
+#: sitecheck/present.py:250
+msgid "The site sends visitors to a different domain. Only your verified domain is checked."
+msgstr "Сайт перенаправляє відвідувачів на інший домен. Перевіряється лише ваш підтверджений домен."
+
+#: sitecheck/present.py:251
+msgid "The site redirects too many times."
+msgstr "Сайт перенаправляє забагато разів."
+
+#: sitecheck/present.py:252
+msgid "The page is too large to check."
+msgstr "Сторінка завелика для перевірки."
+
+#: sitecheck/present.py:254
+msgid "The check could not finish. Try again later."
+msgstr "Перевірку не вдалося завершити. Спробуйте пізніше."
+
+#: sitecheck/present.py:260 templates/sitecheck/_section.html:32
+msgid "Site checks run only for published projects. Publish this project first."
+msgstr "Перевірки сайту працюють лише для опублікованих проєктів. Спершу опублікуйте цей проєкт."
+
+#: sitecheck/present.py:261 templates/sitecheck/_section.html:33
+msgid "Site checks run only on a domain you have proved is yours. Add your live address first."
+msgstr "Перевірки сайту працюють лише на домені, який ви підтвердили як свій. Спершу додайте адресу свого сайту."
+
+#: sitecheck/present.py:262 templates/sitecheck/_section.html:35
+msgid "Site checks run only on a domain you have proved is yours. Verify your domain first."
+msgstr "Перевірки сайту працюють лише на домені, який ви підтвердили як свій. Спершу підтвердьте свій домен."
+
+#: sitecheck/present.py:263 templates/sitecheck/_section.html:34
+msgid "Your account cannot run site checks right now."
+msgstr "Ваш обліковий запис зараз не може запускати перевірки сайту."
+
+#: sitecheck/present.py:265
+msgid "You cannot run a site check for this project."
+msgstr "Ви не можете запустити перевірку сайту для цього проєкту."
+
+#: sitecheck/scanner/findings.py:10
+msgid "Critical"
+msgstr "Критична"
+
+#: sitecheck/scanner/findings.py:11
+msgid "High"
+msgstr "Висока"
+
+#: sitecheck/scanner/findings.py:12
+msgid "Medium"
+msgstr "Середня"
+
+#: sitecheck/scanner/findings.py:13
+msgid "Low"
+msgstr "Низька"
+
+#: sitecheck/scanner/findings.py:14
+msgid "Note"
+msgstr "Примітка"
+
+#: sitecheck/scanner/findings.py:18
+msgid "Fix today. Someone can already misuse this."
+msgstr "Виправте сьогодні. Цим уже можуть скористатися."
+
+#: sitecheck/scanner/findings.py:19
+msgid "Fix this week. It is a real opening for an attacker."
+msgstr "Виправте цього тижня. Це реальна лазівка для зловмисника."
+
+#: sitecheck/scanner/findings.py:20
+msgid "Fix soon. It makes attacks or abuse easier."
+msgstr "Виправте найближчим часом. Це полегшує атаки та зловживання."
+
+#: sitecheck/scanner/findings.py:21
+msgid "Worth fixing when you next deploy."
+msgstr "Варто виправити під час наступного деплою."
+
+#: sitecheck/scanner/findings.py:22
+msgid "For your information; nothing is broken."
+msgstr "До вашого відома; нічого не зламано."
+
+#: sitecheck/views.py:31
+#, python-format
+msgid "This project was checked a moment ago. You can run the next check in %(minutes)d minute."
+msgid_plural "This project was checked a moment ago. You can run the next check in %(minutes)d minutes."
+msgstr[0] "Цей проєкт перевіряли щойно. Наступну перевірку можна запустити через %(minutes)d хвилину."
+msgstr[1] "Цей проєкт перевіряли щойно. Наступну перевірку можна запустити через %(minutes)d хвилини."
+msgstr[2] "Цей проєкт перевіряли щойно. Наступну перевірку можна запустити через %(minutes)d хвилин."
+msgstr[3] "Цей проєкт перевіряли щойно. Наступну перевірку можна запустити через %(minutes)d хвилини."
+
+#: sitecheck/views.py:35
+#, python-format
+msgid "You have used all %(limit)d site checks for today. Try again later."
+msgstr "Ви використали всі %(limit)d перевірок сайту на сьогодні. Спробуйте пізніше."
+
+#: sitecheck/views.py:41
+msgid "Site check finished."
+msgstr "Перевірку сайту завершено."
 
 #: social/feed.py:28 templates/community/home.html:39
 msgid "All time"
@@ -4223,7 +4641,7 @@ msgstr "Поділитися"
 #: templates/projects/_domain.html:29 templates/projects/_domain.html:51
 #: templates/projects/_embed_badge.html:17
 #: templates/projects/_embed_badge.html:22 templates/projects/detail.html:67
-#: templates/projects/form.html:138
+#: templates/projects/form.html:138 templates/sitecheck/report.html:74
 msgid "Copied"
 msgstr "Скопійовано"
 
@@ -4307,7 +4725,7 @@ msgstr "Створено з (зазначено автором)"
 #: templates/accounts/profile.html:180 templates/community/_reply.html:28
 #: templates/community/thread.html:45 templates/moderation/mod/report.html:3
 #: templates/moderation/mod/report.html:17 templates/projects/_log_entry.html:9
-#: templates/projects/detail.html:108
+#: templates/projects/detail.html:109
 msgid "Report"
 msgstr "Поскаржитися"
 
@@ -7461,7 +7879,7 @@ msgstr "Видалити запис"
 msgid "Verification status"
 msgstr "Стан перевірок"
 
-#: templates/projects/_owner_checks.html:9
+#: templates/projects/_owner_checks.html:9 templates/sitecheck/_section.html:38
 msgid "Verify your domain"
 msgstr "Підтвердьте свій домен"
 
@@ -7646,15 +8064,15 @@ msgstr "Копіювати посилання"
 msgid "Unverified link"
 msgstr "Неперевірене посилання"
 
-#: templates/projects/detail.html:82
+#: templates/projects/detail.html:83
 msgid "Project badge for README"
 msgstr "Бейдж проєкту для README"
 
-#: templates/projects/detail.html:90
+#: templates/projects/detail.html:91
 msgid "About this project"
 msgstr "Про цей проєкт"
 
-#: templates/projects/detail.html:103
+#: templates/projects/detail.html:104
 #, python-format
 msgid "More from %(name)s"
 msgstr "Інші проєкти · %(name)s"
@@ -7811,6 +8229,125 @@ msgstr "Вкажіть репозиторій GitHub вище й збережі�
 #: templates/projects/form.html:161
 msgid "This removes the project and its screenshots for good."
 msgstr "Проєкт і його скріншоти буде видалено назавжди."
+
+#: templates/sitecheck/_section.html:3 templates/sitecheck/report.html:14
+msgid "Site check"
+msgstr "Перевірка сайту"
+
+#: templates/sitecheck/_section.html:8
+#, python-format
+msgid "Last checked %(when)s ago."
+msgstr "Остання перевірка: %(when)s тому."
+
+#: templates/sitecheck/_section.html:10
+msgid "The site could not be reached, so nothing was checked."
+msgstr "Сайт не вдалося відкрити, тож нічого не перевірено."
+
+#: templates/sitecheck/_section.html:14 templates/sitecheck/report.html:42
+msgid "No problems found."
+msgstr "Проблем не знайдено."
+
+#: templates/sitecheck/_section.html:16
+msgid "View full report"
+msgstr "Переглянути повний звіт"
+
+#: templates/sitecheck/_section.html:21
+msgid "Looks at your live homepage and the scripts it loads for leaked keys and risky settings. It only reads public files. It never logs in and never changes anything."
+msgstr "Дивиться на головну сторінку вашого сайту та скрипти, які вона завантажує, шукаючи витоки ключів і ризиковані налаштування. Читає лише публічні файли. Ніколи не входить в акаунт і нічого не змінює."
+
+#: templates/sitecheck/_section.html:25 templates/sitecheck/report.html:22
+#: templates/sitecheck/report.html:47
+msgid "Run site check"
+msgstr "Запустити перевірку сайту"
+
+#: templates/sitecheck/_section.html:28 templates/sitecheck/report.html:48
+msgid "You have used all your site checks for today. Try again later."
+msgstr "Ви використали всі перевірки сайту на сьогодні. Спробуйте пізніше."
+
+#: templates/sitecheck/_section.html:28 templates/sitecheck/report.html:48
+#, python-format
+msgid "You can run the next check in %(minutes)s minute."
+msgid_plural "You can run the next check in %(minutes)s minutes."
+msgstr[0] "Наступну перевірку можна запустити через %(minutes)s хвилину."
+msgstr[1] "Наступну перевірку можна запустити через %(minutes)s хвилини."
+msgstr[2] "Наступну перевірку можна запустити через %(minutes)s хвилин."
+msgstr[3] "Наступну перевірку можна запустити через %(minutes)s хвилини."
+
+#: templates/sitecheck/_section.html:36
+msgid "Open the editor to publish"
+msgstr "Відкрити редактор, щоб опублікувати"
+
+#: templates/sitecheck/_section.html:37
+msgid "Add the live URL"
+msgstr "Додати адресу сайту"
+
+#: templates/sitecheck/report.html:4
+#, python-format
+msgid "Site check · %(name)s"
+msgstr "Перевірка сайту · %(name)s"
+
+#: templates/sitecheck/report.html:13
+#, python-format
+msgid "Back to %(name)s"
+msgstr "Назад до %(name)s"
+
+#: templates/sitecheck/report.html:19
+msgid "This project has not been checked yet."
+msgstr "Цей проєкт ще не перевірявся."
+
+#: templates/sitecheck/report.html:29
+msgid "Summary"
+msgstr "Підсумок"
+
+#: templates/sitecheck/report.html:33
+msgid "Last checked"
+msgstr "Остання перевірка"
+
+#: templates/sitecheck/report.html:33
+#, python-format
+msgid "%(when)s ago"
+msgstr "%(when)s тому"
+
+#: templates/sitecheck/report.html:34
+msgid "Looks like"
+msgstr "Схоже на"
+
+#: templates/sitecheck/report.html:35
+msgid "Files read"
+msgstr "Прочитано файлів"
+
+#: templates/sitecheck/report.html:44
+msgid "The time limit was reached, so some files were not checked. Run the check again later."
+msgstr "Ліміт часу вичерпано, тому частину файлів не перевірено. Запустіть перевірку ще раз пізніше."
+
+#: templates/sitecheck/report.html:66
+msgid "What we saw"
+msgstr "Що ми побачили"
+
+#: templates/sitecheck/report.html:71
+msgid "Fix prompt"
+msgstr "Запит для виправлення"
+
+#: templates/sitecheck/report.html:74
+msgid "Copy fix prompt"
+msgstr "Копіювати запит для виправлення"
+
+#: templates/sitecheck/report.html:85
+msgid "Earlier checks"
+msgstr "Попередні перевірки"
+
+#: templates/sitecheck/report.html:88
+msgid "Site could not be reached"
+msgstr "Сайт не вдалося відкрити"
+
+#: templates/sitecheck/report.html:88
+#, python-format
+msgid "%(n)s problem"
+msgid_plural "%(n)s problems"
+msgstr[0] "%(n)s проблема"
+msgstr[1] "%(n)s проблеми"
+msgstr[2] "%(n)s проблем"
+msgstr[3] "%(n)s проблеми"
 
 #: templates/social/_filters.html:3
 msgid "Sort"
