@@ -25,6 +25,7 @@ urlpatterns = [
     path("", include("announcements.urls")),
     path("", include("accounts.urls")),
     path("", include("projects.urls")),
+    path("", include("sitecheck.urls")),
     path("", include("social.urls")),
     path("", include("moderation.urls")),
     path("", include("news.urls")),
