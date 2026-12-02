@@ -70,7 +70,7 @@ def debug(collected):
     for name, severity, needles in DEBUG_SIGNS:
         if all(needle in text for needle in needles):
             findings.append(Finding(check="debug-mode", severity=severity, code="debug-page", params={"name": name},
-                                    evidence=[name], fingerprint=f"debug-mode:debug-page:{name}"))
+                                    evidence=[needles[0]], fingerprint=f"debug-mode:debug-page:{name}"))
             break
     for name, needles in DEV_SERVER_SIGNS:
         if any(needle in text for needle in needles):

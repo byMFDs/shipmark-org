@@ -144,3 +144,42 @@ class CollectTests(SimpleTestCase):
         fetch = fake_site(pages)
         scan("example.com", fetch=fetch)
         self.assertLessEqual(len(fetch.calls), 1 + collect.MAX_SCRIPTS)
+
+
+# Every shown word has a translation, and no language breaks a finding text.
+class PresentTests(SimpleTestCase):
+    """Every shown word has a translation, and no language breaks a finding text."""
+
+    # Every name the scanner can store is in the translated names table.
+    def test_every_scanner_name_can_be_translated(self):
+        from .present import NAMES
+        from .scanner.analyse import DEBUG_SIGNS, DEV_SERVER_SIGNS
+        from .scanner.secrets import GEMINI, KEY_TYPES, SUPABASE_SERVICE
+
+        names = {k.name for k in KEY_TYPES} | {GEMINI.name, SUPABASE_SERVICE.name}
+        names |= {sign[0] for sign in DEBUG_SIGNS} | {sign[0] for sign in DEV_SERVER_SIGNS}
+        self.assertEqual(names - set(NAMES), set())
+
+    # Each finding code renders in every language without losing a placeholder, and names the host.
+    def test_every_code_renders_in_every_language(self):
+        from django.conf import settings
+        from django.utils import translation
+
+        from .present import MESSAGES
+
+        for lang, _name in settings.LANGUAGES:
+            with translation.override(lang):
+                for code in MESSAGES:
+                    finding = {"check": "c", "code": code, "severity": "low", "params": {"name": "Django debug page"},
+                               "evidence": ["x"], "fingerprint": "f"}
+                    shown = describe(finding, "example.com", "Django / Heroku")
+                    with self.subTest(lang=lang, code=code):
+                        self.assertNotIn("%(", shown["title"] + shown["prompt"])
+                        self.assertIn("example.com", shown["prompt"])
+                        self.assertIn("Django / Heroku", shown["prompt"])
+                        self.assertTrue(shown["title"] and shown["meaning"])
+
+    # An unknown code from another version still renders, so a page never fails.
+    def test_unknown_code_renders(self):
+        shown = describe({"check": "c", "code": "from-the-future", "severity": "low", "evidence": []}, "example.com")
+        self.assertEqual(shown["title"], "from-the-future")

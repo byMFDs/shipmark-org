@@ -36,7 +36,7 @@ class SiteCheck(models.Model):
     error = models.CharField(max_length=40, blank=True)  # reason code when the site could not be reached
     findings = models.JSONField(default=list, blank=True)  # masked, language-neutral (scanner/findings.py)
     counts = models.JSONField(default=dict, blank=True)  # {severity: number}
-    stack = models.CharField(max_length=120, blank=True)  # for example "Next.js on Vercel"
+    stack = models.CharField(max_length=120, blank=True)  # for example "Next.js / Vercel"
     files_checked = models.PositiveSmallIntegerField(default=0)
     duration_ms = models.PositiveIntegerField(default=0)
     notes = models.JSONField(default=list, blank=True)  # codes such as "timed_out"

@@ -41,10 +41,10 @@ def _framework(headers, html, cookies):
 
 
 def detect_stack(home):
-    """A short label such as "Next.js on Vercel" (proper names only, never translated), or "" when unknown."""
+    """A short label such as "Next.js / Vercel" (proper names only, never translated), or "" when unknown."""
     if home is None:
         return ""
     headers = {key.lower(): value for key, value in home.headers.items()}
     framework = _framework(headers, home.text[:400_000], home.headers.get_list("set-cookie"))
     host = next((name for name, sign in HOST_SIGNS if sign(headers)), "")
-    return " on ".join(part for part in (framework, host) if part)
+    return " / ".join(part for part in (framework, host) if part)

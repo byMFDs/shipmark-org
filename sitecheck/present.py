@@ -50,7 +50,7 @@ MESSAGES = {
             "only the APIs the site uses, and check that the key is really meant for the browser."),
     ),
     "debug-page": Message(
-        gettext_lazy("%(name)s is visible to visitors"),
+        gettext_lazy("Visible to visitors: %(name)s"),
         gettext_lazy(
             "Anyone can see internal details of your app, such as code paths and settings, on this page. Turn off "
             "debug mode in production."),
@@ -60,7 +60,7 @@ MESSAGES = {
             "plain custom error page, and make sure stack traces go only to the server log."),
     ),
     "dev-server": Message(
-        gettext_lazy("The site runs on the %(name)s"),
+        gettext_lazy("Development server in use: %(name)s"),
         gettext_lazy(
             "Development servers are not made for real visitors: they expose extra endpoints, send unminified code "
             "and are slow. Deploy a production build instead."),
@@ -147,6 +147,47 @@ MESSAGES = {
 }
 
 
+# Names of key types, debug pages and development servers as the viewer reads them. The scanner stores the English
+# identifier; it is translated here, when a page is shown.
+NAMES = {
+    "OpenAI API key": gettext_lazy("OpenAI API key"),
+    "Anthropic API key": gettext_lazy("Anthropic API key"),
+    "OpenRouter API key": gettext_lazy("OpenRouter API key"),
+    "Groq API key": gettext_lazy("Groq API key"),
+    "xAI API key": gettext_lazy("xAI API key"),
+    "Replicate API token": gettext_lazy("Replicate API token"),
+    "Hugging Face token": gettext_lazy("Hugging Face token"),
+    "Stripe live secret key": gettext_lazy("Stripe live secret key"),
+    "Stripe test secret key": gettext_lazy("Stripe test secret key"),
+    "AWS access key ID": gettext_lazy("AWS access key ID"),
+    "GitHub token": gettext_lazy("GitHub token"),
+    "Supabase secret key": gettext_lazy("Supabase secret key"),
+    "Slack token": gettext_lazy("Slack token"),
+    "Slack webhook URL": gettext_lazy("Slack webhook URL"),
+    "Discord webhook URL": gettext_lazy("Discord webhook URL"),
+    "Telegram bot token": gettext_lazy("Telegram bot token"),
+    "SendGrid API key": gettext_lazy("SendGrid API key"),
+    "Resend API key": gettext_lazy("Resend API key"),
+    "Private key": gettext_lazy("Private key"),
+    "Database connection string with a password": gettext_lazy("Database connection string with a password"),
+    "Supabase service_role key": gettext_lazy("Supabase service_role key"),
+    "Google Gemini API key": gettext_lazy("Google Gemini API key"),
+    "Django debug page": gettext_lazy("Django debug page"),
+    "Werkzeug interactive debugger": gettext_lazy("Werkzeug interactive debugger"),
+    "Python traceback": gettext_lazy("Python traceback"),
+    "Laravel / Ignition error page": gettext_lazy("Laravel / Ignition error page"),
+    "PHP error with file paths": gettext_lazy("PHP error with file paths"),
+    "PHP warning with file paths": gettext_lazy("PHP warning with file paths"),
+    "Ruby on Rails routing error page": gettext_lazy("Ruby on Rails routing error page"),
+    "Symfony debug toolbar": gettext_lazy("Symfony debug toolbar"),
+    "ASP.NET detailed error page": gettext_lazy("ASP.NET detailed error page"),
+    "Node.js stack trace": gettext_lazy("Node.js stack trace"),
+    "Vite development server": gettext_lazy("Vite development server"),
+    "Next.js development mode": gettext_lazy("Next.js development mode"),
+    "Webpack dev server": gettext_lazy("Webpack dev server"),
+}
+
+
 # Fill a text with its values; a broken translation (a lost placeholder) falls back to the text as written.
 def _fill(text, values):
     try:
@@ -166,7 +207,7 @@ def describe(finding, host, stack=""):
     An unknown code (from a newer or older version) still renders, with its code as the title, so a page never fails.
     """
     message = MESSAGES.get(finding["code"])
-    params = {key: str(value) for key, value in finding.get("params", {}).items()}
+    params = {key: str(NAMES.get(value, value)) for key, value in finding.get("params", {}).items()}
     details = "\n".join(f"- {line}" for line in finding.get("evidence", []))
     values = {"host": host, "stack": _stack_text(stack), "details": details or "-", **params}
     if message is None:
