@@ -66,6 +66,8 @@ INSTALLED_APPS = [
     "billing",
     # Announcements from the team: one window, shown once per person (announcements/).
     "announcements",
+    # Site check: scan a published project's verified site (SITE_CHECKS_ENABLED below decides whether it shows).
+    "sitecheck",
 ]
 
 MIDDLEWARE = [
@@ -377,6 +379,9 @@ BILLING_ENABLED = env_flag("BILLING_ENABLED")
 # Buying is closed until this is switched on explicitly (every environment, dev included): while it is off, every Buy /
 # Get Pro / See Pro button and the checkout address lead to "Subscriptions are coming soon".
 BILLING_CHECKOUT_OPEN = env_flag("BILLING_CHECKOUT_OPEN")
+# Site check (sitecheck/): a passive scan of a published project's verified live site. Off by default: while off the
+# project page shows nothing and every site-check URL answers 404. See docs/SITE_CHECKS.md.
+SITE_CHECKS_ENABLED = env.bool("SITE_CHECKS_ENABLED", default=False)
 # stripe | paddle (production) or fake (local only: DEBUG must be on; a pretend checkout on this site, no keys).
 BILLING_PROVIDER = env.str("BILLING_PROVIDER", default="stripe").strip().lower()
 # The currency new prices are created in when a plan does not name one (ISO 4217, lowercase as Stripe expects).
