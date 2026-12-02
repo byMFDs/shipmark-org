@@ -79,6 +79,7 @@
       <aside class="project__proof">
         {% include "projects/_proof.html" %}
         {% if is_owner %}{% include "projects/_owner_checks.html" %}{% endif %}
+        {% if site_check %}{% include "sitecheck/_section.html" %}{% endif %}
         {% if embed %}<details class="record project-embed"><summary>{% translate "Project badge for README" %}</summary>{% include "projects/_embed_badge.html" %}</details>{% endif %}
       </aside>
 
