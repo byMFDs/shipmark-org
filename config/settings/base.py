@@ -426,39 +426,39 @@ UNFOLD = {
     "SITE_FAVICONS": [{"rel": "icon", "sizes": "32x32", "type": "image/png", "href": lambda request: static("brand/favicon.png")}],
     "SHOW_HISTORY": True,
     "SHOW_VIEW_ON_SITE": True,
-    "BORDER_RADIUS": "8px",  # fields and buttons, as on the site (tokens.css --radius-field); cards get 14px in admin-palette.css
+    "BORDER_RADIUS": "8px",  # fields and buttons, as on the site (tokens.css --radius-field); cards get 16px in admin-palette.css
     # Palette-only admin styles (light and graphite dark, the site's tokens); no behaviour or template changes.
     # Load the shared action colours before applying the admin styles.
     "STYLES": [lambda request: static("css/tokens.css"), lambda request: static("css/admin-palette.css")],
     "COLORS": {
-        # One scale for both themes, light to dark: the site's paper, hairline and muted tones, then the graphite
+        # One scale for both themes, light to dark: the site's paper, hairline and muted tones, then the warm graphite
         # levels of the dark theme (900 surface, 950 page). admin-palette.css maps the roles on top of it.
         "base": {
-            "50": "#F5F5F3",
-            "100": "#EDEDEB",
-            "200": "#E2E2DE",
-            "300": "#A6A6A8",
-            "400": "#76767A",
-            "500": "#56565A",
-            "600": "#3A3A3C",
-            "700": "#3B3B3B",
-            "800": "#2A2A2A",
-            "900": "#1F1F1F",
-            "950": "#121212",
+            "50": "#F2F0EB",
+            "100": "#EDEAE2",
+            "200": "#DAD6CB",
+            "300": "#A5A197",
+            "400": "#77736A",
+            "500": "#5A564E",
+            "600": "#3A3833",
+            "700": "#3C3A35",
+            "800": "#2B2A26",
+            "900": "#1F1E1B",
+            "950": "#121110",
         },
-        # Lime is the only action colour (with ink text, admin-palette.css); neutral ink for the deeper steps.
+        # The one accent is the only action colour (with on-accent text, admin-palette.css).
         "primary": {
-            "50": "#B6FF3B",
-            "100": "#B6FF3B",
-            "200": "#B6FF3B",
-            "300": "#B6FF3B",
-            "400": "#B6FF3B",
-            "500": "#3A3A3C",
-            "600": "#3A3A3C",
-            "700": "#141414",
-            "800": "#141414",
-            "900": "#141414",
-            "950": "#141414",
+            "50": "#EEF0FF",
+            "100": "#DDE2FF",
+            "200": "#C2CCFF",
+            "300": "#A9B7FF",
+            "400": "#8091F0",
+            "500": "#2B3DAE",
+            "600": "#22318F",
+            "700": "#1A2670",
+            "800": "#131B52",
+            "900": "#0E1230",
+            "950": "#0A0D22",
         },
     },
     "DASHBOARD_CALLBACK": "moderation.dashboard.dashboard_callback",
