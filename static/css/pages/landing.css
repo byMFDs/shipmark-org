@@ -50,6 +50,13 @@
 .plain dt { color: var(--muted); font-size: var(--fs--1); font-weight: 500; }
 .plain dd { margin: 0; font-size: var(--fs-1); line-height: 1.4; letter-spacing: -0.005em; }
 
+/* Phones: a little tighter, so the main action comes up into the first screen. */
+@media (max-width: 29.99em) {
+  .plain__row { padding-block: var(--s-2); }
+  .plain dd { font-size: 1rem; line-height: 1.38; }
+  .hero__actions { margin-top: var(--s-4); }
+}
+
 @media (min-width: 30em) {
   .plain__row { grid-template-columns: 7.5rem minmax(0, 1fr); gap: var(--s-4); padding-block: var(--s-4); }
   .plain dt { padding-top: 0.3em; }
@@ -459,6 +466,7 @@
 .closing {
   margin-top: var(--section);
   padding-block: clamp(3.5rem, 2rem + 7vw, 8rem);
+  border-top: 1px solid var(--line);
 }
 
 .closing__inner {

@@ -120,6 +120,15 @@ html {
   scroll-padding-top: calc(var(--header-h) + var(--s-4));
 }
 
+/* Very wide screens: everything in rem grows a step, so the page does not shrink into a narrow column. */
+@media (min-width: 120em) {
+  html { font-size: 112.5%; }
+}
+
+@media (min-width: 160em) {
+  html { font-size: 125%; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
 }
