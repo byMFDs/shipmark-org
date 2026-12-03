@@ -91,7 +91,7 @@ Checked by hand in the new templates, CSS and JS:
   in site templates (only in emails, where mail clients need them).
 - No external origin anywhere: fonts, icons and images are our own files; CSS and JS name no other host. The CSP is
   unchanged (`default-src 'self'`, no `unsafe-inline`); `scripts/screens.py` fails a page whose CSP header is missing
-  or permissive, on every page, theme and width it visits (1,400+ loads in this review, none failed).
+  or permissive, on every page, theme and width it visits (more than 3,000 page loads in this review, none failed).
 - The four `innerHTML` / `insertAdjacentHTML` uses in the JS were not touched; each inserts HTML rendered by our own
   endpoints from escaped templates (build log, feed, project preview, domain status).
 - New JS: none. The theme and menu scripts changed only in markup hooks.
