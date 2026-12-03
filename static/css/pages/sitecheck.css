@@ -1,0 +1,22 @@
+/* Site check report: spacing and a severity edge for findings, built only from the shared tokens. */
+.site-summary { display: grid; gap: var(--s-4); }
+.site-summary__facts { display: grid; gap: var(--s-3); margin: 0; }
+.site-summary__facts dd { margin: 0; }
+.site-summary form { justify-self: start; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
+
+.site-findings { list-style: none; margin: var(--s-5) 0; padding: 0; display: grid; gap: var(--card-gap); }
+.site-finding { border-left: 3px solid var(--line-strong); }
+.site-finding--critical, .site-finding--high { border-left-color: var(--danger); }
+.site-finding--medium { border-left-color: var(--warn); }
+.site-finding__title { font-size: var(--fs-1); margin: 0; }
+.site-finding__severity { font-family: var(--font-mono); font-size: var(--fs--2); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--muted); margin-right: var(--s-2); }
+.site-finding--critical .site-finding__severity, .site-finding--high .site-finding__severity { color: var(--danger-text); }
+.site-finding--medium .site-finding__severity { color: var(--warn-text); }
+.site-finding__evidence { margin: var(--s-2) 0 var(--s-4); padding-left: var(--s-5); overflow-wrap: anywhere; }
+.site-finding__prompt { margin: var(--s-3) 0; }
+.site-finding__prompt summary { cursor: pointer; }
+.site-finding__prompt pre { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: var(--s-2); }
+.site-history { margin: 0; padding-left: var(--s-5); display: grid; gap: var(--s-2); }
+.site-check form { margin: var(--s-3) 0; }
+.site-finding .record__body > p { margin: 0 0 var(--s-3); }
+.site-finding .record__body > .label { margin: var(--s-4) 0 var(--s-1); }

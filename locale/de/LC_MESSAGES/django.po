@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shipmark\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-26 17:46+0000\n"
+"POT-Creation-Date: 2026-12-02 20:51+0000\n"
 "PO-Revision-Date: 2026-11-10 21:30+0000\n"
 "Last-Translator: \n"
 "Language-Team: German\n"
@@ -77,7 +77,7 @@ msgid "Pictures"
 msgstr "Bilder"
 
 #: accounts/admin.py:189 community/test_testdata.py:432
-#: config/settings/base.py:489 templates/includes/header_actions.html:11
+#: config/settings/base.py:497 templates/includes/header_actions.html:11
 #: templates/includes/header_actions.html:25
 #: templates/moderation/banned.html:10 templates/moderation/mod/queue.html:3
 #: templates/moderation/mod/queue.html:10
@@ -388,7 +388,7 @@ msgid "Available with Pro"
 msgstr "Mit Pro verfügbar"
 
 #: accounts/forms.py:312 accounts/forms.py:334 accounts/views.py:102
-#: community/views.py:37 emails/views.py:51 projects/views.py:47
+#: community/views.py:37 emails/views.py:51 projects/views.py:49
 #: social/views.py:89
 msgid "Too many changes in a short time. Try again in a few minutes."
 msgstr ""
@@ -696,7 +696,7 @@ msgstr "Speichern, um die Vorschau zu sehen."
 msgid "Learn more"
 msgstr "Mehr erfahren"
 
-#: announcements/apps.py:10 config/settings/base.py:533
+#: announcements/apps.py:10 config/settings/base.py:541
 msgid "Announcements"
 msgstr "Ankündigungen"
 
@@ -1056,7 +1056,7 @@ msgstr "Widerrufen: %(n)s."
 msgid "Error"
 msgstr "Fehler"
 
-#: billing/admin.py:429 billing/admin.py:432 config/settings/base.py:559
+#: billing/admin.py:429 billing/admin.py:432 config/settings/base.py:567
 msgid "Webhook health"
 msgstr "Webhook-Status"
 
@@ -1076,7 +1076,7 @@ msgstr "Kündigungen, letzte 7 Tage"
 msgid "Billing events with errors"
 msgstr "Fehlerhafte Abrechnungsereignisse"
 
-#: billing/apps.py:10 config/settings/base.py:549
+#: billing/apps.py:10 config/settings/base.py:557
 #: templates/accounts/_settings_nav.html:6 templates/billing/settings.html:4
 msgid "Billing"
 msgstr "Abrechnung"
@@ -1359,7 +1359,7 @@ msgstr ""
 msgid "Choose a reply from the same thread."
 msgstr "Wähle eine Antwort aus demselben Thread."
 
-#: community/apps.py:10 config/settings/base.py:502 pages/models.py:52
+#: community/apps.py:10 config/settings/base.py:510 pages/models.py:52
 #: pages/templatetags/ui.py:559 pages/templatetags/ui.py:564
 #: templates/community/home.html:4 templates/community/home.html:5
 #: templates/community/home.html:12 templates/community/home.html:13
@@ -1443,7 +1443,7 @@ msgstr ""
 "Markdown funktioniert. Links, Listen, Fettdruck und Code sind erlaubt, HTML "
 "nicht."
 
-#: community/forms.py:86 config/settings/base.py:507
+#: community/forms.py:86 config/settings/base.py:515
 #: templates/community/notifications.html:22
 msgid "Images"
 msgstr "Bilder"
@@ -1618,181 +1618,181 @@ msgstr "Melde dich an, um das zu tun."
 msgid "Proof, not promises."
 msgstr "Beweise statt Versprechen."
 
-#: config/settings/base.py:408
+#: config/settings/base.py:416
 msgid "Admin"
 msgstr "Verwaltung"
 
-#: config/settings/base.py:462 config/settings/base.py:464
+#: config/settings/base.py:470 config/settings/base.py:472
 #: moderation/dashboard.py:56
 msgid "Users"
 msgstr "Nutzer"
 
-#: config/settings/base.py:465
+#: config/settings/base.py:473
 msgid "Badges"
 msgstr "Abzeichen"
 
-#: config/settings/base.py:469 config/settings/base.py:471
+#: config/settings/base.py:477 config/settings/base.py:479
 #: templates/accounts/portfolio.html:39 templates/accounts/portfolio.html:46
 #: templates/accounts/profile.html:70 templates/accounts/profile.html:84
 #: templates/accounts/profile.html:100 templates/pages/explore.html:29
 msgid "Projects"
 msgstr "Projekte"
 
-#: config/settings/base.py:472 templates/accounts/profile.html:86
+#: config/settings/base.py:480 templates/accounts/profile.html:86
 #: templates/accounts/profile.html:133 templates/projects/_build_log.html:4
 msgid "Build log"
 msgstr "Build-Log"
 
-#: config/settings/base.py:473 projects/forms.py:58
-#: templates/projects/detail.html:95
+#: config/settings/base.py:481 projects/forms.py:58
+#: templates/projects/detail.html:96
 msgid "Tags"
 msgstr "Tags"
 
-#: config/settings/base.py:474
+#: config/settings/base.py:482
 msgid "Tools"
 msgstr "Tools"
 
-#: config/settings/base.py:478
+#: config/settings/base.py:486
 msgid "Verification"
 msgstr "Verifizierung"
 
-#: config/settings/base.py:480
+#: config/settings/base.py:488
 msgid "Review queue"
 msgstr "Prüfwarteschlange"
 
-#: config/settings/base.py:482
+#: config/settings/base.py:490
 msgid "Repositories"
 msgstr "Repositories"
 
-#: config/settings/base.py:483
+#: config/settings/base.py:491
 msgid "Domains"
 msgstr "Domains"
 
-#: config/settings/base.py:484
+#: config/settings/base.py:492
 msgid "Uptime checks"
 msgstr "Uptime-Prüfungen"
 
-#: config/settings/base.py:485
+#: config/settings/base.py:493
 msgid "Blocked repos and domains"
 msgstr "Gesperrte Repositorys und Domains"
 
-#: config/settings/base.py:491 templates/moderation/mod/queue.html:11
+#: config/settings/base.py:499 templates/moderation/mod/queue.html:11
 msgid "Reports"
 msgstr "Meldungen"
 
-#: config/settings/base.py:493 templates/moderation/mod/_history.html:7
+#: config/settings/base.py:501 templates/moderation/mod/_history.html:7
 msgid "Sanctions"
 msgstr "Sanktionen"
 
-#: config/settings/base.py:494 templates/moderation/mod/_history.html:15
+#: config/settings/base.py:502 templates/moderation/mod/_history.html:15
 msgid "Removed projects"
 msgstr "Entfernte Projekte"
 
-#: config/settings/base.py:496
+#: config/settings/base.py:504
 msgid "Notices"
 msgstr "Hinweise"
 
-#: config/settings/base.py:497
+#: config/settings/base.py:505
 msgid "Follows"
 msgstr "Follows"
 
-#: config/settings/base.py:498 projects/admin.py:169
+#: config/settings/base.py:506 projects/admin.py:169
 msgid "Likes"
 msgstr "Likes"
 
-#: config/settings/base.py:504 templates/community/_boards.html:3
+#: config/settings/base.py:512 templates/community/_boards.html:3
 #: templates/community/_layout.html:11 templates/community/_layout.html:16
 msgid "Boards"
 msgstr "Bereiche"
 
-#: config/settings/base.py:505 templates/community/home.html:53
+#: config/settings/base.py:513 templates/community/home.html:53
 msgid "Threads"
 msgstr "Threads"
 
-#: config/settings/base.py:506
+#: config/settings/base.py:514
 msgid "Replies"
 msgstr "Antworten"
 
-#: config/settings/base.py:512
+#: config/settings/base.py:520
 msgid "Test data"
 msgstr "Testdaten"
 
-#: config/settings/base.py:514
+#: config/settings/base.py:522
 msgid "Test users"
 msgstr "Testnutzer"
 
-#: config/settings/base.py:516
+#: config/settings/base.py:524
 msgid "Test threads"
 msgstr "Test-Threads"
 
-#: config/settings/base.py:518
+#: config/settings/base.py:526
 msgid "Test replies"
 msgstr "Test-Antworten"
 
-#: config/settings/base.py:523 pages/templatetags/ui.py:566 support/apps.py:10
+#: config/settings/base.py:531 pages/templatetags/ui.py:566 support/apps.py:10
 #: templates/support/form.html:4 templates/support/form.html:13
 #: templates/support/sent.html:13
 msgid "Support"
 msgstr "Support"
 
-#: config/settings/base.py:525
+#: config/settings/base.py:533
 msgid "Inbox"
 msgstr "Posteingang"
 
-#: config/settings/base.py:530 news/apps.py:10 pages/templatetags/ui.py:558
+#: config/settings/base.py:538 news/apps.py:10 pages/templatetags/ui.py:558
 #: pages/templatetags/ui.py:563 templates/news/list.html:4
 #: templates/news/list.html:5 templates/news/list.html:15
 #: templates/social/feed.html:19 templates/social/feed.html:36
 msgid "News"
 msgstr "Neuigkeiten"
 
-#: config/settings/base.py:532
+#: config/settings/base.py:540
 msgid "News posts"
 msgstr "Neuigkeiten-Beiträge"
 
-#: config/settings/base.py:539
+#: config/settings/base.py:547
 msgid "Email & insights"
 msgstr "E-Mail und Statistiken"
 
-#: config/settings/base.py:541
+#: config/settings/base.py:549
 msgid "Email queue"
 msgstr "E-Mail-Warteschlange"
 
-#: config/settings/base.py:542
+#: config/settings/base.py:550
 msgid "Digest log"
 msgstr "Rückblick-Protokoll"
 
-#: config/settings/base.py:543 templates/emails/confirm.html:15
+#: config/settings/base.py:551 templates/emails/confirm.html:15
 #: templates/emails/mail/base.html:49 templates/emails/mail/base.txt:6
 #: templates/emails/unsubscribe.html:4 templates/emails/unsubscribe.html:28
 msgid "Email settings"
 msgstr "E-Mail-Einstellungen"
 
-#: config/settings/base.py:544
+#: config/settings/base.py:552
 msgid "Insight counters"
 msgstr "Statistikzähler"
 
-#: config/settings/base.py:551
+#: config/settings/base.py:559
 msgid "Plans"
 msgstr "Tarife"
 
-#: config/settings/base.py:553
+#: config/settings/base.py:561
 msgid "Subscriptions"
 msgstr "Abonnements"
 
-#: config/settings/base.py:556
+#: config/settings/base.py:564
 msgid "Billing events"
 msgstr "Abrechnungsereignisse"
 
-#: config/settings/base.py:566
+#: config/settings/base.py:574
 msgid "Site"
 msgstr "Website"
 
-#: config/settings/base.py:568 pages/models.py:67
+#: config/settings/base.py:576 pages/models.py:67
 msgid "Site settings"
 msgstr "Website-Einstellungen"
 
-#: config/settings/base.py:573 config/settings/base.py:575
+#: config/settings/base.py:581 config/settings/base.py:583
 msgid "Audit log"
 msgstr "Audit-Log"
 
@@ -3047,7 +3047,7 @@ msgstr "Gib eine öffentliche Webadresse ein, zum Beispiel https://example.com."
 msgid "Use the form owner/name, for example octocat/hello-world."
 msgstr "Verwende das Format Besitzer/Name, zum Beispiel octocat/hello-world."
 
-#: projects/forms.py:164 projects/views.py:430
+#: projects/forms.py:164 projects/views.py:432
 msgid "A project can have at most 4 screenshots. Remove one first."
 msgstr "Ein Projekt kann höchstens 4 Screenshots haben. Entferne zuerst einen."
 
@@ -3355,6 +3355,7 @@ msgstr ""
 
 #: projects/proof.py:246 projects/proof.py:249 projects/proof.py:252
 #: templates/pages/_hero_card.html:27 templates/projects/_card.html:58
+#: templates/sitecheck/report.html:32
 msgid "Domain"
 msgstr "Domain"
 
@@ -3391,39 +3392,39 @@ msgstr ""
 "Tags dürfen Buchstaben, Zahlen, Leerzeichen und + # . - enthalten (bis zu 30 "
 "Zeichen)."
 
-#: projects/views.py:84
+#: projects/views.py:86
 msgid "Moderators removed this project. It cannot be changed."
 msgstr ""
 "Moderatoren haben dieses Projekt entfernt. Es kann nicht geändert werden."
 
-#: projects/views.py:156 projects/views.py:182 projects/views.py:377
+#: projects/views.py:158 projects/views.py:184 projects/views.py:379
 msgid "Published."
 msgstr "Veröffentlicht."
 
-#: projects/views.py:158
+#: projects/views.py:160
 msgid "Draft saved."
 msgstr "Entwurf gespeichert."
 
-#: projects/views.py:158
+#: projects/views.py:160
 msgid "Draft saved. Add screenshots, then publish."
 msgstr "Entwurf gespeichert. Füge Screenshots hinzu und veröffentliche dann."
 
-#: projects/views.py:186
+#: projects/views.py:188
 #, python-format
 msgid "Changes saved. %(count)d screenshot added."
 msgid_plural "Changes saved. %(count)d screenshots added."
 msgstr[0] "Änderungen gespeichert. %(count)d Screenshot hinzugefügt."
 msgstr[1] "Änderungen gespeichert. %(count)d Screenshots hinzugefügt."
 
-#: projects/views.py:189
+#: projects/views.py:191
 msgid "Changes saved."
 msgstr "Änderungen gespeichert."
 
-#: projects/views.py:218
+#: projects/views.py:220
 msgid "The description is too long."
 msgstr "Die Beschreibung ist zu lang."
 
-#: projects/views.py:239
+#: projects/views.py:241
 #, python-format
 msgid ""
 "%(repo)s was checked a moment ago. You can check it again in %(count)d "
@@ -3438,15 +3439,15 @@ msgstr[1] ""
 "%(repo)s wurde gerade erst geprüft. Du kannst es in %(count)d Minuten erneut "
 "prüfen."
 
-#: projects/views.py:263
+#: projects/views.py:265
 msgid "Add a GitHub repository and save the project first."
 msgstr "Füge zuerst ein GitHub-Repository hinzu und speichere das Projekt."
 
-#: projects/views.py:265
+#: projects/views.py:267
 msgid "Sign in with GitHub to check a repository."
 msgstr "Melde dich mit GitHub an, um ein Repository zu prüfen."
 
-#: projects/views.py:275
+#: projects/views.py:277
 #, python-format
 msgid ""
 "That is enough checks for this hour. You can check again in %(count)d minute."
@@ -3460,16 +3461,16 @@ msgstr[1] ""
 "Für diese Stunde sind es genug Prüfungen. Du kannst in %(count)d Minuten "
 "wieder prüfen."
 
-#: projects/views.py:285
+#: projects/views.py:287
 msgid "Repository checked. You earned Repo owner."
 msgstr "Repository geprüft. Du hast Repo owner erhalten."
 
-#: projects/views.py:287
+#: projects/views.py:289
 msgid "Repository checked. Repo owner will appear after a short manual review."
 msgstr ""
 "Repository geprüft. Repo owner erscheint nach einer kurzen manuellen Prüfung."
 
-#: projects/views.py:289
+#: projects/views.py:291
 msgid ""
 "This repository is a fork. Forks cannot earn Repo owner; link the original "
 "repository."
@@ -3477,7 +3478,7 @@ msgstr ""
 "Dieses Repository ist ein Fork. Forks können Repo owner nicht erhalten; "
 "verknüpfe das ursprüngliche Repository."
 
-#: projects/views.py:291
+#: projects/views.py:293
 msgid ""
 "This repository is not owned by your personal GitHub account, and its "
 "verification file was not found."
@@ -3485,40 +3486,40 @@ msgstr ""
 "Dieses Repository gehört nicht deinem persönlichen GitHub-Konto, und die "
 "Bestätigungsdatei wurde darin nicht gefunden."
 
-#: projects/views.py:343
+#: projects/views.py:345
 msgid "Too many checks. Wait a few minutes, then verify again."
 msgstr ""
 "Zu viele Prüfungen. Warte ein paar Minuten und verifiziere dann erneut."
 
-#: projects/views.py:358
+#: projects/views.py:360
 msgid "Verified. Your domain is confirmed again."
 msgstr "Verifiziert. Deine Domain ist wieder bestätigt."
 
-#: projects/views.py:358
+#: projects/views.py:360
 msgid "Verified. You earned Domain verified."
 msgstr "Verifiziert. Du hast Domain verified erhalten."
 
-#: projects/views.py:389
+#: projects/views.py:391
 msgid "Moved back to drafts."
 msgstr "Zurück in die Entwürfe verschoben."
 
-#: projects/views.py:402
+#: projects/views.py:404
 msgid "Project deleted."
 msgstr "Projekt gelöscht."
 
-#: projects/views.py:419
+#: projects/views.py:421
 msgid "Choose an image first."
 msgstr "Wähle zuerst ein Bild aus."
 
-#: projects/views.py:432
+#: projects/views.py:434
 msgid "Screenshot added."
 msgstr "Screenshot hinzugefügt."
 
-#: projects/views.py:454
+#: projects/views.py:456
 msgid "Screenshot removed."
 msgstr "Screenshot entfernt."
 
-#: projects/views.py:512
+#: projects/views.py:514
 #, python-format
 msgid ""
 "A project can get at most %(n)s build log entries a day. Try again tomorrow."
@@ -3526,17 +3527,432 @@ msgstr ""
 "Ein Projekt kann pro Tag höchstens %(n)s Build-Log-Einträge bekommen. "
 "Versuche es morgen erneut."
 
-#: projects/views.py:525
+#: projects/views.py:527
 msgid "Posted. Launch date set to today."
 msgstr "Veröffentlicht. Launch-Datum auf heute gesetzt."
 
-#: projects/views.py:525
+#: projects/views.py:527
 msgid "Posted."
 msgstr "Veröffentlicht."
 
-#: projects/views.py:554 projects/views.py:555
+#: projects/views.py:556 projects/views.py:557
 msgid "Entry deleted."
 msgstr "Eintrag gelöscht."
+
+#: sitecheck/present.py:14
+msgid "Never print or log secret values."
+msgstr "Gib geheime Werte niemals aus und schreibe sie nicht ins Log."
+
+#: sitecheck/present.py:28
+#, python-format
+msgid "%(name)s in public code"
+msgstr "%(name)s im öffentlichen Code"
+
+#: sitecheck/present.py:30
+msgid "Anyone who opens your site can copy this key from the page or its scripts and use it as if they were you. Treat it as already stolen: replace it with a new one, then move the code that needs it to your server."
+msgstr "Jeder, der deine Website öffnet, kann diesen Schlüssel aus der Seite oder ihren Skripten kopieren und so verwenden, als wäre er du. Behandle ihn als bereits gestohlen: ersetze ihn durch einen neuen und verlege den Code, der ihn braucht, auf deinen Server."
+
+#: sitecheck/present.py:34
+#, python-format
+msgid "My live site %(host)s (detected stack: %(stack)s) exposes secret keys in the JavaScript sent to the browser:\n%(details)s\n\nPlease: 1) find where each key is used in the frontend code and move those calls to a server-side endpoint (API route or serverless function) that reads the key from a server-only environment variable (no VITE_, NEXT_PUBLIC_, REACT_APP_ or EXPO_PUBLIC_ prefix); 2) make the endpoint require a signed-in user and add basic rate limiting; 3) remove the keys from all client code and from any .env file that gets bundled; 4) tell me which keys I must rotate in each provider's dashboard."
+msgstr "Meine Live-Website %(host)s (erkannter Stack: %(stack)s) gibt geheime Schlüssel im JavaScript preis, das an den Browser geschickt wird:\n%(details)s\n\nBitte: 1) finde heraus, wo jeder Schlüssel im Frontend-Code verwendet wird, und verlege diese Aufrufe in einen serverseitigen Endpunkt (API-Route oder Serverless-Funktion), der den Schlüssel aus einer reinen Server-Umgebungsvariable liest (ohne Präfix VITE_, NEXT_PUBLIC_, REACT_APP_ oder EXPO_PUBLIC_); 2) lass den Endpunkt einen angemeldeten Nutzer verlangen und füge eine einfache Ratenbegrenzung hinzu; 3) entferne die Schlüssel aus allem Client-Code und aus jeder .env-Datei, die mit eingebaut wird; 4) sag mir, welche Schlüssel ich im Dashboard jedes Anbieters erneuern muss."
+
+#: sitecheck/present.py:43
+msgid "Google API key in public code"
+msgstr "Google-API-Schlüssel im öffentlichen Code"
+
+#: sitecheck/present.py:45
+msgid "Google keys for Maps or Firebase are often meant to be public, but only when they are restricted to your domain and to the APIs you use. An unrestricted key can be used for paid APIs on your bill."
+msgstr "Google-Schlüssel für Maps oder Firebase sind oft für die Öffentlichkeit gedacht, aber nur, wenn sie auf deine Domain und die genutzten APIs beschränkt sind. Ein unbeschränkter Schlüssel kann für kostenpflichtige APIs auf deine Rechnung genutzt werden."
+
+#: sitecheck/present.py:48
+#, python-format
+msgid "My live site %(host)s (detected stack: %(stack)s) contains a Google API key in public code:\n%(details)s\n\nPlease explain how to restrict this key in Google Cloud Console to my domain (HTTP referrers) and to only the APIs the site uses, and check that the key is really meant for the browser."
+msgstr "Meine Live-Website %(host)s (erkannter Stack: %(stack)s) enthält einen Google-API-Schlüssel im öffentlichen Code:\n%(details)s\n\nBitte erkläre, wie ich diesen Schlüssel in der Google Cloud Console auf meine Domain (HTTP-Referrer) und nur auf die von der Website genutzten APIs beschränke, und prüfe, ob der Schlüssel wirklich für den Browser gedacht ist."
+
+#: sitecheck/present.py:53
+#, python-format
+msgid "Visible to visitors: %(name)s"
+msgstr "Für Besucher sichtbar: %(name)s"
+
+#: sitecheck/present.py:55
+msgid "Anyone can see internal details of your app, such as code paths and settings, on this page. Turn off debug mode in production."
+msgstr "Jeder kann auf dieser Seite interne Details deiner App sehen, etwa Code-Pfade und Einstellungen. Schalte den Debug-Modus in der Produktion aus."
+
+#: sitecheck/present.py:58
+#, python-format
+msgid "My live site %(host)s (detected stack: %(stack)s) shows a debug or error page to visitors:\n%(details)s\n\nPlease turn off debug mode for production (for example DEBUG=False or NODE_ENV=production), add a plain custom error page, and make sure stack traces go only to the server log."
+msgstr "Meine Live-Website %(host)s (erkannter Stack: %(stack)s) zeigt Besuchern eine Debug- oder Fehlerseite:\n%(details)s\n\nBitte schalte den Debug-Modus für die Produktion aus (zum Beispiel DEBUG=False oder NODE_ENV=production), füge eine schlichte eigene Fehlerseite hinzu und sorge dafür, dass Stack-Traces nur ins Server-Log gehen."
+
+#: sitecheck/present.py:63
+#, python-format
+msgid "Development server in use: %(name)s"
+msgstr "Entwicklungsserver im Einsatz: %(name)s"
+
+#: sitecheck/present.py:65
+msgid "Development servers are not made for real visitors: they expose extra endpoints, send unminified code and are slow. Deploy a production build instead."
+msgstr "Entwicklungsserver sind nicht für echte Besucher gemacht: Sie legen zusätzliche Endpunkte offen, liefern unminifizierten Code und sind langsam. Deploye stattdessen einen Produktions-Build."
+
+#: sitecheck/present.py:68
+#, python-format
+msgid "My live site %(host)s (detected stack: %(stack)s) is served by a development server:\n%(details)s\n\nPlease set up a production build and start command for my host, and make sure the dev server is not reachable from the internet."
+msgstr "Meine Live-Website %(host)s (erkannter Stack: %(stack)s) wird von einem Entwicklungsserver ausgeliefert:\n%(details)s\n\nBitte richte einen Produktions-Build und einen Startbefehl für meinen Host ein und stelle sicher, dass der Entwicklungsserver nicht aus dem Internet erreichbar ist."
+
+#: sitecheck/present.py:73
+msgid "Source maps can be downloaded"
+msgstr "Source Maps können heruntergeladen werden"
+
+#: sitecheck/present.py:75
+msgid "Anyone can rebuild your original frontend code, with comments and file names, from these files."
+msgstr "Jeder kann aus diesen Dateien deinen ursprünglichen Frontend-Code samt Kommentaren und Dateinamen wiederherstellen."
+
+#: sitecheck/present.py:77
+#, python-format
+msgid "My live site %(host)s (detected stack: %(stack)s) publishes source maps:\n%(details)s\n\nPlease turn off public source maps in the production build, or upload them only to my error-tracking tool, and check that no secret or private comment is left in the frontend code."
+msgstr "Meine Live-Website %(host)s (erkannter Stack: %(stack)s) veröffentlicht Source Maps:\n%(details)s\n\nBitte schalte öffentliche Source Maps im Produktions-Build aus oder lade sie nur in mein Fehlertracking-Tool hoch, und prüfe, dass im Frontend-Code keine Geheimnisse oder privaten Kommentare übrig sind."
+
+#: sitecheck/present.py:82
+msgid "No HSTS header"
+msgstr "Kein HSTS-Header"
+
+#: sitecheck/present.py:84
+msgid "Browsers are not told to always use HTTPS for this site, so the first request of a visit can still go over plain HTTP."
+msgstr "Browsern wird nicht gesagt, für diese Website immer HTTPS zu verwenden, daher kann die erste Anfrage eines Besuchs noch über unverschlüsseltes HTTP laufen."
+
+#: sitecheck/present.py:87
+#, python-format
+msgid "My live site %(host)s (detected stack: %(stack)s) does not send the Strict-Transport-Security header.\n%(details)s\n\nPlease add \"Strict-Transport-Security: max-age=31536000; includeSubDomains\" to its responses, after checking that every subdomain works over HTTPS."
+msgstr "Meine Live-Website %(host)s (erkannter Stack: %(stack)s) sendet den Header Strict-Transport-Security nicht.\n%(details)s\n\nBitte füge ihren Antworten \"Strict-Transport-Security: max-age=31536000; includeSubDomains\" hinzu, nachdem du geprüft hast, dass jede Subdomain über HTTPS funktioniert."
+
+#: sitecheck/present.py:92
+msgid "No Content-Security-Policy"
+msgstr "Keine Content-Security-Policy"
+
+#: sitecheck/present.py:94
+msgid "If someone manages to inject a script into one of your pages, nothing stops it from running and sending your visitors' data away."
+msgstr "Wenn es jemandem gelingt, ein Skript in eine deiner Seiten einzuschleusen, hindert nichts es daran, zu laufen und die Daten deiner Besucher wegzuschicken."
+
+#: sitecheck/present.py:97
+#, python-format
+msgid "My live site %(host)s (detected stack: %(stack)s) does not send a Content-Security-Policy header.\n%(details)s\n\nPlease add a policy that allows only the scripts, styles, images and connections my site really uses. Start in report-only mode, fix what it reports, then enforce it."
+msgstr "Meine Live-Website %(host)s (erkannter Stack: %(stack)s) sendet keinen Content-Security-Policy-Header.\n%(details)s\n\nBitte füge eine Richtlinie hinzu, die nur die Skripte, Styles, Bilder und Verbindungen erlaubt, die meine Website wirklich nutzt. Starte im Report-only-Modus, behebe, was gemeldet wird, und erzwinge sie dann."
+
+#: sitecheck/present.py:102
+msgid "The Content-Security-Policy allows inline scripts"
+msgstr "Die Content-Security-Policy erlaubt Inline-Skripte"
+
+#: sitecheck/present.py:104
+msgid "The 'unsafe-inline' setting lets injected inline scripts run, which removes most of the policy's protection."
+msgstr "Die Einstellung 'unsafe-inline' lässt eingeschleuste Inline-Skripte laufen und nimmt der Richtlinie den größten Teil ihres Schutzes."
+
+#: sitecheck/present.py:107
+#, python-format
+msgid "My live site %(host)s (detected stack: %(stack)s) has a Content-Security-Policy that allows 'unsafe-inline' scripts:\n%(details)s\n\nPlease remove 'unsafe-inline' from script-src by using nonces or hashes for my inline scripts. Test it in report-only mode first."
+msgstr "Die Content-Security-Policy meiner Live-Website %(host)s (erkannter Stack: %(stack)s) erlaubt 'unsafe-inline'-Skripte:\n%(details)s\n\nBitte entferne 'unsafe-inline' aus script-src, indem du Nonces oder Hashes für meine Inline-Skripte verwendest. Teste es zuerst im Report-only-Modus."
+
+#: sitecheck/present.py:112
+msgid "Other sites can embed this site in a frame"
+msgstr "Andere Websites können diese Website in einem Frame einbetten"
+
+#: sitecheck/present.py:114
+msgid "A malicious page could show your app invisibly and trick signed-in visitors into clicking buttons."
+msgstr "Eine bösartige Seite könnte deine App unsichtbar anzeigen und angemeldete Besucher dazu bringen, Buttons anzuklicken."
+
+#: sitecheck/present.py:116
+#, python-format
+msgid "My live site %(host)s (detected stack: %(stack)s) can be embedded in a frame by any other site.\n%(details)s\n\nPlease add \"Content-Security-Policy: frame-ancestors 'self'\" and \"X-Frame-Options: SAMEORIGIN\" to its responses, unless the site is meant to be embedded."
+msgstr "Meine Live-Website %(host)s (erkannter Stack: %(stack)s) kann von jeder anderen Website in einem Frame eingebettet werden.\n%(details)s\n\nBitte füge ihren Antworten \"Content-Security-Policy: frame-ancestors 'self'\" und \"X-Frame-Options: SAMEORIGIN\" hinzu, es sei denn, die Website soll eingebettet werden."
+
+#: sitecheck/present.py:121
+msgid "Missing small protective headers"
+msgstr "Kleine Schutz-Header fehlen"
+
+#: sitecheck/present.py:123
+msgid "These one-line headers stop browsers from guessing file types and limit what your addresses reveal to other sites."
+msgstr "Diese einzeiligen Header verhindern, dass Browser Dateitypen erraten, und begrenzen, was deine Adressen anderen Websites verraten."
+
+#: sitecheck/present.py:126
+#, python-format
+msgid "My live site %(host)s (detected stack: %(stack)s) is missing these response headers:\n%(details)s\n\nPlease add \"X-Content-Type-Options: nosniff\" and \"Referrer-Policy: strict-origin-when-cross-origin\" to its responses."
+msgstr "Meiner Live-Website %(host)s (erkannter Stack: %(stack)s) fehlen diese Antwort-Header:\n%(details)s\n\nBitte füge ihren Antworten \"X-Content-Type-Options: nosniff\" und \"Referrer-Policy: strict-origin-when-cross-origin\" hinzu."
+
+#: sitecheck/present.py:131
+msgid "Cookies without protective flags"
+msgstr "Cookies ohne Schutz-Flags"
+
+#: sitecheck/present.py:133
+msgid "A session cookie keeps a visitor signed in; without these flags it is easier to steal or misuse."
+msgstr "Ein Sitzungs-Cookie hält einen Besucher angemeldet; ohne diese Flags lässt es sich leichter stehlen oder missbrauchen."
+
+#: sitecheck/present.py:135
+#, python-format
+msgid "My live site %(host)s (detected stack: %(stack)s) sets cookies without protective flags (cookie: missing flags):\n%(details)s\n\nPlease set Secure, HttpOnly and SameSite=Lax on session cookies, and Secure on all others."
+msgstr "Meine Live-Website %(host)s (erkannter Stack: %(stack)s) setzt Cookies ohne Schutz-Flags (Cookie: fehlende Flags):\n%(details)s\n\nBitte setze Secure, HttpOnly und SameSite=Lax bei Sitzungs-Cookies und Secure bei allen anderen."
+
+#: sitecheck/present.py:140
+msgid "Software versions are visible in headers"
+msgstr "Software-Versionen sind in den Headern sichtbar"
+
+#: sitecheck/present.py:141
+msgid "Exact version numbers let automated tools look up known bugs for that version."
+msgstr "Genaue Versionsnummern erlauben automatisierten Werkzeugen, bekannte Fehler für genau diese Version nachzuschlagen."
+
+#: sitecheck/present.py:143
+#, python-format
+msgid "My live site %(host)s (detected stack: %(stack)s) reveals software versions in its response headers:\n%(details)s\n\nPlease hide the version numbers (for example server_tokens off, or remove X-Powered-By)."
+msgstr "Meine Live-Website %(host)s (erkannter Stack: %(stack)s) verrät Software-Versionen in ihren Antwort-Headern:\n%(details)s\n\nBitte verberge die Versionsnummern (zum Beispiel server_tokens off oder X-Powered-By entfernen)."
+
+#: sitecheck/present.py:153
+msgid "OpenAI API key"
+msgstr "OpenAI-API-Schlüssel"
+
+#: sitecheck/present.py:154
+msgid "Anthropic API key"
+msgstr "Anthropic-API-Schlüssel"
+
+#: sitecheck/present.py:155
+msgid "OpenRouter API key"
+msgstr "OpenRouter-API-Schlüssel"
+
+#: sitecheck/present.py:156
+msgid "Groq API key"
+msgstr "Groq-API-Schlüssel"
+
+#: sitecheck/present.py:157
+msgid "xAI API key"
+msgstr "xAI-API-Schlüssel"
+
+#: sitecheck/present.py:158
+msgid "Replicate API token"
+msgstr "Replicate-API-Token"
+
+#: sitecheck/present.py:159
+msgid "Hugging Face token"
+msgstr "Hugging-Face-Token"
+
+#: sitecheck/present.py:160
+msgid "Stripe live secret key"
+msgstr "Geheimer Live-Schlüssel von Stripe"
+
+#: sitecheck/present.py:161
+msgid "Stripe test secret key"
+msgstr "Geheimer Test-Schlüssel von Stripe"
+
+#: sitecheck/present.py:162
+msgid "AWS access key ID"
+msgstr "AWS-Zugriffsschlüssel-ID"
+
+#: sitecheck/present.py:163
+msgid "GitHub token"
+msgstr "GitHub-Token"
+
+#: sitecheck/present.py:164
+msgid "Supabase secret key"
+msgstr "Geheimer Supabase-Schlüssel"
+
+#: sitecheck/present.py:165
+msgid "Slack token"
+msgstr "Slack-Token"
+
+#: sitecheck/present.py:166
+msgid "Slack webhook URL"
+msgstr "Slack-Webhook-URL"
+
+#: sitecheck/present.py:167
+msgid "Discord webhook URL"
+msgstr "Discord-Webhook-URL"
+
+#: sitecheck/present.py:168
+msgid "Telegram bot token"
+msgstr "Telegram-Bot-Token"
+
+#: sitecheck/present.py:169
+msgid "SendGrid API key"
+msgstr "SendGrid-API-Schlüssel"
+
+#: sitecheck/present.py:170
+msgid "Resend API key"
+msgstr "Resend-API-Schlüssel"
+
+#: sitecheck/present.py:171
+msgid "Private key"
+msgstr "Privater Schlüssel"
+
+#: sitecheck/present.py:172
+msgid "Database connection string with a password"
+msgstr "Datenbank-Verbindungszeichenfolge mit Passwort"
+
+#: sitecheck/present.py:173
+msgid "Supabase service_role key"
+msgstr "Supabase-service_role-Schlüssel"
+
+#: sitecheck/present.py:174
+msgid "Google Gemini API key"
+msgstr "Google Gemini-API-Schlüssel"
+
+#: sitecheck/present.py:175
+msgid "Django debug page"
+msgstr "Django-Debug-Seite"
+
+#: sitecheck/present.py:176
+msgid "Werkzeug interactive debugger"
+msgstr "interaktiver Werkzeug-Debugger"
+
+#: sitecheck/present.py:177
+msgid "Python traceback"
+msgstr "Python-Traceback"
+
+#: sitecheck/present.py:178
+msgid "Laravel / Ignition error page"
+msgstr "Laravel-/Ignition-Fehlerseite"
+
+#: sitecheck/present.py:179
+msgid "PHP error with file paths"
+msgstr "PHP-Fehler mit Dateipfaden"
+
+#: sitecheck/present.py:180
+msgid "PHP warning with file paths"
+msgstr "PHP-Warnung mit Dateipfaden"
+
+#: sitecheck/present.py:181
+msgid "Ruby on Rails routing error page"
+msgstr "Ruby-on-Rails-Routing-Fehlerseite"
+
+#: sitecheck/present.py:182
+msgid "Symfony debug toolbar"
+msgstr "Symfony-Debug-Toolbar"
+
+#: sitecheck/present.py:183
+msgid "ASP.NET detailed error page"
+msgstr "detaillierte ASP.NET-Fehlerseite"
+
+#: sitecheck/present.py:184
+msgid "Node.js stack trace"
+msgstr "Node.js-Stack-Trace"
+
+#: sitecheck/present.py:185
+msgid "Vite development server"
+msgstr "Vite-Entwicklungsserver"
+
+#: sitecheck/present.py:186
+msgid "Next.js development mode"
+msgstr "Next.js-Entwicklungsmodus"
+
+#: sitecheck/present.py:187
+msgid "Webpack dev server"
+msgstr "Webpack-Entwicklungsserver"
+
+#: sitecheck/present.py:201
+msgid "not detected"
+msgstr "nicht erkannt"
+
+#: sitecheck/present.py:246
+msgid "The domain did not answer in DNS. Try again in a few minutes."
+msgstr "Die Domain hat im DNS nicht geantwortet. Versuche es in ein paar Minuten erneut."
+
+#: sitecheck/present.py:247
+msgid "The domain points to a private network, so it cannot be checked from the internet."
+msgstr "Die Domain zeigt auf ein privates Netzwerk und kann daher nicht aus dem Internet geprüft werden."
+
+#: sitecheck/present.py:248
+msgid "The site did not answer in time. Is it up?"
+msgstr "Die Website hat nicht rechtzeitig geantwortet. Läuft sie?"
+
+#: sitecheck/present.py:249
+msgid "Could not connect to the site over HTTPS. Is it up and public?"
+msgstr "Verbindung zur Website über HTTPS nicht möglich. Läuft sie und ist sie öffentlich?"
+
+#: sitecheck/present.py:250
+msgid "The site sends visitors to a different domain. Only your verified domain is checked."
+msgstr "Die Website leitet Besucher auf eine andere Domain weiter. Geprüft wird nur deine bestätigte Domain."
+
+#: sitecheck/present.py:251
+msgid "The site redirects too many times."
+msgstr "Die Website leitet zu oft weiter."
+
+#: sitecheck/present.py:252
+msgid "The page is too large to check."
+msgstr "Die Seite ist zu groß für eine Prüfung."
+
+#: sitecheck/present.py:254
+msgid "The check could not finish. Try again later."
+msgstr "Der Check konnte nicht abgeschlossen werden. Versuche es später erneut."
+
+#: sitecheck/present.py:260 templates/sitecheck/_section.html:32
+msgid "Site checks run only for published projects. Publish this project first."
+msgstr "Website-Checks laufen nur für veröffentlichte Projekte. Veröffentliche dieses Projekt zuerst."
+
+#: sitecheck/present.py:261 templates/sitecheck/_section.html:33
+msgid "Site checks run only on a domain you have proved is yours. Add your live address first."
+msgstr "Website-Checks laufen nur auf einer Domain, deren Besitz du nachgewiesen hast. Füge zuerst die Adresse deiner Website hinzu."
+
+#: sitecheck/present.py:262 templates/sitecheck/_section.html:35
+msgid "Site checks run only on a domain you have proved is yours. Verify your domain first."
+msgstr "Website-Checks laufen nur auf einer Domain, deren Besitz du nachgewiesen hast. Bestätige zuerst deine Domain."
+
+#: sitecheck/present.py:263 templates/sitecheck/_section.html:34
+msgid "Your account cannot run site checks right now."
+msgstr "Dein Konto kann im Moment keine Website-Checks ausführen."
+
+#: sitecheck/present.py:265
+msgid "You cannot run a site check for this project."
+msgstr "Du kannst für dieses Projekt keinen Website-Check ausführen."
+
+#: sitecheck/scanner/findings.py:10
+msgid "Critical"
+msgstr "Kritisch"
+
+#: sitecheck/scanner/findings.py:11
+msgid "High"
+msgstr "Hoch"
+
+#: sitecheck/scanner/findings.py:12
+msgid "Medium"
+msgstr "Mittel"
+
+#: sitecheck/scanner/findings.py:13
+msgid "Low"
+msgstr "Niedrig"
+
+#: sitecheck/scanner/findings.py:14
+msgid "Note"
+msgstr "Hinweis"
+
+#: sitecheck/scanner/findings.py:18
+msgid "Fix today. Someone can already misuse this."
+msgstr "Behebe das heute. Jemand kann es schon missbrauchen."
+
+#: sitecheck/scanner/findings.py:19
+msgid "Fix this week. It is a real opening for an attacker."
+msgstr "Behebe das diese Woche. Es ist ein echtes Einfallstor für Angreifer."
+
+#: sitecheck/scanner/findings.py:20
+msgid "Fix soon. It makes attacks or abuse easier."
+msgstr "Behebe das bald. Es macht Angriffe oder Missbrauch leichter."
+
+#: sitecheck/scanner/findings.py:21
+msgid "Worth fixing when you next deploy."
+msgstr "Lohnt sich beim nächsten Deployment."
+
+#: sitecheck/scanner/findings.py:22
+msgid "For your information; nothing is broken."
+msgstr "Zur Information; nichts ist kaputt."
+
+#: sitecheck/views.py:31
+#, python-format
+msgid "This project was checked a moment ago. You can run the next check in %(minutes)d minute."
+msgid_plural "This project was checked a moment ago. You can run the next check in %(minutes)d minutes."
+msgstr[0] "Dieses Projekt wurde gerade erst geprüft. Du kannst den nächsten Check in %(minutes)d Minute starten."
+msgstr[1] "Dieses Projekt wurde gerade erst geprüft. Du kannst den nächsten Check in %(minutes)d Minuten starten."
+
+#: sitecheck/views.py:35
+#, python-format
+msgid "You have used all %(limit)d site checks for today. Try again later."
+msgstr "Du hast heute alle %(limit)d Website-Checks verbraucht. Versuche es später erneut."
+
+#: sitecheck/views.py:41
+msgid "Site check finished."
+msgstr "Der Website-Check ist abgeschlossen."
 
 #: social/feed.py:28 templates/community/home.html:39
 msgid "All time"
@@ -4231,7 +4647,7 @@ msgstr "Teilen"
 #: templates/projects/_domain.html:29 templates/projects/_domain.html:51
 #: templates/projects/_embed_badge.html:17
 #: templates/projects/_embed_badge.html:22 templates/projects/detail.html:67
-#: templates/projects/form.html:138
+#: templates/projects/form.html:138 templates/sitecheck/report.html:74
 msgid "Copied"
 msgstr "Kopiert"
 
@@ -4315,7 +4731,7 @@ msgstr "Gebaut mit (selbst angegeben)"
 #: templates/accounts/profile.html:180 templates/community/_reply.html:28
 #: templates/community/thread.html:45 templates/moderation/mod/report.html:3
 #: templates/moderation/mod/report.html:17 templates/projects/_log_entry.html:9
-#: templates/projects/detail.html:108
+#: templates/projects/detail.html:109
 msgid "Report"
 msgstr "Melden"
 
@@ -7477,7 +7893,7 @@ msgstr "Eintrag löschen"
 msgid "Verification status"
 msgstr "Prüfstatus"
 
-#: templates/projects/_owner_checks.html:9
+#: templates/projects/_owner_checks.html:9 templates/sitecheck/_section.html:38
 msgid "Verify your domain"
 msgstr "Bestätige deine Domain"
 
@@ -7664,15 +8080,15 @@ msgstr "Link kopieren"
 msgid "Unverified link"
 msgstr "Nicht geprüfter Link"
 
-#: templates/projects/detail.html:82
+#: templates/projects/detail.html:83
 msgid "Project badge for README"
 msgstr "Projektabzeichen für README"
 
-#: templates/projects/detail.html:90
+#: templates/projects/detail.html:91
 msgid "About this project"
 msgstr "Über dieses Projekt"
 
-#: templates/projects/detail.html:103
+#: templates/projects/detail.html:104
 #, python-format
 msgid "More from %(name)s"
 msgstr "Mehr von %(name)s"
@@ -7828,6 +8244,121 @@ msgstr "Füge oben ein GitHub-Repository hinzu und speichere, um es zu prüfen."
 #: templates/projects/form.html:161
 msgid "This removes the project and its screenshots for good."
 msgstr "Das entfernt das Projekt und seine Screenshots endgültig."
+
+#: templates/sitecheck/_section.html:3 templates/sitecheck/report.html:14
+msgid "Site check"
+msgstr "Website-Check"
+
+#: templates/sitecheck/_section.html:8
+#, python-format
+msgid "Last checked %(when)s ago."
+msgstr "Zuletzt geprüft vor %(when)s."
+
+#: templates/sitecheck/_section.html:10
+msgid "The site could not be reached, so nothing was checked."
+msgstr "Die Website war nicht erreichbar, daher wurde nichts geprüft."
+
+#: templates/sitecheck/_section.html:14 templates/sitecheck/report.html:42
+msgid "No problems found."
+msgstr "Keine Probleme gefunden."
+
+#: templates/sitecheck/_section.html:16
+msgid "View full report"
+msgstr "Vollständigen Bericht ansehen"
+
+#: templates/sitecheck/_section.html:21
+msgid "Looks at your live homepage and the scripts it loads for leaked keys and risky settings. It only reads public files. It never logs in and never changes anything."
+msgstr "Prüft die Startseite deiner Live-Website und die Skripte, die sie lädt, auf durchgesickerte Schlüssel und riskante Einstellungen. Es liest nur öffentliche Dateien, meldet sich nie an und ändert nichts."
+
+#: templates/sitecheck/_section.html:25 templates/sitecheck/report.html:22
+#: templates/sitecheck/report.html:47
+msgid "Run site check"
+msgstr "Website-Check starten"
+
+#: templates/sitecheck/_section.html:28 templates/sitecheck/report.html:48
+msgid "You have used all your site checks for today. Try again later."
+msgstr "Du hast heute alle Website-Checks verbraucht. Versuche es später erneut."
+
+#: templates/sitecheck/_section.html:28 templates/sitecheck/report.html:48
+#, python-format
+msgid "You can run the next check in %(minutes)s minute."
+msgid_plural "You can run the next check in %(minutes)s minutes."
+msgstr[0] "Du kannst den nächsten Check in %(minutes)s Minute starten."
+msgstr[1] "Du kannst den nächsten Check in %(minutes)s Minuten starten."
+
+#: templates/sitecheck/_section.html:36
+msgid "Open the editor to publish"
+msgstr "Editor öffnen, um zu veröffentlichen"
+
+#: templates/sitecheck/_section.html:37
+msgid "Add the live URL"
+msgstr "Live-URL hinzufügen"
+
+#: templates/sitecheck/report.html:4
+#, python-format
+msgid "Site check · %(name)s"
+msgstr "Website-Check · %(name)s"
+
+#: templates/sitecheck/report.html:13
+#, python-format
+msgid "Back to %(name)s"
+msgstr "Zurück zu %(name)s"
+
+#: templates/sitecheck/report.html:19
+msgid "This project has not been checked yet."
+msgstr "Dieses Projekt wurde noch nicht geprüft."
+
+#: templates/sitecheck/report.html:29
+msgid "Summary"
+msgstr "Zusammenfassung"
+
+#: templates/sitecheck/report.html:33
+msgid "Last checked"
+msgstr "Zuletzt geprüft"
+
+#: templates/sitecheck/report.html:33
+#, python-format
+msgid "%(when)s ago"
+msgstr "vor %(when)s"
+
+#: templates/sitecheck/report.html:34
+msgid "Looks like"
+msgstr "Sieht aus wie"
+
+#: templates/sitecheck/report.html:35
+msgid "Files read"
+msgstr "Gelesene Dateien"
+
+#: templates/sitecheck/report.html:44
+msgid "The time limit was reached, so some files were not checked. Run the check again later."
+msgstr "Das Zeitlimit wurde erreicht, daher wurden einige Dateien nicht geprüft. Starte den Check später erneut."
+
+#: templates/sitecheck/report.html:66
+msgid "What we saw"
+msgstr "Was wir gesehen haben"
+
+#: templates/sitecheck/report.html:71
+msgid "Fix prompt"
+msgstr "Prompt zur Behebung"
+
+#: templates/sitecheck/report.html:74
+msgid "Copy fix prompt"
+msgstr "Prompt zur Behebung kopieren"
+
+#: templates/sitecheck/report.html:85
+msgid "Earlier checks"
+msgstr "Frühere Checks"
+
+#: templates/sitecheck/report.html:88
+msgid "Site could not be reached"
+msgstr "Website war nicht erreichbar"
+
+#: templates/sitecheck/report.html:88
+#, python-format
+msgid "%(n)s problem"
+msgid_plural "%(n)s problems"
+msgstr[0] "%(n)s Problem"
+msgstr[1] "%(n)s Probleme"
 
 #: templates/social/_filters.html:3
 msgid "Sort"

@@ -1,0 +1,95 @@
+{# The full site check report of one project: summary, every finding in plain words, and a fix prompt to copy. #}{% extends "base.html" %}
+{% load i18n static ui %}
+
+{% block title %}{% blocktranslate with name=project.name %}Site check · {{ name }}{% endblocktranslate %} · {{ brand.SITE_NAME }}{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/pages/project.css' %}"><link rel="stylesheet" href="{% static 'css/pages/sitecheck.css' %}">{% endblock %}
+{% block meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block canonical %}{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'js/copy.js' %}"></script>{% endblock %}
+
+{% block content %}
+  <div class="container shell shell--narrow">
+    <header class="page-head">
+      <p class="muted"><a class="link-arrow" href="{{ project.get_absolute_url }}#site-check">{% blocktranslate with name=project.name %}Back to {{ name }}{% endblocktranslate %}</a></p>
+      <h1>{% translate "Site check" %}</h1>
+    </header>
+
+    {% if not check %}
+      <section class="record"><div class="record__body">
+        <p class="muted">{% translate "This project has not been checked yet." %}</p>
+        {% if site_check.access.ok %}
+          <form method="post" action="{% url 'sitecheck:run' project.owner.username project.slug %}">{% csrf_token %}
+            <button type="submit" class="btn btn--secondary">{% translate "Run site check" %}</button>
+          </form>
+        {% else %}<p class="muted">{{ locked_text }}</p>{% endif %}
+      </div></section>
+    {% else %}
+      {# Summary: which domain, when, what was looked at, and the count at each severity. #}
+      <section class="record" aria-labelledby="summary-title">
+        <div class="record__head"><h2 class="label" id="summary-title">{% translate "Summary" %}</h2></div>
+        <div class="record__body site-summary">
+          <dl class="site-summary__facts">
+            <div><dt class="label">{% translate "Domain" %}</dt><dd><code>{{ check.domain }}</code></dd></div>
+            <div><dt class="label">{% translate "Last checked" %}</dt><dd>{% blocktranslate with when=check.checked_at|timesince %}{{ when }} ago{% endblocktranslate %}</dd></div>
+            {% if check.stack %}<div><dt class="label">{% translate "Looks like" %}</dt><dd>{{ check.stack }}</dd></div>{% endif %}
+            {% if check.status == "done" %}<div><dt class="label">{% translate "Files read" %}</dt><dd>{{ check.files_checked }}</dd></div>{% endif %}
+          </dl>
+          {% if check.status == "unreachable" %}
+            <p class="notice notice--sanction">{{ unreachable_text }}</p>
+          {% elif count_lines %}
+            <ul class="chip-list">{% for line in count_lines %}<li class="chip">{{ line.count }} {{ line.label }}</li>{% endfor %}</ul>
+          {% else %}
+            <p>{% translate "No problems found." %}</p>
+          {% endif %}
+          {% if check.notes %}<p class="muted">{% translate "The time limit was reached, so some files were not checked. Run the check again later." %}</p>{% endif %}
+          {% if site_check.access.ok %}
+            <form method="post" action="{% url 'sitecheck:run' project.owner.username project.slug %}">{% csrf_token %}
+              <button type="submit" class="btn btn--secondary"{% if site_check.wait_minutes %} disabled{% endif %}>{% translate "Run site check" %}</button>
+              {% if site_check.wait_minutes %}<span class="muted">{% if site_check.wait_kind == "user" %}{% translate "You have used all your site checks for today. Try again later." %}{% else %}{% blocktranslate count minutes=site_check.wait_minutes %}You can run the next check in {{ minutes }} minute.{% plural %}You can run the next check in {{ minutes }} minutes.{% endblocktranslate %}{% endif %}</span>{% endif %}
+            </form>
+          {% else %}<p class="muted">{{ locked_text }}</p>{% endif %}
+        </div>
+      </section>
+
+      {# Every finding: how serious, what it means for a visitor, the evidence, and the prompt for an AI coding tool. #}
+      {% if items %}
+        <ol class="site-findings">
+          {% for item in items %}
+            <li class="record site-finding site-finding--{{ item.severity }}">
+              <div class="record__head">
+                <h2 class="site-finding__title"><span class="site-finding__severity">{{ item.severity_label }}</span> {{ item.title }}</h2>
+              </div>
+              <div class="record__body">
+                <p class="muted">{{ item.advice }}</p>
+                <p>{{ item.meaning }}</p>
+                {% if item.evidence %}
+                  <p class="label">{% translate "What we saw" %}</p>
+                  <ul class="site-finding__evidence">{% for line in item.evidence %}<li><code>{{ line }}</code></li>{% endfor %}</ul>
+                {% endif %}
+                {% if item.prompt %}
+                  <details class="site-finding__prompt">
+                    <summary>{% translate "Fix prompt" %}</summary>
+                    <pre class="code-value" id="fix-prompt-{{ forloop.counter }}">{{ item.prompt }}</pre>
+                  </details>
+                  <button type="button" class="btn btn--secondary btn--copy needs-js" data-copy="fix-prompt-{{ forloop.counter }}" data-copied="{% translate "Copied" %}">{% icon "copy" %}<span>{% translate "Copy fix prompt" %}</span></button>
+                {% endif %}
+              </div>
+            </li>
+          {% endfor %}
+        </ol>
+      {% endif %}
+
+      {# A short history: when each stored check ran and what it found. #}
+      {% if history|length > 1 %}
+        <section class="record" aria-labelledby="history-title">
+          <div class="record__head"><h2 class="label" id="history-title">{% translate "Earlier checks" %}</h2></div>
+          <ul class="record__body site-history">
+            {% for old in history %}
+              <li>{{ old.created_at|date:"j M Y, H:i" }} · {% if old.status == "unreachable" %}{% translate "Site could not be reached" %}{% else %}{% blocktranslate count n=old.total %}{{ n }} problem{% plural %}{{ n }} problems{% endblocktranslate %}{% endif %}</li>
+            {% endfor %}
+          </ul>
+        </section>
+      {% endif %}
+    {% endif %}
+  </div>
+{% endblock %}

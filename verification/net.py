@@ -210,13 +210,16 @@ def _read_body(response, deadline, max_bytes):
     return bytes(body)
 
 
-def safe_fetch(url, *, method="GET", max_bytes=MAX_BODY, timeout=TIMEOUT, read_body=True):
+def safe_fetch(url, *, method="GET", max_bytes=MAX_BODY, timeout=TIMEOUT, read_body=True, allowed_hosts=None):
     """A request with every SSRF protection rule.
 
     Fetch `url` with every SSRF rule applied. Returns FetchResult or raises FetchError.
 
     Any HTTP status is a result (404 is an answer, not an error). Only GET and HEAD.
     read_body=False: only the status is wanted (uptime), so the body is never downloaded.
+    allowed_hosts: when given, every hop (the first address and each redirect) must be one of these exact hosts,
+    otherwise BlockedURL("host_not_allowed") is raised before any connection is made (site checks use this so a
+    redirect can never take the scanner to another site).
     """
     if method not in ("GET", "HEAD"):
         raise ValueError("safe_fetch only does GET and HEAD")
@@ -227,6 +230,8 @@ def safe_fetch(url, *, method="GET", max_bytes=MAX_BODY, timeout=TIMEOUT, read_b
     with _client(timeout) as client:
         for _hop in range(MAX_REDIRECTS + 1):
             parsed, host, port = _check_url(current)
+            if allowed_hosts is not None and host not in allowed_hosts:
+                raise BlockedURL("host_not_allowed", host)
             address = _pick_address(host, deadline)
             remaining = deadline - _clock()
             if remaining <= 0:

@@ -31,6 +31,8 @@ from pages import og
 from config.ratelimit import claim_cooldown, cooldown_left, is_limited, limited_for, rate_limit_reached, release_cooldown
 from verification import domain as domains
 from verification.models import DomainVerification
+from sitecheck import flags as site_check_flags
+from sitecheck import service as site_check
 from social.queries import like_state, project_rows, published_projects
 from verification.repo import AUTHORED, FORK, TOKEN_FILE, RepoCheckError, repo_token_for, run_check
 from verification.uptime import STEADY_MIN_CHECKS, uptime_summary, with_uptime
@@ -648,6 +650,8 @@ def _render_detail(request, project, log_form=None, status=200):
         "more_projects": project_rows(related, request.user).order_by("-event_at", "-pk")[:3],
         "page_url": absolute_url(project.get_absolute_url()),
         "repo_link": _current_repo_link(project) if is_owner else None,
+        # The owner's "Site check" section; None (nothing shown) while SITE_CHECKS_ENABLED is off.
+        "site_check": site_check.panel(request.user, project) if is_owner and site_check_flags.enabled() else None,
         "public_project": public,
         "share_image_url": og.image_url("projects:share_image", og.project_image(project),
                                        project.owner.username, project.slug) if public else "",
