@@ -405,3 +405,12 @@ button:disabled, input:disabled, select:disabled, textarea:disabled, [aria-disab
 #changelist-actions button[name="index"]:is(:hover, :focus-visible) {
   --danger-bg: var(--danger-hover);
 }
+
+/* Admin login: the same side padding as the site (20px from 360px) and 44px controls on touch screens. */
+@media (min-width: 22.5em) {
+  html body.login [class~="px-4"] { padding-left: 1.25rem !important; padding-right: 1.25rem !important; }
+}
+
+@media (pointer: coarse) {
+  html body.login :is(input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), button, select) { min-height: 2.75rem !important; }
+}

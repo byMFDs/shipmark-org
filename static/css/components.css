@@ -156,6 +156,7 @@
 @keyframes btn-spin { to { transform: rotate(1turn); } }
 
 .btn--icon {
+  flex: none;
   width: var(--control-h);
   padding: 0;
 }
@@ -1317,6 +1318,32 @@ a.chip::after {
   user-select: none;
 }
 
+/* ---------- Disclosures: a plain <summary> is a control, 44px tall, with our own chevron ---------- */
+details:not(.profile-completion) > summary:not([class]) {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--control-h);
+  cursor: pointer;
+  list-style: none;
+  font-weight: 500;
+}
+
+details:not(.profile-completion) > summary:not([class])::-webkit-details-marker { display: none; }
+
+details:not(.profile-completion) > summary:not([class])::before {
+  content: "";
+  flex: none;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform var(--t-base) var(--ease-out);
+}
+
+details[open]:not(.profile-completion) > summary:not([class])::before { transform: rotate(45deg); }
+
 /* ---------- Site header: logo, centred navigation, search, theme, language, account ---------- */
 /* Phones: the logo, then the theme and language buttons and the menu button in one 56px row (68px from 48em;
    --header-h). 48-80em: the main action stays beside the menu button (.site-header__quick). From 80em a three-column
@@ -1460,6 +1487,21 @@ a.chip::after {
 .site-menu[open] .site-menu__open,
 .site-menu:not([open]) .site-menu__shut {
   display: none;
+}
+
+/* Under 360px the menu button is only its icon; the words stay for screen readers. */
+@media (max-width: 22.49em) {
+  .site-menu__text {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .site-menu > summary { padding-inline: 0; min-width: var(--control-h); }
 }
 
 .site-menu[open] > summary { background: var(--tint); }
@@ -1950,6 +1992,7 @@ a.chip::after {
 /* Theme in Settings: a track of two equal options (icon + name); the chosen one is filled with the text colour.
    Where :has() works the fill is one block that slides to the chosen option (transform only). */
 .theme-switch {
+  --pref-h: calc(var(--control-h) + 8px); /* the options themselves are 44px tall */
   position: relative;
   display: inline-grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2606,6 +2649,11 @@ html:not(.js) .toasts:not(:empty) {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* A wide card (the feed column): the same full-width cover in a wider fixed ratio, so it never towers over the text. */
+@container project-card (min-width: 34rem) {
+  .project-card__cover { aspect-ratio: 2 / 1; }
 }
 
 /* A project without a cover: the first letter of its name in the headline face on a quiet field. */

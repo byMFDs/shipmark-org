@@ -29,8 +29,8 @@ at every width, and from 48em the main action stays beside the menu button (.sit
         {# Phone menu: <details> opens and closes without JS. menu.js adds Escape and outside click. #}
         <details class="site-menu"{% if compact %} open{% else %} data-menu{% endif %}>
           <summary class="btn btn--quiet">
-            <span class="site-menu__open">{% icon "menu" %} {% translate "Menu" %}</span>
-            <span class="site-menu__shut">{% icon "close" %} {% translate "Close" %}</span>
+            <span class="site-menu__open">{% icon "menu" %}<span class="site-menu__text">{% translate "Menu" %}</span></span>
+            <span class="site-menu__shut">{% icon "close" %}<span class="site-menu__text">{% translate "Close" %}</span></span>
           </summary>
           <div class="site-menu__panel">
             {% include "includes/site_nav.html" with in_panel=True %}
