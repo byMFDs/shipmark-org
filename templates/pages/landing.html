@@ -1,4 +1,4 @@
-{# Home page for guests: hero with a verified project card, how it works, what is checked, who it is for, recent projects, badge, FAQ, closing. #}{% extends "base.html" %}
+{# Home page for guests: the headline with three plain lines and one verified project, the three marks, how it works, who it is for, recent projects, badge, FAQ, closing. #}{% extends "base.html" %}
 {% load i18n static ui %}
 
 {% block title %}{% blocktranslate with name=brand.SITE_NAME trimmed %}{{ name }}: show what you built with AI, with proof{% endblocktranslate %}{% endblock %}
@@ -13,21 +13,80 @@
   {% maybe_url "projects:new" as new_url %}
   {% translate "Create your portfolio" as create_label %}
 
-  {# ---------- Hero: what this is, who it is for, two actions, a verified project card ---------- #}
+  {# ---------- Hero: the headline, three plain lines (what, who, next), the main action and one verified project ---------- #}
   <section class="hero" aria-labelledby="hero-title">
-    <div class="container hero__grid">
-      <div class="hero__text">
-        <p class="eyebrow">{% translate "For people who build with AI" %}</p>
-        <h1 class="hero__title" id="hero-title">{% translate "Show what you built. We check it's real." %}</h1>
-        <p class="lede hero__lede">{% blocktranslate with name=brand.SITE_NAME trimmed %}{{ name }} is a free public page for your projects. We check that the GitHub repository is yours, that you own the website, and that it works. Clients and employers see proof, not just your word.{% endblocktranslate %}</p>
-        <div class="hero__actions">
-          {% include "pages/_sign_in.html" with label=create_label next=new_url size="lg" idle=True %}
-          <a class="btn btn--secondary btn--lg" href="{{ builders_url }}">{% translate "Browse builders" %}</a>
+    <div class="container">
+      <p class="eyebrow">{% translate "For people who build with AI" %}</p>
+      <h1 class="hero__title" id="hero-title">{% translate "Show what you built. We check it's real." %}</h1>
+      <div class="hero__body">
+        <div class="hero__plain">
+          <dl class="plain">
+            <div class="plain__row">
+              <dt>{% translate "What it is" %}</dt>
+              <dd>{% blocktranslate with name=brand.SITE_NAME trimmed %}{{ name }} is a free page for the things you make. We check that they are really yours, and that they really work.{% endblocktranslate %}</dd>
+            </div>
+            <div class="plain__row">
+              <dt>{% translate "Who it is for" %}</dt>
+              <dd>{% translate "For anyone who builds websites or apps, with or without AI. And for anyone who wants proof before they trust." %}</dd>
+            </div>
+            <div class="plain__row">
+              <dt>{% translate "What to do next" %}</dt>
+              <dd>{% translate "Sign in with GitHub, add your project, share the link. It takes a few minutes." %}</dd>
+            </div>
+          </dl>
+          <div class="hero__actions">
+            {% include "pages/_sign_in.html" with label=create_label next=new_url size="lg" idle=True %}
+            <a class="btn btn--secondary btn--lg" href="{{ builders_url }}">{% translate "Browse builders" %}</a>
+          </div>
         </div>
-        {# Three short facts; a non-breaking space keeps each dot with the fact before it when the line wraps. #}
-      </div>
 
-      {% include "pages/_hero_card.html" %}
+        {% include "pages/_hero_card.html" %}
+      </div>
+    </div>
+  </section>
+
+  {# ---------- The three marks: one plain claim and one rule each; numbers come from the code (pages.views.proof_numbers). ---------- #}
+  <section class="landing-section" aria-labelledby="checked-title">
+    <div class="container">
+      <header class="landing-section__head">
+        <p class="eyebrow">{% translate "The three marks" %}</p>
+        <h2 class="landing-section__title" id="checked-title">{% translate "What we check, and what we don't" %}</h2>
+        <p class="lede">{% translate "Marks prove two things: the project is yours, and it is live. They do not rate code quality, design or business results. If a fact stops being true, its mark comes off." %}</p>
+      </header>
+      <ul class="mark-list">
+        <li class="mark-list__item">
+          <div class="mark-list__stamp">{% hallmark_stamp "authored" "full" %}</div>
+          <div class="mark-list__text">
+            <p class="mark-list__claim">{% hallmark_meaning "authored" %}</p>
+            <p class="mark-list__how">{% translate "The linked public GitHub repository, not a fork, belongs to your GitHub account or holds your project's verification file." %}</p>
+          </div>
+        </li>
+        <li class="mark-list__item">
+          <div class="mark-list__stamp">{% hallmark_stamp "live" "full" %}</div>
+          <div class="mark-list__text">
+            <p class="mark-list__claim">{% hallmark_meaning "live" %}</p>
+            <p class="mark-list__how">{% blocktranslate with days=numbers.live_days trimmed %}You proved control of the project's domain with a DNS record or a meta tag, confirmed within the last {{ days }} days.{% endblocktranslate %}</p>
+          </div>
+        </li>
+        <li class="mark-list__item">
+          <div class="mark-list__stamp">{% hallmark_stamp "steady" "full" %}</div>
+          <div class="mark-list__text">
+            <p class="mark-list__claim">{% hallmark_meaning "steady" %}</p>
+            <p class="mark-list__how">{% blocktranslate with percent=numbers.steady_percent checks=numbers.steady_checks days=numbers.window_days trimmed %}Domain verified, and at least {{ percent }}% of uptime checks succeeded over the last {{ days }} days, with at least {{ checks }} checks.{% endblocktranslate %}</p>
+          </div>
+        </li>
+      </ul>
+      <div class="declared-box">
+        <p class="label declared-box__label">{% icon "info" %}{% translate "Self-declared, never checked" %}</p>
+        <ul class="declared-box__list">
+          <li>{% icon "wrench" %}<span>{% translate "Built with (AI tools)" %}</span></li>
+          <li>{% icon "clock" %}<span>{% translate "Build time" %}</span></li>
+          <li>{% icon "file-text" %}<span>{% translate "How it was built" %}</span></li>
+          <li>{% icon "image" %}<span>{% translate "Description, screenshots" %}</span></li>
+        </ul>
+        <p class="muted declared-box__text">{% translate "The author writes these and the page labels them. No mark says who made the code." %}</p>
+        {% if proof_url %}<a class="link-arrow declared-box__more" href="{{ proof_url }}"><span>{% translate "How proof works" %}</span>{% icon "arrow-right" "arrow" %}</a>{% endif %}
+      </div>
     </div>
   </section>
 
@@ -52,43 +111,6 @@
           <p class="steps__text">{% translate "Send your profile link, or add a badge to your README. Each mark shows what we confirmed." %}</p>
         </li>
       </ol>
-    </div>
-  </section>
-
-  {# ---------- What is checked and what is not: one sentence of criteria per mark; numbers come from the code (pages.views.proof_numbers). ---------- #}
-  <section class="landing-section" aria-labelledby="checked-title">
-    <div class="container">
-      <header class="landing-section__head">
-        <h2 class="landing-section__title" id="checked-title">{% translate "What we check, and what we don't" %}</h2>
-        <p class="lede">{% translate "Marks prove two things: the project is yours, and it is live. They do not rate code quality, design or business results. If a fact stops being true, its mark comes off." %}</p>
-      </header>
-      <div class="checked-grid">
-      <ul class="proof-list">
-        <li class="proof-list__item">
-          {% hallmark_stamp "authored" "full" %}
-          <p class="proof-list__rule"><strong class="proof-list__meaning">{% hallmark_meaning "authored" %}</strong> {% translate "The linked public GitHub repository, not a fork, belongs to your GitHub account or holds your project's verification file." %}</p>
-        </li>
-        <li class="proof-list__item">
-          {% hallmark_stamp "live" "full" %}
-          <p class="proof-list__rule"><strong class="proof-list__meaning">{% hallmark_meaning "live" %}</strong> {% blocktranslate with days=numbers.live_days trimmed %}You proved control of the project's domain with a DNS record or a meta tag, confirmed within the last {{ days }} days.{% endblocktranslate %}</p>
-        </li>
-        <li class="proof-list__item">
-          {% hallmark_stamp "steady" "full" %}
-          <p class="proof-list__rule"><strong class="proof-list__meaning">{% hallmark_meaning "steady" %}</strong> {% blocktranslate with percent=numbers.steady_percent checks=numbers.steady_checks days=numbers.window_days trimmed %}Domain verified, and at least {{ percent }}% of uptime checks succeeded over the last {{ days }} days, with at least {{ checks }} checks.{% endblocktranslate %}</p>
-        </li>
-      </ul>
-      <div class="declared-box">
-        <p class="label declared-box__label">{% icon "info" %}{% translate "Self-declared, never checked" %}</p>
-        <ul class="declared-box__list">
-          <li>{% icon "wrench" %}<span>{% translate "Built with (AI tools)" %}</span></li>
-          <li>{% icon "clock" %}<span>{% translate "Build time" %}</span></li>
-          <li>{% icon "file-text" %}<span>{% translate "How it was built" %}</span></li>
-          <li>{% icon "image" %}<span>{% translate "Description, screenshots" %}</span></li>
-        </ul>
-        <p class="muted declared-box__text">{% translate "The author writes these and the page labels them. No mark says who made the code." %}</p>
-        {% if proof_url %}<a class="link-arrow declared-box__more" href="{{ proof_url }}"><span>{% translate "How proof works" %}</span>{% icon "arrow-right" "arrow" %}</a>{% endif %}
-      </div>
-      </div>
     </div>
   </section>
 
@@ -182,11 +204,11 @@
     </div>
   </section>
 
-  {# ---------- Closing: a centred brand line on the grid, one sentence and the main action ---------- #}
-  <section class="closing" aria-labelledby="closing-title">
+  {# ---------- Closing: a dark band with one sentence and the main action ---------- #}
+  <section class="closing band" aria-labelledby="closing-title">
     <div class="container closing__inner">
       <p class="eyebrow closing__eyebrow">{% translate "Your work already exists" %}</p>
-      <h2 class="closing__title" id="closing-title"><span>{% translate "Less claim." %}</span> <span>{% translate "More shipped." %}</span></h2>
+      <h2 class="closing__title display" id="closing-title"><span>{% translate "Less claim." %}</span> <span>{% translate "More shipped." %}</span></h2>
       <p class="closing__lede">{% translate "Turn the projects you built into evidence people can inspect." %}</p>
       <div class="closing__action">
         {% include "pages/_sign_in.html" with label=create_label next=new_url size="lg" %}

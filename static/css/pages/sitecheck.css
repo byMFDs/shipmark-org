@@ -9,7 +9,7 @@
 .site-finding--critical, .site-finding--high { border-left-color: var(--danger); }
 .site-finding--medium { border-left-color: var(--warn); }
 .site-finding__title { font-size: var(--fs-1); margin: 0; }
-.site-finding__severity { font-family: var(--font-mono); font-size: var(--fs--2); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--muted); margin-right: var(--s-2); }
+.site-finding__severity { font-size: var(--fs--1); letter-spacing: var(--track-label); color: var(--muted); margin-right: var(--s-2); font-weight: 500; }
 .site-finding--critical .site-finding__severity, .site-finding--high .site-finding__severity { color: var(--danger-text); }
 .site-finding--medium .site-finding__severity { color: var(--warn-text); }
 .site-finding__evidence { margin: var(--s-2) 0 var(--s-4); padding-left: var(--s-5); overflow-wrap: anywhere; }

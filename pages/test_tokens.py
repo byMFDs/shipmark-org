@@ -65,11 +65,13 @@ class TokenTests(SimpleTestCase):
                     with self.subTest(theme=theme, pair=f"{fg} on {bg}"):
                         self.assertGreaterEqual(contrast(t[fg], t[bg]), 3.0)
 
-    # Check the contrast of the lime fill and the dark edge.
-    def test_lime_focus_and_primary_fill_contrast_with_the_ink_edge(self):
-        for t in THEMES.values():
-            self.assertGreaterEqual(contrast(t["focus"], t["focus-edge"]), 3.0)
-            self.assertGreaterEqual(contrast(t["accent"], t["focus-edge"]), 3.0)
+    # The accent fill and the focus ring stand out from every layer.
+    def test_accent_fill_and_focus_ring_stand_out_from_every_layer(self):
+        for theme, t in THEMES.items():
+            for bg in LAYERS:
+                for token in ("accent", "focus", "signal"):
+                    with self.subTest(theme=theme, pair=f"{token} on {bg}"):
+                        self.assertGreaterEqual(contrast(t[token], t[bg]), 3.0)
 
     # Tell the three light surfaces apart.
     def test_light_layers_are_three_different_colours(self):
@@ -101,28 +103,25 @@ class TokenTests(SimpleTestCase):
         self.assertNotEqual(DARK["text"], "#FFFFFF")
         self.assertLess(contrast(DARK["text"], DARK["paper"]), 17)  # softer than white on black (21:1)
 
-    # Confirm the brand colours: #B6FF3B is the only green and the only bright colour; ink and paper are neutral.
+    # Confirm the brand colours: one accent (ultramarine, a light periwinkle in the dark theme), ink marks, bone paper.
     def test_brand_colours_are_unchanged(self):
         for t in THEMES.values():
-            self.assertEqual(t["accent"], "#B6FF3B")
-            self.assertEqual(t["on-accent"], "#141414")
-            self.assertEqual(t["signal"], "#B6FF3B")
-            self.assertEqual(t["proof-bg"], "#B6FF3B")
-        self.assertEqual(LIGHT["paper"], "#F5F5F3")
-        self.assertEqual(LIGHT["text"], "#141414")
+            self.assertEqual(t["accent"], t["focus"])
+            self.assertEqual(t["accent"], t["signal"])
+            self.assertEqual(t["proof-bg"], t["text"])  # earned marks are ink in light and bone in dark
+        self.assertEqual(LIGHT["paper"], "#F2F0EB")
+        self.assertEqual(LIGHT["text"], "#16150F")
+        self.assertEqual(LIGHT["accent"], "#2B3DAE")
+        self.assertEqual(DARK["accent"], "#A9B7FF")
 
-    # No colour token except the lime leans green: every other value is a neutral (or the red/amber/purple roles).
-    def test_no_green_or_teal_tint_outside_the_lime(self):
-        allowed = {"#B6FF3B", "#C6FF66"}  # the lime and its hover tint
-        roles = ("danger", "warn", "pro")  # red, amber and the purple Pro mark have their own hues
+    # No colour token leans green or teal: the palette has one blue accent, warm neutrals, and red and amber roles.
+    def test_nothing_in_the_palette_leans_green_or_teal(self):
         for theme, t in THEMES.items():
             for name, value in t.items():
-                if value.upper() in allowed or name.startswith(roles) or name.startswith("pa-teal"):
-                    continue
                 r, g, b = (int(value[i:i + 2], 16) for i in (1, 3, 5))
                 with self.subTest(theme=theme, token=name, value=value):
                     self.assertLessEqual(g - max(r, b), 2, "green tint")
-                    self.assertLessEqual(min(g, b) - r, 6, "teal tint")
+                    self.assertFalse(min(g, b) - r >= 30 and abs(g - b) <= 30, "teal tint")
 
     # Confirm the stylesheet matches the actual tokens.
     def test_the_styleguide_table_shows_the_real_values(self):
@@ -140,17 +139,16 @@ class TokenTests(SimpleTestCase):
         self.assertIn(f"<code>--surface</code> {LIGHT['surface']}", html)
         self.assertIn(f"<code>--surface</code> {DARK['surface']}", html)
 
-    # Detect outdated dark theme colours.
-    def test_no_old_dark_value_is_left_in_the_css(self):
-        # Earlier themes: green-black (Polish-3), teal-black (palette round), cool graphite with teal (upgrade).
+    # Detect values of earlier designs.
+    def test_no_old_value_is_left_in_the_css(self):
+        # Earlier themes: green-black, teal-black, cool graphite, and the neutral-with-lime design replaced by this one.
         old = ("#141A17", "#1B231F", "#EFEDE4", "#2B3530", "#6D7771", "#F5803F",
                "#15292B", "#233638", "#4E6264", "#7F8E8F", "#B1B9BA",
-               # the cool graphite and teal-ink palette before the single-lime rule (polish/core-fixes)
                "#0F1316", "#1A1F24", "#22282E", "#14191E", "#C7F36B", "#79D9D2", "#071C1E", "#20383A", "#9DC447",
-               "#5B7A1A", "#24877F", "#2E9C93")
+               "#5B7A1A", "#24877F", "#2E9C93",
+               "#B6FF3B", "#C6FF66", "#141414", "#F5F5F3", "#121212", "#1F1F1F", "#2A2A2A", "#171717", "#EDEDEB",
+               "#3B3B3B", "#76767A", "#86868A", "#A6A6A8", "#20251F")
         for path in (Path(settings.BASE_DIR) / "static" / "css").rglob("*.css"):
-            if path.name == "styleguide.css":
-                continue  # the before/after comparison keeps them on purpose
             text = path.read_text().upper()
             for value in old:
                 with self.subTest(file=path.name, value=value):
@@ -158,10 +156,10 @@ class TokenTests(SimpleTestCase):
 
     # Check that page CSS uses tokens.
     def test_page_css_uses_tokens_not_hard_coded_colours(self):
-        """Colours live in tokens.css. The admin palette (vendor overrides) and the styleguide comparison are apart."""
+        """Colours live in tokens.css. The admin palette (vendor overrides) is apart."""
         css = Path(settings.BASE_DIR) / "static" / "css"
         for path in [*css.glob("*.css"), *css.glob("pages/*.css")]:
-            if path.name in ("tokens.css", "admin-palette.css", "styleguide.css"):
+            if path.name in ("tokens.css", "admin-palette.css"):
                 continue
             text = re.sub(r"/\*.*?\*/", "", path.read_text(), flags=re.S)
             with self.subTest(file=path.name):
@@ -175,15 +173,15 @@ class TokenTests(SimpleTestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("0 below the minimum", result.stderr)
 
-    # The proof badge: a lime card with one darker lime edge, a dashed inner edge and no ring or shadow.
-    def test_earned_stamp_has_an_edge_a_dashed_inner_edge_and_no_ring(self):
+    # The proof stamp: an ink block with a hairline just inside its edge, set straight, with no ring or shadow.
+    def test_earned_stamp_is_ink_with_a_hairline_inside_and_no_ring(self):
         css = (Path(settings.BASE_DIR) / "static" / "css" / "components.css").read_text()
         start = css.index(".stamp.is-earned {")
         rule = css[start:css.index("}", start)]
         self.assertIn("background: var(--proof-bg)", rule)
-        self.assertIn("border: 1px solid var(--stamp-edge)", rule)
         self.assertNotIn("box-shadow", rule)
         self.assertNotIn("outline", rule)
         inner = css[css.index(".stamp.is-earned::before {"):]
-        self.assertIn("border: 1px dashed var(--stamp-dash)", inner[:inner.index("}")])
-        self.assertIn("rotate: var(--stamp-tilt)", css[css.index(".stamp {"):css.index("}", css.index(".stamp {"))])
+        self.assertIn("border: 1px solid var(--stamp-edge)", inner[:inner.index("}")])
+        base = css[css.index(".stamp {"):css.index("}", css.index(".stamp {"))]
+        self.assertNotIn("rotate", base)

@@ -231,17 +231,17 @@ def setup_django():
 def fake_screenshot(title, hue):
     from PIL import Image, ImageDraw
 
-    image = Image.new("RGB", (1280, 800), (243, 246, 247))
+    image = Image.new("RGB", (1280, 800), (242, 240, 235))
     draw = ImageDraw.Draw(image)
-    draw.rectangle((0, 0, 1280, 64), fill=(7, 28, 30))
-    draw.text((32, 22), title, fill=(243, 246, 247))
-    draw.rectangle((0, 64, 240, 800), fill=(225, 232, 233))
+    draw.rectangle((0, 0, 1280, 64), fill=(22, 21, 15))
+    draw.text((32, 22), title, fill=(242, 240, 235))
+    draw.rectangle((0, 64, 240, 800), fill=(230, 227, 219))
     for row in range(6):
-        draw.rectangle((24, 100 + row * 52, 200, 124 + row * 52), fill=(200, 210, 212))
+        draw.rectangle((24, 100 + row * 52, 200, 124 + row * 52), fill=(208, 204, 193))
     for col in range(3):
         x = 280 + col * 330
         draw.rectangle((x, 110, x + 300, 360), fill=hue)
-        draw.rectangle((x, 390, x + 300, 700), fill=(255, 255, 255), outline=(211, 219, 220))
+        draw.rectangle((x, 390, x + 300, 700), fill=(255, 255, 255), outline=(218, 214, 203))
     buffer = io.BytesIO()
     image.save(buffer, format="PNG")
     return buffer.getvalue()
@@ -281,9 +281,9 @@ def seed_fixtures():
     builder.contact_url = "mailto:builders@example.com"
     builder.location = "Kyiv, Ukraine"
     builder.about = "I build **small tools** for teams that ship every week."
-    avatars.set_avatar(builder, clean_avatar(ContentFile(fake_screenshot("RB", (199, 243, 107)), name="avatar.png")),
+    avatars.set_avatar(builder, clean_avatar(ContentFile(fake_screenshot("RB", (169, 183, 255)), name="avatar.png")),
                        User.AvatarSource.UPLOAD)
-    avatars.set_cover(builder, clean_cover(ContentFile(fake_screenshot("Tools for small teams", (121, 217, 210)),
+    avatars.set_cover(builder, clean_cover(ContentFile(fake_screenshot("Tools for small teams", (43, 61, 174)),
                                                        name="cover.png")))
     ProfileLink.objects.create(user=builder, url="https://relaybox.example.com")
     builder.skills.set([Tag.objects.get_or_create(slug=slugify(skill), defaults={"name": skill})[0]
@@ -327,7 +327,7 @@ def seed_fixtures():
         project.tags.set([Tag.objects.get_or_create(slug=t, defaults={"name": t})[0] for t in tag_names])
         for order in range(shots):
             content = clean_screenshot(ContentFile(fake_screenshot(f"{name} · view {order + 1}",
-                                                                   (199, 243, 107) if order % 2 == 0 else (121, 217, 210)),
+                                                                   (169, 183, 255) if order % 2 == 0 else (43, 61, 174)),
                                                    name="shot.png"))
             Screenshot.objects.create(project=project, image=content, order=order)
         if repo:

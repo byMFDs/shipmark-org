@@ -277,10 +277,9 @@
   gap: var(--s-2);
   margin: 0;
   color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: var(--fs--2);
+  font-size: var(--fs--1);
   letter-spacing: var(--track-label);
-  text-transform: uppercase;
+  font-weight: 500;
 }
 
 .log-entry__kind { color: var(--accent-text); font-weight: 400; }
@@ -348,11 +347,10 @@
 
 .shot__label {
   margin: 0;
-  font-family: var(--font-mono);
-  font-size: var(--fs--2);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: var(--fs--1);
+  letter-spacing: var(--track-label);
   color: var(--muted);
+  font-weight: 500;
 }
 
 .shot__actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
