@@ -22,6 +22,9 @@ What it does:
    with reduced motion (final states, no half-played animations), and saves full-page PNGs.
 4. Writes report.txt next to the images: HTTP status, console errors, horizontal page scroll and the page height per
    shot (a known message from the admin's vendor jQuery is listed as "vendor", not as a problem).
+--audit: also checks every site page (not the admin) for text or controls that touch the screen edge (less than 16px from it under 360px
+wide, 20px from 360px) and, up to 1024px wide, for tap targets under 44px (the browser then reports a touch screen).
+Problems are listed in report.txt. --no-png skips saving the pictures (faster audits).
 Sizes: a width uses the usual height for it (HEIGHTS); "390x844" sets both. --fold also saves the first screen only
 (<page>-<size>-<theme>-fold.png), to check what a phone shows before any scrolling.
 --empty: a separate, freshly migrated database with no people and no projects (.upgrade-screens/empty.sqlite3), for
@@ -52,6 +55,66 @@ DATASET = "screens"
 WIDTHS = (360, 390, 768, 1024, 1280, 1440)
 HEIGHTS = {360: 780, 390: 844, 768: 1024, 1024: 768, 1280: 800, 1440: 900}
 THEMES = ("light", "dark")
+AUDIT = False    # set by --audit
+NO_PNG = False   # set by --no-png
+
+# Layout audit run inside the page: text and controls near the screen edges, and small tap targets.
+AUDIT_JS = """() => {
+  const vw = document.documentElement.clientWidth;
+  const minPad = (vw >= 360 ? 20 : 16) - 1;
+  const edge = [], tap = [];
+  const name = (el) => {
+    const cls = typeof el.className === "string" ? el.className.trim().split(/\\s+/).slice(0, 2).join(".") : "";
+    return el.tagName.toLowerCase() + (cls ? "." + cls : "");
+  };
+  const scroller = (el) => {
+    for (let n = el.parentElement; n && n !== document.body; n = n.parentElement) {
+      const o = getComputedStyle(n).overflowX;
+      if ((o === "auto" || o === "scroll") && n.scrollWidth > n.clientWidth) return true;
+    }
+    return false;
+  };
+  // Not shown to a person: hidden, transparent, clipped to a pixel, or parked off screen on purpose (a honeypot field).
+  const hidden = (el) => {
+    const st = getComputedStyle(el);
+    if (st.visibility === "hidden" || st.display === "none" || st.opacity === "0") return true;
+    if (el.closest("[hidden], .visually-hidden, .badge-symbols")) return true;
+    const r = el.getBoundingClientRect();
+    return r.width <= 1 || r.height <= 1 || r.right < 0 || r.left > document.documentElement.clientWidth;
+  };
+  // Text that sits too close to a screen edge.
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (!node.nodeValue.trim()) continue;
+    const el = node.parentElement;
+    if (!el || ["SCRIPT", "STYLE", "NOSCRIPT"].includes(el.tagName) || hidden(el) || scroller(el)) continue;
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    const r = range.getBoundingClientRect();
+    if (!r.width || !r.height) continue;
+    if (r.left < minPad || r.right > vw - minPad) edge.push(name(el) + " «" + node.nodeValue.trim().slice(0, 24) + "» " + Math.round(r.left) + ".." + Math.round(r.right));
+  }
+  // Images, buttons and fields too.
+  for (const el of document.querySelectorAll("img, button, input:not([type=hidden]), select, textarea, .btn")) {
+    if (hidden(el) || scroller(el)) continue;
+    const r = el.getBoundingClientRect();
+    if (!r.width || !r.height) continue;
+    if (r.left < minPad || r.right > vw - minPad) edge.push(name(el) + " " + Math.round(r.left) + ".." + Math.round(r.right));
+  }
+  // Tap targets up to 1024px: a text link needs 44px of height, an icon button 44px both ways.
+  if (vw <= 1024) {
+    const targets = "button, .btn, summary, select, input:not([type=hidden]):not([type=checkbox]):not([type=radio]), .tabs__link, .site-nav__link, .lang-menu__item, .site-footer__links a, .user-menu__item, .user-links a";
+    for (const el of document.querySelectorAll(targets)) {
+      if (hidden(el) || el.closest(".user-mark")) continue;
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) continue;
+      const icon = el.classList.contains("btn--icon");
+      if (r.height < 43.5 || (icon && r.width < 43.5)) tap.push(name(el) + " " + Math.round(r.width) + "x" + Math.round(r.height));
+    }
+  }
+  const unique = (list) => [...new Set(list)];
+  return { edge: unique(edge), tap: unique(tap) };
+}"""
 # Page id -> (who looks at it, how the address is built from the state file).
 PAGES = {
     "landing": ("anon", lambda s: "/"),
@@ -231,17 +294,17 @@ def setup_django():
 def fake_screenshot(title, hue):
     from PIL import Image, ImageDraw
 
-    image = Image.new("RGB", (1280, 800), (243, 246, 247))
+    image = Image.new("RGB", (1280, 800), (242, 240, 235))
     draw = ImageDraw.Draw(image)
-    draw.rectangle((0, 0, 1280, 64), fill=(7, 28, 30))
-    draw.text((32, 22), title, fill=(243, 246, 247))
-    draw.rectangle((0, 64, 240, 800), fill=(225, 232, 233))
+    draw.rectangle((0, 0, 1280, 64), fill=(22, 21, 15))
+    draw.text((32, 22), title, fill=(242, 240, 235))
+    draw.rectangle((0, 64, 240, 800), fill=(230, 227, 219))
     for row in range(6):
-        draw.rectangle((24, 100 + row * 52, 200, 124 + row * 52), fill=(200, 210, 212))
+        draw.rectangle((24, 100 + row * 52, 200, 124 + row * 52), fill=(208, 204, 193))
     for col in range(3):
         x = 280 + col * 330
         draw.rectangle((x, 110, x + 300, 360), fill=hue)
-        draw.rectangle((x, 390, x + 300, 700), fill=(255, 255, 255), outline=(211, 219, 220))
+        draw.rectangle((x, 390, x + 300, 700), fill=(255, 255, 255), outline=(218, 214, 203))
     buffer = io.BytesIO()
     image.save(buffer, format="PNG")
     return buffer.getvalue()
@@ -281,9 +344,9 @@ def seed_fixtures():
     builder.contact_url = "mailto:builders@example.com"
     builder.location = "Kyiv, Ukraine"
     builder.about = "I build **small tools** for teams that ship every week."
-    avatars.set_avatar(builder, clean_avatar(ContentFile(fake_screenshot("RB", (199, 243, 107)), name="avatar.png")),
+    avatars.set_avatar(builder, clean_avatar(ContentFile(fake_screenshot("RB", (169, 183, 255)), name="avatar.png")),
                        User.AvatarSource.UPLOAD)
-    avatars.set_cover(builder, clean_cover(ContentFile(fake_screenshot("Tools for small teams", (121, 217, 210)),
+    avatars.set_cover(builder, clean_cover(ContentFile(fake_screenshot("Tools for small teams", (43, 61, 174)),
                                                        name="cover.png")))
     ProfileLink.objects.create(user=builder, url="https://relaybox.example.com")
     builder.skills.set([Tag.objects.get_or_create(slug=slugify(skill), defaults={"name": skill})[0]
@@ -327,7 +390,7 @@ def seed_fixtures():
         project.tags.set([Tag.objects.get_or_create(slug=t, defaults={"name": t})[0] for t in tag_names])
         for order in range(shots):
             content = clean_screenshot(ContentFile(fake_screenshot(f"{name} · view {order + 1}",
-                                                                   (199, 243, 107) if order % 2 == 0 else (121, 217, 210)),
+                                                                   (169, 183, 255) if order % 2 == 0 else (43, 61, 174)),
                                                    name="shot.png"))
             Screenshot.objects.create(project=project, image=content, order=order)
         if repo:
@@ -613,6 +676,7 @@ def shoot(folder, state, port, pages, sizes, themes, fold=False, language="en"):
                         context = browser.new_context(
                             viewport={"width": width, "height": height},
                             color_scheme=theme, reduced_motion="reduce", locale=language,
+                            has_touch=bool(AUDIT and width <= 1024),
                         )
                         # The site keeps the theme choice in localStorage; unfold (admin) follows its own key.
                         context.add_init_script(
@@ -657,8 +721,12 @@ def shoot_one(context, base, state, page_id, size, theme, out, lines, fold=False
     overflow = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
     height = page.evaluate("document.documentElement.scrollHeight")
     name = f"{page_id}-{size}-{theme}.png"
-    page.screenshot(path=str(out / name), full_page=True)
-    if fold:
+    # The admin is a third-party theme with its own 16px padding: it is checked for page scroll only.
+    in_admin = url.removeprefix(base).startswith("/" + state.get("admin_url", "admin/"))
+    audit = page.evaluate(AUDIT_JS) if AUDIT and not in_admin else {"edge": [], "tap": []}
+    if not NO_PNG:
+        page.screenshot(path=str(out / name), full_page=True)
+    if fold and not NO_PNG:
         page.screenshot(path=str(out / name.replace(".png", "-fold.png")), full_page=False)
     status = response.status if response else 0
     is_admin = url.removeprefix(base).startswith("/" + state.get("admin_url", "admin/"))
@@ -670,9 +738,10 @@ def shoot_one(context, base, state, page_id, size, theme, out, lines, fold=False
     errors = [e for e in errors if not (expected != 200 and "status of 404" in e)]  # the expected 404 itself
     vendor = [e for e in errors if is_admin and any(note in e for note in VENDOR_NOTES)]
     errors = [e for e in errors if e not in vendor]
-    bad = status != expected or errors or overflow > 0
+    bad = status != expected or errors or overflow > 0 or audit["edge"] or audit["tap"]
     lines.append(f"{'PROBLEM' if bad else 'ok':7} {name:40} status={status} overflow={overflow}px height={height}px"
-                 + (f" console={errors[:3]}" if errors else "") + (f" vendor={vendor[:1]}" if vendor else ""))
+                 + (f" console={errors[:3]}" if errors else "") + (f" vendor={vendor[:1]}" if vendor else "")
+                 + (f" edge={audit['edge'][:4]}" if audit["edge"] else "") + (f" tap={audit['tap'][:4]}" if audit["tap"] else ""))
     page.close()
     return 1 if bad else 0
 
@@ -699,6 +768,8 @@ def main():
     parser.add_argument("--widths", help="Comma-separated widths or WIDTHxHEIGHT sizes (default 360,390,768,1024,1280,1440)")
     parser.add_argument("--languages", help="Comma-separated language codes, or all for every content language")
     parser.add_argument("--fold", action="store_true", help="Also save the first screen only (-fold.png)")
+    parser.add_argument("--audit", action="store_true", help="Check screen-edge spacing and tap targets on every page")
+    parser.add_argument("--no-png", action="store_true", help="Do not save the pictures (for fast audits)")
     parser.add_argument("--empty", action="store_true", help="Use a fresh empty database (no people, no projects)")
     parser.add_argument("--themes", help="light, dark or light,dark (default both)")
     parser.add_argument("--billing-off", action="store_true", help="Capture the site with billing disabled")
@@ -721,6 +792,8 @@ def main():
         return clean()
     if not args.folder:
         parser.error("give a folder name, e.g. before")
+    global AUDIT, NO_PNG
+    AUDIT, NO_PNG = args.audit, args.no_png
 
     pages = args.only.split(",") if args.only else list(PAGES)
     unknown = [p for p in pages if p not in PAGES]

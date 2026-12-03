@@ -58,3 +58,47 @@ Left on purpose:
 - The site CSP has no `form-action`: sign-in and checkout POST to this site and then redirect to GitHub, Stripe or
   Paddle, and browsers apply `form-action` to those redirects, so a strict value would break them. Add it only with the
   provider hosts listed and a browser test of both flows.
+
+## Review 2026-12-03 (redesign-v2)
+
+Scope: a visual redesign (tokens, CSS, templates, icons, fonts, brand images, emails). No change to views, sign-in,
+uploads, rate limits or the code that fetches other sites. One migration, `accounts.0014`, is a choices-only
+`AlterField` (the label of a stored profile accent): no database change.
+
+Tools:
+- `manage.py check --deploy` (prod settings, dummy env): no issues. A real `collectstatic` with the production storage
+  (`CompressedManifestStaticFilesStorage`): 265 files, 755 post-processed, no missing `url()`; no Node build is needed.
+- `pip-audit` on `requirements.txt` and `requirements/prod.txt`: no known vulnerabilities, so no package was changed.
+- `bandit -r .` (not `.venv`, not tests): 31 findings (1 high, 17 medium, 13 low), each reviewed.
+  - High B613 (`projects/badges.py`): the regex that strips bidi and zero-width characters held those characters
+    literally. Fixed: it is now written with `\u` escapes (same character set, checked) and the finding is gone.
+  - Medium B308/B703 `mark_safe` (`pages/templatetags/ui.py` x6, `announcements/admin.py`): static SVG files named in
+    templates and `branding.py` only (class and label escaped); build-log text cleaned by nh3 (`render_log_markdown`);
+    output of the `capture` tag that Django already escaped; JSON-LD with `<`, `>` and `&` escaped (`seo.json_ld`); the
+    admin preview of nh3-cleaned announcement HTML. No user text reaches `mark_safe` raw.
+  - Medium B314/B405 (`pages/brand_icons.py`): ElementTree reads our own `static/brand/*.svg` when icons are drawn
+    (and in tests), never user input.
+  - Medium B608 (`support/management/commands/prune_support.py`): the table name comes from the model and goes through
+    `quote_name`; the value is a bound parameter.
+  - Medium B310 and the low B404/B603/B607 sit in `scripts/` (local development tools, not served).
+  - Low B105 are names and salts, not secrets (`shipmark-verify`, a signing salt, a log-redaction pattern, Django's `!`
+    unusable-password marker); low B110 are the two parsers of broken HTML that keep what they parsed.
+
+Checked by hand in the new templates, CSS and JS:
+- No new `|safe`. Every existing one sits on sanitised `*_html` fields (nh3), staff-written content pages or escaped
+  JSON-LD. The redesign templates (home, header, footer, cards, stamps, emails) use none.
+- No inline `<script>` (only `application/ld+json`), no `on*=` handlers, no `javascript:` links, no `style=` attributes
+  in site templates (only in emails, where mail clients need them).
+- No external origin anywhere: fonts, icons and images are our own files; CSS and JS name no other host. The CSP is
+  unchanged (`default-src 'self'`, no `unsafe-inline`); `scripts/screens.py` fails a page whose CSP header is missing
+  or permissive, on every page, theme and width it visits (more than 3,000 page loads in this review, none failed).
+- The four `innerHTML` / `insertAdjacentHTML` uses in the JS were not touched; each inserts HTML rendered by our own
+  endpoints from escaped templates (build log, feed, project preview, domain status).
+- New JS: none. The theme and menu scripts changed only in markup hooks.
+
+Re-run: the site check and SSRF tests (`manage.py test sitecheck verification`): 303 tests OK. The whole suite: 1,605
+tests OK. In the browser (`scripts/functional_check.py`) a site check was run from the project page and its report
+opened; the domain check, publish, edit and delete flows answered without server errors.
+
+Left on purpose: the Django admin (django-unfold) keeps its own mobile padding and is checked only for page scroll;
+the earlier notes about HSTS and `form-action` still stand.

@@ -1,24 +1,27 @@
-"""Raster tab icons from the artwork, and the sharing image from the vector logo.
+"""Raster icons from the vector logo: the tab and touch icons, the app icon and the sharing image.
 
-Uses Pillow only. Tab and touch icons are cut from docs/new_logo/logo.png; the share image reads the current SVG logo.
+Uses Pillow only. Every raster is drawn from the paths in static/brand/logo-mark.svg and logo.svg, so changing the
+logo and running `python manage.py make_icons` redraws all of them.
 The supported SVG paths use absolute M, L, H, V, Q, C and Z commands. Curves are sampled before supersampling.
 """
 import io
 import re
 import xml.etree.ElementTree as ET
-from pathlib import Path
 
 from django.contrib.staticfiles import finders
 from PIL import Image, ImageChops, ImageDraw
 
 from config import branding
 
-ICON_SOURCE = Path(__file__).resolve().parent.parent / "docs" / "new_logo" / "logo.png"
-INK = "#20251F"
-GREEN = "#B6FF3B"
+INK = "#16150F"
+PAPER = "#F2F0EB"
+ACCENT = "#2B3DAE"
 ICO_SIZES = (16, 32, 48)
 TOUCH_SIZE = 180
+APP_ICON_SIZE = 512
 SCALE = 16
+TILE_RADIUS = 0.225  # corner radius of the app tile, as a share of its side
+MARK_SHARE = 0.60    # width of the S, as a share of the tile; the S is 25 of the 32 units of the mark box
 
 
 def mark_path():
@@ -83,34 +86,24 @@ def path_mask(d, size, factor, origin=(0, 0), scale=SCALE):
     return mask.point(lambda value: 255 if value != 128 else 0).resize(size, Image.Resampling.BOX)
 
 
-def icon_artwork():
-    """Cut a rounded square out of the source's white background.
-
-    Alpha is how far the blue channel falls from white (255) to the artwork green (59); the S is darker still, so
-    the inside stays opaque. Edge pixels take the pure green, so no white fringe survives the cut.
-    """
-    source = Image.open(ICON_SOURCE).convert("RGB")
-    alpha = source.getchannel("B").point(lambda blue: min(255, round((255 - blue) * 255 / 196)))
-    fringe = alpha.point(lambda value: 255 if value < 255 else 0)
-    artwork = Image.composite(Image.new("RGB", source.size, GREEN), source, fringe)
-    artwork.putalpha(alpha)
-    return artwork.crop(alpha.getbbox())
-
-
-def icon_image(size):
-    """Shrink the artwork to a square icon of the given size.
-
-    At 16 px the S strokes are thinner than a pixel, so their tones are pushed towards pure ink or pure green.
-    """
-    image = icon_artwork().resize((size, size), Image.Resampling.LANCZOS)
-    if size > 16:
-        return image
-    tone = image.getchannel("G").point(lambda value: max(0, min(255, round(127.5 + (value - 127.5) * 1.6))))
-    crisp = ImageChops.multiply(Image.merge("RGB", (tone, tone, tone)), Image.new("RGB", image.size, GREEN))
-    crisp.putalpha(image.getchannel("A"))
-    return crisp
+# Draw the icon tile: the accent colour with the paper-coloured S in the middle. Rounded with transparent corners
+# for tab and app icons; a full square (no transparency) for the iOS touch icon, which the phone rounds itself.
+def icon_image(size, rounded=True):
+    """Draw the tile at the given size from the mark path."""
+    scale = max(2, min(SCALE, 2048 // size))
+    big = size * scale
+    tile = Image.new("L", (big, big), 0)
+    ImageDraw.Draw(tile).rounded_rectangle((0, 0, big - 1, big - 1), radius=round(big * TILE_RADIUS) if rounded else 0, fill=255)
+    image = Image.new("RGB", (size, size), ACCENT)
+    factor = size * MARK_SHARE / 25
+    origin = (size - 32 * factor) / 2
+    image.paste(PAPER, (0, 0, size, size), path_mask(mark_path(), (size, size), factor, origin=(origin, origin), scale=scale))
+    if rounded:
+        image.putalpha(tile.resize((size, size), Image.Resampling.BOX))
+    return image
 
 
+# Export a 32-pixel PNG favicon with transparent corners.
 def favicon_png():
     """Export a 32-pixel PNG favicon with transparent corners."""
     out = io.BytesIO()
@@ -118,6 +111,7 @@ def favicon_png():
     return out.getvalue()
 
 
+# Export the favicon as an ICO in three sizes.
 def favicon_ico():
     """Export the favicon as an ICO in three sizes."""
     images = [icon_image(size) for size in ICO_SIZES]
@@ -126,24 +120,34 @@ def favicon_ico():
     return out.getvalue()
 
 
+# Export the iOS icon: a full square, because iOS rounds the corners itself.
 def apple_touch_icon():
-    """Export the iOS icon with transparent corners."""
+    """Export the iOS icon as a full square without transparency."""
     out = io.BytesIO()
-    icon_image(TOUCH_SIZE).save(out, format="PNG", optimize=True)
+    icon_image(TOUCH_SIZE, rounded=False).save(out, format="PNG", optimize=True)
     return out.getvalue()
 
 
+# Export the square app icon (512 px, rounded corners) for stores, installs and manifests.
+def app_icon_png():
+    """Export the 512-pixel app icon."""
+    out = io.BytesIO()
+    icon_image(APP_ICON_SIZE).save(out, format="PNG", optimize=True)
+    return out.getvalue()
+
+
+# Export the 1200x630 sharing picture: the logo lockup in paper on ink.
 def og_default_image():
-    """Export the mark and the current wordmark on a green 1200×630 background."""
-    image = Image.new("RGB", (1200, 630), GREEN)
+    """Export the mark and the wordmark on a 1200×630 ink background."""
+    image = Image.new("RGB", (1200, 630), INK)
     root = ET.parse(finders.find(branding.LOGO)).getroot()
     _, _, width, height = [float(n) for n in root.get("viewBox").split()]
-    factor = 5
+    factor = 7.2
     size = (round(width * factor), round(height * factor))
-    logo = Image.new("RGB", size, GREEN)
+    logo = Image.new("RGB", size, INK)
     for path in root.findall("{http://www.w3.org/2000/svg}path"):
-        logo.paste(INK, (0, 0, *size), path_mask(path.get("d"), size, factor, scale=4))
-    image.paste(logo, ((1200-size[0])//2, (630-size[1])//2))
+        logo.paste(PAPER, (0, 0, *size), path_mask(path.get("d"), size, factor, scale=3))
+    image.paste(logo, ((1200 - size[0]) // 2, (630 - size[1]) // 2))
     out = io.BytesIO()
     image.save(out, format="PNG", optimize=True)
     return out.getvalue()

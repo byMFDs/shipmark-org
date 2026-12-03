@@ -58,10 +58,10 @@ html.js.is-paused *::after,
 }
 
 /* Reveal sections and their items with a small delay. */
-/* ---------- Sections: a soft 12px rise and fade on first view, children a moment apart; once ---------- */
+/* ---------- Sections: a calm 20px rise and fade on first view, children a moment apart; once ---------- */
 @media (prefers-reduced-motion: no-preference) {
   .motion-reveal { transition: opacity var(--t-enter) var(--ease-out), transform var(--t-enter) var(--ease-out); }
-  .motion-reveal:not(.is-revealed) { opacity: 0; transform: translateY(12px); }
+  .motion-reveal:not(.is-revealed) { opacity: 0; transform: translateY(20px); }
   .motion-reveal .motion-child {
     transition: opacity var(--t-enter) var(--ease-out) var(--reveal-at, 0ms);
   }
@@ -153,19 +153,6 @@ html.js.is-paused *::after,
   .stamp { animation: none !important; opacity: 1; transform: none; }
 }
 
-/* Show a blinking cursor next to a monospace label. */
-/* ---------- Blinking cursor after a mono label ---------- */
-
-.cursor::after {
-  content: "";
-  display: inline-block;
-  width: 0.55em;
-  height: 1em;
-  margin-left: 0.2em;
-  vertical-align: -0.12em;
-  background: currentColor;
-}
-
 /* Show how elements react to the user's actions. */
 /* ---------- Answers to actions ---------- */
 
@@ -234,11 +221,13 @@ html.js.is-paused *::after,
 
 .feed-card__cover,
 .card__media,
+.project-card__cover,
 .project-thumb { overflow: hidden; }
 
 .feed-card__cover img,
 .card__media img,
-.project-thumb img { transition: transform 500ms var(--ease-out); }
+.project-card__cover img,
+.project-thumb img { transition: transform 700ms var(--ease-out); }
 
 @media (hover: hover) {
   .feed-card:hover::after,
@@ -250,7 +239,8 @@ html.js.is-paused *::after,
 
   .feed-card:hover .feed-card__cover img,
   .card:hover .card__media img,
-  .plate-row:hover .project-thumb img { transform: scale(1.03); }
+  .project-card:hover .project-card__cover img,
+  .plate-row:hover .project-thumb img { transform: scale(1.035); }
 }
 
 /* Cards that open a page lift 2px under the pointer (a card that is only a frame, like the home example, stays). */

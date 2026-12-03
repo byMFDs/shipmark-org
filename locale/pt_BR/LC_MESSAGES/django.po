@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Shipmark\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 20:51+0000\n"
+"POT-Creation-Date: 2026-12-03 15:43+0000\n"
 "PO-Revision-Date: 2026-11-10 21:30+0000\n"
 "Last-Translator: \n"
 "Language-Team: Brazilian Portuguese\n"
@@ -253,8 +253,8 @@ msgid ""
 "Languages, frameworks and AI tools you use, e.g. python, django, cursor, "
 "claude code"
 msgstr ""
-"Linguagens, frameworks e ferramentas de IA que você usa, como python, "
-"django, cursor, claude code"
+"Linguagens, frameworks e ferramentas de IA que você usa, como python, django,"
+" cursor, claude code"
 
 #: accounts/forms.py:150 accounts/profile.py:141
 msgid "Contact address"
@@ -265,8 +265,8 @@ msgid ""
 "Public on your profile. Use mailto: for email or http:// or https:// for a "
 "link."
 msgstr ""
-"Público no seu perfil. Use mailto: para e-mail ou http:// ou https:// para "
-"um link."
+"Público no seu perfil. Use mailto: para e-mail ou http:// ou https:// para um"
+" link."
 
 #: accounts/forms.py:159 templates/billing/pricing.html:84
 msgid "Profile accent"
@@ -342,8 +342,8 @@ msgid ""
 "Markdown works: links, lists, bold and code. Up to 1000 characters. HTML and "
 "images are not allowed."
 msgstr ""
-"Markdown funciona: links, listas, negrito e código. Até 1000 caracteres. "
-"HTML e imagens não são permitidos."
+"Markdown funciona: links, listas, negrito e código. Até 1000 caracteres. HTML"
+" e imagens não são permitidos."
 
 #: accounts/forms.py:195
 msgid "No status"
@@ -418,8 +418,8 @@ msgid ""
 "This does not look like a %(kind)s address. Use the kind “Other” for any "
 "other site."
 msgstr ""
-"Isto não parece um endereço do %(kind)s. Para qualquer outro site, use o "
-"tipo “Outro”."
+"Isto não parece um endereço do %(kind)s. Para qualquer outro site, use o tipo"
+" “Outro”."
 
 #: accounts/models.py:32
 msgid "Open to work"
@@ -466,8 +466,8 @@ msgid "Product & design"
 msgstr "Produto e design"
 
 #: accounts/models.py:49
-msgid "Lime"
-msgstr "Lima"
+msgid "Blue"
+msgstr "Azul"
 
 #: accounts/models.py:50
 msgid "Sand"
@@ -618,8 +618,8 @@ msgid ""
 "Your subscription could not be cancelled at the payment provider, so nothing "
 "was deleted. Try again in a few minutes or write to support."
 msgstr ""
-"O provedor não conseguiu cancelar a assinatura. A conta foi mantida. Tente "
-"em alguns minutos ou fale com o suporte."
+"O provedor não conseguiu cancelar a assinatura. A conta foi mantida. Tente em"
+" alguns minutos ou fale com o suporte."
 
 #: accounts/views.py:193 community/views.py:475
 msgid "Something went wrong. Reload the page and try again."
@@ -726,8 +726,8 @@ msgid ""
 "Optional. PNG, JPEG or WebP, up to 5 MB; shown above the title. About 1200 × "
 "600 px works well."
 msgstr ""
-"Opcional. PNG, JPEG ou WebP, até 5 MB; aparece acima do título. Cerca de "
-"1200 × 600 px funciona bem."
+"Opcional. PNG, JPEG ou WebP, até 5 MB; aparece acima do título. Cerca de 1200"
+" × 600 px funciona bem."
 
 #: announcements/models.py:62
 msgid "image description"
@@ -735,8 +735,8 @@ msgstr "descrição da imagem"
 
 #: announcements/models.py:63
 msgid ""
-"What the image shows, for people who cannot see it. Leave empty if it is "
-"only decoration."
+"What the image shows, for people who cannot see it. Leave empty if it is only"
+" decoration."
 msgstr ""
 "O que a imagem mostra, para quem não pode vê-la. Deixe vazio se for só "
 "decoração."
@@ -836,11 +836,11 @@ msgstr "Sim, confirmo este preço"
 
 #: billing/admin.py:103
 msgid ""
-"Needed when a price changes more than 3 times up or down (a misplaced "
-"decimal point is the usual cause)."
+"Needed when a price changes more than 3 times up or down (a misplaced decimal"
+" point is the usual cause)."
 msgstr ""
-"Necessário quando um preço sobe ou desce mais de 3 vezes (a causa comum é "
-"uma vírgula decimal no lugar errado)."
+"Necessário quando um preço sobe ou desce mais de 3 vezes (a causa comum é uma"
+" vírgula decimal no lugar errado)."
 
 #: billing/admin.py:126
 msgid "Use a three-letter ISO code, e.g. usd."
@@ -905,8 +905,8 @@ msgstr "No provedor"
 #: billing/admin.py:207
 msgid ""
 "Local fake provider (DEBUG): saving creates test prices and their ids "
-"automatically, there is nothing to copy. An active plan then appears on /"
-"pricing/ with checkout buttons."
+"automatically, there is nothing to copy. An active plan then appears on "
+"/pricing/ with checkout buttons."
 msgstr ""
 "Provedor fake local (DEBUG): ao salvar, os preços de teste e seus IDs são "
 "criados automaticamente, não há nada para copiar. Depois, um plano ativo "
@@ -920,8 +920,8 @@ msgid ""
 "shown here: fix the cause and use “Push prices to the provider”."
 msgstr ""
 "Ao salvar, os preços são criados em %(provider)s e seus IDs são preenchidos "
-"automaticamente; nunca copie IDs à mão. Se o provedor recusou, o erro "
-"aparece aqui: corrija a causa e use “Enviar preços ao provedor”."
+"automaticamente; nunca copie IDs à mão. Se o provedor recusou, o erro aparece"
+" aqui: corrija a causa e use “Enviar preços ao provedor”."
 
 #: billing/admin.py:214 billing/models.py:31
 #: templates/billing/fake_checkout.html:15 templates/billing/pricing.html:17
@@ -959,8 +959,8 @@ msgstr "IDs de preço do provedor"
 #: billing/admin.py:281
 #, python-format
 msgid ""
-"The provider did not accept the new prices (%(error)s). Pricing keeps "
-"showing the old prices, which are still the ones charged."
+"The provider did not accept the new prices (%(error)s). Pricing keeps showing"
+" the old prices, which are still the ones charged."
 msgstr ""
 "O provedor rejeitou os novos preços (%(error)s). A página continua exibindo "
 "os preços anteriores, que continuam valendo."
@@ -1216,8 +1216,8 @@ msgid ""
 "The payment page could not be opened. Nothing was charged. Try again in a "
 "minute."
 msgstr ""
-"Não foi possível abrir a página de pagamento. Nenhum valor foi cobrado. "
-"Tente em um minuto."
+"Não foi possível abrir a página de pagamento. Nenhum valor foi cobrado. Tente"
+" em um minuto."
 
 #: billing/views.py:180
 msgid "The payment provider returned an invalid link."
@@ -1501,8 +1501,8 @@ msgstr ""
 
 #: community/testdata_delete.py:25
 msgid ""
-"The selection contains objects that are not registered test data; nothing "
-"can be deleted."
+"The selection contains objects that are not registered test data; nothing can"
+" be deleted."
 msgstr ""
 "A seleção contém objetos que não são dados de teste registrados; nada pode "
 "ser excluído."
@@ -1831,8 +1831,8 @@ msgid ""
 "On Mondays: your views, streak, marks and what people you follow shipped. "
 "Only when there is something to say."
 msgstr ""
-"Às segundas: suas visualizações, sua sequência, seus selos e o que as "
-"pessoas que você segue lançaram. Só quando há algo a dizer."
+"Às segundas: suas visualizações, sua sequência, seus selos e o que as pessoas"
+" que você segue lançaram. Só quando há algo a dizer."
 
 #: emails/forms.py:25
 msgid ""
@@ -2238,8 +2238,8 @@ msgid ""
 "Plain and specific: what was wrong and which rule it breaks. Never name the "
 "reporter."
 msgstr ""
-"Claro e específico: o que estava errado e qual regra foi quebrada. Nunca "
-"diga quem denunciou."
+"Claro e específico: o que estava errado e qual regra foi quebrada. Nunca diga"
+" quem denunciou."
 
 #: moderation/forms.py:64
 msgid "Write the reason. The person will see it."
@@ -2462,8 +2462,8 @@ msgstr ""
 #: moderation/pages.py:29
 #, python-format
 msgid ""
-"Your account is muted until %(date)s. You can read and use your settings, "
-"but not post."
+"Your account is muted until %(date)s. You can read and use your settings, but"
+" not post."
 msgstr ""
 "Sua conta está silenciada até %(date)s. Você pode ler e usar suas "
 "configurações, mas não publicar."
@@ -2604,8 +2604,8 @@ msgid ""
 "To control Community with the COMMUNITY_ENABLED Config Var, leave Follow the "
 "environment selected."
 msgstr ""
-"Para controlar a comunidade com a variável de configuração "
-"COMMUNITY_ENABLED, deixe selecionada a opção Seguir o ambiente."
+"Para controlar a comunidade com a variável de configuração COMMUNITY_ENABLED,"
+" deixe selecionada a opção Seguir o ambiente."
 
 #: pages/admin.py:64
 msgid "Community right now"
@@ -2662,12 +2662,12 @@ msgstr "Desligada: toda página da comunidade dá 404"
 
 #: pages/models.py:53
 msgid ""
-"Off hides every community page and link. Existing threads and replies stay "
-"in the database, and data export and account deletion still cover them."
+"Off hides every community page and link. Existing threads and replies stay in"
+" the database, and data export and account deletion still cover them."
 msgstr ""
 "“Desligada” esconde todas as páginas e links da comunidade. Os tópicos e "
-"respostas existentes continuam no banco de dados, e a exportação de dados e "
-"a exclusão de conta continuam a abrangê-los."
+"respostas existentes continuam no banco de dados, e a exportação de dados e a"
+" exclusão de conta continuam a abrangê-los."
 
 #: pages/models.py:56
 msgid "updated"
@@ -2782,7 +2782,7 @@ msgid "About"
 msgstr "Sobre"
 
 #: pages/templatetags/ui.py:565 templates/accounts/_proof_wall.html:14
-#: templates/pages/landing.html:89 templates/social/feed.html:139
+#: templates/pages/landing.html:88 templates/social/feed.html:139
 msgid "How proof works"
 msgstr "Como funciona a comprovação"
 
@@ -2928,8 +2928,8 @@ msgstr "Adicionar capturas de tela"
 
 #: projects/forms.py:63
 msgid ""
-"Up to 4 images in total, PNG, JPEG or WebP, 5 MB each. You can choose "
-"several at once. The first one is the cover."
+"Up to 4 images in total, PNG, JPEG or WebP, 5 MB each. You can choose several"
+" at once. The first one is the cover."
 msgstr ""
 "Até 4 imagens no total, PNG, JPEG ou WebP, 5 MB cada. Você pode escolher "
 "várias de uma vez. A primeira é a capa."
@@ -2962,7 +2962,7 @@ msgstr "Como a IA foi usada"
 msgid "Hardest part"
 msgstr "Parte mais difícil"
 
-#: projects/forms.py:82 templates/pages/landing.html:84
+#: projects/forms.py:82 templates/pages/landing.html:83
 #: templates/projects/_case.html:11
 msgid "Build time"
 msgstr "Tempo de desenvolvimento"
@@ -3120,22 +3120,22 @@ msgstr ""
 
 #: projects/proof.py:33
 msgid ""
-"The project owner proved control of the project's domain with a DNS record "
-"or a meta tag. It is checked again every 30 days and must be confirmed "
-"within 35."
+"The project owner proved control of the project's domain with a DNS record or"
+" a meta tag. It is checked again every 30 days and must be confirmed within "
+"35."
 msgstr ""
 "Quem mantém o projeto comprovou o controle do domínio com um registro DNS ou "
-"uma tag meta. A verificação se repete a cada 30 dias e a confirmação vale "
-"por 35 dias."
+"uma tag meta. A verificação se repete a cada 30 dias e a confirmação vale por"
+" 35 dias."
 
 #: projects/proof.py:38
 #, no-python-format
 msgid ""
-"Domain verified, and at least 95% of uptime checks succeeded over the last "
-"30 days, with at least 40 checks."
+"Domain verified, and at least 95% of uptime checks succeeded over the last 30"
+" days, with at least 40 checks."
 msgstr ""
-"Domain verified, e pelo menos 95% das verificações de disponibilidade "
-"tiveram sucesso nos últimos 30 dias, com pelo menos 40 verificações."
+"Domain verified, e pelo menos 95% das verificações de disponibilidade tiveram"
+" sucesso nos últimos 30 dias, com pelo menos 40 verificações."
 
 #: projects/proof.py:90
 msgid "No repository linked."
@@ -3216,8 +3216,8 @@ msgstr "%(total)s de %(min)s verificações de disponibilidade até agora."
 msgid ""
 "%(percent)s%% of checks succeeded in the last 30 days; %(min)s%% needed."
 msgstr ""
-"%(percent)s%% das verificações tiveram sucesso nos últimos 30 dias; é "
-"preciso %(min)s%%."
+"%(percent)s%% das verificações tiveram sucesso nos últimos 30 dias; é preciso"
+" %(min)s%%."
 
 #: projects/proof.py:190
 #, python-format
@@ -3487,8 +3487,8 @@ msgstr "Captura de tela removida."
 msgid ""
 "A project can get at most %(n)s build log entries a day. Try again tomorrow."
 msgstr ""
-"Um projeto pode receber no máximo %(n)s entradas do diário de "
-"desenvolvimento por dia. Tente novamente amanhã."
+"Um projeto pode receber no máximo %(n)s entradas do diário de desenvolvimento"
+" por dia. Tente novamente amanhã."
 
 #: projects/views.py:527
 msgid "Posted. Launch date set to today."
@@ -3512,26 +3512,54 @@ msgid "%(name)s in public code"
 msgstr "%(name)s em código público"
 
 #: sitecheck/present.py:30
-msgid "Anyone who opens your site can copy this key from the page or its scripts and use it as if they were you. Treat it as already stolen: replace it with a new one, then move the code that needs it to your server."
-msgstr "Qualquer pessoa que abrir seu site pode copiar esta chave da página ou de seus scripts e usá-la como se fosse você. Considere-a já roubada: troque por uma nova e mova o código que precisa dela para o seu servidor."
+msgid ""
+"Anyone who opens your site can copy this key from the page or its scripts and"
+" use it as if they were you. Treat it as already stolen: replace it with a "
+"new one, then move the code that needs it to your server."
+msgstr ""
+"Qualquer pessoa que abrir seu site pode copiar esta chave da página ou de "
+"seus scripts e usá-la como se fosse você. Considere-a já roubada: troque por "
+"uma nova e mova o código que precisa dela para o seu servidor."
 
 #: sitecheck/present.py:34
 #, python-format
-msgid "My live site %(host)s (detected stack: %(stack)s) exposes secret keys in the JavaScript sent to the browser:\n%(details)s\n\nPlease: 1) find where each key is used in the frontend code and move those calls to a server-side endpoint (API route or serverless function) that reads the key from a server-only environment variable (no VITE_, NEXT_PUBLIC_, REACT_APP_ or EXPO_PUBLIC_ prefix); 2) make the endpoint require a signed-in user and add basic rate limiting; 3) remove the keys from all client code and from any .env file that gets bundled; 4) tell me which keys I must rotate in each provider's dashboard."
-msgstr "Meu site no ar %(host)s (stack detectada: %(stack)s) expõe chaves secretas no JavaScript enviado ao navegador:\n%(details)s\n\nPor favor: 1) encontre onde cada chave é usada no código do frontend e mova essas chamadas para um endpoint no servidor (rota de API ou função serverless) que leia a chave de uma variável de ambiente só do servidor (sem prefixo VITE_, NEXT_PUBLIC_, REACT_APP_ ou EXPO_PUBLIC_); 2) faça o endpoint exigir um usuário logado e adicione um limite básico de requisições; 3) remova as chaves de todo o código do cliente e de qualquer arquivo .env que vá para o build; 4) diga quais chaves preciso trocar no painel de cada provedor."
+msgid ""
+"My live site %(host)s (detected stack: %(stack)s) exposes secret keys in the JavaScript sent to the browser:\n"
+"%(details)s\n"
+"\n"
+"Please: 1) find where each key is used in the frontend code and move those calls to a server-side endpoint (API route or serverless function) that reads the key from a server-only environment variable (no VITE_, NEXT_PUBLIC_, REACT_APP_ or EXPO_PUBLIC_ prefix); 2) make the endpoint require a signed-in user and add basic rate limiting; 3) remove the keys from all client code and from any .env file that gets bundled; 4) tell me which keys I must rotate in each provider's dashboard."
+msgstr ""
+"Meu site no ar %(host)s (stack detectada: %(stack)s) expõe chaves secretas no JavaScript enviado ao navegador:\n"
+"%(details)s\n"
+"\n"
+"Por favor: 1) encontre onde cada chave é usada no código do frontend e mova essas chamadas para um endpoint no servidor (rota de API ou função serverless) que leia a chave de uma variável de ambiente só do servidor (sem prefixo VITE_, NEXT_PUBLIC_, REACT_APP_ ou EXPO_PUBLIC_); 2) faça o endpoint exigir um usuário logado e adicione um limite básico de requisições; 3) remova as chaves de todo o código do cliente e de qualquer arquivo .env que vá para o build; 4) diga quais chaves preciso trocar no painel de cada provedor."
 
 #: sitecheck/present.py:43
 msgid "Google API key in public code"
 msgstr "Chave de API do Google em código público"
 
 #: sitecheck/present.py:45
-msgid "Google keys for Maps or Firebase are often meant to be public, but only when they are restricted to your domain and to the APIs you use. An unrestricted key can be used for paid APIs on your bill."
-msgstr "As chaves do Google para Maps ou Firebase costumam ser públicas, mas só quando restritas ao seu domínio e às APIs que você usa. Uma chave sem restrições pode ser usada em APIs pagas na sua conta."
+msgid ""
+"Google keys for Maps or Firebase are often meant to be public, but only when "
+"they are restricted to your domain and to the APIs you use. An unrestricted "
+"key can be used for paid APIs on your bill."
+msgstr ""
+"As chaves do Google para Maps ou Firebase costumam ser públicas, mas só "
+"quando restritas ao seu domínio e às APIs que você usa. Uma chave sem "
+"restrições pode ser usada em APIs pagas na sua conta."
 
 #: sitecheck/present.py:48
 #, python-format
-msgid "My live site %(host)s (detected stack: %(stack)s) contains a Google API key in public code:\n%(details)s\n\nPlease explain how to restrict this key in Google Cloud Console to my domain (HTTP referrers) and to only the APIs the site uses, and check that the key is really meant for the browser."
-msgstr "Meu site no ar %(host)s (stack detectada: %(stack)s) contém uma chave de API do Google em código público:\n%(details)s\n\nExplique como restringir essa chave no Google Cloud Console ao meu domínio (referenciadores HTTP) e apenas às APIs que o site usa, e verifique se a chave realmente é feita para o navegador."
+msgid ""
+"My live site %(host)s (detected stack: %(stack)s) contains a Google API key in public code:\n"
+"%(details)s\n"
+"\n"
+"Please explain how to restrict this key in Google Cloud Console to my domain (HTTP referrers) and to only the APIs the site uses, and check that the key is really meant for the browser."
+msgstr ""
+"Meu site no ar %(host)s (stack detectada: %(stack)s) contém uma chave de API do Google em código público:\n"
+"%(details)s\n"
+"\n"
+"Explique como restringir essa chave no Google Cloud Console ao meu domínio (referenciadores HTTP) e apenas às APIs que o site usa, e verifique se a chave realmente é feita para o navegador."
 
 #: sitecheck/present.py:53
 #, python-format
@@ -3539,13 +3567,25 @@ msgid "Visible to visitors: %(name)s"
 msgstr "Visível para os visitantes: %(name)s"
 
 #: sitecheck/present.py:55
-msgid "Anyone can see internal details of your app, such as code paths and settings, on this page. Turn off debug mode in production."
-msgstr "Qualquer pessoa pode ver nesta página detalhes internos do seu app, como caminhos de código e configurações. Desative o modo de depuração em produção."
+msgid ""
+"Anyone can see internal details of your app, such as code paths and settings,"
+" on this page. Turn off debug mode in production."
+msgstr ""
+"Qualquer pessoa pode ver nesta página detalhes internos do seu app, como "
+"caminhos de código e configurações. Desative o modo de depuração em produção."
 
 #: sitecheck/present.py:58
 #, python-format
-msgid "My live site %(host)s (detected stack: %(stack)s) shows a debug or error page to visitors:\n%(details)s\n\nPlease turn off debug mode for production (for example DEBUG=False or NODE_ENV=production), add a plain custom error page, and make sure stack traces go only to the server log."
-msgstr "Meu site no ar %(host)s (stack detectada: %(stack)s) mostra aos visitantes uma página de depuração ou de erro:\n%(details)s\n\nDesative o modo de depuração para produção (por exemplo DEBUG=False ou NODE_ENV=production), adicione uma página de erro própria e simples e garanta que os stack traces vão só para o log do servidor."
+msgid ""
+"My live site %(host)s (detected stack: %(stack)s) shows a debug or error page to visitors:\n"
+"%(details)s\n"
+"\n"
+"Please turn off debug mode for production (for example DEBUG=False or NODE_ENV=production), add a plain custom error page, and make sure stack traces go only to the server log."
+msgstr ""
+"Meu site no ar %(host)s (stack detectada: %(stack)s) mostra aos visitantes uma página de depuração ou de erro:\n"
+"%(details)s\n"
+"\n"
+"Desative o modo de depuração para produção (por exemplo DEBUG=False ou NODE_ENV=production), adicione uma página de erro própria e simples e garanta que os stack traces vão só para o log do servidor."
 
 #: sitecheck/present.py:63
 #, python-format
@@ -3553,117 +3593,227 @@ msgid "Development server in use: %(name)s"
 msgstr "Servidor de desenvolvimento em uso: %(name)s"
 
 #: sitecheck/present.py:65
-msgid "Development servers are not made for real visitors: they expose extra endpoints, send unminified code and are slow. Deploy a production build instead."
-msgstr "Servidores de desenvolvimento não foram feitos para visitantes reais: expõem endpoints extras, enviam código sem minificar e são lentos. Faça deploy de um build de produção."
+msgid ""
+"Development servers are not made for real visitors: they expose extra "
+"endpoints, send unminified code and are slow. Deploy a production build "
+"instead."
+msgstr ""
+"Servidores de desenvolvimento não foram feitos para visitantes reais: expõem "
+"endpoints extras, enviam código sem minificar e são lentos. Faça deploy de um"
+" build de produção."
 
 #: sitecheck/present.py:68
 #, python-format
-msgid "My live site %(host)s (detected stack: %(stack)s) is served by a development server:\n%(details)s\n\nPlease set up a production build and start command for my host, and make sure the dev server is not reachable from the internet."
-msgstr "Meu site no ar %(host)s (stack detectada: %(stack)s) é servido por um servidor de desenvolvimento:\n%(details)s\n\nConfigure um build de produção e um comando de inicialização para a minha hospedagem e garanta que o servidor de desenvolvimento não seja acessível pela internet."
+msgid ""
+"My live site %(host)s (detected stack: %(stack)s) is served by a development server:\n"
+"%(details)s\n"
+"\n"
+"Please set up a production build and start command for my host, and make sure the dev server is not reachable from the internet."
+msgstr ""
+"Meu site no ar %(host)s (stack detectada: %(stack)s) é servido por um servidor de desenvolvimento:\n"
+"%(details)s\n"
+"\n"
+"Configure um build de produção e um comando de inicialização para a minha hospedagem e garanta que o servidor de desenvolvimento não seja acessível pela internet."
 
 #: sitecheck/present.py:73
 msgid "Source maps can be downloaded"
 msgstr "Os source maps podem ser baixados"
 
 #: sitecheck/present.py:75
-msgid "Anyone can rebuild your original frontend code, with comments and file names, from these files."
-msgstr "Qualquer pessoa pode reconstruir, a partir desses arquivos, o seu código de frontend original, com comentários e nomes de arquivos."
+msgid ""
+"Anyone can rebuild your original frontend code, with comments and file names,"
+" from these files."
+msgstr ""
+"Qualquer pessoa pode reconstruir, a partir desses arquivos, o seu código de "
+"frontend original, com comentários e nomes de arquivos."
 
 #: sitecheck/present.py:77
 #, python-format
-msgid "My live site %(host)s (detected stack: %(stack)s) publishes source maps:\n%(details)s\n\nPlease turn off public source maps in the production build, or upload them only to my error-tracking tool, and check that no secret or private comment is left in the frontend code."
-msgstr "Meu site no ar %(host)s (stack detectada: %(stack)s) publica source maps:\n%(details)s\n\nDesative os source maps públicos no build de produção, ou envie-os apenas para a minha ferramenta de rastreamento de erros, e verifique se não restou nenhum segredo ou comentário privado no código do frontend."
+msgid ""
+"My live site %(host)s (detected stack: %(stack)s) publishes source maps:\n"
+"%(details)s\n"
+"\n"
+"Please turn off public source maps in the production build, or upload them only to my error-tracking tool, and check that no secret or private comment is left in the frontend code."
+msgstr ""
+"Meu site no ar %(host)s (stack detectada: %(stack)s) publica source maps:\n"
+"%(details)s\n"
+"\n"
+"Desative os source maps públicos no build de produção, ou envie-os apenas para a minha ferramenta de rastreamento de erros, e verifique se não restou nenhum segredo ou comentário privado no código do frontend."
 
 #: sitecheck/present.py:82
 msgid "No HSTS header"
 msgstr "Sem cabeçalho HSTS"
 
 #: sitecheck/present.py:84
-msgid "Browsers are not told to always use HTTPS for this site, so the first request of a visit can still go over plain HTTP."
-msgstr "Os navegadores não são instruídos a usar sempre HTTPS neste site, então a primeira requisição de uma visita ainda pode ir por HTTP simples."
+msgid ""
+"Browsers are not told to always use HTTPS for this site, so the first request"
+" of a visit can still go over plain HTTP."
+msgstr ""
+"Os navegadores não são instruídos a usar sempre HTTPS neste site, então a "
+"primeira requisição de uma visita ainda pode ir por HTTP simples."
 
 #: sitecheck/present.py:87
 #, python-format
-msgid "My live site %(host)s (detected stack: %(stack)s) does not send the Strict-Transport-Security header.\n%(details)s\n\nPlease add \"Strict-Transport-Security: max-age=31536000; includeSubDomains\" to its responses, after checking that every subdomain works over HTTPS."
-msgstr "Meu site no ar %(host)s (stack detectada: %(stack)s) não envia o cabeçalho Strict-Transport-Security.\n%(details)s\n\nAdicione \"Strict-Transport-Security: max-age=31536000; includeSubDomains\" às respostas, depois de verificar que todo subdomínio funciona por HTTPS."
+msgid ""
+"My live site %(host)s (detected stack: %(stack)s) does not send the Strict-Transport-Security header.\n"
+"%(details)s\n"
+"\n"
+"Please add \"Strict-Transport-Security: max-age=31536000; includeSubDomains\" to its responses, after checking that every subdomain works over HTTPS."
+msgstr ""
+"Meu site no ar %(host)s (stack detectada: %(stack)s) não envia o cabeçalho Strict-Transport-Security.\n"
+"%(details)s\n"
+"\n"
+"Adicione \"Strict-Transport-Security: max-age=31536000; includeSubDomains\" às respostas, depois de verificar que todo subdomínio funciona por HTTPS."
 
 #: sitecheck/present.py:92
 msgid "No Content-Security-Policy"
 msgstr "Sem Content-Security-Policy"
 
 #: sitecheck/present.py:94
-msgid "If someone manages to inject a script into one of your pages, nothing stops it from running and sending your visitors' data away."
-msgstr "Se alguém conseguir injetar um script em uma de suas páginas, nada impede que ele rode e envie os dados dos seus visitantes para outro lugar."
+msgid ""
+"If someone manages to inject a script into one of your pages, nothing stops "
+"it from running and sending your visitors' data away."
+msgstr ""
+"Se alguém conseguir injetar um script em uma de suas páginas, nada impede que"
+" ele rode e envie os dados dos seus visitantes para outro lugar."
 
 #: sitecheck/present.py:97
 #, python-format
-msgid "My live site %(host)s (detected stack: %(stack)s) does not send a Content-Security-Policy header.\n%(details)s\n\nPlease add a policy that allows only the scripts, styles, images and connections my site really uses. Start in report-only mode, fix what it reports, then enforce it."
-msgstr "Meu site no ar %(host)s (stack detectada: %(stack)s) não envia o cabeçalho Content-Security-Policy.\n%(details)s\n\nAdicione uma política que permita apenas os scripts, estilos, imagens e conexões que meu site realmente usa. Comece no modo somente relatório, corrija o que for reportado e depois passe a aplicá-la."
+msgid ""
+"My live site %(host)s (detected stack: %(stack)s) does not send a Content-Security-Policy header.\n"
+"%(details)s\n"
+"\n"
+"Please add a policy that allows only the scripts, styles, images and connections my site really uses. Start in report-only mode, fix what it reports, then enforce it."
+msgstr ""
+"Meu site no ar %(host)s (stack detectada: %(stack)s) não envia o cabeçalho Content-Security-Policy.\n"
+"%(details)s\n"
+"\n"
+"Adicione uma política que permita apenas os scripts, estilos, imagens e conexões que meu site realmente usa. Comece no modo somente relatório, corrija o que for reportado e depois passe a aplicá-la."
 
 #: sitecheck/present.py:102
 msgid "The Content-Security-Policy allows inline scripts"
 msgstr "A Content-Security-Policy permite scripts inline"
 
 #: sitecheck/present.py:104
-msgid "The 'unsafe-inline' setting lets injected inline scripts run, which removes most of the policy's protection."
-msgstr "A configuração 'unsafe-inline' deixa scripts inline injetados rodarem, o que tira da política a maior parte da proteção."
+msgid ""
+"The 'unsafe-inline' setting lets injected inline scripts run, which removes "
+"most of the policy's protection."
+msgstr ""
+"A configuração 'unsafe-inline' deixa scripts inline injetados rodarem, o que "
+"tira da política a maior parte da proteção."
 
 #: sitecheck/present.py:107
 #, python-format
-msgid "My live site %(host)s (detected stack: %(stack)s) has a Content-Security-Policy that allows 'unsafe-inline' scripts:\n%(details)s\n\nPlease remove 'unsafe-inline' from script-src by using nonces or hashes for my inline scripts. Test it in report-only mode first."
-msgstr "Meu site no ar %(host)s (stack detectada: %(stack)s) tem uma Content-Security-Policy que permite scripts 'unsafe-inline':\n%(details)s\n\nRemova 'unsafe-inline' do script-src usando nonces ou hashes para os meus scripts inline. Teste primeiro no modo somente relatório."
+msgid ""
+"My live site %(host)s (detected stack: %(stack)s) has a Content-Security-Policy that allows 'unsafe-inline' scripts:\n"
+"%(details)s\n"
+"\n"
+"Please remove 'unsafe-inline' from script-src by using nonces or hashes for my inline scripts. Test it in report-only mode first."
+msgstr ""
+"Meu site no ar %(host)s (stack detectada: %(stack)s) tem uma Content-Security-Policy que permite scripts 'unsafe-inline':\n"
+"%(details)s\n"
+"\n"
+"Remova 'unsafe-inline' do script-src usando nonces ou hashes para os meus scripts inline. Teste primeiro no modo somente relatório."
 
 #: sitecheck/present.py:112
 msgid "Other sites can embed this site in a frame"
 msgstr "Outros sites podem incorporar este site em um frame"
 
 #: sitecheck/present.py:114
-msgid "A malicious page could show your app invisibly and trick signed-in visitors into clicking buttons."
-msgstr "Uma página maliciosa poderia exibir seu app de forma invisível e enganar visitantes logados para clicarem em botões."
+msgid ""
+"A malicious page could show your app invisibly and trick signed-in visitors "
+"into clicking buttons."
+msgstr ""
+"Uma página maliciosa poderia exibir seu app de forma invisível e enganar "
+"visitantes logados para clicarem em botões."
 
 #: sitecheck/present.py:116
 #, python-format
-msgid "My live site %(host)s (detected stack: %(stack)s) can be embedded in a frame by any other site.\n%(details)s\n\nPlease add \"Content-Security-Policy: frame-ancestors 'self'\" and \"X-Frame-Options: SAMEORIGIN\" to its responses, unless the site is meant to be embedded."
-msgstr "Meu site no ar %(host)s (stack detectada: %(stack)s) pode ser incorporado em um frame por qualquer outro site.\n%(details)s\n\nAdicione \"Content-Security-Policy: frame-ancestors 'self'\" e \"X-Frame-Options: SAMEORIGIN\" às respostas, a menos que o site deva poder ser incorporado."
+msgid ""
+"My live site %(host)s (detected stack: %(stack)s) can be embedded in a frame by any other site.\n"
+"%(details)s\n"
+"\n"
+"Please add \"Content-Security-Policy: frame-ancestors 'self'\" and \"X-Frame-Options: SAMEORIGIN\" to its responses, unless the site is meant to be embedded."
+msgstr ""
+"Meu site no ar %(host)s (stack detectada: %(stack)s) pode ser incorporado em um frame por qualquer outro site.\n"
+"%(details)s\n"
+"\n"
+"Adicione \"Content-Security-Policy: frame-ancestors 'self'\" e \"X-Frame-Options: SAMEORIGIN\" às respostas, a menos que o site deva poder ser incorporado."
 
 #: sitecheck/present.py:121
 msgid "Missing small protective headers"
 msgstr "Faltam pequenos cabeçalhos de proteção"
 
 #: sitecheck/present.py:123
-msgid "These one-line headers stop browsers from guessing file types and limit what your addresses reveal to other sites."
-msgstr "Esses cabeçalhos de uma linha impedem que os navegadores adivinhem tipos de arquivo e limitam o que seus endereços revelam a outros sites."
+msgid ""
+"These one-line headers stop browsers from guessing file types and limit what "
+"your addresses reveal to other sites."
+msgstr ""
+"Esses cabeçalhos de uma linha impedem que os navegadores adivinhem tipos de "
+"arquivo e limitam o que seus endereços revelam a outros sites."
 
 #: sitecheck/present.py:126
 #, python-format
-msgid "My live site %(host)s (detected stack: %(stack)s) is missing these response headers:\n%(details)s\n\nPlease add \"X-Content-Type-Options: nosniff\" and \"Referrer-Policy: strict-origin-when-cross-origin\" to its responses."
-msgstr "Ao meu site no ar %(host)s (stack detectada: %(stack)s) faltam estes cabeçalhos de resposta:\n%(details)s\n\nAdicione \"X-Content-Type-Options: nosniff\" e \"Referrer-Policy: strict-origin-when-cross-origin\" às respostas."
+msgid ""
+"My live site %(host)s (detected stack: %(stack)s) is missing these response headers:\n"
+"%(details)s\n"
+"\n"
+"Please add \"X-Content-Type-Options: nosniff\" and \"Referrer-Policy: strict-origin-when-cross-origin\" to its responses."
+msgstr ""
+"Ao meu site no ar %(host)s (stack detectada: %(stack)s) faltam estes cabeçalhos de resposta:\n"
+"%(details)s\n"
+"\n"
+"Adicione \"X-Content-Type-Options: nosniff\" e \"Referrer-Policy: strict-origin-when-cross-origin\" às respostas."
 
 #: sitecheck/present.py:131
 msgid "Cookies without protective flags"
 msgstr "Cookies sem flags de proteção"
 
 #: sitecheck/present.py:133
-msgid "A session cookie keeps a visitor signed in; without these flags it is easier to steal or misuse."
-msgstr "Um cookie de sessão mantém o visitante logado; sem essas flags, fica mais fácil roubá-lo ou abusar dele."
+msgid ""
+"A session cookie keeps a visitor signed in; without these flags it is easier "
+"to steal or misuse."
+msgstr ""
+"Um cookie de sessão mantém o visitante logado; sem essas flags, fica mais "
+"fácil roubá-lo ou abusar dele."
 
 #: sitecheck/present.py:135
 #, python-format
-msgid "My live site %(host)s (detected stack: %(stack)s) sets cookies without protective flags (cookie: missing flags):\n%(details)s\n\nPlease set Secure, HttpOnly and SameSite=Lax on session cookies, and Secure on all others."
-msgstr "Meu site no ar %(host)s (stack detectada: %(stack)s) define cookies sem flags de proteção (cookie: flags ausentes):\n%(details)s\n\nDefina Secure, HttpOnly e SameSite=Lax nos cookies de sessão e Secure em todos os outros."
+msgid ""
+"My live site %(host)s (detected stack: %(stack)s) sets cookies without protective flags (cookie: missing flags):\n"
+"%(details)s\n"
+"\n"
+"Please set Secure, HttpOnly and SameSite=Lax on session cookies, and Secure on all others."
+msgstr ""
+"Meu site no ar %(host)s (stack detectada: %(stack)s) define cookies sem flags de proteção (cookie: flags ausentes):\n"
+"%(details)s\n"
+"\n"
+"Defina Secure, HttpOnly e SameSite=Lax nos cookies de sessão e Secure em todos os outros."
 
 #: sitecheck/present.py:140
 msgid "Software versions are visible in headers"
 msgstr "As versões do software aparecem nos cabeçalhos"
 
 #: sitecheck/present.py:141
-msgid "Exact version numbers let automated tools look up known bugs for that version."
-msgstr "Números de versão exatos permitem que ferramentas automáticas procurem falhas conhecidas dessa versão."
+msgid ""
+"Exact version numbers let automated tools look up known bugs for that "
+"version."
+msgstr ""
+"Números de versão exatos permitem que ferramentas automáticas procurem falhas"
+" conhecidas dessa versão."
 
 #: sitecheck/present.py:143
 #, python-format
-msgid "My live site %(host)s (detected stack: %(stack)s) reveals software versions in its response headers:\n%(details)s\n\nPlease hide the version numbers (for example server_tokens off, or remove X-Powered-By)."
-msgstr "Meu site no ar %(host)s (stack detectada: %(stack)s) revela versões de software nos cabeçalhos de resposta:\n%(details)s\n\nOculte os números de versão (por exemplo server_tokens off, ou remova o X-Powered-By)."
+msgid ""
+"My live site %(host)s (detected stack: %(stack)s) reveals software versions in its response headers:\n"
+"%(details)s\n"
+"\n"
+"Please hide the version numbers (for example server_tokens off, or remove X-Powered-By)."
+msgstr ""
+"Meu site no ar %(host)s (stack detectada: %(stack)s) revela versões de software nos cabeçalhos de resposta:\n"
+"%(details)s\n"
+"\n"
+"Oculte os números de versão (por exemplo server_tokens off, ou remova o X-Powered-By)."
 
 #: sitecheck/present.py:153
 msgid "OpenAI API key"
@@ -3814,8 +3964,12 @@ msgid "The domain did not answer in DNS. Try again in a few minutes."
 msgstr "O domínio não respondeu no DNS. Tente novamente em alguns minutos."
 
 #: sitecheck/present.py:247
-msgid "The domain points to a private network, so it cannot be checked from the internet."
-msgstr "O domínio aponta para uma rede privada, então não pode ser verificado pela internet."
+msgid ""
+"The domain points to a private network, so it cannot be checked from the "
+"internet."
+msgstr ""
+"O domínio aponta para uma rede privada, então não pode ser verificado pela "
+"internet."
 
 #: sitecheck/present.py:248
 msgid "The site did not answer in time. Is it up?"
@@ -3823,11 +3977,16 @@ msgstr "O site não respondeu a tempo. Ele está no ar?"
 
 #: sitecheck/present.py:249
 msgid "Could not connect to the site over HTTPS. Is it up and public?"
-msgstr "Não foi possível conectar ao site por HTTPS. Ele está no ar e é público?"
+msgstr ""
+"Não foi possível conectar ao site por HTTPS. Ele está no ar e é público?"
 
 #: sitecheck/present.py:250
-msgid "The site sends visitors to a different domain. Only your verified domain is checked."
-msgstr "O site envia os visitantes para outro domínio. Apenas o seu domínio verificado é verificado."
+msgid ""
+"The site sends visitors to a different domain. Only your verified domain is "
+"checked."
+msgstr ""
+"O site envia os visitantes para outro domínio. Apenas o seu domínio "
+"verificado é verificado."
 
 #: sitecheck/present.py:251
 msgid "The site redirects too many times."
@@ -3842,16 +4001,27 @@ msgid "The check could not finish. Try again later."
 msgstr "A verificação não pôde terminar. Tente novamente mais tarde."
 
 #: sitecheck/present.py:260 templates/sitecheck/_section.html:32
-msgid "Site checks run only for published projects. Publish this project first."
-msgstr "As verificações do site só funcionam em projetos publicados. Publique este projeto primeiro."
+msgid ""
+"Site checks run only for published projects. Publish this project first."
+msgstr ""
+"As verificações do site só funcionam em projetos publicados. Publique este "
+"projeto primeiro."
 
 #: sitecheck/present.py:261 templates/sitecheck/_section.html:33
-msgid "Site checks run only on a domain you have proved is yours. Add your live address first."
-msgstr "As verificações do site só funcionam em um domínio que você provou ser seu. Adicione primeiro o endereço do seu site."
+msgid ""
+"Site checks run only on a domain you have proved is yours. Add your live "
+"address first."
+msgstr ""
+"As verificações do site só funcionam em um domínio que você provou ser seu. "
+"Adicione primeiro o endereço do seu site."
 
 #: sitecheck/present.py:262 templates/sitecheck/_section.html:35
-msgid "Site checks run only on a domain you have proved is yours. Verify your domain first."
-msgstr "As verificações do site só funcionam em um domínio que você provou ser seu. Verifique primeiro o seu domínio."
+msgid ""
+"Site checks run only on a domain you have proved is yours. Verify your domain"
+" first."
+msgstr ""
+"As verificações do site só funcionam em um domínio que você provou ser seu. "
+"Verifique primeiro o seu domínio."
 
 #: sitecheck/present.py:263 templates/sitecheck/_section.html:34
 msgid "Your account cannot run site checks right now."
@@ -3903,15 +4073,25 @@ msgstr "Para sua informação; nada está quebrado."
 
 #: sitecheck/views.py:31
 #, python-format
-msgid "This project was checked a moment ago. You can run the next check in %(minutes)d minute."
-msgid_plural "This project was checked a moment ago. You can run the next check in %(minutes)d minutes."
-msgstr[0] "Este projeto acabou de ser verificado. Você poderá executar a próxima verificação em %(minutes)d minuto."
-msgstr[1] "Este projeto acabou de ser verificado. Você poderá executar a próxima verificação em %(minutes)d minutos."
+msgid ""
+"This project was checked a moment ago. You can run the next check in "
+"%(minutes)d minute."
+msgid_plural ""
+"This project was checked a moment ago. You can run the next check in "
+"%(minutes)d minutes."
+msgstr[0] ""
+"Este projeto acabou de ser verificado. Você poderá executar a próxima "
+"verificação em %(minutes)d minuto."
+msgstr[1] ""
+"Este projeto acabou de ser verificado. Você poderá executar a próxima "
+"verificação em %(minutes)d minutos."
 
 #: sitecheck/views.py:35
 #, python-format
 msgid "You have used all %(limit)d site checks for today. Try again later."
-msgstr "Você usou todas as %(limit)d verificações do site de hoje. Tente novamente mais tarde."
+msgstr ""
+"Você usou todas as %(limit)d verificações do site de hoje. Tente novamente "
+"mais tarde."
 
 #: sitecheck/views.py:41
 msgid "Site check finished."
@@ -3968,8 +4148,8 @@ msgid ""
 "New messages do not reach the support mailbox. Run “python manage.py "
 "send_test_email” on the server for details."
 msgstr ""
-"As novas mensagens não chegam à caixa de suporte. Para detalhes, rode "
-"“python manage.py send_test_email” no servidor."
+"As novas mensagens não chegam à caixa de suporte. Para detalhes, rode “python"
+" manage.py send_test_email” no servidor."
 
 #: support/admin.py:78
 msgid "Subject"
@@ -4075,11 +4255,11 @@ msgstr "Anexos (opcional)"
 
 #: support/forms.py:102
 msgid ""
-"Up to 3 files: PNG, JPEG or WebP images up to 5 MB, or .txt and .log files "
-"up to 200 KB."
+"Up to 3 files: PNG, JPEG or WebP images up to 5 MB, or .txt and .log files up"
+" to 200 KB."
 msgstr ""
-"Até 3 arquivos: imagens PNG, JPEG ou WebP de até 5 MB, ou arquivos .txt e ."
-"log de até 200 KB."
+"Até 3 arquivos: imagens PNG, JPEG ou WebP de até 5 MB, ou arquivos .txt e "
+".log de até 200 KB."
 
 #: support/forms.py:107
 msgid "Leave this empty"
@@ -4235,8 +4415,8 @@ msgstr "Este formulário expirou"
 
 #: templates/403_csrf.html:6
 msgid ""
-"It was opened too long ago, or in another tab before you signed in or out. "
-"Go back, reload the page and send it again."
+"It was opened too long ago, or in another tab before you signed in or out. Go"
+" back, reload the page and send it again."
 msgstr ""
 "Ele foi aberto há muito tempo, ou em outra aba antes de você entrar ou sair. "
 "Volte, recarregue a página e envie de novo."
@@ -4363,8 +4543,8 @@ msgstr "Aceitar e continuar"
 
 #: templates/accounts/accept_terms.html:25
 msgid ""
-"If you do not accept, you can sign out, or download your data and delete "
-"your account."
+"If you do not accept, you can sign out, or download your data and delete your"
+" account."
 msgstr ""
 "Se você não aceitar, pode sair da conta, ou baixar seus dados e excluir sua "
 "conta."
@@ -4399,9 +4579,8 @@ msgstr "O que é excluído"
 
 #: templates/accounts/delete_account.html:21
 msgid ""
-"Your profile: username, display name, headline, About, links, picture, "
-"cover, language, and the email address and GitHub details we received at "
-"sign-in."
+"Your profile: username, display name, headline, About, links, picture, cover,"
+" language, and the email address and GitHub details we received at sign-in."
 msgstr ""
 "Seu perfil: nome de usuário, nome de exibição, título, “Sobre”, links, foto, "
 "capa, idioma, e o e-mail e os dados do GitHub que recebemos ao entrar."
@@ -4460,8 +4639,8 @@ msgid ""
 "Our audit log records that an account was deleted, without your username or "
 "email."
 msgstr ""
-"Nosso registro de auditoria anota que uma conta foi excluída, sem seu nome "
-"de usuário nem seu e-mail."
+"Nosso registro de auditoria anota que uma conta foi excluída, sem seu nome de"
+" usuário nem seu e-mail."
 
 #: templates/accounts/delete_account.html:36
 msgid "Your username becomes free, and someone else can take it."
@@ -4500,11 +4679,11 @@ msgstr "Entrar"
 #: templates/accounts/login.html:16
 #, python-format
 msgid ""
-"Signing in gives %(name)s read access to your public GitHub profile and "
-"email address only."
+"Signing in gives %(name)s read access to your public GitHub profile and email"
+" address only."
 msgstr ""
-"Ao entrar, você dá ao %(name)s acesso de leitura apenas ao seu perfil "
-"público no GitHub e ao seu e-mail."
+"Ao entrar, você dá ao %(name)s acesso de leitura apenas ao seu perfil público"
+" no GitHub e ao seu e-mail."
 
 #: templates/accounts/login.html:21
 msgid "New here? Next you choose a username and accept the Terms."
@@ -4694,8 +4873,8 @@ msgstr "Prévia do perfil"
 
 #: templates/accounts/settings.html:30
 msgid ""
-"This is how your profile card looks. It updates as you type; nothing is "
-"saved until you press Save settings."
+"This is how your profile card looks. It updates as you type; nothing is saved"
+" until you press Save settings."
 msgstr ""
 "É assim que o cartão do seu perfil fica. Ele se atualiza enquanto você "
 "digita; nada é salvo até você clicar em “Salvar configurações”."
@@ -4926,8 +5105,8 @@ msgstr "Nenhuma denúncia aberta."
 #, python-format
 msgid ""
 "%(name)s is a public page for projects built with AI. Marks show facts we "
-"check: who owns the repository, who controls the domain, and whether the "
-"site is up."
+"check: who owns the repository, who controls the domain, and whether the site"
+" is up."
 msgstr ""
 "%(name)s é uma página pública para projetos criados com IA. Os selos mostram "
 "fatos que verificamos: de quem é o repositório, quem controla o domínio e se "
@@ -5219,8 +5398,8 @@ msgstr "Marca Pro na fila da equipe"
 
 #: templates/billing/pricing.html:93
 msgid ""
-"Subscriptions are coming soon. Until then every Pro tool is free for "
-"everyone with an account."
+"Subscriptions are coming soon. Until then every Pro tool is free for everyone"
+" with an account."
 msgstr ""
 "As assinaturas chegam em breve. Até lá, todas as ferramentas Pro são grátis "
 "para quem tem conta."
@@ -5246,7 +5425,7 @@ msgid "Pro is currently unavailable."
 msgstr "O Pro está indisponível no momento."
 
 #: templates/billing/pricing.html:139 templates/community/rules.html:16
-#: templates/pages/landing.html:158
+#: templates/pages/landing.html:180
 msgid "Questions"
 msgstr "Perguntas"
 
@@ -5259,8 +5438,8 @@ msgid ""
 "In Settings → Billing, any time. Pro stays until the end of the period you "
 "paid for, and nothing renews after it."
 msgstr ""
-"A qualquer momento em Configurações → Cobrança. O Pro fica ativo até o fim "
-"do período pago e a assinatura não é renovada."
+"A qualquer momento em Configurações → Cobrança. O Pro fica ativo até o fim do"
+" período pago e a assinatura não é renovada."
 
 #: templates/billing/pricing.html:142
 msgid "Can I get a refund?"
@@ -5295,8 +5474,8 @@ msgstr "Recebo uma fatura ou um recibo?"
 
 #: templates/billing/pricing.html:147
 msgid ""
-"Find invoices and receipts in the billing portal (Settings → Billing → "
-"Manage subscription)."
+"Find invoices and receipts in the billing portal (Settings → Billing → Manage"
+" subscription)."
 msgstr ""
 "Veja faturas e recibos no portal (Configurações → Cobrança → Gerenciar "
 "assinatura)."
@@ -5418,8 +5597,8 @@ msgstr ""
 
 #: templates/billing/thanks.html:22
 msgid ""
-"Already paid and nothing happens? Do not pay again: the confirmation can "
-"take a minute."
+"Already paid and nothing happens? Do not pay again: the confirmation can take"
+" a minute."
 msgstr "Já pagou? Aguarde a confirmação, que pode levar um minuto."
 
 #: templates/billing/thanks.html:23 templates/billing/thanks.html:28
@@ -5580,7 +5759,7 @@ msgstr "Publique só o que você pode compartilhar. Respeite a privacidade."
 msgid "All community rules"
 msgstr "Todas as regras da comunidade"
 
-#: templates/community/_rules_panel.html:13 templates/pages/landing.html:37
+#: templates/community/_rules_panel.html:13 templates/pages/landing.html:96
 msgid "How it works"
 msgstr "Como funciona"
 
@@ -6022,8 +6201,8 @@ msgid ""
 "The payment provider could not charge your card. It will try again over the "
 "next days."
 msgstr ""
-"O provedor não conseguiu cobrar no cartão. Ele tentará novamente nos "
-"próximos dias."
+"O provedor não conseguiu cobrar no cartão. Ele tentará novamente nos próximos"
+" dias."
 
 #: templates/emails/mail/billing_failed.html:5
 #: templates/emails/mail/billing_failed.txt:5
@@ -6135,8 +6314,8 @@ msgid ""
 "DNS TXT record or the meta tag may have been removed, or the site did not "
 "answer."
 msgstr ""
-"A última verificação não encontrou o registro de verificação de %(domain)s. "
-"O registro DNS TXT ou a meta tag pode ter sido removido, ou o site não "
+"A última verificação não encontrou o registro de verificação de %(domain)s. O"
+" registro DNS TXT ou a meta tag pode ter sido removido, ou o site não "
 "respondeu."
 
 #: templates/emails/mail/domain_lost.html:6
@@ -6288,8 +6467,8 @@ msgid ""
 "Your GitHub account did not share an email address. Enter one below to get "
 "emails."
 msgstr ""
-"Sua conta do GitHub não compartilhou um endereço de e-mail. Informe um "
-"abaixo para receber e-mails."
+"Sua conta do GitHub não compartilhou um endereço de e-mail. Informe um abaixo"
+" para receber e-mails."
 
 #: templates/emails/notifications.html:39
 msgid "What we send"
@@ -6367,11 +6546,13 @@ msgstr "Referência:"
 #: templates/errors/_body.html:23
 #, python-format
 msgid ""
-"If it keeps happening, write to <a href=\"mailto:"
-"%(contact_email)s\">%(contact_email)s</a> and include the reference."
+"If it keeps happening, write to <a "
+"href=\"mailto:%(contact_email)s\">%(contact_email)s</a> and include the "
+"reference."
 msgstr ""
-"Se continuar acontecendo, escreva para <a href=\"mailto:"
-"%(contact_email)s\">%(contact_email)s</a> e informe a referência."
+"Se continuar acontecendo, escreva para <a "
+"href=\"mailto:%(contact_email)s\">%(contact_email)s</a> e informe a "
+"referência."
 
 #: templates/errors/standalone.html:24
 msgid "Start page"
@@ -6926,8 +7107,8 @@ msgstr "O item denunciado foi excluído."
 
 #: templates/moderation/report.html:13
 msgid ""
-"Reports go to the moderators. The person you report does not see who "
-"reported them."
+"Reports go to the moderators. The person you report does not see who reported"
+" them."
 msgstr ""
 "As denúncias vão para os moderadores. A pessoa denunciada não vê quem a "
 "denunciou."
@@ -6963,8 +7144,8 @@ msgid ""
 "What changed, what is next, and how proof works. Written by the team, nobody "
 "else can post here."
 msgstr ""
-"O que mudou, o que vem a seguir e como a prova funciona. Escrito pela "
-"equipe; mais ninguém pode publicar aqui."
+"O que mudou, o que vem a seguir e como a prova funciona. Escrito pela equipe;"
+" mais ninguém pode publicar aqui."
 
 #: templates/news/list.html:23
 msgid "Older"
@@ -6996,9 +7177,9 @@ msgid ""
 "fully up: %(up)s. Days with some failed checks: %(partial)s. Days down: "
 "%(down)s. Days without checks: %(none)s."
 msgstr ""
-"Disponibilidade nos últimos 30 dias: %(percent)s%% em %(total)s "
-"verificações. Dias sem falhas: %(up)s. Dias com falhas parciais: "
-"%(partial)s. Dias fora do ar: %(down)s. Dias sem verificações: %(none)s."
+"Disponibilidade nos últimos 30 dias: %(percent)s%% em %(total)s verificações."
+" Dias sem falhas: %(up)s. Dias com falhas parciais: %(partial)s. Dias fora do"
+" ar: %(down)s. Dias sem verificações: %(none)s."
 
 #: templates/pages/_example_uptime.html:13
 msgid "Example data only. Not a real user or project."
@@ -7009,7 +7190,7 @@ msgstr "Apenas dados de exemplo. Não é um usuário nem um projeto real."
 msgid "Verified project"
 msgstr "Projeto verificado"
 
-#: templates/pages/_hero_card.html:17 templates/pages/landing.html:136
+#: templates/pages/_hero_card.html:17 templates/pages/landing.html:158
 msgid "Example"
 msgstr "Exemplo"
 
@@ -7202,78 +7383,77 @@ msgid ""
 "%(name)s is a free public page for projects you built with AI. We check that "
 "the repository and the domain are yours and that the site is up."
 msgstr ""
-"%(name)s é uma página pública e gratuita para projetos que você criou com "
-"IA. Verificamos que o repositório e o domínio são seus e que o site está no "
-"ar."
+"%(name)s é uma página pública e gratuita para projetos que você criou com IA."
+" Verificamos que o repositório e o domínio são seus e que o site está no ar."
 
 #: templates/pages/landing.html:14
 msgid "Create your portfolio"
 msgstr "Crie seu portfólio"
 
-#: templates/pages/landing.html:20
+#: templates/pages/landing.html:19
 msgid "For people who build with AI"
 msgstr "Para quem cria com IA"
 
-#: templates/pages/landing.html:21
+#: templates/pages/landing.html:20
 msgid "Show what you built. We check it's real."
 msgstr "Mostre o que você criou. Nós verificamos que é real."
 
-#: templates/pages/landing.html:22
-#, python-format
-msgid ""
-"%(name)s is a free public page for your projects. We check that the GitHub "
-"repository is yours, that you own the website, and that it works. Clients "
-"and employers see proof, not just your word."
-msgstr ""
-"%(name)s é uma página pública e gratuita para seus projetos. Verificamos que "
-"o repositório no GitHub é seu, que o site é seu e que ele funciona. Clientes "
-"e empregadores veem provas, não só a sua palavra."
+#: templates/pages/landing.html:25
+#| msgid "Who it is for"
+msgid "What it is"
+msgstr "O que é"
 
-#: templates/pages/landing.html:25 templates/pages/landing.html:117
+#: templates/pages/landing.html:26
+#, python-format
+#| msgid ""
+#| "%(name)s is a free public page for projects you built with AI. We check that "
+#| "the repository and the domain are yours and that the site is up."
+msgid ""
+"%(name)s is a free page for the things you make. We check that they are "
+"really yours, and that they really work."
+msgstr ""
+"%(name)s é uma página gratuita para o que você cria. Verificamos que é mesmo "
+"seu e que funciona de verdade."
+
+#: templates/pages/landing.html:29 templates/pages/landing.html:120
+msgid "Who it is for"
+msgstr "Para quem"
+
+#: templates/pages/landing.html:30
+msgid ""
+"For anyone who builds websites or apps, with or without AI. And for anyone "
+"who wants proof before they trust."
+msgstr ""
+"Para quem cria sites ou aplicativos, com ou sem IA. E para quem quer ver "
+"provas antes de confiar."
+
+#: templates/pages/landing.html:33
+#| msgid "What to discover"
+msgid "What to do next"
+msgstr "O que fazer em seguida"
+
+#: templates/pages/landing.html:34
+msgid ""
+"Sign in with GitHub, add your project, share the link. It takes a few "
+"minutes."
+msgstr ""
+"Entre com o GitHub, adicione seu projeto e compartilhe o link. Leva poucos "
+"minutos."
+
+#: templates/pages/landing.html:39 templates/pages/landing.html:139
 msgid "Browse builders"
 msgstr "Explorar criadores"
 
-#: templates/pages/landing.html:41
-msgid "Add your project"
-msgstr "Adicione seu projeto"
-
-#: templates/pages/landing.html:42
-msgid ""
-"Type its name, the website address and the GitHub repository. It takes a few "
-"minutes."
-msgstr ""
-"Digite o nome, o endereço do site e o repositório no GitHub. Leva poucos "
-"minutos."
-
-#: templates/pages/landing.html:46
-msgid "We check it"
-msgstr "Nós verificamos"
-
-#: templates/pages/landing.html:47
-msgid ""
-"We confirm the repository and the domain are yours and the site is online. "
-"Then we keep checking."
-msgstr ""
-"Confirmamos que o repositório e o domínio são seus e que o site está no ar. "
-"Depois continuamos verificando."
-
-#: templates/pages/landing.html:51
-msgid "Share your page"
-msgstr "Compartilhe sua página"
-
 #: templates/pages/landing.html:52
-msgid ""
-"Send your profile link, or add a badge to your README. Each mark shows what "
-"we confirmed."
-msgstr ""
-"Envie o link do seu perfil ou adicione um selo ao seu README. Cada selo "
-"mostra o que confirmamos."
+#| msgid "Test threads"
+msgid "The three marks"
+msgstr "Os três selos"
 
-#: templates/pages/landing.html:62
+#: templates/pages/landing.html:53
 msgid "What we check, and what we don't"
 msgstr "O que verificamos e o que não verificamos"
 
-#: templates/pages/landing.html:63
+#: templates/pages/landing.html:54
 msgid ""
 "Marks prove two things: the project is yours, and it is live. They do not "
 "rate code quality, design or business results. If a fact stops being true, "
@@ -7283,7 +7463,7 @@ msgstr ""
 "avaliam a qualidade do código, o design nem os resultados de negócio. Se um "
 "fato deixa de ser verdade, o selo sai."
 
-#: templates/pages/landing.html:69
+#: templates/pages/landing.html:61
 msgid ""
 "The linked public GitHub repository, not a fork, belongs to your GitHub "
 "account or holds your project's verification file."
@@ -7291,7 +7471,7 @@ msgstr ""
 "O repositório público do GitHub vinculado, que não é um fork, pertence à sua "
 "conta do GitHub ou contém o arquivo de verificação do seu projeto."
 
-#: templates/pages/landing.html:73
+#: templates/pages/landing.html:68
 #, python-format
 msgid ""
 "You proved control of the project's domain with a DNS record or a meta tag, "
@@ -7300,7 +7480,7 @@ msgstr ""
 "Você comprovou o controle do domínio do projeto com um registro DNS ou uma "
 "meta tag, confirmado nos últimos %(days)s dias."
 
-#: templates/pages/landing.html:77
+#: templates/pages/landing.html:75
 #, python-format
 msgid ""
 "Domain verified, and at least %(percent)s%% of uptime checks succeeded over "
@@ -7310,24 +7490,24 @@ msgstr ""
 "disponibilidade dos últimos %(days)s dias deram certo, com pelo menos "
 "%(checks)s verificações."
 
-#: templates/pages/landing.html:81
+#: templates/pages/landing.html:80
 msgid "Self-declared, never checked"
 msgstr "Declarado pelo autor, nunca verificado"
 
-#: templates/pages/landing.html:83
+#: templates/pages/landing.html:82
 msgid "Built with (AI tools)"
 msgstr "Feito com (ferramentas de IA)"
 
-#: templates/pages/landing.html:85 templates/projects/_case.html:4
+#: templates/pages/landing.html:84 templates/projects/_case.html:4
 #: templates/projects/form.html:72
 msgid "How it was built"
 msgstr "Como foi feito"
 
-#: templates/pages/landing.html:86
+#: templates/pages/landing.html:85
 msgid "Description, screenshots"
 msgstr "Descrição, capturas de tela"
 
-#: templates/pages/landing.html:88
+#: templates/pages/landing.html:87
 msgid ""
 "The author writes these and the page labels them. No mark says who made the "
 "code."
@@ -7335,51 +7515,83 @@ msgstr ""
 "Isso é escrito pelo autor, e a página indica. Nenhum selo diz quem fez o "
 "código."
 
-#: templates/pages/landing.html:98
-msgid "Who it is for"
-msgstr "Para quem"
+#: templates/pages/landing.html:100
+msgid "Add your project"
+msgstr "Adicione seu projeto"
 
 #: templates/pages/landing.html:101
+msgid ""
+"Type its name, the website address and the GitHub repository. It takes a few "
+"minutes."
+msgstr ""
+"Digite o nome, o endereço do site e o repositório no GitHub. Leva poucos "
+"minutos."
+
+#: templates/pages/landing.html:105
+msgid "We check it"
+msgstr "Nós verificamos"
+
+#: templates/pages/landing.html:106
+msgid ""
+"We confirm the repository and the domain are yours and the site is online. "
+"Then we keep checking."
+msgstr ""
+"Confirmamos que o repositório e o domínio são seus e que o site está no ar. "
+"Depois continuamos verificando."
+
+#: templates/pages/landing.html:110
+msgid "Share your page"
+msgstr "Compartilhe sua página"
+
+#: templates/pages/landing.html:111
+msgid ""
+"Send your profile link, or add a badge to your README. Each mark shows what "
+"we confirmed."
+msgstr ""
+"Envie o link do seu perfil ou adicione um selo ao seu README. Cada selo "
+"mostra o que confirmamos."
+
+#: templates/pages/landing.html:123
 msgid "For builders"
 msgstr "Para quem cria"
 
-#: templates/pages/landing.html:102
+#: templates/pages/landing.html:124
 msgid "Show real work, not a list of skills."
 msgstr "Mostre trabalho de verdade, não uma lista de habilidades."
 
-#: templates/pages/landing.html:104
+#: templates/pages/landing.html:126
 msgid "Every project you shipped, with proof on it"
 msgstr "Cada projeto que você lançou, com prova"
 
-#: templates/pages/landing.html:105
+#: templates/pages/landing.html:127
 msgid "Win clients or a job with links that check out"
 msgstr "Conquiste clientes ou um emprego com links que se sustentam"
 
-#: templates/pages/landing.html:106
+#: templates/pages/landing.html:128
 msgid "A live badge for your GitHub README"
 msgstr "Um badge ao vivo para o seu README do GitHub"
 
-#: templates/pages/landing.html:111
+#: templates/pages/landing.html:133
 msgid "For people who hire"
 msgstr "Para quem contrata"
 
-#: templates/pages/landing.html:112
+#: templates/pages/landing.html:134
 msgid "Find people with proof, not promises."
 msgstr "Encontre pessoas com provas, não promessas."
 
-#: templates/pages/landing.html:114
+#: templates/pages/landing.html:136
 msgid "See what someone shipped and whether it is still up"
 msgstr "Veja o que alguém lançou e se ainda está no ar"
 
-#: templates/pages/landing.html:115
+#: templates/pages/landing.html:137
 msgid "No account needed to browse"
 msgstr "Não precisa de conta para navegar"
 
-#: templates/pages/landing.html:130
+#: templates/pages/landing.html:152
 msgid "Take your proof to GitHub"
 msgstr "Leve suas provas para o GitHub"
 
-#: templates/pages/landing.html:131
+#: templates/pages/landing.html:153
 msgid ""
 "A live badge for your README shows the marks you hold today and updates by "
 "itself."
@@ -7387,56 +7599,56 @@ msgstr ""
 "Um badge ao vivo no README mostra os selos que você tem hoje e se atualiza "
 "sozinho."
 
-#: templates/pages/landing.html:143
+#: templates/pages/landing.html:165
 #, python-format
 msgid "Example %(name)s badge: Repo owner, Domain verified, Steady"
 msgstr "Exemplo de badge do %(name)s: Repo owner, Domain verified, Steady"
 
-#: templates/pages/landing.html:150
+#: templates/pages/landing.html:172
 #, python-format
 msgid "The live badge of %(name)s and the Markdown line that shows it"
 msgstr "O badge ao vivo de %(name)s e a linha de Markdown que o mostra"
 
-#: templates/pages/landing.html:150
+#: templates/pages/landing.html:172
 msgid "An example badge and the Markdown line that shows it"
 msgstr "Um badge de exemplo e a linha de Markdown que o mostra"
 
-#: templates/pages/landing.html:161
+#: templates/pages/landing.html:183
 msgid "What exactly do you check?"
 msgstr "O que exatamente vocês verificam?"
 
-#: templates/pages/landing.html:162
+#: templates/pages/landing.html:184
 msgid ""
 "Three facts: the linked public GitHub repository belongs to your GitHub "
 "account or holds your project's verification file; you control the project's "
 "domain (a DNS TXT record or a meta tag); and the site answers our uptime "
 "checks. Everything else on a project page is written by its author."
 msgstr ""
-"Três fatos: o repositório público do GitHub vinculado pertence à sua conta "
-"do GitHub ou contém o arquivo de verificação do projeto; você controla o "
+"Três fatos: o repositório público do GitHub vinculado pertence à sua conta do"
+" GitHub ou contém o arquivo de verificação do projeto; você controla o "
 "domínio do projeto (um registro TXT no DNS ou uma meta tag); e o site "
-"responde às nossas verificações de disponibilidade. Todo o resto na página "
-"de um projeto é escrito pelo autor."
+"responde às nossas verificações de disponibilidade. Todo o resto na página de"
+" um projeto é escrito pelo autor."
 
-#: templates/pages/landing.html:165
+#: templates/pages/landing.html:187
 msgid "Do marks mean the code is good?"
 msgstr "Os selos significam que o código é bom?"
 
-#: templates/pages/landing.html:166
+#: templates/pages/landing.html:188
 msgid ""
 "No. Marks prove only that the project is yours and that it is live. They do "
 "not judge code quality, design, security or business results. Open the "
 "project, try it, and decide for yourself."
 msgstr ""
-"Não. Os selos comprovam apenas que o projeto é seu e que está no ar. Eles "
-"não avaliam a qualidade do código, o design, a segurança nem os resultados "
-"de negócio. Abra o projeto, teste e decida você mesmo."
+"Não. Os selos comprovam apenas que o projeto é seu e que está no ar. Eles não"
+" avaliam a qualidade do código, o design, a segurança nem os resultados de "
+"negócio. Abra o projeto, teste e decida você mesmo."
 
-#: templates/pages/landing.html:169
+#: templates/pages/landing.html:191
 msgid "Do I need a public repository?"
 msgstr "Preciso de um repositório público?"
 
-#: templates/pages/landing.html:170
+#: templates/pages/landing.html:192
 msgid ""
 "Only for Repo owner: we read public data from GitHub. A project with a "
 "private repository can still earn Domain verified and Steady."
@@ -7444,11 +7656,11 @@ msgstr ""
 "Só para Repo owner: lemos dados públicos do GitHub. Um projeto com "
 "repositório privado ainda pode conquistar Domain verified e Steady."
 
-#: templates/pages/landing.html:173
+#: templates/pages/landing.html:195
 msgid "What if my site goes down?"
 msgstr "E se o meu site cair?"
 
-#: templates/pages/landing.html:174
+#: templates/pages/landing.html:196
 #, python-format
 msgid ""
 "A short outage changes nothing at once. Steady needs at least %(percent)s%% "
@@ -7458,42 +7670,42 @@ msgid ""
 "come back once the checks pass again."
 msgstr ""
 "Uma queda curta não muda nada na hora. Steady exige que pelo menos "
-"%(percent)s%% das verificações dos últimos %(days)s dias deem certo, com "
-"pelo menos %(checks)s verificações, então ele só sai se o site cair com "
+"%(percent)s%% das verificações dos últimos %(days)s dias deem certo, com pelo"
+" menos %(checks)s verificações, então ele só sai se o site cair com "
 "frequência. Se o domínio não puder ser confirmado por %(live)s dias, Domain "
 "verified também sai. Os dois voltam assim que as verificações passarem de "
 "novo."
 
-#: templates/pages/landing.html:177
+#: templates/pages/landing.html:199
 msgid "Can I remove a project or my account?"
 msgstr "Posso remover um projeto ou minha conta?"
 
-#: templates/pages/landing.html:178
+#: templates/pages/landing.html:200
 msgid ""
 "Yes. You can unpublish or delete any project. In Settings you can download "
 "your data and delete your account; your projects are removed with it."
 msgstr ""
-"Sim. Você pode despublicar ou excluir qualquer projeto. Em Configurações "
-"você pode baixar seus dados e excluir sua conta; seus projetos são removidos "
+"Sim. Você pode despublicar ou excluir qualquer projeto. Em Configurações você"
+" pode baixar seus dados e excluir sua conta; seus projetos são removidos "
 "junto."
 
-#: templates/pages/landing.html:181
+#: templates/pages/landing.html:203
 msgid "Read the full rules"
 msgstr "Ler as regras completas"
 
-#: templates/pages/landing.html:188
+#: templates/pages/landing.html:210
 msgid "Your work already exists"
 msgstr "Seu trabalho já existe"
 
-#: templates/pages/landing.html:189
+#: templates/pages/landing.html:211
 msgid "Less claim."
 msgstr "Menos promessa."
 
-#: templates/pages/landing.html:189
+#: templates/pages/landing.html:211
 msgid "More shipped."
 msgstr "Mais entregas."
 
-#: templates/pages/landing.html:190
+#: templates/pages/landing.html:212
 msgid "Turn the projects you built into evidence people can inspect."
 msgstr ""
 "Transforme os projetos que você criou em provas que qualquer um pode "
@@ -7513,8 +7725,8 @@ msgstr "Publicar atualização"
 
 #: templates/projects/_build_log.html:30
 msgid ""
-"No entries yet. Post what you shipped, fixed or learned. Visitors see the "
-"log once it has an entry."
+"No entries yet. Post what you shipped, fixed or learned. Visitors see the log"
+" once it has an entry."
 msgstr ""
 "Nenhuma entrada ainda. Conte o que você publicou, corrigiu ou aprendeu. Os "
 "visitantes veem o diário assim que ele tiver uma entrada."
@@ -7644,8 +7856,8 @@ msgid ""
 msgstr ""
 "Muitos provedores acrescentam o seu domínio ao nome por você. Nesse caso, "
 "digite apenas a parte anterior (app para app.example.com), ou @ para o "
-"próprio domínio. Caso contrário, o nome fica duplicado, como app.example.com."
-"example.com."
+"próprio domínio. Caso contrário, o nome fica duplicado, como "
+"app.example.com.example.com."
 
 #: templates/projects/_domain.html:39
 msgid ""
@@ -7665,8 +7877,8 @@ msgstr ""
 
 #: templates/projects/_domain.html:41
 msgid ""
-"Changes can take from a few minutes up to an hour to appear, depending on "
-"the provider."
+"Changes can take from a few minutes up to an hour to appear, depending on the"
+" provider."
 msgstr ""
 "As mudanças podem levar de alguns minutos até uma hora para aparecer, "
 "dependendo do provedor."
@@ -7696,9 +7908,9 @@ msgid ""
 "not seen."
 msgstr ""
 "A página inicial precisa ser pública (sem login), responder 200 OK em até 5 "
-"segundos e ter menos de 512 KB. Redirecionamentos dentro do mesmo domínio "
-"são aceitos. A tag precisa estar no HTML vindo do servidor: uma tag "
-"adicionada depois por JavaScript não é vista."
+"segundos e ter menos de 512 KB. Redirecionamentos dentro do mesmo domínio são"
+" aceitos. A tag precisa estar no HTML vindo do servidor: uma tag adicionada "
+"depois por JavaScript não é vista."
 
 #: templates/projects/_domain.html:59
 msgid "Checking…"
@@ -7738,8 +7950,8 @@ msgid ""
 "Verification lost. The last automatic check did not find your token, so "
 "Domain verified was removed."
 msgstr ""
-"Verificação perdida. A última verificação automática não encontrou seu "
-"token, então Domain verified foi removido."
+"Verificação perdida. A última verificação automática não encontrou seu token,"
+" então Domain verified foi removido."
 
 #: templates/projects/_domain_status.html:8
 msgid "Fix it and verify again."
@@ -7834,8 +8046,8 @@ msgid ""
 "Marks prove the project is yours and live. They are not a rating of code "
 "quality or business results."
 msgstr ""
-"Os selos comprovam que o projeto é seu e está no ar. Não são uma avaliação "
-"da qualidade do código nem dos resultados de negócio."
+"Os selos comprovam que o projeto é seu e está no ar. Não são uma avaliação da"
+" qualidade do código nem dos resultados de negócio."
 
 #: templates/projects/_proof.html:17
 #, python-format
@@ -7969,8 +8181,8 @@ msgid ""
 "“%(name)s” and its screenshots will be removed for good. This cannot be "
 "undone."
 msgstr ""
-"“%(name)s” e suas capturas de tela serão removidos para sempre. Isto não "
-"pode ser desfeito."
+"“%(name)s” e suas capturas de tela serão removidos para sempre. Isto não pode"
+" ser desfeito."
 
 #: templates/projects/detail.html:22
 msgid "Owner controls"
@@ -8063,11 +8275,11 @@ msgstr "Publicação"
 
 #: templates/projects/form.html:34
 msgid ""
-"You chose images but did not upload them yet. Press Save first, or press "
-"this button again to continue without them."
+"You chose images but did not upload them yet. Press Save first, or press this"
+" button again to continue without them."
 msgstr ""
-"Você escolheu imagens, mas ainda não as enviou. Clique em Salvar primeiro, "
-"ou clique neste botão de novo para continuar sem elas."
+"Você escolheu imagens, mas ainda não as enviou. Clique em Salvar primeiro, ou"
+" clique neste botão de novo para continuar sem elas."
 
 #: templates/projects/form.html:66
 msgid "Preview is not available right now."
@@ -8114,8 +8326,8 @@ msgid ""
 "The rules for Repo owner changed. Check the repository again; it takes a few "
 "seconds."
 msgstr ""
-"As regras do Repo owner mudaram. Verifique o repositório de novo; leva "
-"alguns segundos."
+"As regras do Repo owner mudaram. Verifique o repositório de novo; leva alguns"
+" segundos."
 
 #: templates/projects/form.html:132
 msgid ""
@@ -8135,8 +8347,8 @@ msgid ""
 "Add a file named %(file)s to the root of the default branch, with only this "
 "text in it:"
 msgstr ""
-"Adicione na raiz do branch padrão um arquivo chamado %(file)s contendo "
-"apenas este texto:"
+"Adicione na raiz do branch padrão um arquivo chamado %(file)s contendo apenas"
+" este texto:"
 
 #: templates/projects/form.html:139
 msgid ""
@@ -8190,8 +8402,14 @@ msgid "View full report"
 msgstr "Ver o relatório completo"
 
 #: templates/sitecheck/_section.html:21
-msgid "Looks at your live homepage and the scripts it loads for leaked keys and risky settings. It only reads public files. It never logs in and never changes anything."
-msgstr "Examina a página inicial do seu site e os scripts que ela carrega em busca de chaves vazadas e configurações de risco. Lê apenas arquivos públicos. Nunca faz login e nunca altera nada."
+msgid ""
+"Looks at your live homepage and the scripts it loads for leaked keys and "
+"risky settings. It only reads public files. It never logs in and never "
+"changes anything."
+msgstr ""
+"Examina a página inicial do seu site e os scripts que ela carrega em busca de"
+" chaves vazadas e configurações de risco. Lê apenas arquivos públicos. Nunca "
+"faz login e nunca altera nada."
 
 #: templates/sitecheck/_section.html:25 templates/sitecheck/report.html:22
 #: templates/sitecheck/report.html:47
@@ -8200,7 +8418,8 @@ msgstr "Executar verificação do site"
 
 #: templates/sitecheck/_section.html:28 templates/sitecheck/report.html:48
 msgid "You have used all your site checks for today. Try again later."
-msgstr "Você usou todas as verificações do site de hoje. Tente novamente mais tarde."
+msgstr ""
+"Você usou todas as verificações do site de hoje. Tente novamente mais tarde."
 
 #: templates/sitecheck/_section.html:28 templates/sitecheck/report.html:48
 #, python-format
@@ -8253,8 +8472,12 @@ msgid "Files read"
 msgstr "Arquivos lidos"
 
 #: templates/sitecheck/report.html:44
-msgid "The time limit was reached, so some files were not checked. Run the check again later."
-msgstr "O limite de tempo foi atingido, então alguns arquivos não foram verificados. Execute a verificação novamente mais tarde."
+msgid ""
+"The time limit was reached, so some files were not checked. Run the check "
+"again later."
+msgstr ""
+"O limite de tempo foi atingido, então alguns arquivos não foram verificados. "
+"Execute a verificação novamente mais tarde."
 
 #: templates/sitecheck/report.html:66
 msgid "What we saw"
@@ -8336,8 +8559,8 @@ msgstr "Vincule o repositório e o domínio. As verificações começam na hora.
 #: templates/social/feed.html:58
 msgid "A headline and a few words about you help people decide to reach out."
 msgstr ""
-"Um título e algumas palavras sobre você ajudam as pessoas a decidir entrar "
-"em contato."
+"Um título e algumas palavras sobre você ajudam as pessoas a decidir entrar em"
+" contato."
 
 #: templates/social/feed.html:82
 msgid "No updates from people you follow yet"
@@ -8345,8 +8568,8 @@ msgstr "As pessoas que você segue ainda não publicaram novidades"
 
 #: templates/social/feed.html:83
 msgid ""
-"Projects and updates from people you follow show up here. Follow someone "
-"from their profile."
+"Projects and updates from people you follow show up here. Follow someone from"
+" their profile."
 msgstr ""
 "Projetos e atualizações de quem você segue aparecem aqui. Siga alguém pelo "
 "perfil da pessoa."
@@ -8386,8 +8609,8 @@ msgstr "Vincule seu repositório do GitHub para ganhar Repo owner."
 #: templates/social/feed.html:136
 msgid "Verify your domain to earn Domain verified; steady uptime earns Steady."
 msgstr ""
-"Verifique seu domínio para ganhar Domain verified; disponibilidade estável "
-"dá Steady."
+"Verifique seu domínio para ganhar Domain verified; disponibilidade estável dá"
+" Steady."
 
 #: templates/social/feed.html:137
 msgid "Write a short build-log update when you ship something."
@@ -8404,8 +8627,8 @@ msgid ""
 "GitHub did not finish the sign-in, or it took too long. Nothing was changed. "
 "Try again."
 msgstr ""
-"O GitHub não concluiu o login, ou demorou demais. Nada foi alterado. Tente "
-"de novo."
+"O GitHub não concluiu o login, ou demorou demais. Nada foi alterado. Tente de"
+" novo."
 
 #: templates/socialaccount/authentication_error.html:14
 msgid "Try again"
@@ -8691,8 +8914,8 @@ msgid ""
 "No TXT records were found on this name yet. DNS changes can take up to an "
 "hour."
 msgstr ""
-"Nenhum registro TXT foi encontrado neste nome ainda. As mudanças de DNS "
-"podem levar até uma hora."
+"Nenhum registro TXT foi encontrado neste nome ainda. As mudanças de DNS podem"
+" levar até uma hora."
 
 #: verification/domain.py:53
 msgid ""
@@ -8785,8 +9008,8 @@ msgid ""
 "Repository not found. Check the spelling. Private repositories cannot be "
 "checked."
 msgstr ""
-"Repositório não encontrado. Confira a grafia. Repositórios privados não "
-"podem ser verificados."
+"Repositório não encontrado. Confira a grafia. Repositórios privados não podem"
+" ser verificados."
 
 #: verification/repo.py:207
 msgid "This repository is too large to check automatically."

@@ -60,8 +60,6 @@
             <p class="sg-label">Uptime bars · rise once on scroll, example data</p>
             {% include "projects/_uptime_bars.html" with summary=example_uptime example=True %}
 
-            <p class="sg-label">Loop · blinking cursor on a mono label, 1.1 s</p>
-            <p class="label cursor">Less talk. More receipts.</p>
           </div>
 
           <p class="sg-label">Reveal on scroll · once, children 60 ms apart</p>
@@ -83,15 +81,11 @@
   </section>
 
   <section class="sg-section" id="dark-compare" aria-labelledby="dark-compare-title">
-    <h2 id="dark-compare-title">Dark theme: before / after</h2>
-    <p class="muted prose sg-note">Upgrade part 2. Left: the teal-black dark theme it replaced (kept only here, for
-      comparison). Right: the soft graphite tokens: page #0F1316, cards one step lighter (1.12:1), menus and toasts one more
-      (<code>--raised</code>), fields a half step toward the page (<code>--field</code>), text #E6EDF3 instead of white.
+    <h2 id="dark-compare-title">Dark theme sample</h2>
+    <p class="muted prose sg-note">Warm graphite tokens: the page one step darker than the cards (1.13:1), menus and toasts one more
+      (<code>--raised</code>), fields a half step toward the page (<code>--field</code>), text bone instead of white.
       Every text pair stays >= 4.5:1 and every control edge >= 3:1 (<code>python scripts/contrast.py</code>).</p>
-    <div class="sg-pair">
-      <div class="sg-panel sg-dark-before" data-theme="dark">{% include "pages/styleguide/_dark_sample.html" with v="before" title="Before (polish-2)" %}</div>
-      <div class="sg-panel" data-theme="dark">{% include "pages/styleguide/_dark_sample.html" with v="after" title="After" %}</div>
-    </div>
+    <div class="sg-panel" data-theme="dark">{% include "pages/styleguide/_dark_sample.html" with v="after" title="Dark" %}</div>
   </section>
 
   <section class="sg-section" id="components" aria-labelledby="components-title">
@@ -112,7 +106,7 @@
     {% for theme in themes %}
       <div class="sg-panel sg-panel--wide sg-panel--flush" data-theme="{{ theme }}">
         <div class="band sg-band">
-          <p class="label cursor">Less talk. More receipts.</p>
+          <p class="eyebrow">Less talk. More receipts.</p>
           <p class="sg-band__title">You shipped it. Now put your mark on it.</p>
           <div class="sg-row"><a class="btn btn--primary btn--lg" href="#bands">Submit your project{% icon "arrow-up-right" "arrow" %}</a><a class="link-arrow" href="#bands"><span>Explore projects</span>{% icon "arrow-up-right" "arrow" %}</a></div>
         </div>

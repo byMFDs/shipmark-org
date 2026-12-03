@@ -7,7 +7,7 @@ Logo paths are relative to the static folder: replace the files to change the lo
 """
 from django.utils.translation import gettext_lazy as _
 
-# SITE_NAME is used in running text ("Shipmark"). The logo files spell it lowercase ("shipmark").
+# SITE_NAME is used in running text and in the logo ("Shipmark").
 SITE_NAME = "Shipmark"
 # Shown where a URL is natural: footer, badges, profile URL, embed snippets. No scheme, no slash.
 SITE_DOMAIN = "shipmark.org"
@@ -24,9 +24,11 @@ LOGO_MARK = "brand/logo-mark.svg"
 # Light-colored copies for dark backgrounds (the admin in dark mode). Same shapes: change both together.
 LOGO_DARK = "brand/logo-dark.svg"
 LOGO_MARK_DARK = "brand/logo-mark-dark.svg"
-# Tab icon, also served at /favicon.ico. Made from docs/new_logo/logo.png by `python manage.py make_icons` (pages/brand_icons.py).
+# Tab icon, also served at /favicon.ico, the touch icon and the square app icon. All drawn from the vector logo by
+# `python manage.py make_icons` (pages/brand_icons.py).
 FAVICON_ICO = "brand/favicon.ico"
 APPLE_TOUCH_ICON = "brand/apple-touch-icon.png"
+APP_ICON = "brand/app-icon-512.png"
 OG_DEFAULT_IMAGE = "brand/og-default.png"
 
 # Name of the domain verification record: TXT "shipmark-verify=<token>" and

@@ -63,7 +63,16 @@ class LandingTests(Facts, TestCase):
         html = response.content.decode()
         self.assertIn("For people who build with AI", html)
         self.assertIn("Show what you built. We check it's real.", html)
-        self.assertIn("is a free public page for your projects", html)
+        # The first screen says in plain words what it is, who it is for and what to do next.
+        for line in ("What it is", "What to do next", "is a free page for the things you make",
+                     "For anyone who builds websites or apps", "Sign in with GitHub, add your project, share the link"):
+            with self.subTest(line=line):
+                self.assertIn(line, html)
+        # The three marks are explained, one plain sentence each, and the page says what marks do not do.
+        for meaning in ("Proves you own the GitHub repository.", "Proves you control the website&#x27;s domain.",
+                        "Proves the website stays online"):
+            with self.subTest(meaning=meaning):
+                self.assertIn(meaning, html)
         self.assertIn("Create your portfolio", html)
         self.assertIn("Browse builders", html)
         self.assertNotIn("We never get access to your code", html)

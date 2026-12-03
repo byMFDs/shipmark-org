@@ -9,21 +9,21 @@
   {% block canonical %}<link rel="canonical" href="{% canonical_url %}">{% for version in document_languages %}
   <link rel="alternate" hreflang="{{ version.lang_code }}" href="{{ version.location }}">{% endfor %}{% endblock %}
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#F5F5F3" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F2F0EB" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
   {# Blocking on purpose: applies the saved theme before the first paint (no flash). A file, not inline, for the CSP. #}
   <script src="{% static 'js/theme-init.js' %}"></script>
-  {# Body (Inter) and headline (Manrope) fonts for the page language, so the swap from the fallback is short. #}
-  {% if LANGUAGE_CODE == "uk" or LANGUAGE_CODE == "ru" %}<link rel="preload" href="{% static 'fonts/inter-cyrillic-wght.woff2' %}" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="{% static 'fonts/manrope-cyrillic-wght.woff2' %}" as="font" type="font/woff2" crossorigin>
-  {% endif %}<link rel="preload" href="{% static 'fonts/inter-latin-wght.woff2' %}" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="{% static 'fonts/manrope-latin-wght.woff2' %}" as="font" type="font/woff2" crossorigin>
+  {# Interface (Geist) and headline (Source Serif 4) fonts for the page language, so the swap from the fallback is short. #}
+  {% if LANGUAGE_CODE == "uk" or LANGUAGE_CODE == "ru" %}<link rel="preload" href="{% static 'fonts/geist-cyrillic.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{% static 'fonts/source-serif-4-cyrillic.woff2' %}" as="font" type="font/woff2" crossorigin>
+  {% endif %}<link rel="preload" href="{% static 'fonts/geist-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{% static 'fonts/source-serif-4-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
   <link rel="stylesheet" href="{% static 'css/base.css' %}">
   <link rel="stylesheet" href="{% static 'css/components.css' %}">
   <link rel="stylesheet" href="{% static 'css/motion.css' %}">
   {% block styles %}{% endblock %}
-  {# Icons: all drawn from the S mark. static_v changes the URL when a file changes (browsers cache icons separately). #}
+  {# Icons: all drawn from the S mark (make_icons). static_v changes the URL when a file changes (browsers cache icons separately). #}
   <link rel="icon" href="{% static_v 'brand/favicon.png' %}" type="image/png" sizes="32x32">
   <link rel="icon" href="{% static_v brand.FAVICON_ICO %}" sizes="32x32">
   <link rel="apple-touch-icon" href="{% static_v brand.APPLE_TOUCH_ICON %}">

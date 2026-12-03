@@ -1,7 +1,7 @@
-/* Components: buttons, fields, records, marks, stamps, header, footer, toasts, tabs. */
-/* Components (docs/DESIGN.md). Soft geometry: corners by object size (tokens.css --radius-*), hairline frames,
+/* Components: buttons, fields, marks, stamps, cards, header, footer, toasts, tabs. */
+/* Components (docs/DESIGN.md). Quiet geometry: corners by object size (tokens.css --radius-*), hairline rules,
    depth from layered surfaces; a soft shadow only on floating things and on hovered cards.
-   Lime (--accent) marks the one primary action and earned proof; teal (--signal) means "up". */
+   The one accent (--accent) marks the main action, focus and small signs of "live". Earned marks are ink. */
 
 /* ---------- Icons ---------- */
 
@@ -14,8 +14,7 @@
 
 .icon * { vector-effect: non-scaling-stroke; }
 
-/* A small arrow after a label; it moves 2px on hover. */
-/* Small arrow after a label ("Explore projects ↗"). Moves 2px toward its direction on hover. */
+/* A small arrow after a label; it moves a few pixels on hover. */
 .arrow {
   width: 0.875rem;
   height: 0.875rem;
@@ -32,8 +31,8 @@
 /* Each variant sets three values: --btn-bg (fill), --btn-fg (label) and --btn-edge (border). States change only
    those, so hover, press, focus, disabled and loading look the same on every variant.
    Sizes: .btn--sm 36px (44px on touch screens), default 44px (--control-h), .btn--lg 52px; .btn--icon is a square.
-   Variants: primary (lime), secondary (surface + 3:1 edge), ghost (.btn--ghost = .btn--quiet, text only),
-   danger (outline or filled for final confirmation). Radius: --radius-btn (10px). */
+   Variants: primary (the accent: one per view), secondary (surface + 3:1 edge), ghost (.btn--ghost = .btn--quiet,
+   text only), danger (outline or filled for final confirmation). Radius: --radius-btn (10px). */
 
 .btn {
   --btn-bg: transparent;
@@ -51,83 +50,77 @@
   background: var(--btn-bg);
   color: var(--btn-fg);
   font-weight: 500;
+  letter-spacing: -0.005em;
   line-height: 1.2;
   text-align: center;
   text-decoration: none;
   white-space: nowrap;
+  hyphens: manual;
   cursor: pointer;
   user-select: none;
   transition: transform var(--t-fast) var(--ease-press);
 }
 
-.btn:active { transform: scale(0.98); }
+.btn:active { transform: scale(0.97); }
 
 /* Narrow phones: a long translated label wraps inside the button instead of pushing the page sideways. */
 @media (max-width: 29.99em) {
-  .btn { max-width: 100%; white-space: normal; padding-block: var(--s-2); }
+  .btn { white-space: normal; padding-block: 0.5rem; }
 }
 
 .btn--lg {
   min-height: var(--control-h-lg);
-  padding-inline: var(--btn-pad-lg);
+  padding: 0 var(--btn-pad-lg);
+  font-size: var(--fs-0);
 }
 
-/* Small button: looks 36px in dense rows; grows to 44px on touch screens. */
 .btn--sm {
   min-height: var(--control-h-sm);
-  padding-inline: var(--btn-pad-sm);
+  padding: 0 var(--btn-pad-sm);
   font-size: var(--fs--1);
 }
 
 .btn--sm .icon { width: var(--icon-s); height: var(--icon-s); }
 
+/* Touch screens: small buttons still have a 44px target. */
 @media (pointer: coarse) {
   .btn--sm { min-height: var(--control-h); }
 }
 
-/* The arrow sits at the right edge of wide buttons, like the hero action in the sketches. */
-.btn--lg .arrow { margin-left: var(--s-3); }
+.btn--lg .arrow { margin-left: var(--s-2); }
 
-.btn--primary { --btn-bg: var(--accent); --btn-fg: var(--on-accent); --btn-edge: var(--focus-edge); }
+.btn--primary { --btn-bg: var(--accent); --btn-fg: var(--on-accent); --btn-edge: var(--accent); }
 .btn--secondary { --btn-bg: var(--surface); --btn-fg: var(--text); --btn-edge: var(--line-strong); }
 .btn--quiet,
 .btn--ghost { padding-inline: var(--s-3); }
-/* Give removal controls red edges and final confirmations a solid fill. */
+
 .btn--danger-ghost { --btn-bg: var(--btn-ghost-bg, transparent); --btn-fg: var(--danger-text); --btn-edge: var(--danger); }
 .btn--danger { --btn-bg: var(--danger-bg); --btn-fg: var(--on-danger); --btn-edge: var(--danger); }
 .btn--warn { --btn-fg: var(--warn-text); --btn-edge: var(--warn); }
 .link--danger { color: var(--danger-text); text-decoration-color: var(--danger); }
 
 @media (hover: hover) {
-  .btn--primary:hover { --btn-bg: var(--accent-hover); --btn-edge: var(--focus-edge); }
+  .btn--primary:hover { --btn-bg: var(--accent-hover); --btn-edge: var(--accent-hover); }
   .btn--secondary:hover { --btn-edge: var(--text); }
   .btn--quiet:hover,
   .btn--ghost:hover { --btn-bg: var(--tint); }
   .btn--danger-ghost:hover { --btn-bg: var(--danger-tint); }
   .btn--danger:hover { --btn-bg: var(--danger-hover); }
   .btn--warn:hover { --btn-bg: var(--warn-bg); }
-  .link--danger:hover { text-decoration-color: currentColor; }
 }
 
-/* Keep the action colour visible when pressing or using the keyboard. */
 .btn--danger-ghost:is(:focus-visible, :active) { --btn-bg: var(--danger-tint); }
 .btn--danger:is(:focus-visible, :active) { --btn-bg: var(--danger-hover); }
 .btn--warn:is(:focus-visible, :active) { --btn-bg: var(--warn-bg); }
-:is(.btn--danger-ghost, .btn--danger, .link--danger):focus-visible {
-  outline-color: var(--danger);
-  box-shadow: none;
-}
-.btn--warn:focus-visible { outline-color: var(--warn); box-shadow: none; }
+:is(.btn--danger-ghost, .btn--danger, .link--danger):focus-visible { outline-color: var(--danger); }
 
-/* Show a reaction to pressing. */
-/* Press: a small scale (above) plus the hover colour, so touch screens get an answer too. */
-.btn--primary:active { --btn-bg: var(--accent-hover); --btn-edge: var(--focus-edge); }
+.btn--primary:active { --btn-bg: var(--accent-hover); --btn-edge: var(--accent-hover); }
 .btn--secondary:active { --btn-bg: var(--tint); --btn-edge: var(--text); }
 .btn--quiet:active,
 .btn--ghost:active { --btn-bg: var(--tint); }
 
-/* Focus follows the rounded corners (outline does, in current browsers). */
 .btn:focus-visible { outline-offset: 3px; }
+.btn--warn:focus-visible { outline-color: var(--warn); }
 
 /* Disabled button: a quiet fill and muted text. A button waiting for an answer (aria-busy) stays as it is. */
 .btn:disabled:not([aria-busy="true"]),
@@ -139,7 +132,6 @@
   transform: none;
 }
 
-/* Show waiting and block repeated presses. */
 /* Loading: aria-busy="true" (any script) blocks further clicks. busy.js also sets data-busy-ring on the button
    that submitted a normal form: the label turns transparent and a ring turns in its place, so the button keeps its
    size. Scripts with their own busy text (domain check) and like/follow (optimistic) keep their label. */
@@ -163,9 +155,8 @@
 
 @keyframes btn-spin { to { transform: rotate(1turn); } }
 
-/* Reduced motion: the ring stands still (base.css stops it); the transparent label still says "busy". */
-
 .btn--icon {
+  flex: none;
   width: var(--control-h);
   padding: 0;
 }
@@ -286,8 +277,7 @@
   .btn[data-busy-ring]::after { animation: none !important; transform: none; }
 }
 
-/* A text link with an arrow. */
-/* A text link with an arrow, used for "Explore projects ↗" and similar. */
+/* A text link with an arrow, used for "Explore projects" and similar. */
 .link-arrow {
   display: inline-flex;
   align-items: center;
@@ -301,9 +291,8 @@
 .link-arrow > span {
   text-decoration: underline;
   text-decoration-thickness: 1px;
-  text-decoration-color: transparent;
-  text-underline-offset: 0.22em;
-  transition: none;
+  text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
+  text-underline-offset: 0.28em;
 }
 
 @media (hover: hover) {
@@ -311,8 +300,7 @@
 }
 
 /* ---------- Fields: input, textarea, select, checkbox, radio, switch; hint and error under the field ---------- */
-/* Fields are quiet wells (--field, a half step toward the page) with a 3:1 edge and 8px corners. Text is at least
-   16px, so iOS never zooms in. */
+/* Fields are quiet wells (--field) with a 3:1 edge and 10px corners. Text is at least 16px, so iOS never zooms in. */
 
 .field {
   display: grid;
@@ -321,6 +309,7 @@
 }
 
 .field__label { font-weight: 500; }
+
 /* A fieldset's legend sits outside its grid, so it needs its own space to match label-to-hint in other fields. */
 .field > legend { margin-bottom: var(--s-2); }
 
@@ -343,7 +332,6 @@
   margin-top: 0.1em;
 }
 
-/* Error summary above the form. */
 /* Summary above a form that failed. Focused on load (form-errors.js) so screen readers read it first. */
 .form-errors {
   display: grid;
@@ -356,7 +344,7 @@
 }
 
 .form-errors__list { margin: 0; padding-left: var(--s-5); display: grid; gap: var(--s-1); color: var(--danger); font-size: var(--fs--1); }
-.form-errors__list a { color: inherit; text-decoration-color: var(--link-line); }
+.form-errors__list a { color: inherit; text-decoration-color: currentColor; }
 
 .input,
 .textarea,
@@ -372,7 +360,6 @@
   font-size: max(16px, 1rem); /* 16px minimum stops iOS from zooming in */
   line-height: 1.4;
   appearance: none;
-  transition: none;
 }
 
 .input::placeholder,
@@ -390,7 +377,7 @@
 .input:focus,
 .textarea:focus,
 .select:focus {
-  border-color: var(--text);
+  border-color: var(--accent-text);
   outline: 2px solid var(--focus);
   outline-offset: 1px;
 }
@@ -416,7 +403,6 @@
 }
 
 .select-wrap { position: relative; display: block; }
-
 .select { padding-right: var(--control-h); cursor: pointer; } /* room for the chevron */
 
 .select-wrap > .icon {
@@ -428,6 +414,20 @@
   transform: translateY(-50%);
   color: var(--muted);
   pointer-events: none;
+}
+
+.input--file { padding: var(--s-2); cursor: pointer; }
+
+.input--file::file-selector-button {
+  margin-right: var(--s-3);
+  padding: 0.375rem var(--s-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
 }
 
 /* Checkbox: a 20px square with 6px corners in a row at least 44px tall. */
@@ -458,40 +458,36 @@
   content: "";
   width: 0.75rem;
   height: 0.75rem;
-  background: var(--paper);
+  background: var(--on-accent);
   clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
   transform: scale(0);
   transition: transform var(--t-fast) var(--ease-out);
 }
 
 .checkbox:checked {
-  background: var(--text);
-  border-color: var(--text);
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 .checkbox:checked::before { transform: scale(1); }
-
 .checkbox[aria-invalid="true"] { border-color: var(--danger); }
 
 @media (forced-colors: active) {
   .checkbox::before { background: CanvasText; }
 }
 
-/* Show removal choices in red and keep their selected mark red too. */
+/* Removal choices stay red when selected. */
 .check--danger { color: var(--danger-text); }
+
 .check--danger :is(.checkbox, .radio):checked {
   background: var(--danger-tint);
   border-color: var(--danger);
 }
-.check--danger :is(.checkbox, .radio):checked::before { background: var(--danger-text); }
-.check--danger :is(.checkbox, .radio):focus-visible {
-  outline-color: var(--danger);
-  box-shadow: none;
-}
 
-/* Radio button: the round partner of the checkbox. */
-/* Show the choice in a radio group. */
-/* Radio: the round twin of the checkbox (a chosen option is filled with the text color). */
+.check--danger :is(.checkbox, .radio):checked::before { background: var(--danger-text); }
+.check--danger :is(.checkbox, .radio):focus-visible { outline-color: var(--danger); }
+
+/* Radio: the round twin of the checkbox. */
 .radio {
   appearance: none;
   flex: none;
@@ -511,20 +507,19 @@
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 50%;
-  background: var(--paper);
+  background: var(--on-accent);
   transform: scale(0);
   transition: transform var(--t-fast) var(--ease-out);
 }
 
-.radio:checked { background: var(--text); border-color: var(--text); }
+.radio:checked { background: var(--accent); border-color: var(--accent); }
 .radio:checked::before { transform: scale(1); }
 
 @media (forced-colors: active) {
   .radio::before { background: CanvasText; }
 }
 
-/* Switch: the same checkbox drawn as a track with a knob; role="switch" in the markup. */
-/* <label class="check"><input class="switch" type="checkbox" role="switch"> Label</label>. The knob moves with
+/* Switch: the same checkbox drawn as a track with a knob; role="switch" in the markup. The knob moves with
    transform only; "on" is shown by the filled track and the knob's side, never by colour alone. */
 .switch {
   appearance: none;
@@ -551,8 +546,8 @@
   transition: transform var(--t-fast) var(--ease-out);
 }
 
-.switch:checked { background: var(--text); border-color: var(--text); }
-.switch:checked::before { background: var(--paper); transform: translateX(1rem); }
+.switch:checked { background: var(--accent); border-color: var(--accent); }
+.switch:checked::before { background: var(--on-accent); transform: translateX(1rem); }
 .switch[aria-invalid="true"] { border-color: var(--danger); }
 .switch:disabled { opacity: 0.6; cursor: not-allowed; }
 
@@ -560,9 +555,8 @@
   .switch::before { background: CanvasText; }
 }
 
-/* A value to paste (DNS record, meta tag, badge code) next to the Copy button. */
-/* A literal value to paste (DNS record, meta tag, embed snippet): mono, selectable in one tap.
-   Sits next to a .btn--copy button; the text stays selectable when JS is off. */
+/* A literal value to paste (DNS record, meta tag, embed snippet): mono, selectable in one tap. Sits next to a
+   .btn--copy button; the text stays selectable when JS is off. */
 .code-value {
   flex: 1 1 14rem;
   min-width: 0;
@@ -580,9 +574,8 @@
 
 .btn--copy { flex: none; gap: var(--s-2); }
 
-/* ---------- Record: a frame with a mono header row (proof, log, badge, filters) ---------- */
-/* "Shipmark / Project record   № 0042", "Relay / Build log". Phones: 16px inside, from 30em 24px. */
-
+/* ---------- Record: a framed block with a quiet header row (proof, log, badge, filters) ---------- */
+/* Phones: 16px inside, from 30em 24px. */
 .record {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -592,9 +585,10 @@
 .record__head {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
   gap: var(--s-2) var(--s-4);
-  padding: var(--s-3) var(--s-4);
+  padding: var(--s-4);
 }
 
 .record__body { padding: 0 var(--s-4) var(--s-4); }
@@ -609,10 +603,6 @@
   margin: var(--s-5) 0;
   border: 0;
   background: var(--line);
-}
-
-@media (min-width: 48em) {
-  .record__head { padding: var(--s-5) var(--s-5) var(--s-4); }
 }
 
 /* ---------- Plate: a project in close-up ---------- */
@@ -640,7 +630,7 @@
 .plate__title {
   font-family: var(--font-display);
   font-size: var(--fs-2);
-  font-weight: 500;
+  font-weight: 460;
   line-height: var(--lh-tight);
   letter-spacing: -0.02em;
 }
@@ -653,7 +643,7 @@
 }
 
 @media (hover: hover) {
-  .plate__title a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+  .plate__title a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 }
 
 .plate__tagline {
@@ -673,7 +663,7 @@
 
 .plate__owner a { color: inherit; }
 
-/* The strip where hallmarks sit. */
+/* The strip where marks sit. */
 .plate__strip {
   display: flex;
   flex-wrap: wrap;
@@ -691,19 +681,16 @@
 
 /* Self-declared: "Built with Cursor · self-declared". */
 .declared {
-  font-family: var(--font-mono);
-  font-size: var(--fs--2);
-  letter-spacing: var(--track-label);
-  text-transform: uppercase;
+  font-size: var(--fs--1);
   color: var(--muted);
 }
 
-/* ---------- Project card (grids: landing) ---------- */
+/* ---------- Generic card (grids: landing, news) ---------- */
 
 .card-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--s-5);
+  gap: var(--grid-gap);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -714,8 +701,10 @@
 }
 
 @media (min-width: 64em) {
-  .card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-6); }
+  .card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+.card-grid > li { min-width: 0; }
 
 .card {
   position: relative;
@@ -725,29 +714,24 @@
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
-  transition: none;
 }
 
+/* A preview area is a tinted surface (ink mixed into paper), so it reads as a picture on a card. */
 .card__media {
-  /* A preview area is a tinted surface (ink mixed into paper), so it reads as a picture on a white card.
-     Resolved here so it follows .band and data-theme. */
-  --preview-bg: color-mix(in srgb, var(--text) 5%, var(--paper));
-}
-
-/* Cover at the top of the card: the card corner minus the 1px border, so nothing sticks out past the edge. */
-.card__media {
+  --preview-bg: color-mix(in srgb, var(--text) 6%, var(--paper));
+  position: relative;
   aspect-ratio: 16 / 10;
   overflow: hidden;
   background: var(--preview-bg);
-  border-bottom: 1px solid var(--line);
   border-radius: calc(var(--radius-card) - 1px) calc(var(--radius-card) - 1px) 0 0;
 }
 
 .card__media > * {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 600ms var(--ease-out);
 }
 
 .card__body {
@@ -765,7 +749,7 @@
 .card__title {
   font-family: var(--font-display);
   font-size: var(--fs-2);
-  font-weight: 500;
+  font-weight: 460;
   line-height: var(--lh-tight);
   letter-spacing: -0.02em;
 }
@@ -785,7 +769,6 @@
 }
 
 .card a:not(.card__title a, .project-card__link) { position: relative; z-index: 2; }
-
 .card__tagline { color: var(--muted); }
 
 .card__marks {
@@ -810,11 +793,9 @@
 .card__foot .arrow { color: var(--text); width: 1rem; height: 1rem; }
 
 @media (hover: hover) {
-  .card:hover .card__media > * { transform: scale(1.02); }
   .card:hover .card__foot .arrow { transform: translate(2px, -2px); }
 }
 
-.card:focus-within { border-color: var(--line-strong); }
 .card__title a:focus-visible { outline: none; }
 .card:has(.card__title a:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
 
@@ -836,9 +817,7 @@
   border-bottom: 1px solid var(--line);
 }
 
-/* Move all compact stamps to their own line in narrow cards. */
-/* Phones: the marks get the whole row under the thumbnail and text (in the text column alone, 230px wide at 360,
-   they stood one per line). */
+/* Phones: the marks get the whole row under the thumbnail and the text. */
 .plate-row__marks { grid-column: 1 / -1; }
 
 @media (min-width: 48em) {
@@ -847,11 +826,10 @@
 }
 
 .plate-row__name {
-  font-family: var(--font-display);
+  font-weight: 600;
   font-size: var(--fs-1);
-  font-weight: 500;
   line-height: var(--lh-snug);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.012em;
   overflow-wrap: anywhere;
 }
 
@@ -861,7 +839,7 @@
 }
 
 @media (hover: hover) {
-  .plate-row__name a:hover { text-decoration: underline; }
+  .plate-row__name a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
 }
 
 .plate-row__tagline {
@@ -880,9 +858,7 @@
   gap: var(--s-1);
 }
 
-/* Thumbnail in a row: the first screenshot or the first letter of the name; 6px corners. */
-/* Discover and profile: each row is a separate card with a gap, so a long list on a phone reads as separate
-   objects, not one column cut by lines. */
+/* Discover and profile: each row is a separate card with a gap, so a long list on a phone reads as separate objects. */
 .explore__list,
 .profile .plate-list {
   display: grid;
@@ -903,34 +879,39 @@
   .profile .plate-list > .plate-row { padding: var(--s-4) var(--s-5); }
 }
 
-/* Cover in a list row: first screenshot or the first letter of the project name. */
+/* Cover in a list row: first screenshot or the first letter of the project name. A fixed 4:3 frame. */
 .project-thumb {
+  position: relative;
   flex: none;
   display: grid;
   place-content: center;
-  width: 5rem;
-  height: 3.5rem;
+  width: 5.5rem;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
-  object-fit: cover;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--text) 6%, var(--paper));
+  border-radius: var(--radius-field);
   color: var(--muted);
   font-family: var(--font-display);
-  font-size: var(--fs-1);
-  font-weight: 500;
+  font-size: var(--fs-2);
+  font-weight: 460;
+}
+
+.project-thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 /* ---------- Badges after a name: official account, moderator (one component) ----------
-   The same twelve-point rosette symbol, reference blue for official accounts and red for moderators.
-   These two reference colours are deliberately independent of the site palette.
-   Hover or focus: a short mono tooltip. Click or tap: the shared panel (.badge-pop, badges.js). The glyph has a
-   fixed em size, so nothing moves when it loads; the hit area grows invisibly around it. */
-
+   The same rosette symbol. Official accounts use the accent, moderators the muted ink. Hover or focus: a short
+   tooltip. Click or tap: the shared panel (.badge-pop, badges.js). The glyph has a fixed em size, so nothing moves
+   when it loads; the hit area grows invisibly around it. */
 .badge-symbols { position: absolute; width: 0; height: 0; overflow: hidden; }
 
 .user-mark {
-  --mark-size: 0.85em;
+  --mark-size: 0.95em;
   position: relative;
   z-index: 2; /* above a card's stretched title link */
   display: inline-grid;
@@ -942,19 +923,19 @@
   margin: 0;
   margin-inline-start: 0.3em;
   padding: 0;
-  vertical-align: -0.1em;
+  vertical-align: -0.12em;
   background: none;
   border: 0;
   border-radius: var(--radius-xs);
-  color: var(--text);
+  color: var(--accent-text);
   line-height: 0;
   cursor: pointer;
   transition: transform var(--t-fast) var(--ease-out);
 }
 
-.user-mark--s { --mark-size: 0.8em; }
-.user-mark--l { --mark-size: 0.7em; }
-.user-mark--moderator { color: var(--muted); }
+.user-mark--s { --mark-size: 0.85em; }
+.user-mark--l { --mark-size: 0.75em; }
+.user-mark--moderator { color: var(--danger-text); }
 .user-mark .icon { width: 100%; height: 100%; }
 
 .user-mark::before {
@@ -969,9 +950,9 @@
 
 .user-mark:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .user-mark:active { transform: scale(0.92); }
+
 @media (hover: hover) { .user-mark:hover { transform: scale(1.08); } }
 
-/* Place the badge name above the name. */
 /* Tooltip: the badge's own label. Physical left + translateX keeps it centred in both directions (RTL too). */
 .user-mark::after {
   content: attr(data-tip);
@@ -982,20 +963,20 @@
   border-radius: var(--radius-sm);
   background: var(--text);
   color: var(--paper);
-  font: 400 var(--fs--2) / 1.4 var(--font-mono);
-  letter-spacing: var(--track-label);
-  text-transform: uppercase;
+  font: 500 var(--fs--1) / 1.4 var(--font-sans);
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
   transform: translate(-50%, 4px);
   transition: opacity var(--t-fast), transform var(--t-fast) var(--ease-out);
 }
+
 .user-mark:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
+
 @media (hover: hover) { .user-mark:hover::after { opacity: 1; transform: translate(-50%, 0); } }
+
 .user-mark[aria-expanded="true"]::after { opacity: 0; }
 
-/* Badge popover: next to the badge on desktop, a bottom sheet on a phone. */
 /* The panel: a popover next to the badge (position from badges.js), a bottom sheet under 48em. */
 .badge-pop {
   position: fixed;
@@ -1012,9 +993,11 @@
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-pop);
 }
+
 .badge-pop[hidden] { display: none; }
 .badge-pop:focus { outline: none; }
 .badge-pop:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
 .badge-pop.is-sheet {
   top: auto;
   right: 0;
@@ -1025,14 +1008,16 @@
   border-width: 1px 0 0;
   border-radius: var(--radius-card) var(--radius-card) 0 0;
 }
+
 .badge-pop__close { position: absolute; top: var(--s-2); inset-inline-end: var(--s-2); }
 .badge-pop__body { display: grid; gap: var(--s-3); }
 .badge-pop__head { display: flex; align-items: center; gap: var(--s-2); }
-.badge-pop__glyph { display: inline-grid; width: 1.5rem; height: 1.5rem; flex: none; color: var(--text); }
-.badge-pop__glyph--moderator { color: var(--muted); }
+.badge-pop__glyph { display: inline-grid; width: 1.5rem; height: 1.5rem; flex: none; color: var(--accent-text); }
+.badge-pop__glyph--moderator { color: var(--danger-text); }
 .badge-pop__glyph .icon { width: 100%; height: 100%; }
 .badge-pop__title { margin: 0; font-size: var(--fs-1); }
 .badge-pop__text { display: flex; align-items: flex-start; gap: var(--s-2); margin: 0; }
+
 .badge-pop__facts {
   display: grid;
   gap: var(--s-2);
@@ -1043,6 +1028,7 @@
   font-size: var(--fs--1);
   list-style: none;
 }
+
 .badge-pop__facts li { display: flex; align-items: center; gap: var(--s-2); }
 .badge-pop__facts li[hidden] { display: none; }
 .badge-pop__facts .icon,
@@ -1053,12 +1039,12 @@
   .badge-pop.is-open { animation: badge-pop-in 160ms var(--ease-out); }
   .badge-pop.is-open.is-sheet { animation: badge-sheet-in 220ms var(--ease-out); }
 }
+
 @keyframes badge-pop-in { from { opacity: 0; transform: translateY(4px) scale(0.98); } }
 @keyframes badge-sheet-in { from { transform: translateY(100%); } }
 
 /* ---------- Moderation notices and the "Moderate" menu ---------- */
-/* A notice is a framed record with a danger rule on the left for sanctions (it limits what you can do). */
-
+/* A notice is a framed block with a danger rule on the left for sanctions (it limits what you can do). */
 .account-notices { display: grid; gap: var(--s-3); margin-block: var(--s-4); }
 
 .notice {
@@ -1071,13 +1057,14 @@
 }
 
 .notice p { margin: 0; }
-.notice__title { font-weight: 500; }
+.notice__title { font-weight: 600; }
 .notice--sanction { border-left: 3px solid var(--danger); }
 .notice form { justify-self: start; }
 
 .mod-menu { position: relative; display: inline-block; }
 .mod-menu__button { list-style: none; }
 .mod-menu__button::-webkit-details-marker { display: none; }
+
 .mod-menu__panel {
   position: absolute;
   z-index: 20;
@@ -1092,13 +1079,12 @@
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-pop);
 }
+
 .mod-menu[open] .mod-menu__panel { animation: menu-in var(--t-base) var(--ease-out); }
 
-/* ---------- Hallmark: a flat "pill" mark "✓ Repo owner" ---------- */
-/* Tell an earned mark from an empty one. */
-/* Earned: lime fill, ink mono label, a check. Not earned: dashed outline, muted, "Not yet".
+/* ---------- Hallmark: a small flat mark "Repo owner" with a check ---------- */
+/* Earned: an ink fill with paper text. Not earned: a dashed outline, muted, "Not yet".
    Names stay English in every language (see docs/EDITING.md), so chips keep one width. */
-
 .hallmark {
   display: inline-flex;
   flex-wrap: wrap;
@@ -1116,12 +1102,11 @@
   min-height: 1.75rem;
   padding: 0 var(--chip-pad) 0 var(--s-2);
   border: 1px solid transparent;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   color: var(--proof);
-  font-family: var(--font-mono);
-  font-size: var(--fs--2);
+  font-size: var(--fs--1);
+  font-weight: 600;
   line-height: 1;
-  letter-spacing: 0.02em;
   white-space: nowrap;
 }
 
@@ -1146,8 +1131,7 @@
 
 .hallmark--s .hallmark__chip { min-height: 1.5rem; padding: 0 var(--s-2) 0 0.375rem; gap: var(--s-1); }
 .hallmark--s .hallmark__glyph { width: 0.75rem; height: 0.75rem; }
-
-.hallmark--l .hallmark__chip { min-height: 2rem; padding: 0 0.875rem 0 0.625rem; font-size: var(--fs--1); }
+.hallmark--l .hallmark__chip { min-height: 2rem; padding: 0 0.875rem 0 0.625rem; font-size: var(--fs-0); }
 .hallmark--l .hallmark__glyph { width: 1rem; height: 1rem; }
 
 .is-unearned .hallmark__chip {
@@ -1157,10 +1141,7 @@
 
 .is-unearned .hallmark__chip::before { content: none; }
 
-.hallmark__state {
-  color: var(--muted);
-}
-
+.hallmark__state { color: var(--muted); }
 .hallmark__state::before { content: "· "; content: "· " / ""; } /* decorative: not read aloud */
 
 .hallmark__fact {
@@ -1169,8 +1150,7 @@
   line-height: var(--lh-snug);
 }
 
-/* Put the confirmed fact under the large mark. */
-/* L: the fact goes under the chip. */
+/* L: the confirmed fact goes under the chip. */
 .hallmark--l {
   flex-direction: column;
   align-items: flex-start;
@@ -1182,50 +1162,42 @@
   .is-unearned .hallmark__chip { border-style: dashed; }
 }
 
-/* ---------- Proof note "↳ Marks are never permanent." ---------- */
-/* Light theme: a lime note. Dark theme: a card with a lime edge (a big lime fill glares on graphite; only buttons
-   and stamps carry large lime fills there). Tokens: --note-bg, --note-fg, --note-edge. */
-
+/* ---------- Proof note "Marks are never permanent." ---------- */
+/* An editorial aside: a short rule on the left, the words in the reading colour. Tokens: --note-bg, --note-fg. */
 .proof-note {
   display: flex;
   gap: var(--s-3);
-  padding: var(--s-4) var(--s-5);
-  background: var(--note-bg, var(--proof-bg));
-  border: 1px solid var(--note-edge, transparent);
-  border-radius: var(--radius-field);
-  color: var(--note-fg, var(--proof));
-  font-family: var(--font-mono);
-  font-size: var(--fs--2);
+  padding: var(--s-1) 0 var(--s-1) var(--s-4);
+  background: transparent;
+  border-left: 2px solid var(--text);
+  color: var(--note-fg, var(--text));
+  font-size: var(--fs--1);
   line-height: 1.6;
-  letter-spacing: var(--track-label);
-  text-transform: uppercase;
 }
 
-.proof-note .icon { width: var(--icon-s); height: var(--icon-s); margin-top: 0.05em; }
+.proof-note .icon { width: var(--icon-s); height: var(--icon-s); margin-top: 0.15em; }
 
 /* ---------- Band: a dark strip for statements; uses the dark tokens in both themes ---------- */
-
 .band {
   --paper: var(--band-bg);
   background: var(--band-bg);
   color: var(--text);
 }
 
-/* ---------- Section heading: label, heading, lede and a link on the right ---------- */
-
+/* ---------- Section heading: eyebrow, heading, lede and a link on the right ---------- */
 .section-head {
   display: grid;
-  gap: var(--s-4);
+  gap: var(--s-3);
   margin-bottom: var(--s-6);
 }
 
-.section-head h2 { max-width: 20ch; }
+.section-head h2 { max-width: 22ch; }
 
 @media (min-width: 48em) {
   .section-head {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: end;
-    gap: var(--s-4) var(--s-6);
+    gap: var(--s-3) var(--s-6);
     margin-bottom: var(--s-7);
   }
   .section-head > :not(.section-head__aside) { grid-column: 1; }
@@ -1241,8 +1213,7 @@
   transform-origin: left center;
 }
 
-/* ---------- Chips and tags ("pills") ---------- */
-
+/* ---------- Chips and tags ---------- */
 .chip-list {
   display: flex;
   flex-wrap: wrap;
@@ -1258,15 +1229,14 @@
   align-items: center;
   min-height: 2rem;
   padding: 0 var(--chip-pad);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: var(--fs--2);
+  background: var(--tint);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: var(--fs--1);
+  font-weight: 500;
   line-height: 1;
   text-decoration: none;
   white-space: nowrap;
-  transition: none;
 }
 
 /* Visible chip is 32px; the tap area is 44px (the row gap leaves room for it). */
@@ -1277,45 +1247,17 @@ a.chip::after {
 }
 
 @media (hover: hover) {
-  a.chip:hover {
-    color: var(--text);
-    border-color: var(--line-strong);
-  }
+  a.chip:hover { box-shadow: inset 0 0 0 1px var(--line-strong); }
 }
 
 .chip[aria-current="true"],
 .chip[aria-current="page"] {
   color: var(--paper);
   background: var(--text);
-  border-color: var(--text);
 }
 
-/* File field: the browser's button styled like our secondary. */
-/* File input: the browser's button styled like our secondary button. */
-.input--file { padding: var(--s-2); cursor: pointer; }
-
-.input--file::file-selector-button {
-  min-height: 2.5rem;
-  margin-right: var(--s-3);
-  padding: 0 var(--s-3);
-  background: var(--paper);
-  color: var(--text);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-btn); /* a button: same corners as .btn */
-  font: inherit;
-  font-weight: 500;
-  cursor: pointer;
-  transition: none;
-}
-
-@media (hover: hover) {
-  .input--file:hover::file-selector-button { border-color: var(--text); }
-}
-
-/* A person's status ("Open to work"): a "pill" with a coloured dot and text. */
-/* A statement by the person, not proof: a quiet pill in sentence case with a teal dot (the person is available in
-   some way). .status-chip--quiet (for example "Not available") has a grey dot. Colour is never the only cue: the
-   words say it. */
+/* A statement by the person, not proof: a quiet pill with a dot. .status-chip--quiet has a grey dot. Colour is
+   never the only cue: the words say it. */
 .status-chip {
   display: inline-flex;
   align-items: center;
@@ -1339,17 +1281,15 @@ a.chip::after {
   height: 0.5rem;
   border-radius: 50%;
   background: var(--signal);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--signal) 25%, transparent);
 }
 
-.status-chip--quiet::before { background: var(--line-strong); box-shadow: none; }
+.status-chip--quiet::before { background: var(--line-strong); }
 
 @media (forced-colors: active) {
   .status-chip::before { background: CanvasText; }
 }
 
 /* ---------- Avatars: people are always round; sizes xs 24 · s 32 · m 48 · l 96 · xl 128 ---------- */
-
 .avatar {
   --size: 2rem;
   flex: none;
@@ -1370,6 +1310,7 @@ a.chip::after {
 .avatar--initials {
   display: inline-grid;
   place-items: center;
+  background: var(--tint);
   color: var(--muted);
   font-size: calc(var(--size) * 0.4);
   font-weight: 600;
@@ -1377,17 +1318,43 @@ a.chip::after {
   user-select: none;
 }
 
+/* ---------- Disclosures: a plain <summary> is a control, 44px tall, with our own chevron ---------- */
+details:not(.profile-completion) > summary:not([class]) {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--control-h);
+  cursor: pointer;
+  list-style: none;
+  font-weight: 500;
+}
+
+details:not(.profile-completion) > summary:not([class])::-webkit-details-marker { display: none; }
+
+details:not(.profile-completion) > summary:not([class])::before {
+  content: "";
+  flex: none;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform var(--t-base) var(--ease-out);
+}
+
+details[open]:not(.profile-completion) > summary:not([class])::before { transform: rotate(45deg); }
+
 /* ---------- Site header: logo, centred navigation, search, theme, language, account ---------- */
-/* Phones: the logo, then the theme and language buttons and the menu button in one 56px row (64px from 48em;
+/* Phones: the logo, then the theme and language buttons and the menu button in one 56px row (68px from 48em;
    --header-h). 48-80em: the main action stays beside the menu button (.site-header__quick). From 80em a three-column
-   grid: logo left, the links in the true centre, then count · search · theme · language · account on the right. Not sticky on purpose: on phones the feed and community tabs stick to the top, and two sticky bars would
-   take a sixth of a small screen. The safe-area padding is the only space above the logo: it keeps the logo out from
-   under a phone's status bar (viewport-fit=cover) and is 0 everywhere else. */
+   grid: logo left, the links in the true centre, then count · search · theme · language · account on the right.
+   Not sticky on purpose: on phones the feed and community tabs stick to the top, and two sticky bars would take a
+   sixth of a small screen. The safe-area padding keeps the logo out from under a phone's status bar. */
 
 .site-header {
   position: relative;
   z-index: 40;
-  background: transparent; /* the page grid (base.css "Page backdrop") runs on behind the header */
+  background: var(--paper);
   padding-top: env(safe-area-inset-top, 0px);
   view-transition-name: site-header;
 }
@@ -1427,9 +1394,11 @@ a.chip::after {
   gap: var(--s-1);
   min-width: 0;
 }
+
 .site-header__count,
 .site-header__search,
 .site-header__account { display: none; }
+
 .site-header__tools .site-menu,
 .site-header__tools .site-header__quick { margin-left: var(--s-1); }
 
@@ -1442,7 +1411,7 @@ a.chip::after {
 .site-logo .logo-mark,
 .site-logo .logo-word { fill: currentColor; }
 
-/* Navigation: plain links; the current page gets the text colour and a short dash under the word. */
+/* Navigation: plain links; the current page gets the text colour and a short bar under the word. */
 .site-nav__list {
   display: flex;
   gap: var(--s-1);
@@ -1459,13 +1428,12 @@ a.chip::after {
   padding: 0 var(--s-3);
   border-radius: var(--radius-btn);
   color: var(--muted);
+  font-size: 0.9375rem;
   font-weight: 500;
   text-decoration: none;
   white-space: nowrap; /* "For You", "Für dich": a label never breaks over two lines */
-  transition: none;
 }
 
-/* Show the short underline of the active item. */
 /* Hover: the same short bar grows under the word. */
 .site-nav__link::after {
   content: "";
@@ -1483,8 +1451,8 @@ a.chip::after {
 
 .site-nav__link[aria-current="page"] { color: var(--text); }
 
-/* The current page's bar is an element (.tab-mark), not the ::after, so a page-to-page view transition can slide it to
-   the next link (motion.css). Same place and look as the hover bar. The phone menu marks the page with ::before. */
+/* The current page's bar is an element (.tab-mark), not the ::after, so a page-to-page view transition can slide it
+   to the next link (motion.css). Same place and look as the hover bar. The phone menu marks the page with ::before. */
 .site-nav__link .tab-mark {
   left: var(--s-3);
   right: var(--s-3);
@@ -1506,10 +1474,7 @@ a.chip::after {
 /* Parts of the open panel are hidden on a phone; the <details> menu is hidden on desktop. */
 .site-header__bar { display: none; }
 
-.site-menu > summary {
-  list-style: none;
-}
-
+.site-menu > summary { list-style: none; }
 .site-menu > summary::-webkit-details-marker { display: none; }
 
 .site-menu__open,
@@ -1524,12 +1489,27 @@ a.chip::after {
   display: none;
 }
 
+/* Under 360px the menu button is only its icon; the words stay for screen readers. */
+@media (max-width: 22.49em) {
+  .site-menu__text {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .site-menu > summary { padding-inline: 0; min-width: var(--control-h); }
+}
+
 .site-menu[open] > summary { background: var(--tint); }
 
-/* Phone menu: a separate card panel under the header (navigation, main action, account, language and theme). */
-/* It never covers the header, never reaches past the screen (it scrolls inside), and is as wide as the content on
-   phones (a 26rem card at the right edge on tablets). Escape, a tap outside, a tap on a link and the Back button close
-   it; Tab stays inside while it is open (menu.js). Without JS it is a plain <details>: it opens and closes. */
+/* Phone menu: a separate panel under the header (navigation, main action, account, language and theme).
+   It never covers the header, never reaches past the screen (it scrolls inside), and is as wide as the content on
+   phones (a 26rem card at the right edge on tablets). Escape, a tap outside, a tap on a link and the Back button
+   close it; Tab stays inside while it is open (menu.js). Without JS it is a plain <details>. */
 .site-menu__panel {
   position: absolute;
   z-index: 45;
@@ -1563,22 +1543,23 @@ a.chip::after {
   min-height: var(--control-h);
   color: var(--text);
   font-family: var(--font-display);
-  font-size: 1.125rem;
+  font-size: 1.25rem;
+  font-weight: 440;
 }
 
 .site-menu__panel .site-nav__link::after { content: none; }
 .site-menu__panel .tab-mark { display: none; }
 .site-menu__panel .site-nav__link[aria-current="page"] { background: var(--tint); }
 
-/* Current page in the menu: a lime dot with a thin ink edge (visible in both themes) and a quiet fill. */
+/* Current page in the menu: a small accent square with the punched corner, and a quiet fill. */
 .site-menu__panel .site-nav__link[aria-current="page"]::before {
   content: "";
   flex: none;
+  align-self: center;
   width: 0.5rem;
   height: 0.5rem;
-  border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 0 1px var(--focus-edge);
+  clip-path: polygon(0 0, 62% 0, 100% 38%, 100% 100%, 0 100%);
 }
 
 @media (hover: hover) {
@@ -1598,7 +1579,7 @@ a.chip::after {
 }
 
 @media (min-width: 48em) {
-  .site-logo { height: 1.5rem; }
+  .site-logo { height: 1.625rem; }
 }
 
 /* From 80em everything is on one line: equal side columns keep the links in the true centre. Below that, four links,
@@ -1617,27 +1598,31 @@ a.chip::after {
   .site-header:not(.site-header--compact) .site-header__account { margin-left: var(--s-2); }
   .site-header:not(.site-header--compact) .site-menu { display: none; }
 }
+
 @media (min-width: 90em) {
   .site-header:not(.site-header--compact) .site-header__count { display: flex; margin-right: var(--s-2); }
 }
 
 /* ---------- Theme button and language menu (header, every width) ---------- */
-/* Theme: the moon in the light theme, the sun in the dark one; after a click the new icon turns in (transform, opacity). */
+/* Theme: the moon in the light theme, the sun in the dark one; after a click the new icon turns in. */
 .theme-toggle .icon { width: var(--icon-m); height: var(--icon-m); }
 .theme-toggle__sun { display: none; }
 :root[data-theme="dark"] .theme-toggle__sun { display: block; }
 :root[data-theme="dark"] .theme-toggle__moon { display: none; }
+
 @media (prefers-reduced-motion: no-preference) {
   .theme-toggle.is-turning .icon { animation: icon-turn-in var(--t-slow) var(--ease-out); }
 }
+
 @keyframes icon-turn-in { from { opacity: 0; transform: rotate(-60deg) scale(0.7); } }
 
-/* Language: a translate icon opening a small card of language codes, two to a row; the current one is marked. */
+/* Language: a translate icon opening a small panel of language codes, two to a row; the current one is marked. */
 .lang-menu { position: relative; }
 .lang-menu > summary { list-style: none; cursor: pointer; }
 .lang-menu > summary::-webkit-details-marker { display: none; }
 .lang-menu[open] > summary { color: var(--text); background: var(--tint); }
 .lang-menu__button .icon { width: var(--icon-m); height: var(--icon-m); }
+
 .lang-menu__panel {
   position: absolute;
   top: calc(100% + var(--s-2));
@@ -1650,15 +1635,18 @@ a.chip::after {
   box-shadow: var(--shadow-pop);
   transform-origin: top right;
 }
+
 .lang-menu[open] .lang-menu__panel { animation: menu-in var(--t-base) var(--ease-out); }
+
 .lang-menu__list {
   display: grid;
-  grid-template-columns: repeat(2, 4.25rem);
+  grid-template-columns: repeat(2, 4.5rem);
   gap: 2px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
+
 .lang-menu__item {
   display: flex;
   align-items: center;
@@ -1672,58 +1660,56 @@ a.chip::after {
   background: transparent;
   color: var(--muted);
   font: 500 var(--fs--1) / 1 var(--font-mono);
-  letter-spacing: var(--track-label);
   cursor: pointer;
 }
+
 .lang-menu__item[aria-current="true"] { background: var(--tint); color: var(--text); }
 .lang-menu__tick { width: var(--icon-s); height: var(--icon-s); }
-.lang-menu__item:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; box-shadow: inset 0 0 0 4px var(--focus-edge); }
+.lang-menu__item:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+
 @media (hover: hover) {
   .lang-menu__item:hover { background: var(--tint); color: var(--text); }
 }
+
 @media (pointer: coarse) {
   .lang-menu__item { min-height: var(--control-h); }
 }
 
 /* ---------- Verified projects counter in the header ----------
-   "<n> verified projects" (pages/stats.py): published projects with at least one earned hallmark, shown only from
-   PUBLIC_VERIFIED_COUNT_MIN. A quiet fact, not a live counter: a static lime dot with a soft halo (no pulse), the
-   number in the text colour and a little heavier, the words in muted mono. In the bar from 80em; inside the menu below
-   that. The number counts up once over a hidden copy of the final text (same grid cell), so the width never changes. */
-
+   "<n> verified projects" (pages/stats.py): shown only from PUBLIC_VERIFIED_COUNT_MIN. A quiet fact, not a live
+   counter: a small accent dot, the number in the text colour and a little heavier, the words muted. In the bar from
+   90em; inside the menu below that. The number counts up once over a hidden copy of the final text (same grid cell),
+   so the width never changes. */
 .site-count {
   display: none;
   align-items: center;
   gap: var(--s-2);
   margin: 0;
   color: var(--muted);
-  font-family: var(--font-mono);
   font-size: var(--fs--1);
   line-height: 1.2;
   white-space: nowrap;
   cursor: default;
 }
 
-/* The halo is a ring of the same lime at low opacity: decorative only, the words carry the meaning. */
 .site-count__dot {
   flex: none;
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 0 0.1875rem color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
 .site-count__text { min-width: 0; }
 
 .site-count__n {
   display: inline-grid;
-  margin-right: 0.15em; /* mono words already carry their own space; this keeps the number from crowding them */
+  margin-right: 0.15em;
   color: var(--text);
-  font-family: var(--font-sans);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
+
 .site-count__n > * { grid-area: 1 / 1; text-align: end; }
 .site-count__ghost { visibility: hidden; }
 
@@ -1738,7 +1724,6 @@ a.chip::after {
 /* ---------- People search in the header ----------
    In the open bar: a search icon (a <details>) that opens a small form under it. In the menu: a plain form at the
    top of the panel. Both submit to Discover → People. */
-
 .site-search { position: relative; }
 .site-search > summary { list-style: none; cursor: pointer; }
 .site-search > summary::-webkit-details-marker { display: none; }
@@ -1758,25 +1743,19 @@ a.chip::after {
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-pop);
 }
+
 .site-search[open] .site-search__panel { animation: menu-in var(--t-base) var(--ease-out); }
 
-.site-search__row {
-  display: flex;
-  gap: var(--s-2);
-}
+.site-search__row { display: flex; gap: var(--s-2); }
 .site-search__row .input { flex: 1; min-width: 0; }
-
-.site-search--panel {
-  display: flex;
-  gap: var(--s-2);
-}
+.site-search--panel { display: flex; gap: var(--s-2); }
 .site-search--panel .input { flex: 1; min-width: 0; }
 
 /* ---------- Account menu (header after sign-in) ---------- */
-
 .user-menu { position: relative; }
 
 .user-menu__button {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: var(--s-1);
@@ -1790,8 +1769,8 @@ a.chip::after {
 }
 
 .user-menu__button::-webkit-details-marker { display: none; }
-/* "New replies" (community notifications): a small ink dot on the avatar; the summary's aria-label says it too. */
-.user-menu__button { position: relative; }
+
+/* "New replies" (community notifications): a small accent dot on the avatar; the summary's aria-label says it too. */
 .user-menu__dot {
   position: absolute;
   top: 0.45rem;
@@ -1799,9 +1778,10 @@ a.chip::after {
   width: 0.6rem;
   height: 0.6rem;
   border-radius: 50%;
-  background: var(--text);
+  background: var(--accent);
   box-shadow: 0 0 0 2px var(--paper);
 }
+
 .user-menu__button .icon { width: var(--icon-s); height: var(--icon-s); transition: transform var(--t-base) var(--ease-out); }
 .user-menu[open] .user-menu__button .icon { transform: rotate(180deg); }
 .user-menu[open] .user-menu__button { background: var(--tint); }
@@ -1810,7 +1790,7 @@ a.chip::after {
   .user-menu__button:hover { color: var(--text); }
 }
 
-/* Dropdown menu: a card with 14px corners; items inside have 10px corners (14 - 4px padding). */
+/* Dropdown menu: a card with 16px corners; items inside have 10px corners. */
 .user-menu__panel {
   position: absolute;
   right: 0;
@@ -1832,10 +1812,8 @@ a.chip::after {
   margin-bottom: var(--s-1);
   border-bottom: 1px solid var(--line);
   color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: var(--fs--2);
-  letter-spacing: var(--track-label);
-  text-transform: uppercase;
+  font-size: var(--fs--1);
+  font-weight: 500;
   overflow-wrap: anywhere;
 }
 
@@ -1853,7 +1831,6 @@ a.chip::after {
   margin-inline-start: var(--s-2);
   padding-inline: var(--s-2);
   background: var(--tint);
-  border: 1px solid var(--line);
   border-radius: var(--radius-pill);
   font-size: var(--fs--2);
 }
@@ -1902,7 +1879,6 @@ a.chip::after {
    One 12-column grid. Phones: brand across, link columns two by two, then the bottom bar with the copyright.
    48em: brand across, three columns of 4. 64em: brand and the three columns take 3 each. Language and theme are
    buttons in the header. */
-
 .site-footer {
   margin-top: var(--section);
   padding-bottom: calc(var(--s-5) + env(safe-area-inset-bottom));
@@ -1913,8 +1889,8 @@ a.chip::after {
   position: relative;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--s-5) var(--s-5);
-  padding-top: var(--s-6);
+  gap: var(--s-6) var(--s-5);
+  padding-top: var(--s-7);
 }
 
 /* A hairline above the footer, as wide as the content (like the header). */
@@ -1928,28 +1904,37 @@ a.chip::after {
   background: var(--line);
 }
 
-/* After a dark band (landing) the footer starts right under it, without the hairline. */
+/* After a band (landing) the footer starts right under it, without the hairline. */
 .site-footer--flush { margin-top: 0; }
 .site-footer--flush .site-footer__inner::before { content: none; }
 
 .site-footer__brand {
   grid-column: 1 / -1;
   display: grid;
-  gap: var(--s-1);
+  gap: var(--s-2);
   align-content: start;
   justify-items: start;
 }
 
 .site-footer__home { display: inline-flex; align-items: center; min-height: var(--control-h); color: var(--text); }
-.site-footer__brand .site-logo { height: 1.5rem; }
-.site-footer__domain { margin: 0; font-size: var(--fs--2); letter-spacing: var(--track-label); }
-.site-footer__tagline { margin: 0; max-width: 28ch; color: var(--text); }
+.site-footer__brand .site-logo { height: 1.75rem; }
+.site-footer__domain { margin: 0; font-size: var(--fs--1); }
+
+.site-footer__tagline {
+  margin: 0;
+  max-width: 20ch;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: var(--fs-2);
+  font-weight: 440;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
 
 .site-footer__social { display: flex; flex-wrap: wrap; gap: 0 var(--s-4); margin: 0; padding: 0; list-style: none; }
 .site-footer__social a { display: inline-flex; align-items: center; min-height: var(--control-h); color: var(--muted); }
-
 .site-footer__col { min-width: 0; }
-.site-footer__heading { margin: 0 0 var(--s-1); color: var(--text); }
+.site-footer__heading { margin: 0 0 var(--s-2); color: var(--text); }
 
 .site-footer__links {
   display: grid;
@@ -1968,7 +1953,6 @@ a.chip::after {
   color: var(--muted);
   text-decoration: none;
   overflow-wrap: anywhere;
-  transition: none;
 }
 
 .site-footer__links a::after {
@@ -1985,7 +1969,6 @@ a.chip::after {
 }
 
 [dir="rtl"] .site-footer__links a::after { transform-origin: right; }
-
 .site-footer__links a:focus-visible { color: var(--text); }
 .site-footer__links a:focus-visible::after { transform: scaleX(1); }
 
@@ -2009,6 +1992,7 @@ a.chip::after {
 /* Theme in Settings: a track of two equal options (icon + name); the chosen one is filled with the text colour.
    Where :has() works the fill is one block that slides to the chosen option (transform only). */
 .theme-switch {
+  --pref-h: calc(var(--control-h) + 8px); /* the options themselves are 44px tall */
   position: relative;
   display: inline-grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2033,9 +2017,9 @@ a.chip::after {
   border-radius: calc(var(--radius-btn) - 3px);
   color: var(--muted);
   font-size: var(--fs--1);
+  font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
-  transition: none;
 }
 
 .theme-switch__option .icon { width: var(--icon-s); height: var(--icon-s); }
@@ -2066,7 +2050,7 @@ a.chip::after {
 }
 
 @media (min-width: 48em) {
-  .site-footer__inner { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--s-6) var(--s-5); padding-top: var(--s-7); }
+  .site-footer__inner { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--s-6) var(--s-5); padding-top: var(--s-8); }
   .site-footer__col { grid-column: span 4; }
   .site-footer__bar { padding-top: var(--s-5); }
 }
@@ -2078,7 +2062,6 @@ a.chip::after {
 
 /* ---------- Toast: a short message at the bottom of the screen ---------- */
 /* Without JS messages sit in the page flow under the header; with JS they float at the bottom. */
-
 .toasts {
   display: grid;
   gap: var(--s-2);
@@ -2123,12 +2106,7 @@ html:not(.js) .toasts:not(:empty) {
 }
 
 .toast--error { border-color: var(--danger); border-left-width: 3px; }
-
-.toast__text {
-  flex: 1;
-  padding-block: var(--s-2);
-}
-
+.toast__text { flex: 1; padding-block: var(--s-2); }
 .toast__icon { color: var(--danger); }
 .toast:not(.toast--error) .toast__icon { display: none; }
 
@@ -2142,8 +2120,7 @@ html:not(.js) .toasts:not(:empty) {
 
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
 
-/* ---------- Empty state: an empty record waiting for marks ---------- */
-
+/* ---------- Empty state: an empty frame waiting for content ---------- */
 .empty {
   display: grid;
   justify-items: start;
@@ -2166,15 +2143,13 @@ html:not(.js) .toasts:not(:empty) {
   gap: var(--s-2);
 }
 
-/* An h2 (it follows the page h1) that looks like the old h3. */
+/* An h2 (it follows the page h1) that looks like a small headline. */
 .empty__title {
-  font-size: var(--fs-1);
+  font-family: var(--font-display);
+  font-size: var(--fs-2);
+  font-weight: 440;
   line-height: var(--lh-snug);
-  letter-spacing: -0.02em;
-}
-
-@media (min-width: 48em) {
-  .empty__title { font-size: var(--fs-2); }
+  letter-spacing: -0.015em;
 }
 
 .empty__text {
@@ -2182,17 +2157,15 @@ html:not(.js) .toasts:not(:empty) {
   color: var(--muted);
 }
 
-/* ---------- Page heading: label, h1, lede, actions on the right ---------- */
-/* Eyebrow (mono label, "Shipmark / Explore"), h1, one lede, and optional actions on the right from 48em.
-   A hairline closes the block, like the header row of a record. Same block on every page, so pages line up.
-   Phones: tighter (8px between lines, 24px after the block). */
-
+/* ---------- Page heading: eyebrow, h1, lede, actions on the right ---------- */
+/* Eyebrow, h1, one lede, and optional actions on the right from 48em. A hairline closes the block. Same block on
+   every page, so pages line up. */
 .page-head {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--s-2) var(--s-6);
-  margin-bottom: var(--s-5);
-  padding-bottom: var(--s-4);
+  gap: var(--s-3) var(--s-6);
+  margin-bottom: var(--s-6);
+  padding-bottom: var(--s-5);
   border-bottom: 1px solid var(--line);
 }
 
@@ -2202,7 +2175,7 @@ html:not(.js) .toasts:not(:empty) {
 .page-head__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); }
 
 @media (min-width: 48em) {
-  .page-head { gap: var(--s-3) var(--s-6); margin-bottom: var(--s-6); padding-bottom: var(--s-5); }
+  .page-head { gap: var(--s-4) var(--s-6); margin-bottom: var(--s-7); padding-bottom: var(--s-6); }
   .page-head:has(> .page-head__actions) { grid-template-columns: minmax(0, 1fr) auto; }
   .page-head > :not(.page-head__actions) { grid-column: 1; }
   .page-head > .page-head__actions { grid-column: 2; grid-row: 1 / span 3; align-self: end; }
@@ -2213,8 +2186,6 @@ html:not(.js) .toasts:not(:empty) {
 .shell--card .page-head h1 { font-size: var(--fs-h1-narrow); }
 
 /* ---------- Sheet: a form page; one column on a phone, from 64em the description on the left (4) and panels on the right (8) ---------- */
-/* Both columns reach the container edges, so the page is balanced and nothing hangs off-centre. */
-
 .sheet {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -2232,15 +2203,14 @@ html:not(.js) .toasts:not(:empty) {
   .sheet__body { grid-column: 5 / span 8; }
 }
 
-/* Show the whole saved cover in the same frame on profiles and in settings. */
-.cover-frame { position: relative; overflow: hidden; aspect-ratio: 3 / 1; }
+/* A saved cover in one frame on profiles and in settings: the full width, a fixed ratio, never stretched. */
+.cover-frame { position: relative; overflow: hidden; aspect-ratio: 3 / 1; background: color-mix(in srgb, var(--text) 6%, var(--paper)); }
 .cover-frame > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .cover-frame > img[data-focus="top"] { object-position: center top; }
 .cover-frame > img[data-focus="bottom"] { object-position: center bottom; }
 
-/* Panel: one form section in a frame; a red (danger) line on top means an action that cannot be undone. */
-/* Change the inner padding of panels by screen width. */
-/* Phones: 16px inside, 24px from 30em, 32px from 48em. */
+/* Panel: one form section in a frame; a red (danger) line on top means an action that cannot be undone.
+   Phones: 16px inside, 24px from 30em, 32px from 48em. */
 .panel {
   padding: var(--s-4);
   background: var(--surface);
@@ -2261,7 +2231,6 @@ html:not(.js) .toasts:not(:empty) {
 }
 
 /* ---------- Tabs: plain links; on a phone they scroll sideways without a scroll bar ---------- */
-
 .tabs {
   overflow-x: auto;
   border-bottom: 1px solid var(--line);
@@ -2289,14 +2258,11 @@ html:not(.js) .toasts:not(:empty) {
   font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
-  transition: none;
 }
 
-/* Only the first tab sits flush with the content edge. (Each link is the first child of its own <li>, so the old
-   `.tabs__link:first-child` took the left padding off every tab and pushed each underline to the right.) */
+/* Only the first tab sits flush with the content edge. */
 .tabs__list > li:first-child .tabs__link { padding-left: 0; }
 .tabs__link:focus-visible { outline-offset: -2px; }
-
 .tabs__link[aria-current="page"] { color: var(--text); }
 
 /* The current tab's underline. An element, not a box-shadow, so a page-to-page view transition can slide it to the
@@ -2322,26 +2288,22 @@ html:not(.js) .toasts:not(:empty) {
 
 .tabs__count {
   color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: var(--fs--2);
+  font-size: var(--fs--1);
   font-variant-numeric: tabular-nums;
 }
 
 /* ---------- "Like" and "Follow" buttons ---------- */
-
 .social-form { margin: 0; }
 .social-btn { gap: var(--s-2); }
 .social-btn[aria-pressed="true"] { background: var(--tint); border-color: var(--text); }
 .social-btn[aria-busy="true"] { cursor: progress; }
-.social-btn__count { font-family: var(--font-mono); font-size: var(--fs--1); font-variant-numeric: tabular-nums; color: var(--muted); }
+.social-btn__count { font-size: var(--fs--1); font-variant-numeric: tabular-nums; color: var(--muted); }
 .social-note { margin: 0; }
 
-
 /* ---------- Uptime bars (project page): rounded tops, a tooltip with 6px corners ---------- */
-/* One bar per day for 30 days; its height is that day's uptime (90-100% fills the track, see bar_height() in
-   verification/uptime.py). The height arrives as a class (uptime-bar--h3 ... h20, steps of 5%): the CSP has no
-   inline styles. State is never colour alone: up = solid, partial = striped, down = solid ink at the minimum
-   height, no checks = hollow at the minimum height. */
+/* One bar per day for 30 days; its height is that day's uptime (90-100% fills the track). State is never colour
+   alone: up = solid accent, partial = striped, down = solid ink at the minimum height, no checks = hollow at the
+   minimum height. */
 .uptime-bars { --bar-track: 3.5rem; margin-top: var(--s-4); overflow-x: clip; } /* a hidden edge tooltip never widens the page */
 .uptime-bars--compact { --bar-track: 2.25rem; }
 
@@ -2373,11 +2335,13 @@ html:not(.js) .toasts:not(:empty) {
   transform-origin: bottom;
 }
 
-.uptime-bar.is-up .uptime-bar__fill { background: var(--signal); border-color: var(--accent-text); }
+.uptime-bar.is-up .uptime-bar__fill { background: var(--signal); border-color: var(--signal); }
+
 .uptime-bar.is-partial .uptime-bar__fill {
   background: repeating-linear-gradient(135deg, var(--signal) 0 2px, transparent 2px 4px);
-  border-color: var(--accent-text);
+  border-color: var(--signal);
 }
+
 .uptime-bar.is-down .uptime-bar__fill { background: var(--text); border-color: var(--text); }
 .uptime-bar.is-none .uptime-bar__fill { background: transparent; border-color: var(--line-strong); }
 
@@ -2400,7 +2364,6 @@ html:not(.js) .toasts:not(:empty) {
 .uptime-bar--h19 { --h: 95%; }
 .uptime-bar--h20 { --h: 100%; }
 
-/* Show the date and percentage of a measurement with the mouse and keyboard. */
 /* Tooltip: date and percent. Opens on hover and on keyboard focus; the text alternative is in the item itself. */
 .uptime-bar__tip {
   position: absolute;
@@ -2424,7 +2387,6 @@ html:not(.js) .toasts:not(:empty) {
 
 .uptime-bar:nth-child(-n+4) .uptime-bar__tip { left: 0; transform: none; }
 .uptime-bar:nth-last-child(-n+4) .uptime-bar__tip { right: 0; left: auto; transform: none; }
-
 .uptime-bar:hover .uptime-bar__tip,
 .uptime-bar:focus-visible .uptime-bar__tip { opacity: 1; }
 
@@ -2448,21 +2410,21 @@ html:not(.js) .toasts:not(:empty) {
 
 .uptime-legend li { display: inline-flex; align-items: center; gap: var(--s-2); }
 .uptime-bar--swatch { display: block; width: 0.625rem; height: 0.875rem; border-radius: var(--radius-xs); }
-.uptime-bar--swatch.is-up { background: var(--signal); border: 1px solid var(--accent-text); }
+.uptime-bar--swatch.is-up { background: var(--signal); border: 1px solid var(--signal); }
+
 .uptime-bar--swatch.is-partial {
   background: repeating-linear-gradient(135deg, var(--signal) 0 2px, transparent 2px 4px);
-  border: 1px solid var(--accent-text);
+  border: 1px solid var(--signal);
 }
+
 .uptime-bar--swatch.is-down { background: var(--text); border: 1px solid var(--text); }
 .uptime-bar--swatch.is-none { border: 1px solid var(--line-strong); }
 
-/* ---------- Proof badge: a lime stamp card (compact, medium, full; earned or not yet) ---------- */
+/* ---------- Mark stamp: an ink stamp (compact, medium, full; earned or not yet) ---------- */
 /* {% hallmark_stamp kind variant earned earned_at confirmed_at %} (pages/templatetags/ui.py,
    includes/hallmark_stamp.html). One component everywhere a mark is shown:
-   - a lime (#B6FF3B) card with a darker lime edge and a dashed inner edge, set very slightly askew like a pressed
-     stamp (the `rotate` property, so the strike animation's transform composes with it);
-   - a round icon on the left (GitHub mark, globe, signal bars) with a small tick, the bold uppercase name, and a
-     small outlined "Earned" pill in the bottom-right corner;
+   - earned: an ink block (--proof-bg) with paper text and a hairline inset edge, like a struck stamp;
+   - a round icon on the left (GitHub mark, globe, signal bars) with a small tick, the name, and a small "Earned" pill;
    - sizes: full (hero, project page, How proof works; may carry dates), medium (rows), compact (project cards; the
      pill is for screen readers only);
    - not yet: no fill, a dashed muted outline, "Not yet".
@@ -2470,13 +2432,11 @@ html:not(.js) .toasts:not(:empty) {
 
 .stamp {
   --stamp-ink: var(--proof);
-  --stamp-edge: color-mix(in srgb, var(--proof) 45%, var(--proof-bg));
-  --stamp-dash: color-mix(in srgb, var(--proof) 55%, var(--proof-bg));
-  --stamp-r: 7px;
-  --stamp-inset: 4px;
+  --stamp-edge: color-mix(in srgb, var(--proof) 32%, transparent);
+  --stamp-r: 8px;
+  --stamp-inset: 3px;
   --stamp-icon: 2rem;
-  --stamp-fs: 0.75rem;
-  --stamp-tilt: 0deg;
+  --stamp-fs: 0.875rem;
   position: relative;
   isolation: isolate;
   display: inline-flex;
@@ -2491,31 +2451,24 @@ html:not(.js) .toasts:not(:empty) {
   color: var(--stamp-ink);
   font-family: var(--font-sans);
   line-height: 1.2;
-  rotate: var(--stamp-tilt);
 }
-.stamp[data-kind="authored"] { --stamp-tilt: -0.6deg; }
-.stamp[data-kind="live"] { --stamp-tilt: 0.45deg; }
-.stamp[data-kind="steady"] { --stamp-tilt: -0.35deg; }
 
-/* Earned: lime fill, one darker lime edge and a dashed line just inside it. */
-.stamp.is-earned {
-  background: var(--proof-bg);
-  border: 1px solid var(--stamp-edge);
-}
+/* Earned: an ink block and a hairline just inside its edge. */
+.stamp.is-earned { background: var(--proof-bg); }
+
 .stamp.is-earned::before {
   content: "";
   position: absolute;
   inset: var(--stamp-inset);
   z-index: -1;
-  border: 1px dashed var(--stamp-dash);
+  border: 1px solid var(--stamp-edge);
   border-radius: calc(var(--stamp-r) - var(--stamp-inset) + 1px);
   pointer-events: none;
 }
 
-/* Not earned yet: no fill, a dashed muted outline, set straight. */
+/* Not earned yet: no fill, a dashed muted outline. */
 .stamp.is-unearned {
   --stamp-ink: var(--muted);
-  --stamp-tilt: 0deg;
   border: 1px dashed var(--line-strong);
 }
 
@@ -2530,30 +2483,33 @@ html:not(.js) .toasts:not(:empty) {
   border: 1.5px solid currentColor;
   border-radius: 50%;
 }
+
 .stamp__glyph { width: 56%; height: 56%; }
+
 .stamp__tick {
   position: absolute;
-  right: -12%;
-  bottom: -8%;
-  width: 46%;
-  height: 46%;
+  right: -14%;
+  bottom: -10%;
+  width: 48%;
+  height: 48%;
   border-radius: 50%;
-  background: var(--proof-bg);
+  background: var(--proof);
   fill: none;
-  stroke: currentColor;
-  stroke-width: 1.75;
+  stroke: var(--proof-bg);
+  stroke-width: 1.9;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .stamp__body { display: grid; gap: 0.2rem; flex: 1 1 0; }
+
 .stamp__name {
   font-size: var(--stamp-fs);
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: -0.005em;
   white-space: nowrap;
 }
+
 .stamp__dates {
   display: flex;
   flex-wrap: wrap;
@@ -2562,6 +2518,7 @@ html:not(.js) .toasts:not(:empty) {
   font-size: var(--fs--2);
   font-variant-numeric: tabular-nums;
 }
+
 .stamp__line time { white-space: nowrap; }
 .stamp__key { opacity: 0.72; }
 
@@ -2570,23 +2527,20 @@ html:not(.js) .toasts:not(:empty) {
   flex: none;
   align-self: flex-end;
   margin-left: auto;
-  padding: 0.1875rem 0.3125rem 0.125rem;
+  padding: 0.1875rem 0.375rem 0.1875rem;
   border: 1px solid currentColor;
   border-radius: 4px;
-  font-family: var(--font-mono);
-  font-size: 0.5625rem;
-  font-weight: 600;
+  font-size: 0.6875rem;
+  font-weight: 500;
   line-height: 1;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
-/* Full: the large card for the hero, the project page and How proof works. */
+/* Full: the large block for the hero, the project page and How proof works. */
 .stamp--full {
-  --stamp-r: 8px;
-  --stamp-inset: 5px;
+  --stamp-r: 10px;
+  --stamp-inset: 4px;
   --stamp-icon: 2.5rem;
-  --stamp-fs: 0.875rem;
+  --stamp-fs: 1rem;
   display: flex;
   gap: 0.75rem;
   width: 100%;
@@ -2594,32 +2548,32 @@ html:not(.js) .toasts:not(:empty) {
   padding: 0.875rem 0.75rem 0.75rem 0.875rem;
 }
 
-/* Compact: the small card for project cards and person rows (tilted half as much). */
+/* Compact: the small block for project cards and person rows. */
 .stamp--compact {
-  --stamp-r: 5px;
+  --stamp-r: 6px;
   --stamp-inset: 2px;
   --stamp-icon: 1.25rem;
-  --stamp-fs: 0.6875rem;
+  --stamp-fs: 0.75rem;
   gap: 0.375rem;
   min-height: 1.875rem;
   padding: 0.25rem 0.5rem 0.25rem 0.3125rem;
-  rotate: calc(var(--stamp-tilt) / 2);
 }
-.stamp--compact .stamp__icon { border-width: 1.25px; }
 
-/* Phones: the large and medium badges come down a size (the compact one is already small). */
+.stamp--compact .stamp__icon { border-width: 1.25px; }
+.stamp--compact .stamp__tick { stroke-width: 2.2; }
+
+/* Phones: the large and medium stamps come down a size (the compact one is already small). */
 @media (max-width: 29.99em) {
   .stamp--full {
     --stamp-icon: 2.125rem;
-    --stamp-fs: 0.8125rem;
-    --stamp-inset: 4px;
+    --stamp-fs: 0.9375rem;
+    --stamp-inset: 3px;
     gap: 0.625rem;
     min-height: 4rem;
     padding: 0.75rem 0.625rem 0.625rem 0.75rem;
   }
-  .stamp--medium { --stamp-icon: 1.75rem; --stamp-fs: 0.6875rem; min-height: 3rem; padding: 0.5rem; }
+  .stamp--medium { --stamp-icon: 1.75rem; --stamp-fs: 0.8125rem; min-height: 3rem; padding: 0.5rem; }
 }
-.stamp--compact .stamp__tick { stroke-width: 2; }
 
 .stamp-row {
   display: flex;
@@ -2634,18 +2588,20 @@ html:not(.js) .toasts:not(:empty) {
   .stamp.is-unearned { border-style: dashed; }
 }
 
-/* A grid of shared cards and strips that scroll inside a section. */
+/* ---------- Project cards ---------- */
+/* A grid of shared cards. Cards in one row have equal height: the grid stretches its items, the card fills its cell
+   and pushes the actions to the bottom. */
 .project-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
-  gap: var(--s-4);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr));
+  gap: var(--grid-gap);
   list-style: none;
   padding: 0;
   margin: 0;
 }
 
-.project-grid > li { min-width: 0; }
-.project-grid > li > .project-card { height: 100%; }
+.project-grid > li { min-width: 0; display: flex; }
+.project-grid > li > .project-card { width: 100%; }
 .project-collection__head { margin-bottom: var(--s-3); }
 
 @media (min-width: 64em) {
@@ -2664,67 +2620,133 @@ html:not(.js) .toasts:not(:empty) {
   .project-grid--scroll > li { scroll-snap-align: start; }
 }
 
-/* Keep the preview, proof and actions together in every project card. */
-.project-card { container: project-card / inline-size; display: flex; flex-direction: column; }
+.project-card {
+  container: project-card / inline-size;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+
+/* The cover fills the full card width in one fixed ratio and is cropped by object-fit, never stretched or shrunk.
+   Every cover of every variant (default, list, related) uses the same 16:10 frame. */
 .project-card__cover {
-  display: grid;
-  place-items: center;
-  overflow: hidden;
+  position: relative;
+  display: block;
+  width: 100%;
   aspect-ratio: 16 / 10;
-  background: var(--brand-ink);
-  color: var(--brand-lime);
-  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+  background: color-mix(in srgb, var(--text) 6%, var(--paper));
   border-radius: calc(var(--radius-card) - 1px) calc(var(--radius-card) - 1px) 0 0;
 }
-.project-card__cover img { width: 100%; height: 100%; min-height: 0; object-fit: cover; }
-.project-card__initial {
-  font: 500 clamp(2.5rem, 9vw, 5rem)/1 var(--font-display);
-  border: 1px solid currentColor;
-  border-radius: var(--radius-card);
-  padding: 0.1em 0.3em 0.17em;
+
+.project-card__cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
+
+/* A wide card (the feed column): the same full-width cover in a wider fixed ratio, so it never towers over the text. */
+@container project-card (min-width: 34rem) {
+  .project-card__cover { aspect-ratio: 2 / 1; }
+}
+
+/* A project without a cover: the first letter of its name in the headline face on a quiet field. */
+.project-card__initial {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font: 400 clamp(3rem, 12cqi, 5.5rem) / 1 var(--font-display);
+  font-optical-sizing: auto;
+  letter-spacing: -0.02em;
+}
+
 .project-card__body {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: var(--s-2);
+  gap: var(--s-3);
   min-width: 0;
   padding: var(--s-4);
 }
+
+@media (min-width: 30em) {
+  .project-card__body { padding: var(--s-5); }
+}
+
 .project-card__eyebrow { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2); margin: 0; }
-.project-card__featured { padding: .1em .6em; border: 1px solid var(--line-strong); border-radius: var(--radius-pill); }
+
+.project-card__featured {
+  padding: 0.1em 0.6em;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  color: var(--text);
+}
+
 .project-card__title, .project-card__tagline { margin: 0; overflow-wrap: anywhere; }
-.project-card__title { font-size: var(--fs-1); }
+
+.project-card__title {
+  font-size: var(--fs-1);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
 .project-card__title a { color: var(--text); }
 .project-card__tagline { color: var(--muted); }
-:is(.project-card--hero, .project-card--related) .project-card__tagline {
+
+:is(.project-card--hero, .project-card--related, .project-card--list) .project-card__tagline {
   overflow: hidden;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   line-clamp: 2;
   -webkit-box-orient: vertical;
 }
+
 .project-card__by { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-1) var(--s-2); font-size: var(--fs--1); }
 .project-card__heading, .project-card__byline, .project-card__details { display: contents; }
 .project-card__byline > a { min-width: 0; overflow-wrap: anywhere; }
 .project-card__by .social-form { margin-inline-start: auto; }
+
 .project-card__marks {
   display: flex;
   flex-wrap: wrap;
   gap: var(--s-2) var(--s-1);
   padding-block: 2px;
 }
+
 .project-card__marks .stamp { flex: 0 0 auto; }
-/* The large home-page card: three medium badges side by side (stacked when the card is narrow). */
+
+/* The large home-page card: three medium stamps side by side (stacked when the card is narrow). */
 .proof-card__stamps {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.75rem), 1fr));
   gap: var(--s-2);
 }
+
 .proof-card__stamps .stamp { width: 100%; }
 .proof-card__stamps .stamp__name { white-space: normal; }
+/* In the home card the ink and the tick already say "earned"; the word stays for screen readers. */
+.proof-card__stamps .stamp__pill {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  border: 0;
+}
+
 .project-card__tools { display: flex; gap: var(--s-1) var(--s-2); flex-wrap: wrap; align-items: center; }
 .project-card__tools .chip-list { gap: var(--s-1); }
+
 .project-card__actions {
   display: flex;
   align-items: center;
@@ -2732,61 +2754,52 @@ html:not(.js) .toasts:not(:empty) {
   gap: var(--s-2);
   min-height: calc(var(--control-h) + var(--s-2));
   margin-top: auto;
-  padding-top: var(--s-2);
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--line);
   font-size: var(--fs--1);
 }
+
 .project-card__actions .btn { min-height: var(--control-h); }
 .project-card__actions > a:last-child { margin-inline-start: auto; }
 
-/* Keep the original proportions for the hero and related projects on the detail page. */
-.project-card--related .project-card__cover { aspect-ratio: 2 / 1; }
-.project-card--related .project-card__body { padding: var(--s-3); }
 .project-card--hero .project-card__title { font-size: var(--fs-2); }
-.project-card--hero .project-card__body { padding: var(--s-4) var(--s-5); }
+.project-card--hero .project-card__body { padding: var(--s-5); }
 .project-card--hero .checks { margin-block: var(--s-1) 0; }
+.project-card--related .project-card__body { padding: var(--s-4); }
 
-/* Let the title cover the card while badges, buttons and the menu stay separate. */
+/* The title link covers the card while stamps, buttons and the menu stay separate. */
 .project-card__link::after { border-radius: var(--radius-card); cursor: pointer; }
 .project-card :is(button, summary, .project-card__featured),
 .project-card__marks .stamp { position: relative; z-index: 2; }
+
 /* Keep the author link tappable beside the badge's larger touch area. */
 .project-card .project-card__by .project-card__byline > a { z-index: 3; }
+
 .project-card__link:focus-visible::after {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
-  box-shadow: 0 0 0 5px var(--focus-edge);
 }
 
-/* Use a short cover strip in lists, even when the feed has a wide column. */
-.project-card--list .project-card__cover {
-  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-  aspect-ratio: 16 / 5;
-  max-height: 120px;
-}
-.project-card--list .project-card__initial { font-size: clamp(2rem, 7vw, 3.25rem); }
+/* List variant (feed, directory, profile): the same card, a little tighter, with the byline in a row. */
+.project-card--list .project-card__body { gap: var(--s-2); padding: var(--s-4); }
 
-/* Tighten list cards and let the full name, tagline and byline wrap. */
-.project-card--list .project-card__body {
-  gap: var(--s-1);
-  padding: var(--s-2);
-  font-size: .875rem;
-  line-height: var(--lh-snug);
-}
 .project-card--list .project-card__heading {
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
   column-gap: var(--s-2);
 }
+
 .project-card--list .project-card__eyebrow { order: 1; }
-.project-card--list .project-card__title { font-size: 1.0625rem; }
-.project-card--large .project-card__title { font-size: var(--fs-1); }
+
 .project-card--list .project-card__by {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: var(--s-1);
+  gap: var(--s-1) var(--s-2);
+  align-items: center;
   font-size: inherit;
 }
+
 .project-card--list .project-card__byline { display: block; overflow-wrap: anywhere; }
 .project-card__meta { display: block; }
 
@@ -2797,22 +2810,23 @@ html:not(.js) .toasts:not(:empty) {
   flex-wrap: wrap;
   gap: var(--s-1) var(--s-2);
 }
+
 .project-card--list .project-card__marks { padding-block: 0; }
 .project-card--list .project-card__tools { display: contents; }
 .project-card--list .project-card__tools .chip { min-height: 1.5rem; }
 
-/* Keep likes beside the site link and leave 44px touch targets. */
 .project-card--list .project-card__actions {
   gap: var(--s-1);
   min-height: 0;
-  padding-top: 0;
   font-size: inherit;
 }
+
 .project-card--list :is(.social-btn, .project-card__actions > .btn, .mod-menu__button) {
   min-height: var(--control-h-sm);
-  padding-inline: var(--s-2);
+  padding-inline: var(--s-3);
   font-size: inherit;
 }
+
 @media (pointer: coarse) {
   .project-card--list :is(.social-btn, .project-card__actions > .btn, .mod-menu__button) {
     min-height: var(--control-h);
@@ -2828,29 +2842,28 @@ html:not(.js) .toasts:not(:empty) {
   color: var(--muted);
   font-size: var(--fs--1);
 }
+
 .pro-hint .icon { flex: none; width: var(--icon-s); height: var(--icon-s); margin-top: 0.2em; }
 .pro-hint a { color: var(--text); font-weight: 500; }
 
-/* Show Pro membership with a small purple pill next to the name. */
+/* Pro membership: a small pill next to the name, in the one accent. */
 .pro-badge {
   display: inline-flex;
   align-items: center;
   margin-left: var(--s-2);
   padding: 0 var(--s-2);
-  border: 1px solid var(--pro);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-xs);
   background: var(--pro);
-  font-family: var(--font-mono);
   font-size: var(--fs--2);
-  font-weight: 400;
-  line-height: 1.6;
-  letter-spacing: var(--track-label);
+  font-weight: 600;
+  line-height: 1.7;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   vertical-align: middle;
   color: var(--pro-text);
 }
 
-/* ---------- Announcement window: a centred panel over a soft dark, blurred page (announcement.js) ---------- */
+/* ---------- Announcement window: a centred panel over a dimmed page (announcement.js) ---------- */
 /* The <dialog> fills the viewport and stays transparent; its scrim and panel carry the look, so both animate
    with transform and opacity only. Reduced motion: no scale, no transition. */
 .announce {
@@ -2868,8 +2881,10 @@ html:not(.js) .toasts:not(:empty) {
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+
 .announce[open] { display: grid; place-items: center; }
 .announce::backdrop { background: transparent; }
+
 .announce__scrim {
   position: fixed;
   inset: 0;
@@ -2879,6 +2894,7 @@ html:not(.js) .toasts:not(:empty) {
   opacity: 0;
   transition: opacity var(--t-slow) var(--ease-out);
 }
+
 .announce__panel {
   position: relative;
   width: min(100%, 30rem);
@@ -2891,6 +2907,7 @@ html:not(.js) .toasts:not(:empty) {
   transform: translateY(8px) scale(0.96);
   transition: opacity var(--t-slow) var(--ease-out), transform var(--t-slow) var(--ease-out);
 }
+
 .announce.is-open .announce__scrim { opacity: 1; }
 .announce.is-open .announce__panel { opacity: 1; transform: none; }
 .announce__panel:focus { outline: none; }
@@ -2903,6 +2920,7 @@ html:not(.js) .toasts:not(:empty) {
 .announce__text > :first-child { margin-top: 0; }
 .announce__text > :last-child { margin-bottom: 0; }
 .announce__actions { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-2); }
+
 .announce__close {
   position: absolute;
   top: var(--s-2);
@@ -2911,11 +2929,13 @@ html:not(.js) .toasts:not(:empty) {
   background: var(--surface);
   border-radius: 50%;
 }
+
 @media (max-width: 29.99em) {
   .announce { padding: var(--s-3); }
   .announce__content { padding: var(--s-4); }
   .announce__actions .btn { flex: 1 1 auto; }
 }
+
 @media (prefers-reduced-motion: reduce) {
   .announce__scrim, .announce__panel { animation: none !important; transition: none; }
   .announce__panel { transform: none; }

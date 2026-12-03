@@ -1,42 +1,44 @@
-/* Design tokens: colours of both themes, fonts, spacing, radii, shadows. */
+/* Design tokens: colours of both themes, fonts, type, space, radii, motion. */
 /* Design tokens. The rules behind these values are in docs/DESIGN.md; contrast: python scripts/contrast.py. */
 
 /* ---------- Theme-independent: fonts, scale, spacing, radii, motion ---------- */
 :root {
-  --font-sans: "Inter", "Inter Fallback", "Helvetica Neue", Arial, sans-serif;
-  --font-display: "Manrope", "Manrope Fallback", "Helvetica Neue", Arial, sans-serif;
-  --font-mono: "IBM Plex Mono", "Plex Mono Fallback", ui-monospace, Menlo, Consolas, monospace;
+  --font-sans: "Geist", "Geist Fallback", ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Source Serif 4", "Source Serif Fallback", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-mono: "Geist Mono", "Geist Mono Fallback", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
-  /* Brand constants, the same in both themes: neutral ink, rule and paper plus the one lime. Only for things that
-     must not follow the theme (illustrations of other products, the always-dark lightbox, the README badge picture).
-     #B6FF3B is the only green and the only bright colour on the site; everything else is a calm neutral. */
-  --brand-ink: #141414;
-  --brand-rule: #3A3A3C;
-  --brand-paper: #F5F5F3;
-  --brand-lime: #B6FF3B;
+  /* Fixed brand colours: the same in both themes. Only for things that must not follow the theme (the README badge
+     picture, the always-dark lightbox, illustrations). Everything else uses the theme tokens below. */
+  --brand-ink: #16150F;
+  --brand-rule: #3A3833;
+  --brand-paper: #F2F0EB;
+  --brand-accent: #2B3DAE;
 
-  /* Type scale, ratio 1.25. Root is 16px, 17px from 64em (see base.css). */
-  --fs--2: 0.75rem;   /* mono labels only: the smallest text on the site (12px) */
+  /* Type scale, ratio 1.25, root 16px. Running text is 16px everywhere; headings are fluid (see below). */
+  --fs--2: 0.75rem;   /* the smallest text on the site (12px): data labels */
   --fs--1: 0.8125rem;
   --fs-0: 1rem;
-  --fs-1: 1.25rem;
-  --fs-2: 1.5625rem;
-  --fs-3: 1.953rem;
-  --fs-4: 2.441rem;
-  --fs-5: 3.052rem;
-  --fs-6: 3.815rem;
-  /* Headings grow with the screen: about 30 / 24 / 18px on a 360px phone, 52 / 41 / 26px on a laptop. */
-  --fs-h1: clamp(1.875rem, 1.35rem + 2.3vw, 3.052rem);
-  --fs-h2: clamp(1.5rem, 1.2rem + 1.4vw, 2.441rem);
-  --fs-h3: clamp(1.125rem, 1rem + 0.6vw, 1.5625rem);
+  --fs-1: 1.125rem;
+  --fs-2: 1.375rem;
+  --fs-3: 1.75rem;
+  --fs-4: 2.25rem;
+  --fs-5: 3rem;
+  --fs-6: 3.75rem;
+  /* Headings grow with the screen: about 34 / 28 / 20px on a 360px phone, 60 / 44 / 26px on a laptop. */
+  --fs-h1: clamp(2.125rem, 1.45rem + 3.1vw, 3.75rem);
+  --fs-h2: clamp(1.75rem, 1.3rem + 1.9vw, 2.75rem);
+  --fs-h3: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
+  --fs-h2-inner: clamp(1.5rem, 1.2rem + 1vw, 2rem);
   /* Inside narrow columns (cards, panels, sheets): one step down. */
-  --fs-h1-narrow: clamp(1.75rem, 1.35rem + 1.6vw, 2.441rem);
-  --fs-hero: clamp(2.25rem, 1.4rem + 4.6vw, 5.5rem);
-  --lh-body: 1.55;
-  --lh-snug: 1.3;
-  --lh-tight: 1.05;
-  --track-display: -0.03em;
-  --track-label: 0.06em;
+  --fs-h1-narrow: clamp(1.875rem, 1.4rem + 2vw, 2.75rem);
+  /* The landing headline: 40px on a phone, up to 88px on a wide screen. */
+  --fs-hero: clamp(2.5rem, 1.5rem + 4.4vw, 5.5rem);
+  --fs-lede: clamp(1.0625rem, 0.98rem + 0.45vw, 1.3125rem);
+  --lh-body: 1.6;
+  --lh-snug: 1.35;
+  --lh-tight: 1.04;
+  --track-display: -0.022em;
+  --track-label: 0.01em;
 
   /* Space, 4px base. */
   --s-1: 0.25rem;
@@ -48,280 +50,269 @@
   --s-7: 3rem;
   --s-8: 4rem;
   --s-9: 6rem;
-  /* Between page sections: 40px on phones (was 64), 64px from 48em, 96px from 64em. */
-  --section: 2.5rem;
+  /* Between page sections: fluid, 56px on a phone to 144px on a wide screen. */
+  --section: clamp(3.5rem, 2rem + 6.5vw, 9rem);
+  --section-tight: clamp(2.5rem, 1.5rem + 4vw, 5.5rem);
 
-  /* The gap between stacked cards (form sections, settings panels): 16px on phones, 24px from 48em. */
+  /* The gap between stacked cards (form sections, settings panels). */
   --card-gap: var(--s-4);
+  /* The gap between cards in a grid. */
+  --grid-gap: clamp(1rem, 0.7rem + 1.2vw, 1.75rem);
 
-  /* Corners follow the size of the object, so nested corners stay concentric (inner = outer - gap).
-     Cards, panels, records, menus, popovers, toasts 14 · buttons 10 · fields, code, notices 8 · thumbnails,
-     checkboxes, tooltips 6 · bars and inline code 3 · chips, tags, statuses, hallmarks: pill · avatars: round. */
-  --radius-card: 14px;
+  /* Corners follow the size of the object. Cards and panels 16 · buttons and fields 10 · small controls 6 ·
+     chips and marks: small rounded rectangles · avatars: round. */
+  --radius-card: 16px;
   --radius-btn: 10px;
-  --radius-field: 8px;
+  --radius-field: 10px;
   --radius-sm: 6px;
-  --radius-xs: 3px;
+  --radius-xs: 4px;
   --radius-pill: 999px;
 
-  /* Layout. --pad is the side padding of .container. */
-  --container: 1200px;
+  /* Layout. --pad is the side padding of .container: 16px under 360px, 20px from 360px, then wider. */
+  --container: 80rem;
   --shell-narrow: 46rem; /* reading pages: about 68ch of body text */
   --shell-card: 32rem;   /* single-card pages: sign in, report */
-  --measure: 68ch;
+  --measure: 66ch;
   --pad: 1rem;
-  --header-h: 3.5rem;    /* 56px on phones, 64px from 48em */
+  --header-h: 3.5rem;    /* 56px on phones, 68px from 48em */
   --control-h: 2.75rem;
   --control-h-sm: 2.25rem;
   --control-h-lg: 3.25rem;
-  --btn-pad: 1.25rem;     /* side padding of a button; .btn--lg 1.375rem, .btn--sm 0.875rem */
+  --btn-pad: 1.25rem;     /* side padding of a button; .btn--lg 1.5rem, .btn--sm 0.875rem */
   --btn-pad-sm: 0.875rem;
-  --btn-pad-lg: 1.375rem;
-  --chip-pad: 0.625rem;   /* side padding of chips (hallmarks, tags); small chips use --s-2 */
+  --btn-pad-lg: 1.5rem;
+  --chip-pad: 0.625rem;
 
-  /* Icons: three sizes. s = meta lines and small controls, m = buttons and menus (the default), l = empty states.
-     Inside a mono chip an icon follows the chip's text: 1.1em. Stroke 1.5px everywhere. */
+  /* Icons: three sizes. s = meta lines and small controls, m = buttons and menus (the default), l = empty states. */
   --icon-s: 1rem;
   --icon-m: 1.25rem;
   --icon-l: 1.5rem;
 
-  /* Motion: the one set of durations and curves for the whole site (motion.css, components.css, page CSS).
-     fast: presses and small state changes · base: hovers, menus · slow: theme change, the announcement window ·
-     enter: content and sections coming into view. Only transform and opacity move. */
-  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* Motion: the one set of durations and curves for the whole site. fast: presses · base: hovers, menus ·
+     slow: theme change, the announcement window · enter: sections coming into view. Only transform and opacity move. */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-press: cubic-bezier(0.3, 0, 0.2, 1);
   --t-fast: 120ms;
-  --t-base: 200ms;
-  --t-slow: 280ms;
-  --t-enter: 420ms;
+  --t-base: 220ms;
+  --t-slow: 320ms;
+  --t-enter: 700ms;
 }
 
-/* Phones (below 48em): everything a step smaller, and more room at the screen edges (20px from 360px wide). Fluid
-   clamp() values grow with the screen; buttons keep the 44px tap height. Tablets and desktops are not affected. */
+/* Phones (below 48em): a step smaller everywhere. Fluid clamp() values grow with the screen. 20px edges from 360px. */
 @media (max-width: 47.99em) {
   :root {
-    --fs-h1: clamp(1.625rem, 1.2rem + 2vw, 2.25rem);
-    --fs-h1-narrow: clamp(1.5rem, 1.15rem + 1.6vw, 2rem);
-    --fs-h2: clamp(1.375rem, 1.05rem + 1.6vw, 1.875rem);
-    --fs-h3: clamp(1.0625rem, 0.98rem + 0.4vw, 1.25rem);
-    --fs-1: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
-    --section: clamp(2rem, 1.4rem + 3vw, 2.75rem);
+    --fs-1: clamp(1.0625rem, 1rem + 0.25vw, 1.125rem);
+    --fs-2: clamp(1.25rem, 1.1rem + 0.5vw, 1.375rem);
     --control-h-lg: var(--control-h);
     --btn-pad: 1rem;
-    --btn-pad-lg: 1.125rem;
+    --btn-pad-lg: 1.25rem;
   }
 }
-@media (min-width: 22.5em) and (max-width: 47.99em) {
+@media (min-width: 22.5em) {
   :root { --pad: 1.25rem; }
 }
 
-/* Tablet and desktop: wider container padding, larger gaps between sections, a taller header. */
+/* Tablet and desktop: wider container padding, a taller header. */
 @media (min-width: 48em) {
-  :root { --pad: 1.5rem; --section: var(--s-8); --header-h: 4rem; --card-gap: var(--s-5); }
+  :root { --pad: 1.75rem; --header-h: 4.25rem; --card-gap: var(--s-5); }
 }
 
 @media (min-width: 64em) {
-  :root { --pad: 2rem; --section: var(--s-9); }
+  :root { --pad: 2.5rem; }
 }
 
-/* ---------- Light theme: page (paper) < cards (surface, white) and "well" fields (field); hairlines ---------- */
+@media (min-width: 100em) {
+  :root { --pad: 3rem; }
+}
+
+/* ---------- Light theme: bone paper < near-white cards (surface) < white (raised); "well" fields; hairlines ---------- */
 /* Palette roles and every derivation: docs/PALETTE.md. */
 :root,
 [data-theme="light"] {
   color-scheme: light;
-  --paper: #F5F5F3;
-  --surface: #FFFFFF;
+  --paper: #F2F0EB;
+  --surface: #FBFAF7;
   --raised: #FFFFFF;
-  --field: #FAFAF8;
-  --text: #141414;
-  --muted: #56565A;
-  --line: #E2E2DE;
-  --line-strong: #86868A;
-  --accent: #B6FF3B;
-  --accent-hover: #C6FF66;
-  --on-accent: #141414;
-  --accent-text: #3A3A3C;
-  --proof-bg: #B6FF3B;
-  --proof: #141414;
-  --proof-edge: #3A3A3C;
-  /* Use red for removal and amber for data tools. */
-  --danger: #B42332;
-  --danger-bg: #B42332;
-  --danger-hover: #911929;
-  --danger-text: #9E2030;
+  --field: #F7F5F0;
+  --text: #16150F;
+  --muted: #5A564E;
+  --line: #DAD6CB;
+  --line-strong: #8A867B;
+  --accent: #2B3DAE;
+  --accent-hover: #22318F;
+  --on-accent: #FFFFFF;
+  --accent-text: #2B3DAE;
+  --proof-bg: #16150F;
+  --proof: #F2F0EB;
+  --proof-edge: #16150F;
+  /* Red for removal, amber for data tools. */
+  --danger: #A4281A;
+  --danger-bg: #A4281A;
+  --danger-hover: #82200F;
+  --danger-text: #9A2417;
   --on-danger: #FFFFFF;
-  --danger-tint: #FCE7E9;
-  --warn: #9A6200;
-  --warn-bg: #FFF1D3;
-  --warn-text: #7B4B00;
-  /* Purple and white identify the Pro badge (only for people who bought Pro). */
-  --pro: #6D28D9;
+  --danger-tint: #F7E4E0;
+  --warn: #8F5B00;
+  --warn-bg: #F7ECD1;
+  --warn-text: #6F4600;
+  /* The Pro badge uses the one accent. */
+  --pro: #2B3DAE;
   --pro-text: #FFFFFF;
-  --focus: #B6FF3B;
-  --signal: #B6FF3B;
-  --link-line: #141414;
-  --focus-edge: #141414;
-  --halo-track: #86868A;
-  --halo-lit: #141414;
-  --halo-glow: #48484B;
-  --halo-spark: #848488;
+  --focus: #2B3DAE;
+  --signal: #2B3DAE;
+  --link-line: #2B3DAE;
+  --focus-edge: #2B3DAE;
+  --halo-track: #8A867B;
+  --halo-lit: #5C6BD0;
+  --halo-glow: #2B3DAE;
+  --halo-spark: #16150F;
   /* Profile accents (Pro tools): band/ring fill and link colour per palette; links >= 4.5:1. */
-  --pa-lime: #B6FF3B;
-  --pa-lime-link: #3A3A3C;
-  --pa-teal: #D9CBB0;
-  --pa-teal-link: #6B5B3E;
-  --pa-mist: #9AA0A6;
-  --pa-mist-link: #4E5359;
-  --pa-olive: #7A7A75;
-  --pa-olive-link: #5C5C58;
-  --pa-ink: #2E2E30;
-  --pa-ink-link: #2E2E30;
-  --tint: rgb(20 20 20 / 0.05);
-  --scrim: rgb(12 12 12 / 0.45);
-  /* The thin page grid and the lamp light (dark theme only) behind the hero and main areas. */
-  --grid-line: rgb(20 20 20 / 0.05);
-  --grid-lit: rgb(20 20 20 / 0);
-  --lamp: rgb(255 248 235 / 0);
-  --note-bg: var(--proof-bg);
-  --note-fg: var(--proof);
-  --note-edge: transparent;
-  --shadow-pop: 0 1px 2px rgb(20 20 20 / 0.06), 0 12px 32px -12px rgb(20 20 20 / 0.24);
-  --shadow-hover: 0 1px 2px rgb(20 20 20 / 0.04), 0 10px 24px -14px rgb(20 20 20 / 0.28);
+  --pa-lime: #2B3DAE;
+  --pa-lime-link: #2B3DAE;
+  --pa-teal: #CDBF9E;
+  --pa-teal-link: #6B5B34;
+  --pa-mist: #B3BBCB;
+  --pa-mist-link: #424B66;
+  --pa-olive: #A9A59B;
+  --pa-olive-link: #5A564E;
+  --pa-ink: #3A382F;
+  --pa-ink-link: #16150F;
+  --tint: rgb(22 21 15 / 0.05);
+  --scrim: rgb(18 17 16 / 0.5);
+  --note-bg: var(--surface);
+  --note-fg: var(--text);
+  --note-edge: var(--line);
+  --shadow-pop: 0 1px 2px rgb(22 21 15 / 0.06), 0 14px 34px -14px rgb(22 21 15 / 0.28);
+  --shadow-hover: 0 1px 2px rgb(22 21 15 / 0.04), 0 14px 28px -18px rgb(22 21 15 / 0.32);
 }
 
-/* ---------- Dark theme: neutral soft graphite, no tint; each layer one step lighter ---------- */
+/* ---------- Dark theme: warm graphite, no tint; each layer one step lighter ---------- */
 [data-theme="dark"],
 .band,
 .lightbox,
 :root.dark {
   color-scheme: dark;
-  --paper: #121212;
-  --surface: #1F1F1F;
-  --raised: #2A2A2A;
-  --field: #171717;
-  --text: #EDEDEB;
-  --muted: #A6A6A8;
-  --line: #3B3B3B;
-  --line-strong: #76767A;
-  --accent: #B6FF3B;
-  --accent-hover: #C6FF66;
-  --on-accent: #141414;
-  --accent-text: #D6D6D4;
-  --proof-bg: #B6FF3B;
-  --proof: #141414;
-  --proof-edge: #B6FF3B;
-  /* Use red for removal and amber for data tools. */
-  --danger: #FF8390;
-  --danger-bg: #BA3043;
-  --danger-hover: #A82336;
-  --danger-text: #FF9DA7;
+  --paper: #121110;
+  --surface: #1F1E1B;
+  --raised: #2B2A26;
+  --field: #151412;
+  --text: #EDEAE2;
+  --muted: #A5A197;
+  --line: #3C3A35;
+  --line-strong: #77736A;
+  --accent: #A9B7FF;
+  --accent-hover: #C2CCFF;
+  --on-accent: #0E1230;
+  --accent-text: #A9B7FF;
+  --proof-bg: #EDEAE2;
+  --proof: #121110;
+  --proof-edge: #EDEAE2;
+  /* Red for removal, amber for data tools. */
+  --danger: #FF8E7F;
+  --danger-bg: #B13A28;
+  --danger-hover: #9C2F1F;
+  --danger-text: #FFA396;
   --on-danger: #FFFFFF;
-  --danger-tint: #401F28;
+  --danger-tint: #3C201B;
   --warn: #E0A526;
-  --warn-bg: #382C15;
+  --warn-bg: #352A14;
   --warn-text: #F4C45A;
-  /* Purple and white identify the Pro badge (only for people who bought Pro). */
-  --pro: #8A50F0;
-  --pro-text: #FFFFFF;
-  --focus: #B6FF3B;
-  --signal: #B6FF3B;
-  --link-line: #B6FF3B;
-  --focus-edge: #141414;
-  --halo-track: #76767A;
-  --halo-lit: #76767A;
-  --halo-glow: #D6D6D4;
-  --halo-spark: #B6FF3B;
-  --pa-lime: #B6FF3B;
-  --pa-lime-link: #B6FF3B;
-  --pa-teal: #D9CBB0;
-  --pa-teal-link: #D9CBB0;
-  --pa-mist: #C3C7CC;
-  --pa-mist-link: #C3C7CC;
-  --pa-olive: #A8A8A2;
-  --pa-olive-link: #A8A8A2;
-  --pa-ink: #A6A6A8;
-  --pa-ink-link: #C4C4C6;
-  --tint: rgb(237 237 235 / 0.06);
-  --scrim: rgb(0 0 0 / 0.6);
-  --grid-line: rgb(255 255 255 / 0.03);
-  --grid-lit: rgb(255 244 226 / 0.085);
-  --lamp: rgb(255 244 226 / 0.065);
+  /* The Pro badge uses the one accent. */
+  --pro: #A9B7FF;
+  --pro-text: #0E1230;
+  --focus: #A9B7FF;
+  --signal: #A9B7FF;
+  --link-line: #A9B7FF;
+  --focus-edge: #A9B7FF;
+  --halo-track: #77736A;
+  --halo-lit: #6B7BDB;
+  --halo-glow: #A9B7FF;
+  --halo-spark: #FFFFFF;
+  --pa-lime: #A9B7FF;
+  --pa-lime-link: #A9B7FF;
+  --pa-teal: #CDBF9E;
+  --pa-teal-link: #CDBF9E;
+  --pa-mist: #AEB7CA;
+  --pa-mist-link: #AEB7CA;
+  --pa-olive: #A9A59B;
+  --pa-olive-link: #C9C5BA;
+  --pa-ink: #77736A;
+  --pa-ink-link: #C9C5BA;
+  --tint: rgb(237 234 226 / 0.06);
+  --scrim: rgb(0 0 0 / 0.62);
   --note-bg: var(--surface);
   --note-fg: var(--text);
-  --note-edge: var(--proof-bg);
-  --shadow-pop: 0 1px 2px rgb(0 0 0 / 0.3), 0 14px 32px -12px rgb(0 0 0 / 0.65);
-  --shadow-hover: 0 1px 2px rgb(0 0 0 / 0.25), 0 12px 28px -16px rgb(0 0 0 / 0.7);
+  --note-edge: var(--line);
+  --shadow-pop: 0 1px 2px rgb(0 0 0 / 0.3), 0 16px 34px -14px rgb(0 0 0 / 0.7);
+  --shadow-hover: 0 1px 2px rgb(0 0 0 / 0.25), 0 14px 28px -18px rgb(0 0 0 / 0.75);
 }
 
 /* Dark theme from the system setting: the same values (a test makes sure the blocks never drift apart). */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]):not(.light) {
     color-scheme: dark;
-    --paper: #121212;
-    --surface: #1F1F1F;
-    --raised: #2A2A2A;
-    --field: #171717;
-    --text: #EDEDEB;
-    --muted: #A6A6A8;
-    --line: #3B3B3B;
-    --line-strong: #76767A;
-    --accent: #B6FF3B;
-    --accent-hover: #C6FF66;
-    --on-accent: #141414;
-    --accent-text: #D6D6D4;
-    --proof-bg: #B6FF3B;
-    --proof: #141414;
-    --proof-edge: #B6FF3B;
-    /* Use red for removal and amber for data tools. */
-    --danger: #FF8390;
-    --danger-bg: #BA3043;
-    --danger-hover: #A82336;
-    --danger-text: #FF9DA7;
+    --paper: #121110;
+    --surface: #1F1E1B;
+    --raised: #2B2A26;
+    --field: #151412;
+    --text: #EDEAE2;
+    --muted: #A5A197;
+    --line: #3C3A35;
+    --line-strong: #77736A;
+    --accent: #A9B7FF;
+    --accent-hover: #C2CCFF;
+    --on-accent: #0E1230;
+    --accent-text: #A9B7FF;
+    --proof-bg: #EDEAE2;
+    --proof: #121110;
+    --proof-edge: #EDEAE2;
+    /* Red for removal, amber for data tools. */
+    --danger: #FF8E7F;
+    --danger-bg: #B13A28;
+    --danger-hover: #9C2F1F;
+    --danger-text: #FFA396;
     --on-danger: #FFFFFF;
-    --danger-tint: #401F28;
+    --danger-tint: #3C201B;
     --warn: #E0A526;
-    --warn-bg: #382C15;
+    --warn-bg: #352A14;
     --warn-text: #F4C45A;
-    /* Purple and white identify the Pro badge (only for people who bought Pro). */
-    --pro: #8A50F0;
-    --pro-text: #FFFFFF;
-    --focus: #B6FF3B;
-    --signal: #B6FF3B;
-    --link-line: #B6FF3B;
-    --focus-edge: #141414;
-    --halo-track: #76767A;
-    --halo-lit: #76767A;
-    --halo-glow: #D6D6D4;
-    --halo-spark: #B6FF3B;
-    --pa-lime: #B6FF3B;
-    --pa-lime-link: #B6FF3B;
-    --pa-teal: #D9CBB0;
-    --pa-teal-link: #D9CBB0;
-    --pa-mist: #C3C7CC;
-    --pa-mist-link: #C3C7CC;
-    --pa-olive: #A8A8A2;
-    --pa-olive-link: #A8A8A2;
-    --pa-ink: #A6A6A8;
-    --pa-ink-link: #C4C4C6;
-    --tint: rgb(237 237 235 / 0.06);
-    --scrim: rgb(0 0 0 / 0.6);
-    --grid-line: rgb(255 255 255 / 0.03);
-    --grid-lit: rgb(255 244 226 / 0.085);
-    --lamp: rgb(255 244 226 / 0.065);
+    /* The Pro badge uses the one accent. */
+    --pro: #A9B7FF;
+    --pro-text: #0E1230;
+    --focus: #A9B7FF;
+    --signal: #A9B7FF;
+    --link-line: #A9B7FF;
+    --focus-edge: #A9B7FF;
+    --halo-track: #77736A;
+    --halo-lit: #6B7BDB;
+    --halo-glow: #A9B7FF;
+    --halo-spark: #FFFFFF;
+    --pa-lime: #A9B7FF;
+    --pa-lime-link: #A9B7FF;
+    --pa-teal: #CDBF9E;
+    --pa-teal-link: #CDBF9E;
+    --pa-mist: #AEB7CA;
+    --pa-mist-link: #AEB7CA;
+    --pa-olive: #A9A59B;
+    --pa-olive-link: #C9C5BA;
+    --pa-ink: #77736A;
+    --pa-ink-link: #C9C5BA;
+    --tint: rgb(237 234 226 / 0.06);
+    --scrim: rgb(0 0 0 / 0.62);
     --note-bg: var(--surface);
     --note-fg: var(--text);
-    --note-edge: var(--proof-bg);
-    --shadow-pop: 0 1px 2px rgb(0 0 0 / 0.3), 0 14px 32px -12px rgb(0 0 0 / 0.65);
-    --shadow-hover: 0 1px 2px rgb(0 0 0 / 0.25), 0 12px 28px -16px rgb(0 0 0 / 0.7);
+    --note-edge: var(--line);
+    --shadow-pop: 0 1px 2px rgb(0 0 0 / 0.3), 0 16px 34px -14px rgb(0 0 0 / 0.7);
+    --shadow-hover: 0 1px 2px rgb(0 0 0 / 0.25), 0 14px 28px -18px rgb(0 0 0 / 0.75);
   }
 }
 
-/* Dark strips (.band) have the same graphite background in both themes. */
-:root, [data-theme="light"] { --band-bg: #121212; }
-[data-theme="dark"] { --band-bg: #121212; }
+/* Dark strips (.band) have the same warm graphite background in both themes. */
+:root, [data-theme="light"] { --band-bg: #121110; }
+[data-theme="dark"] { --band-bg: #121110; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --band-bg: #121212; }
+  :root:not([data-theme="light"]) { --band-bg: #121110; }
 }
 
 /* ---------- Print: always light colours (PDF portfolio and any page), whatever the theme ---------- */
@@ -332,13 +323,13 @@
     --surface: #FFFFFF;
     --raised: #FFFFFF;
     --field: #FAFAF8;
-    --text: #141414;
-    --muted: #56565A;
-    --line: #E2E2DE;
-    --line-strong: #86868A;
-    --accent-text: #3A3A3C;
-    --proof-bg: #B6FF3B;
-    --proof: #141414;
-    --proof-edge: #3A3A3C;
+    --text: #16150F;
+    --muted: #5A564E;
+    --line: #DAD6CB;
+    --line-strong: #8A867B;
+    --accent-text: #2B3DAE;
+    --proof-bg: #16150F;
+    --proof: #FFFFFF;
+    --proof-edge: #16150F;
   }
 }
