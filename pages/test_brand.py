@@ -1,4 +1,4 @@
-"""Checks of the S logo, raster exports and the moderator mark."""
+"""Checks of the S logo, raster exports and the account badges."""
 import re
 import hashlib
 import io
@@ -14,7 +14,7 @@ from django.urls import reverse
 from config import branding
 from pages.brand_icons import apple_touch_icon, favicon_ico, favicon_png, mark_path, path_mask
 
-S_PATH_SHA256 = "182eb40cf6529d541be5f055d69e8d7907500b44e86d65511fb6a20ab24f84fb"
+S_PATH_SHA256 = "d93e2fad7ff6be78ccb8e77330ee7b18f2535c80937979448d4094f28d518bb5"
 
 
 # Read a static file.
@@ -25,7 +25,7 @@ def read(path, mode="r"):
 
 class BrandFilesTests(SimpleTestCase):
     """Brand files are in place and consistent."""
-    # Test: every svg uses the traced s.
+    # Test: every svg uses the same S mark.
     def test_every_svg_uses_the_traced_s(self):
         self.assertEqual(hashlib.sha256(mark_path().encode()).hexdigest(), S_PATH_SHA256)
         for path in (branding.LOGO, branding.LOGO_MARK, branding.LOGO_DARK, branding.LOGO_MARK_DARK):
@@ -41,15 +41,24 @@ class BrandFilesTests(SimpleTestCase):
     # Test: raster sizes and corner colour.
     def test_raster_sizes_and_corner_colour(self):
         for name, expected in (("brand/favicon.png", (32, 32)), (branding.APPLE_TOUCH_ICON, (180, 180)),
-                               (branding.OG_DEFAULT_IMAGE, (1200, 630))):
+                               (branding.APP_ICON, (512, 512)), (branding.OG_DEFAULT_IMAGE, (1200, 630))):
             with self.subTest(name=name):
                 image = Image.open(io.BytesIO(read(name, "rb")))
                 self.assertEqual(image.size, expected)
                 corner = image.convert("RGBA").getpixel((0, 0))
                 if name == branding.OG_DEFAULT_IMAGE:
-                    self.assertEqual(corner, (182, 255, 59, 255))
+                    self.assertEqual(corner, (22, 21, 15, 255))  # ink
+                elif name == branding.APPLE_TOUCH_ICON:
+                    self.assertEqual(corner, (43, 61, 174, 255))  # a full square: iOS rounds the corners itself
                 else:
-                    self.assertLess(corner[3], 255)  # rounded: at 32 px the corner pixel is only partly covered
+                    self.assertLess(corner[3], 255)  # rounded tile: the corner pixel is transparent
+
+    # Test: the vector app icon carries the same mark in the same colours as the raster icons.
+    def test_vector_app_icon_uses_the_same_mark(self):
+        svg = read("brand/app-icon.svg")
+        self.assertIn(f'd="{mark_path()}"', svg)
+        self.assertIn('fill="#2B3DAE"', svg)
+        self.assertIn('fill="#F2F0EB"', svg)
 
     # Test: overlapping outlined letters use nonzero fill.
     def test_overlapping_outlined_letters_use_nonzero_fill(self):
@@ -58,17 +67,14 @@ class BrandFilesTests(SimpleTestCase):
         self.assertEqual(mask.getpixel((6, 4)), 255)
         self.assertEqual(mask.getpixel((2, 4)), 255)
 
-    # Test: moderator is the red shield and official stays blue.
-    def test_moderator_is_the_red_shield_and_official_stays_blue(self):
+    # Test: both account badges are cut-out shapes in currentColor, so CSS colours them in both themes.
+    def test_account_badges_are_drawn_in_current_colour(self):
         moderator = ET.fromstring(read("icons/badge-moderator.svg"))
         official = ET.fromstring(read("icons/badge-official.svg"))
-        shield, bar = list(moderator)
+        (shield,) = list(moderator)
         self.assertEqual(shield.tag.rsplit("}", 1)[-1], "path")
-        self.assertEqual(shield.get("fill"), "#FF3131")
-        self.assertEqual(bar.tag.rsplit("}", 1)[-1], "rect")
-        self.assertEqual(bar.get("fill"), "#FFFFFF")
-        self.assertEqual(bar.get("rx"), "10")
-        self.assertEqual(official.get("color"), "#0096FF")
+        self.assertEqual(shield.get("fill"), "currentColor")
+        self.assertEqual(shield.get("fill-rule"), "evenodd")
         self.assertEqual(next(iter(official)).get("href"), "#account-rosette")
 
 
@@ -118,7 +124,7 @@ class BrandMarkupTests(TestCase):
                 self.assertIn(f'd="{mark_path()}"', part)
                 self.assertIn('class="logo-word"', part)
 
-    # Test: moderator button uses the new svg and keeps popover hooks.
+    # Test: moderator button uses the svg and keeps popover hooks.
     def test_moderator_button_uses_the_new_svg_and_keeps_popover_hooks(self):
         from accounts import badges
         from projects.tests import make_user
@@ -126,8 +132,7 @@ class BrandMarkupTests(TestCase):
         badges.grant(user, "moderator")
         html = self.client.get("/u/mark-review/").content.decode()
         button = re.search(r'<button[^>]*data-badge="moderator".*?</button>', html, re.S).group()
-        self.assertIn('fill="#FF3131"', button)
-        self.assertIn('fill="#FFFFFF"', button)
+        self.assertIn('fill="currentColor"', button)
         self.assertNotIn('<use', button)
         self.assertIn('aria-haspopup="dialog"', button)
         self.assertIn('id="badge-tpl-moderator"', html)
