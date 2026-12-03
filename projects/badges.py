@@ -45,7 +45,7 @@ HALLMARK_ORDER = ("authored", "live", "steady")
 HALLMARK_LABELS = {"authored": "Repo owner", "live": "Domain verified", "steady": "Steady"}  # English only, see docs
 
 # Control characters break XML; bidi controls and zero-width characters could fake the text.
-_UNSAFE = re.compile("[\x00-\x1f\x7f-\x9f​-‏‪-‮⁦-⁩﻿￾￿]")
+_UNSAFE = re.compile("[\x00-\x1f\x7f-\x9f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff\ufffe\uffff]")
 
 
 # Format a coordinate for SVG.
