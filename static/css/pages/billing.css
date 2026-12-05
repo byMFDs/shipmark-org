@@ -32,9 +32,10 @@
 .period-switch a[aria-current="page"] { background: var(--text); color: var(--paper); }
 .period-switch a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .period-switch__save {
-  font-size: var(--fs--1);
+  font-family: var(--font-mono);
+  font-size: var(--fs--2);
   letter-spacing: var(--track-label);
-  font-weight: 500;
+  text-transform: uppercase;
 }
 @media (hover: hover) {
   .period-switch a:not([aria-current]):hover { background: var(--tint); }
@@ -69,9 +70,11 @@
 }
 .plan-card__name {
   margin: 0;
-  font-size: var(--fs--1);
-  font-weight: 500;
+  font-family: var(--font-mono);
+  font-size: var(--fs--2);
+  font-weight: 400;
   letter-spacing: var(--track-label);
+  text-transform: uppercase;
 }
 .plan-card__price { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--s-2); margin: 0; }
 .plan-card__amount {
@@ -102,10 +105,10 @@
 .plan-card__actions > * { width: 100%; }
 .plan-card__current {
   margin: 0;
-  font-size: var(--fs--1);
+  font-size: var(--fs--2);
   letter-spacing: var(--track-label);
+  text-transform: uppercase;
   color: var(--muted);
-  font-weight: 500;
 }
 
 /* Let translated comparison rows fit inside the card at phone widths. */
@@ -121,9 +124,11 @@
 }
 .compare thead th {
   border-top: 0;
-  font-size: var(--fs--1);
-  font-weight: 500;
+  font-family: var(--font-mono);
+  font-size: var(--fs--2);
+  font-weight: 400;
   letter-spacing: var(--track-label);
+  text-transform: uppercase;
   color: var(--muted);
 }
 .compare tbody th { font-weight: 500; width: 40%; }

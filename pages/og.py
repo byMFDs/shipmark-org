@@ -25,9 +25,9 @@ from .brand_icons import mark_path, path_mask
 
 logger = logging.getLogger(__name__)
 SIZE = (1200, 630)
-RENDER_VERSION = 4  # 4: ink card with paper text, Geist
-FONT_PATH = Path(__file__).with_name("og_fonts") / "Geist-Variable.ttf"
-PAPER, INK, RULE, ACCENT = "#F2F0EB", "#16150F", "#3A3833", "#A9B7FF"
+RENDER_VERSION = 3  # 3: neutral palette with the #B6FF3B lime
+FONT_PATH = Path(__file__).with_name("og_fonts") / "Manrope.ttf"
+PAPER, INK, RULE, LIME = "#F5F5F3", "#141414", "#3A3A3C", "#B6FF3B"
 
 
 # Keep only the data that goes into the PNG or decides its address.
@@ -67,7 +67,7 @@ def image_url(route, image, *args):
     return absolute_url(reverse(route, args=[*args, image.digest]))
 
 
-# Load the server-side Geist at the needed size and weight.
+# Load the server-side Manrope at the needed size and weight.
 @lru_cache(maxsize=8)
 def _font(size, weight):
     font = ImageFont.truetype(str(FONT_PATH), size)
@@ -110,8 +110,7 @@ def render_png(image):
     canvas = Image.new("RGB", SIZE, INK)
     draw = ImageDraw.Draw(canvas)
     draw.rounded_rectangle((34, 34, 1166, 596), radius=22, outline=RULE, width=2)
-    draw.rectangle((72, 141, 192, 144), fill=ACCENT)
-    canvas.paste(PAPER, (72, 71, 112, 111), path_mask(mark_path(), (40, 40), 1.25, scale=4))
+    canvas.paste(LIME, (72, 71, 112, 111), path_mask(mark_path(), (40, 40), 1.25, scale=4))
     draw.text((128, 90), branding.SITE_NAME, font=_font(28, 700), fill=PAPER, anchor="lm")
     draw.line((72, 141, 1128, 141), fill=RULE, width=2)
 
@@ -125,7 +124,7 @@ def render_png(image):
     for kind in reversed(image.marks):
         label = HALLMARK_LABELS[kind]
         left = right - int(draw.textlength(label, font=font)) - 46
-        draw.rounded_rectangle((left, 510, right, 558), radius=10, fill=PAPER)
+        draw.rounded_rectangle((left, 510, right, 558), radius=24, fill=LIME)
         draw.text(((left + right) / 2, 533), label, font=font, fill=INK, anchor="mm")
         right = left - 10
     output = io.BytesIO()

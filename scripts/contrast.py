@@ -4,7 +4,7 @@ Reads the light and the dark token blocks of static/css/tokens.css and prints ev
 with its WCAG contrast ratio:
 
 - text pairs (>= 4.5:1): every text role on every layer (paper, surface, raised, field) and on the tint over each,
-  text on accent, mark and danger fills, inverted text, the fixed brand colours of illustrations, the dark band;
+  text on lime, teal and danger fills, inverted text, the fixed brand colours of illustrations, the dark band;
 - UI pairs (>= 3:1): control edges (--line-strong), the focus ring, the halo ring;
 - depth (no minimum, for information): how far cards, menus, fields and hairlines stand off the page.
 
@@ -92,18 +92,21 @@ def pairs(theme, t, brand, band_bg):
         # Fixed brand colours: illustrations of other products and the README badge picture (landing).
         ("text", "fixed", brand["brand-paper"], "fixed", brand["brand-rule"], 4.5),
         ("text", "fixed", brand["brand-paper"], "fixed", brand["brand-ink"], 4.5),
-        ("text", "fixed", brand["brand-paper"], "fixed", brand["brand-accent"], 4.5),
+        ("text", "fixed", brand["brand-ink"], "fixed", brand["brand-lime"], 4.5),
         ("text", "fixed", brand["brand-rule"], "fixed", brand["brand-paper"], 4.5),
         ("text", "fixed", brand["brand-paper"], "band-bg", band_bg, 4.5),
+        # The idle shimmer: half-transparent paper sweeping over the lime button under its ink label.
+        ("text", "shimmer label", t["on-accent"], "shimmer/accent", over((245, 245, 243, 0.5), t["accent"]), 4.5),
+        ("text", "shimmer label", t["on-accent"], "shimmer/accent-hover", over((245, 245, 243, 0.5), t["accent-hover"]), 4.5),
     ]
     for bg in LAYERS:
         for edge in ("line-strong", "danger", "warn", "pro"):
             rows.append(("ui", edge, t[edge], bg, t[bg], 3.0))
     for edge, bg in (("danger", "danger-tint"), ("warn", "warn-bg")):
         rows.append(("ui", edge, t[edge], bg, t[bg], 3.0))
+    ring = "focus-edge" if theme == "light" else "focus"
     for bg in ("paper", "surface", "raised"):
-        for ring in ("focus", "signal", "link-line", "halo-track"):
-            rows.append(("ui", ring, t[ring], bg, t[bg], 3.0))
+        rows.append(("ui", ring, t[ring], bg, t[bg], 3.0))
         # The lit halo ring (track, comet body, comet head) stands out from the page and the card in both themes.
         for part in ("halo-lit", "halo-glow", "halo-spark"):
             rows.append(("ui", part, t[part], bg, t[bg], 3.0))
@@ -112,11 +115,14 @@ def pairs(theme, t, brand, band_bg):
     for palette in ("lime", "teal", "mist", "olive", "ink"):
         for bg in ("paper", "surface"):
             rows.append(("text", f"pa-{palette}-link", t[f"pa-{palette}-link"], bg, t[bg], 4.5))
-    # Admin checkboxes, radios and switches when on: the accent itself (static/css/admin-palette.css). Off, they use
-    # the line-strong edge checked above.
+    # Admin checkboxes, radios and switches when on: an ink edge in light, the lime fill itself in dark
+    # (static/css/admin-palette.css). Off, they use the line-strong edge checked above.
+    edge = "on-accent" if theme == "light" else "accent"
     for bg in ("surface", "field"):
-        rows.append(("ui", "admin checked edge (accent)", t["accent"], bg, t[bg], 3.0))
+        rows.append(("ui", f"admin checked edge ({edge})", t[edge], bg, t[bg], 3.0))
     rows += [
+        ("ui", "focus", t["focus"], "focus-edge", t["focus-edge"], 3.0),
+        ("ui", "accent", t["accent"], "focus-edge", t["focus-edge"], 3.0),
         ("ui", "halo-spark", t["halo-spark"], "halo-lit", t["halo-lit"], 3.0),
         ("depth", "surface", t["surface"], "paper", t["paper"], 0),
         ("depth", "raised", t["raised"], "surface", t["surface"], 0),

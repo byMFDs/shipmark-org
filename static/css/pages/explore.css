@@ -90,8 +90,8 @@
 .explore-filters-desktop { display: none; }
 .explore-filters-mobile summary { list-style: none; display: inline-flex; margin-bottom: var(--s-3); }
 .explore-filters-mobile summary::-webkit-details-marker { display: none; }
-.explore-featured { margin-block: var(--s-7) var(--s-6); }
-.explore-featured h2 { margin-bottom: var(--s-4); }
+.explore-featured { margin-block: var(--s-5) var(--s-6); }
+.explore-featured h2 { margin-bottom: var(--s-3); }
 
 @media (min-width: 48em) {
   .explore-filters-desktop { display: block; }

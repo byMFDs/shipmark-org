@@ -2,7 +2,7 @@
 {% block content %}
 {% blocktranslate count n=total asvar lede %}{{ n }} person started following you.{% plural %}{{ n }} people started following you.{% endblocktranslate %}
 {% include "emails/mail/_title.html" with title=subject lede=lede %}
-<ul style="margin:0 0 12px;padding-left:20px;">{% for person in followers %}<li style="margin:0 0 4px;"><a href="{{ person.url }}" style="color:#16150F;">{{ person.name }}</a> <span class="muted" style="color:#5A564E;">@{{ person.username }}</span></li>{% endfor %}</ul>
-{% if more %}<p class="muted" style="margin:0 0 12px;color:#5A564E;">{% blocktranslate count n=more %}And {{ n }} more.{% plural %}And {{ n }} more.{% endblocktranslate %}</p>{% endif %}
+<ul style="margin:0 0 12px;padding-left:20px;">{% for person in followers %}<li style="margin:0 0 4px;"><a href="{{ person.url }}" style="color:#141414;">{{ person.name }}</a> <span class="muted" style="color:#56565A;">@{{ person.username }}</span></li>{% endfor %}</ul>
+{% if more %}<p class="muted" style="margin:0 0 12px;color:#56565A;">{% blocktranslate count n=more %}And {{ n }} more.{% plural %}And {{ n }} more.{% endblocktranslate %}</p>{% endif %}
 {% translate "Open your profile" as label %}{% include "emails/mail/_button.html" with url=profile_url label=label %}
 {% endblock %}

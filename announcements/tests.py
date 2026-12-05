@@ -214,11 +214,11 @@ class AnnouncementAdminTests(TestCase):
     # A picture is re-encoded to WebP on save and the preview shows the sanitized text.
     def test_create_with_image_and_preview(self):
         buffer = io.BytesIO()
-        Image.new("RGB", (40, 20), "#2B3DAE").save(buffer, format="PNG")
+        Image.new("RGB", (40, 20), "#B6FF3B").save(buffer, format="PNG")
         upload = SimpleUploadedFile("photo.png", buffer.getvalue(), content_type="image/png")
         now = timezone.now()
         response = self.client.post(reverse("admin:announcements_announcement_add"), {
-            "title": "With a picture", "body": "Hello <b>there</b>", "image": upload, "image_alt": "A blue card",
+            "title": "With a picture", "body": "Hello <b>there</b>", "image": upload, "image_alt": "A lime card",
             "link_url": "/news/", "link_text": "Read the news", "is_active": "on",
             "starts_at_0": now.strftime("%Y-%m-%d"), "starts_at_1": "00:00:00",
             "ends_at_0": (now + timedelta(days=2)).strftime("%Y-%m-%d"), "ends_at_1": "00:00:00",

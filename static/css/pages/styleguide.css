@@ -40,9 +40,10 @@
 .sg-panel__theme {
   margin-bottom: var(--s-4);
   color: var(--muted);
-  font-size: var(--fs--1);
+  font-family: var(--font-mono);
+  font-size: var(--fs--2);
   letter-spacing: var(--track-label);
-  font-weight: 500;
+  text-transform: uppercase;
 }
 
 .sg-block + .sg-block {
@@ -208,7 +209,32 @@
   outline-offset: 2px;
 }
 
-/* ---------- Dark theme sample ---------- */
+/* ---------- Dark theme: before / after (upgrade, part 2) ----------
+   .sg-dark-before keeps the teal-black dark theme that part 2 replaced, only here, for the comparison. */
+.sg-dark-before {
+  --paper: #071C1E;
+  --surface: #15292B;
+  --raised: #233638;
+  --text: #F3F6F7;
+  --muted: #B1B9BA;
+  --line: #4E6264;
+  --line-strong: #7F8E8F;
+  --accent: #C7F36B;
+  --accent-hover: #79D9D2;
+  --on-accent: #071C1E;
+  --accent-text: #79D9D2;
+  --proof-bg: #C7F36B;
+  --proof: #071C1E;
+  --focus: #C7F36B;
+  --signal: #79D9D2;
+  --focus-edge: #071C1E;
+  --halo-track: #071C1E;
+  --halo-lit: #071C1E;
+  --halo-glow: #79D9D2;
+  --halo-spark: #79D9D2;
+  background: var(--paper);
+  color: var(--text);
+}
 .sg-dark__body { display: grid; gap: var(--s-3); padding: 0 var(--s-5) var(--s-5); }
 .sg-dark__body p { margin: 0; }
 .sg-dark__panel { margin-top: var(--s-4); }

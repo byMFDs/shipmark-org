@@ -92,7 +92,7 @@ class AnnouncementAdmin(AuditedModelAdmin):
         image = format_html('<img src="{}" alt="" style="display:block;width:100%;height:auto">', obj.image.url) \
             if obj.image else ""
         button = format_html('<p style="margin:12px 0 0"><span style="display:inline-block;padding:8px 14px;'
-                             'border-radius:10px;background:#2B3DAE;color:#fff">{}</span></p>',
+                             'border-radius:10px;background:#B6FF3B;color:#111">{}</span></p>',
                              obj.link_text or _("Learn more")) if obj.link_url else ""
         return format_html('<div style="{}">{}<div style="padding:16px 20px"><strong style="font-size:18px">{}</strong>'
                            '<div class="prose">{}</div>{}</div></div>',

@@ -51,7 +51,7 @@ def example_bars(summary):
     """Bars of the landing example: state from the data, height is a visual rhythm.
 
     The landing example only (pages/_example_uptime.html), drawn after the reference in docs/details: the colour
-    is the day's real state in the example data (solid: every check up, striped: some checks failed); the height is
+    is the day's real state in the example data (lime: every check up, teal: some checks failed); the height is
     a fixed rhythm (two full, one shorter) with the incident day lowest. The heights are not presented as
     numbers anywhere: no tooltips, no axis. Real project pages keep projects/_uptime_bars.html, where the height
     is the day's uptime."""

@@ -1,46 +1,43 @@
-/* Admin (django-unfold) colours, corners and motion from the same palette as the site: light and warm graphite dark themes. */
+/* Admin (django-unfold) colours, corners and motion from the same palette as the site: light and graphite dark themes. */
 /* Colour, corner and motion overrides for the installed admin theme. No layout, type or behaviour changes.
    Values mirror the site palette: page --sm-paper, cards --sm-surface,
-   fields --sm-field, hairlines --sm-line, control edges --sm-line-strong (3:1). The accent marks the primary actions
-   and the current menu item, always with --sm-on-accent text. Corners: cards 16px, everything else 8px
-   (BORDER_RADIUS in settings). */
+   fields --sm-field, hairlines --sm-line, control edges --sm-line-strong (3:1). Lime marks the primary actions and the
+   current menu item, always with ink text. Corners: cards 14px, everything else 8px (BORDER_RADIUS in settings). */
 
 /* Light admin theme. */
 :root {
   --color-white: #FFFFFF;
-  --color-black: #16150F;
-  --sm-paper: #F2F0EB;
-  --sm-surface: #FBFAF7;
+  --color-black: #141414;
+  --sm-paper: #F5F5F3;
+  --sm-surface: #FFFFFF;
   --sm-raised: #FFFFFF;
-  --sm-field: #F7F5F0;
-  --sm-text: #16150F;
-  --sm-muted: #5A564E;
-  --sm-line: #DAD6CB;
-  --sm-line-strong: #8A867B;
-  --sm-accent-text: #2B3DAE;
-  --sm-accent: #2B3DAE;
-  --sm-on-accent: #FFFFFF;
-  --sm-tint: rgb(22 21 15 / 0.05);
-  --sm-shadow-hover: 0 1px 2px rgb(22 21 15 / 0.04), 0 14px 28px -18px rgb(22 21 15 / 0.32);
-  --sm-check-edge: var(--sm-accent);
+  --sm-field: #FAFAF8;
+  --sm-text: #141414;
+  --sm-muted: #56565A;
+  --sm-line: #E2E2DE;
+  --sm-line-strong: #86868A;
+  --sm-accent-text: #3A3A3C;
+  --sm-lime: #B6FF3B;
+  --sm-ink: #141414;
+  --sm-tint: rgb(20 20 20 / 0.05);
+  --sm-shadow-hover: 0 1px 2px rgb(20 20 20 / 0.04), 0 10px 24px -14px rgb(20 20 20 / 0.28);
+  --sm-check-edge: var(--sm-ink);
 }
 
-/* Warm graphite dark admin theme (unfold sets html.dark). */
+/* Graphite dark admin theme (unfold sets html.dark). */
 html.dark {
-  --sm-paper: #121110;
-  --sm-surface: #1F1E1B;
-  --sm-raised: #2B2A26;
-  --sm-field: #151412;
-  --sm-text: #EDEAE2;
-  --sm-muted: #A5A197;
-  --sm-line: #3C3A35;
-  --sm-line-strong: #77736A;
-  --sm-accent-text: #A9B7FF;
-  --sm-accent: #A9B7FF;
-  --sm-on-accent: #0E1230;
-  --sm-tint: rgb(237 234 226 / 0.06);
-  --sm-shadow-hover: 0 1px 2px rgb(0 0 0 / 0.25), 0 14px 28px -18px rgb(0 0 0 / 0.75);
-  --sm-check-edge: var(--sm-accent);
+  --sm-paper: #121212;
+  --sm-surface: #1F1F1F;
+  --sm-raised: #2A2A2A;
+  --sm-field: #171717;
+  --sm-text: #EDEDEB;
+  --sm-muted: #A6A6A8;
+  --sm-line: #3B3B3B;
+  --sm-line-strong: #76767A;
+  --sm-accent-text: #D6D6D4;
+  --sm-tint: rgb(237 237 235 / 0.06);
+  --sm-shadow-hover: 0 1px 2px rgb(0 0 0 / 0.25), 0 12px 28px -16px rgb(0 0 0 / 0.7);
+  --sm-check-edge: var(--sm-lime);
 }
 
 /* Layers: page, cards and tables, fields. */
@@ -62,37 +59,37 @@ input, select, textarea { background-color: var(--sm-field) !important; color: v
 [class*="border-green-"], [class*="border-blue-"] { border-color: var(--sm-line) !important; }
 
 /* Checkboxes, radio buttons and on/off switches (such as "Active"): the hairline rules above would make their edges
-   and the on state almost invisible, so these controls get the 3:1 control edge, an accent fill when on and a mark in the on-accent colour.
-   The edge when on is the accent itself (pairs checked by scripts/contrast.py). */
+   and the on state almost invisible, so these controls get the 3:1 control edge, a lime fill when on and an ink mark.
+   The edge when on is ink in light and the lime fill itself in dark (pairs checked by scripts/contrast.py). */
 html body input:is([type="checkbox"], [type="radio"]) { border-color: var(--sm-line-strong) !important; }
-html body input:is([type="checkbox"], [type="radio"]):checked { background-color: var(--sm-accent) !important; border-color: var(--sm-check-edge) !important; }
-html body input[type="checkbox"]:checked::after { color: var(--sm-on-accent) !important; }
-html body input[type="radio"]:checked::after { background-color: var(--sm-on-accent) !important; }
+html body input:is([type="checkbox"], [type="radio"]):checked { background-color: var(--sm-lime) !important; border-color: var(--sm-check-edge) !important; }
+html body input[type="checkbox"]:checked::after { color: var(--sm-ink) !important; }
+html body input[type="radio"]:checked::after { background-color: var(--sm-ink) !important; }
 html body input[type="checkbox"].w-8 { border: 0 !important; box-shadow: inset 0 0 0 1px var(--sm-line-strong) !important; }
 html body input[type="checkbox"].w-8:checked { box-shadow: inset 0 0 0 1px var(--sm-check-edge) !important; }
 html body input[type="checkbox"].w-8::after { background-color: var(--sm-line-strong) !important; }
-html body input[type="checkbox"].w-8:checked::after { background-color: var(--sm-on-accent) !important; }
+html body input[type="checkbox"].w-8:checked::after { background-color: var(--sm-ink) !important; }
 
 /* Coloured strips (messages, badges): a raised layer with accent text. */
 :is([class^="bg-red-"], [class*=" bg-red-"]), :is([class^="bg-orange-"], [class*=" bg-orange-"]), :is([class^="bg-yellow-"], [class*=" bg-yellow-"]), :is([class^="bg-green-"], [class*=" bg-green-"]),
 :is([class^="bg-blue-"], [class*=" bg-blue-"]), :is([class^="bg-purple-"], [class*=" bg-purple-"]) { background-color: var(--sm-raised) !important; color: var(--sm-accent-text) !important; }
 
-/* Main actions: the accent with on-accent text. */
-:is([class^="bg-primary-"], [class*=" bg-primary-"]) { background-color: var(--sm-accent) !important; color: var(--sm-on-accent) !important; }
-:is([class^="bg-primary-"], [class*=" bg-primary-"]) * { color: var(--sm-on-accent) !important; }
+/* Main actions: lime with ink text. */
+:is([class^="bg-primary-"], [class*=" bg-primary-"]) { background-color: var(--sm-lime) !important; color: var(--sm-ink) !important; }
+:is([class^="bg-primary-"], [class*=" bg-primary-"]) * { color: var(--sm-ink) !important; }
 [class*="text-white"] { color: var(--sm-text) !important; }
-:is([class^="bg-primary-"], [class*=" bg-primary-"])[class*="text-white"], :is([class^="bg-primary-"], [class*=" bg-primary-"]) [class*="text-white"] { color: var(--sm-on-accent) !important; }
+:is([class^="bg-primary-"], [class*=" bg-primary-"])[class*="text-white"], :is([class^="bg-primary-"], [class*=" bg-primary-"]) [class*="text-white"] { color: var(--sm-ink) !important; }
 
-/* Current sidebar item: the accent with on-accent text; hover is a quiet fill. */
+/* Current sidebar item: lime with ink text; hover is a quiet fill. */
 #nav-sidebar-apps a.active,
-#nav-sidebar-apps a.active * { background-color: var(--sm-accent) !important; color: var(--sm-on-accent) !important; }
+#nav-sidebar-apps a.active * { background-color: var(--sm-lime) !important; color: var(--sm-ink) !important; }
 #nav-sidebar-apps a:not(.active) { color: var(--sm-text) !important; }
 #nav-sidebar-apps a:not(.active):hover { background-color: var(--sm-tint) !important; color: var(--sm-text) !important; }
 
-/* Cards and tables: 16px corners like the site; fields and buttons 8px (BORDER_RADIUS). */
+/* Cards and tables: 14px corners like the site; fields and buttons 8px (BORDER_RADIUS). */
 .rounded-default.shadow-xs,
 .rounded-default:has(> table),
-#content-main .module { border-radius: 16px !important; }
+#content-main .module { border-radius: 14px !important; }
 a.rounded-default.shadow-xs:hover { box-shadow: var(--sm-shadow-hover) !important; border-color: var(--sm-line-strong) !important; }
 
 /* Tables: readable headers and rows. */
@@ -100,9 +97,9 @@ table thead th { color: var(--sm-muted) !important; }
 table tbody tr:hover { background-color: var(--sm-tint) !important; }
 
 /* Links, focus, selection. */
-a:hover { text-decoration-color: var(--sm-accent); }
-:focus-visible { outline-color: var(--sm-accent) !important; box-shadow: none !important; }
-::selection { background: var(--sm-accent); color: var(--sm-on-accent); }
+a:hover { text-decoration-color: var(--sm-lime); }
+:focus-visible { outline-color: var(--sm-lime) !important; box-shadow: 0 0 0 4px var(--sm-ink) !important; }
+::selection { background: var(--sm-lime); color: var(--sm-ink); }
 
 /* Motion: only transform and opacity, like the site (colour and layout transitions are off). */
 *, *::before, *::after { animation: none !important; transition-property: transform, opacity !important; }
@@ -355,8 +352,8 @@ a:hover { text-decoration-color: var(--sm-accent); }
 
 :is([class^="bg-primary-"], [class*=" bg-primary-"]),
 :is([class^="bg-primary-"], [class*=" bg-primary-"]) *,
-html.dark [class*="dark:bg-primary-"], html.dark [class*="dark:bg-primary-"] * { color: var(--sm-on-accent) !important; }
-html.dark [class*="dark:bg-primary-"] { background-color: var(--sm-accent) !important; }
+html.dark [class*="dark:bg-primary-"], html.dark [class*="dark:bg-primary-"] * { color: var(--sm-ink) !important; }
+html.dark [class*="dark:bg-primary-"] { background-color: var(--sm-lime) !important; }
 button:disabled, input:disabled, select:disabled, textarea:disabled, [aria-disabled="true"] { opacity: 1; }
 
 .bg-black { background-color: var(--sm-raised) !important; }
@@ -404,13 +401,4 @@ button:disabled, input:disabled, select:disabled, textarea:disabled, [aria-disab
 }
 #changelist-actions button[name="index"]:is(:hover, :focus-visible) {
   --danger-bg: var(--danger-hover);
-}
-
-/* Admin login: the same side padding as the site (20px from 360px) and 44px controls on touch screens. */
-@media (min-width: 22.5em) {
-  html body.login [class~="px-4"] { padding-left: 1.25rem !important; padding-right: 1.25rem !important; }
-}
-
-@media (pointer: coarse) {
-  html body.login :is(input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), button, select) { min-height: 2.75rem !important; }
 }

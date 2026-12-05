@@ -119,10 +119,11 @@
   align-items: center;
   min-height: var(--control-h);
   color: var(--muted);
-  font-size: var(--fs--1);
+  font-family: var(--font-mono);
+  font-size: var(--fs--2);
   letter-spacing: var(--track-label);
+  text-transform: uppercase;
   text-decoration: none;
-  font-weight: 500;
 }
 
 .community-window a[aria-current="page"] { color: var(--text); text-decoration: underline; text-underline-offset: 0.35em; }
@@ -220,10 +221,11 @@
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-pill);
   color: var(--text);
-  font-size: var(--fs--1);
+  font-family: var(--font-mono);
+  font-size: var(--fs--2);
   letter-spacing: var(--track-label);
+  text-transform: uppercase;
   white-space: nowrap;
-  font-weight: 500;
 }
 
 .thread-chip .icon { width: 1.1em; height: 1.1em; } /* follows the chip's text */
@@ -288,7 +290,7 @@
 /* Label beside its value when the column is wide enough, above it in the narrow side column (values like
    "Off-topic" or "Nov. 9, 2026" used to break word by word). */
 .community-facts > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: var(--s-1) var(--s-2); }
-.community-facts dt { color: var(--muted); font-size: var(--fs--1); letter-spacing: var(--track-label); font-weight: 500; }
+.community-facts dt { color: var(--muted); font-family: var(--font-mono); font-size: var(--fs--2); letter-spacing: var(--track-label); text-transform: uppercase; }
 .community-facts dd { margin: 0; overflow-wrap: break-word; }
 
 .community-rules-list { margin: 0; padding: 0 var(--s-5) var(--s-4) calc(var(--s-5) + 1.2em); display: grid; gap: var(--s-2); font-size: var(--fs--1); }
@@ -327,7 +329,7 @@
 
 .reply:target > .reply__card { border-color: var(--text); box-shadow: inset 3px 0 0 var(--text); }
 .reply--stub > .reply__card { padding-block: var(--s-3); background: transparent; border-style: dashed; }
-.reply__stub { margin: 0; color: var(--muted); font-size: var(--fs--1); letter-spacing: var(--track-label); font-weight: 500; }
+.reply__stub { margin: 0; color: var(--muted); font-family: var(--font-mono); font-size: var(--fs--2); letter-spacing: var(--track-label); text-transform: uppercase; }
 
 .reply__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-2); font-size: var(--fs--1); }
 .reply__by { margin: 0; overflow-wrap: anywhere; }

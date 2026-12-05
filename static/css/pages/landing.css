@@ -1,13 +1,14 @@
-/* Home page styles: headline with plain lines and one verified project, marks, steps, audiences, badge, FAQ, closing. */
-/* Landing. Mobile first: one column; from 64em the hero body and the badge block sit in two columns.
-   Phone rule: the first screen (390x844) shows the header, eyebrow, headline, the three plain lines and the main
-   action; 360x640 shows at least the headline and the main action. Motion (stamp strike, section reveal) comes from
+/* Home page styles: hero with a verified project card, steps, marks, audiences, badge, FAQ, closing. */
+/* Landing (upgrade part 3). Mobile first: one column; from 64em the hero and the badge block sit in two columns.
+   Phone rule: the first screen (390x844) shows the header, eyebrow, headline, lede, both actions and the top of the
+   proof card; 360x640 shows at least the headline and the main action. Sections are compact on phones (small things
+   in rows, no section with one element per screen). Motion (stamp strike, button shimmer, section reveal) comes from
    motion.css and motion.js; nothing here animates. */
 
 .inline-form { display: contents; }
 
-/* Landing headlines never hyphenate (they are short and chosen to fit); a word that still cannot fit wraps without
-   a hyphen instead of widening the page. */
+/* Landing headlines never hyphenate (they are short and chosen to fit); a word that still
+   cannot fit wraps without a hyphen instead of widening the page. */
 .hero__title,
 .closing__title,
 .landing-section__title {
@@ -15,54 +16,45 @@
   overflow-wrap: break-word;
 }
 
-/* ---------- Hero: eyebrow, headline, three plain lines, actions, one verified project ---------- */
+/* ---------- Hero: eyebrow, heading, lede, two actions, small print ---------- */
 
-.hero { padding-top: clamp(1.75rem, 0.75rem + 4.5vw, 5rem); }
+.hero { padding-block: var(--s-4) var(--s-4); }
+
+@media (min-width: 48em) {
+  .hero { padding-block: var(--s-6) var(--s-4); }
+}
+
+.hero__grid {
+  display: grid;
+  gap: var(--s-5);
+}
+
+/* The headline is sized by its column (container query units), so it is two lines on a 390px phone and never
+   wider than the column. */
+.hero__text {
+  min-width: 0;
+  container-type: inline-size;
+}
 
 .hero__title {
-  margin-top: var(--s-4);
+  margin-top: var(--s-3);
   font-family: var(--font-display);
-  font-size: var(--fs-hero);
-  font-weight: 420;
-  line-height: 0.98;
-  letter-spacing: -0.03em;
-  max-width: 16em;
+  font-size: var(--fs-h1);
+  font-size: clamp(1.875rem, 9.4cqi, 4.25rem);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: var(--track-display);
+  max-width: 16ch;
 }
 
-.hero__body {
-  display: grid;
-  gap: var(--s-6);
-  margin-top: clamp(1.75rem, 1rem + 3vw, 4rem);
+.hero__lede { margin-top: var(--s-3); max-width: 46ch; }
+
+/* Phones: a smaller headline that still fills two or three lines. */
+@media (max-width: 47.99em) {
+  .hero__title { font-size: clamp(1.75rem, 8.4cqi, 2.75rem); }
 }
 
-.hero__plain { min-width: 0; }
-
-/* "What it is / Who it is for / What to do next": one row each, the question small, the answer in reading size. */
-.plain { display: grid; margin: 0; border-bottom: 1px solid var(--line); }
-
-.plain__row {
-  display: grid;
-  gap: var(--s-1);
-  padding-block: var(--s-3);
-  border-top: 1px solid var(--line);
-}
-
-.plain dt { color: var(--muted); font-size: var(--fs--1); font-weight: 500; }
-.plain dd { margin: 0; font-size: var(--fs-1); line-height: 1.4; letter-spacing: -0.005em; }
-
-/* Phones: a little tighter, so the main action comes up into the first screen. */
-@media (max-width: 29.99em) {
-  .plain__row { padding-block: var(--s-2); }
-  .plain dd { font-size: 1rem; line-height: 1.38; }
-  .hero__actions { margin-top: var(--s-4); }
-}
-
-@media (min-width: 30em) {
-  .plain__row { grid-template-columns: 7.5rem minmax(0, 1fr); gap: var(--s-4); padding-block: var(--s-4); }
-  .plain dt { padding-top: 0.3em; }
-}
-
-/* Actions: one row; a longer translation wraps inside the button. */
+/* Put the hero actions in one row; longer translations wrap inside the button. */
 .hero__actions {
   display: grid;
   grid-template-columns: minmax(0, 1.26fr) minmax(0, 1fr);
@@ -89,27 +81,31 @@
 }
 
 .hero__figure { min-width: 0; margin: 0; }
+
 .hero__caption { margin-top: var(--s-3); }
 
 @media (min-width: 64em) {
-  .hero__body {
+  .hero { padding-top: var(--s-8); }
+  .hero__grid {
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: var(--s-7);
-    align-items: start;
+    gap: var(--s-6);
+    align-items: center;
   }
-  .hero__plain { grid-column: 1 / span 5; }
+  .hero__text { grid-column: 1 / span 6; }
   .hero__figure { grid-column: 7 / span 6; }
+  .hero__actions { margin-top: var(--s-6); }
 }
 
-/* ---------- The verified project in the hero (a real one or "Example") ---------- */
-.proof-card--example { box-shadow: var(--shadow-pop); }
-.proof-card__body { display: grid; gap: var(--s-3); }
-.proof-card .record__rule { margin: var(--s-2) 0 0; }
+/* ---------- Verified project card in the hero (a real one or "Example") ---------- */
+
+.proof-card__body { display: grid; gap: var(--s-2); }
+
+.proof-card .record__rule { margin: var(--s-3) 0 var(--s-1); }
 
 .proof-card__name {
   font-family: var(--font-display);
   font-size: var(--fs-h2);
-  font-weight: 440;
+  font-weight: 500;
   line-height: var(--lh-tight);
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
@@ -117,9 +113,13 @@
 
 .proof-card__name a { color: inherit; text-decoration: none; }
 .proof-card__name a:hover { text-decoration: underline; text-underline-offset: 0.15em; }
+
 .proof-card__tagline { color: var(--muted); }
-.proof-card__stamps { margin-top: var(--s-1); } /* layout: components.css */
-.proof-card__checked { color: var(--text); }
+
+.proof-card__stamps { margin-top: var(--s-2); }  /* layout: components.css */
+
+.proof-card__checked { color: var(--accent-text); }
+
 .proof-card__count { color: var(--muted); }
 
 .proof-card__links {
@@ -129,16 +129,17 @@
   margin-top: var(--s-1);
 }
 
-.proof-card__uptime { margin-top: var(--s-1); }
+.proof-card__uptime { margin-top: var(--s-2); }
 
-/* "Repository  owner/repo", "Domain  relay.example", "30-day uptime  99.9%": one fact per row, the names in a fixed
-   column so the values line up. A value too long to sit beside its name (a long domain on a 360 phone) moves under
-   it whole instead of breaking in the middle of a word. */
+/* "Repository  owner/repo ✓" / "Domain  ● relay.example ✓" / "30-day uptime  99.9%": one fact per row, the names
+   in a fixed column so the values line up. A value too long to sit beside its name (a long domain on a 360 phone)
+   moves under it whole instead of breaking in the middle of a word. */
 .checks {
   display: grid;
   gap: var(--s-2);
   margin: 0;
-  font-size: var(--fs--1);
+  font-family: var(--font-mono);
+  font-size: var(--fs--2);
   color: var(--muted);
 }
 
@@ -160,25 +161,25 @@
   max-width: 100%;
   margin: 0;
   color: var(--text);
-  font-family: var(--font-mono);
   overflow-wrap: anywhere;
 }
 
 .checks__ok { width: 1rem; height: 1rem; color: var(--accent-text); }
 .checks .pulse-dot { color: var(--accent-text); }
 
-/* ---------- Sections: eyebrow, heading, lede, spacing ---------- */
+/* ---------- Home page sections: heading, lede, spacing ---------- */
+
 .landing-section { padding-top: var(--section); }
-.landing-section__title { font-size: var(--fs-h2); max-width: 22ch; }
+
+.landing-section__title { font-size: var(--fs-h2); max-width: 24ch; }
 
 .landing-section__head {
   display: grid;
-  justify-items: start;
-  gap: var(--s-3);
-  margin-bottom: var(--s-6);
+  gap: var(--s-2);
+  margin-bottom: var(--s-5);
 }
 
-.landing-section__head .lede { max-width: 56ch; }
+.landing-section__head .lede { max-width: 52ch; }
 
 /* A title with a link at its end (Recently shipped → Discover projects). */
 .landing-section__head--aside {
@@ -189,60 +190,98 @@
   gap: var(--s-2) var(--s-5);
 }
 
-.landing-section > .container > .landing-section__title { margin-bottom: var(--s-6); }
+.landing-section > .container > .landing-section__title { margin-bottom: var(--s-5); }
 
 @media (min-width: 48em) {
-  .landing-section__head { margin-bottom: var(--s-7); }
-  .landing-section > .container > .landing-section__title { margin-bottom: var(--s-7); }
+  .landing-section__head { margin-bottom: var(--s-6); }
+  .landing-section > .container > .landing-section__title { margin-bottom: var(--s-6); }
 }
 
-/* ---------- The three marks: one row each, the stamp, the plain claim and the rule behind it ---------- */
-.mark-list { display: grid; margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--line); }
+/* ---------- How it works: three steps (a list on a phone, a row from 48em) ---------- */
 
-.mark-list__item {
+.steps {
   display: grid;
   gap: var(--s-4);
-  align-items: start;
-  padding-block: var(--s-5);
-  border-top: 1px solid var(--line);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.mark-list__stamp { min-width: 0; }
-.mark-list__stamp .stamp { max-width: 23rem; }
-.mark-list .stamp__name { white-space: normal; overflow-wrap: break-word; }
-.mark-list__text { display: grid; gap: var(--s-2); min-width: 0; max-width: 52ch; }
-
-.mark-list__claim {
-  font-family: var(--font-display);
-  font-size: var(--fs-h3);
-  font-weight: 440;
-  line-height: 1.2;
-  letter-spacing: -0.015em;
+.steps__item {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  gap: var(--s-1) var(--s-3);
+  align-items: baseline;
 }
 
-.mark-list__how { margin: 0; color: var(--muted); }
+.steps__num {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  font-family: var(--font-mono);
+  font-size: var(--fs--1);
+  align-self: start;
+}
+
+.steps__name { font-size: var(--fs-1); }
+
+.steps__text { color: var(--muted); font-size: var(--fs--1); }
 
 @media (min-width: 48em) {
-  .mark-list__item {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: var(--s-6);
-    padding-block: var(--s-6);
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-6); }
+  .steps__item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-3);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--line);
   }
-  .mark-list__stamp { grid-column: 1 / span 5; }
-  .mark-list__text { grid-column: 6 / span 7; }
+  .steps__num { grid-row: auto; }
+  .steps__text { font-size: var(--fs-0); }
 }
 
-/* The self-declared block: a label, four rows the author fills in, one line of explanation and the link to the rules. */
-.declared-box {
+/* ---------- What is checked: one row per mark (badge + rule) and the "self-declared" frame beside them ---------- */
+
+.checked-grid { display: grid; gap: var(--s-4); align-items: start; }
+
+.proof-list {
   display: grid;
   gap: var(--s-3);
-  margin-top: var(--s-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Each mark sits in a quiet framed row: the badge, then the plain rule behind it. */
+.proof-list__item {
+  display: grid;
+  gap: var(--s-3);
+  align-items: center;
+  padding: var(--s-3);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+.proof-list__item .stamp { max-width: 24rem; }
+.proof-list__rule { margin: 0; color: var(--muted); font-size: var(--fs--1); max-width: 52ch; }
+.proof-list__meaning { display: block; margin-bottom: var(--s-1); color: var(--text); font-weight: 600; }
+.proof-list .stamp__name { white-space: normal; overflow-wrap: break-word; }
+
+/* The self-declared card: a label, four rows the author fills in, one line of explanation, and the link to the
+   rules pinned to the bottom under a hairline. From 64em it is as tall as the three proof rows beside it. */
+.declared-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
   padding: var(--s-4);
   border: 1px dashed var(--line-strong);
   border-radius: var(--radius-card);
 }
 
-.declared-box__label { display: flex; align-items: center; gap: var(--s-2); margin: 0; color: var(--text); }
+.declared-box__label { display: flex; align-items: center; gap: var(--s-2); margin: 0; }
 .declared-box__label .icon { flex: none; width: var(--icon-s); height: var(--icon-s); }
 
 .declared-box__list {
@@ -263,79 +302,56 @@
   border-radius: var(--radius-field);
   font-size: var(--fs--1);
 }
-
 .declared-box__list .icon { flex: none; width: var(--icon-s); height: var(--icon-s); color: var(--muted); }
+
 .declared-box__text { margin: 0; font-size: var(--fs--1); max-width: 60ch; }
-.declared-box__more { justify-self: start; }
 
-@media (min-width: 40em) {
-  .declared-box__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
-@media (min-width: 64em) {
-  .declared-box {
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-    column-gap: var(--s-7);
-    padding: var(--s-5);
-    align-items: start;
-  }
-  .declared-box__label { grid-column: 1; }
-  .declared-box__list { grid-column: 1; }
-  .declared-box__text { grid-column: 2; grid-row: 1 / span 2; align-self: start; font-size: var(--fs-0); }
-  .declared-box__more { grid-column: 2; grid-row: 3; }
-}
-
-/* ---------- How it works: three steps with large numerals (a list on a phone, a row from 48em) ---------- */
-.steps {
-  display: grid;
-  gap: var(--s-5);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.steps__item {
-  display: grid;
-  grid-template-columns: 2.5rem minmax(0, 1fr);
-  gap: var(--s-1) var(--s-3);
-  align-items: baseline;
-  padding-top: var(--s-4);
+.declared-box__more {
+  align-self: stretch;
+  padding-top: var(--s-3);
   border-top: 1px solid var(--line);
 }
 
-.steps__num {
-  grid-row: span 2;
-  align-self: start;
-  font-family: var(--font-display);
-  font-size: var(--fs-4);
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: -0.03em;
-  color: var(--accent-text);
-}
-
-.steps__name { font-size: var(--fs-1); }
-.steps__text { color: var(--muted); }
-
 @media (min-width: 48em) {
-  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-6); }
-  .steps__item { grid-template-columns: minmax(0, 1fr); gap: var(--s-3); padding-top: var(--s-5); }
-  .steps__num { grid-row: auto; font-size: var(--fs-6); margin-bottom: var(--s-4); }
+  .proof-list__item { grid-template-columns: minmax(15rem, 24rem) minmax(0, 1fr); gap: var(--s-5); padding: var(--s-4); }
+  .proof-list__rule { font-size: var(--fs-0); }
+  .declared-box { padding: var(--s-5); }
 }
 
-/* ---------- Who it is for: two plain columns on a hairline, no boxes ---------- */
-.audiences { display: grid; }
+/* Tablets and small laptops: the card sits under the rows at full width, its four rows two by two. */
+@media (min-width: 40em) and (max-width: 79.99em) {
+  .declared-box__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
+/* From 80em the card stands beside the rows, as tall as they are: the label and the rows at the top, the
+   explanation and the link at the bottom. */
+@media (min-width: 80em) {
+  .checked-grid { grid-template-columns: minmax(0, 2.1fr) minmax(17rem, 1fr); gap: var(--s-5); align-items: stretch; }
+  .declared-box__list { gap: var(--s-3); }
+  .declared-box__list li { min-height: 3rem; }
+  .declared-box__text { margin-top: auto; }
+}
+
+/* ---------- Who it is for: two cards side by side from 48em ---------- */
+
+.audiences {
+  display: grid;
+  gap: var(--s-4);
+}
+
+/* An audience card is a column: the button is pushed to the bottom, so in two cards side by side the buttons line up. */
 .audience {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--s-3);
-  padding-block: var(--s-5);
-  border-top: 1px solid var(--line);
+  padding: var(--s-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
 }
 
-.audience__title { font-family: var(--font-display); font-size: var(--fs-h2); font-weight: 440; line-height: 1.1; letter-spacing: -0.02em; max-width: 18ch; }
+.audience__title { font-size: var(--fs-h3); max-width: 26ch; }
 
 .audience__list {
   display: grid;
@@ -343,27 +359,30 @@
   margin: 0;
   padding: 0;
   list-style: none;
+  font-size: var(--fs--1);
 }
 
-.audience__list li { display: flex; gap: var(--s-3); align-items: baseline; }
+.audience__list li { display: flex; gap: var(--s-2); align-items: baseline; }
 .audience__list .icon { flex: none; width: 1rem; height: 1rem; color: var(--accent-text); transform: translateY(0.15em); }
 
-/* The action: always at the bottom, whatever the number of list items. */
-.audience__action { display: flex; margin-top: auto; padding-top: var(--s-3); }
+/* The card action: always at the bottom, whatever the number of list items. */
+.audience__action { display: flex; margin-top: auto; padding-top: var(--s-2); }
 
 @media (min-width: 48em) {
-  .audiences { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .audience { padding: var(--s-6) var(--s-6) var(--s-6) 0; gap: var(--s-4); }
-  .audience + .audience { padding-left: var(--s-6); border-left: 1px solid var(--line); }
+  .audiences { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-5); }
+  .audience { padding: var(--s-6); gap: var(--s-4); }
+  .audience__list { font-size: var(--fs-0); }
 }
 
 /* ---------- README badge ---------- */
+
 .badge-block {
   display: grid;
-  gap: var(--s-5);
+  gap: var(--s-4);
 }
 
-.badge-block__text { display: grid; gap: var(--s-3); align-content: start; justify-items: start; min-width: 0; }
+.badge-block__text { display: grid; gap: var(--s-2); align-content: start; min-width: 0; }
+
 .readme { min-width: 0; margin: 0; }
 .readme__body { display: grid; gap: var(--s-3); justify-items: start; min-width: 0; }
 .readme__badge { max-width: 100%; }
@@ -373,7 +392,7 @@
 @media (min-width: 64em) {
   .badge-block {
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: var(--s-7);
+    gap: var(--s-6);
     align-items: center;
   }
   .badge-block__text { grid-column: 1 / span 5; }
@@ -386,16 +405,17 @@
   flex-wrap: wrap;
   max-width: 100%;
   overflow: hidden;
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
-  font-size: var(--fs--1);
+  font-size: var(--fs--2);
 }
 
 .badge-preview__site {
   display: inline-flex;
   align-items: center;
   padding: var(--s-2) var(--s-3);
-  background: var(--brand-ink);
-  color: var(--brand-paper); /* light text on the fixed dark side */
+  background: var(--band-bg);
+  color: var(--brand-paper); /* light text on the always-dark band */
 }
 
 .badge-preview__logo { height: 1rem; width: auto; }
@@ -407,14 +427,15 @@
   align-items: center;
   gap: var(--s-1);
   padding: var(--s-2) var(--s-3);
-  background: var(--brand-accent);
-  color: var(--brand-paper);
-  font-weight: 500;
+  background: var(--proof-bg);
+  color: var(--proof);
+  font-family: var(--font-mono);
 }
 
 .badge-preview__marks .icon { width: 1.1em; height: 1.1em; } /* follows the mock badge's text */
 
 /* ---------- Short FAQ: question rows with hairlines, the answer expands ---------- */
+
 .faq-block { display: grid; gap: 0; }
 
 .faq {
@@ -430,24 +451,24 @@
   justify-content: space-between;
   gap: var(--s-3);
   min-height: var(--control-h);
-  padding-block: var(--s-4);
+  padding-block: var(--s-3);
   list-style: none;
   cursor: pointer;
-  font-size: var(--fs-1);
-  font-weight: 500;
-  letter-spacing: -0.01em;
+  font-weight: 600;
 }
 
 .faq__question::-webkit-details-marker { display: none; }
 .faq__question:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-sm); }
-.faq__icon { flex: none; width: 1.125rem; height: 1.125rem; color: var(--muted); transition: transform 200ms var(--ease-out); }
+
+.faq__icon { flex: none; width: 1.125rem; height: 1.125rem; color: var(--muted); transition: transform 160ms var(--ease-out); }
 .faq__item[open] .faq__icon { transform: rotate(180deg); }
 
 @media (hover: hover) {
   .faq__question:hover { color: var(--accent-text); }
 }
 
-.faq__answer { padding-bottom: var(--s-5); color: var(--muted); max-width: var(--measure); }
+.faq__answer { padding-bottom: var(--s-4); color: var(--muted); max-width: var(--measure); }
+
 .faq-block__more { justify-self: start; }
 
 @media (min-width: 64em) {
@@ -461,47 +482,51 @@
   .faq-block__more { grid-column: 5 / span 8; }
 }
 
-/* ---------- Closing: a dark band, one sentence and the main action ----------
-   The band uses the dark tokens in both themes, so the button, its halo and the text are the dark-theme ones. */
+/* ---------- Closing: a centred brand line on a full-width grid, one sentence and the main action ----------
+   The page's own grid, a touch firmer, between two hairlines; the content is centred and narrow. The button keeps
+   its halo ring. Phones: smaller type, padding and grid cells. */
+
 .closing {
+  --closing-grid: color-mix(in srgb, var(--line) 75%, transparent);
   margin-top: var(--section);
-  padding-block: clamp(3.5rem, 2rem + 7vw, 8rem);
-  border-top: 1px solid var(--line);
+  padding-block: clamp(3.5rem, 2rem + 7vw, 7.5rem);
+  border-block: 1px solid var(--line);
+  background-image:
+    linear-gradient(var(--closing-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--closing-grid) 1px, transparent 1px);
+  background-size: 3.5rem 3.5rem;
+  background-position: center center;
 }
 
 .closing__inner {
   display: grid;
-  justify-items: start;
+  justify-items: center;
   gap: var(--s-4);
+  text-align: center;
 }
 
 .closing__eyebrow { margin: 0; }
 
 .closing__title {
   margin: 0;
-  font-size: clamp(2.25rem, 1.2rem + 5.2vw, 6.25rem);
-  line-height: 0.98;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 1.2rem + 4vw, 4.5rem);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: var(--track-display);
   text-wrap: balance;
 }
 
-.closing__title > span { display: inline; }
-.closing__lede { margin: 0; max-width: 40ch; color: var(--muted); font-size: var(--fs-lede); }
-.closing__action { display: flex; margin-top: var(--s-3); }
+.closing__lede { margin: 0; max-width: 46ch; color: var(--muted); font-size: clamp(1rem, 0.95rem + 0.3vw, 1.125rem); }
 
-@media (min-width: 64em) {
-  .closing__inner {
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-    column-gap: var(--s-7);
-    align-items: end;
-  }
-  .closing__eyebrow { grid-column: 1 / -1; }
-  .closing__title { grid-column: 1; grid-row: 2 / span 2; }
-  .closing__lede { grid-column: 2; grid-row: 2; align-self: end; }
-  .closing__action { grid-column: 2; grid-row: 3; margin-top: 0; }
+.closing__action { display: flex; justify-content: center; margin-top: var(--s-3); }
+
+@media (max-width: 29.99em) {
+  .closing { background-size: 2.5rem 2.5rem; }
 }
 
 /* ---------- Uptime example in the "Example" card ----------
-   Flat bars of one width with small equal gaps, one shared bottom edge; the day with a failed check is striped and
+   Flat lime bars of one width with small equal gaps, one shared bottom edge; the day with a failed check is teal and
    lowest. Landing only: the real project bars (components.css, .uptime-bars) keep their own look and meaning. */
 .example-uptime__head {
   display: flex;
@@ -511,12 +536,17 @@
   margin: 0 0 var(--s-2);
 }
 
-.example-uptime__label { color: var(--muted); font-size: var(--fs--1); }
+.example-uptime__label {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs--1);
+}
 
 .example-uptime__value {
   color: var(--text);
+  font-family: var(--font-sans);
   font-size: var(--fs-0);
-  font-weight: 600;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
@@ -536,10 +566,10 @@
   .example-uptime__bars { aspect-ratio: 15 / 1; }
 }
 
-.example-uptime__bar { height: 100%; border-radius: var(--radius-xs) var(--radius-xs) 1px 1px; background: var(--signal); }
+.example-uptime__bar { height: 100%; border-radius: var(--radius-xs) var(--radius-xs) 1px 1px; background: var(--accent); }
 .example-uptime__bar--short { height: 84%; }
 .example-uptime__bar--low { height: 43%; }
-.example-uptime__bar.is-partial { background: repeating-linear-gradient(135deg, var(--signal) 0 2px, transparent 2px 4px); }
+.example-uptime__bar.is-partial { background: var(--signal); }
 .example-uptime__bar.is-down { background: var(--text); }
 .example-uptime__bar.is-none { background: var(--line); }
 

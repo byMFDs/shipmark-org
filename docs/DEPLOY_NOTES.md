@@ -3,26 +3,6 @@
 Launch hosting is Heroku with managed PostgreSQL and S3-compatible object storage. The generic Linux examples below are historical operational references; Heroku steps are in `docs/DEPLOY_CHECKLIST.md`. Production uploads use S3; the disk/nginx examples below apply only to historical single-server deployments.
 Paths assume the app lives in `/srv/shipmark` with its virtualenv in `.venv`; change them to yours.
 
-## Redesign release (redesign-v2)
-
-What ships: the new visual system (tokens, CSS, fonts, icons, logo, favicon, app icon, share images, emails). It is
-plain CSS and JS in `static/`, so nothing is built:
-
-- **Buildpacks.** Python only. No Node buildpack and no Node build step: there is no `package.json`. `collectstatic`
-  runs in the Python build as before (checked with the production storage: 265 files, 755 post-processed).
-- **Config Vars.** None are new. `PRO_FEATURES_FOR_ALL`, `BILLING_ENABLED`, `COMMUNITY_ENABLED`, the email and
-  `SITE_CHECKS_ENABLED` flags keep their meaning and defaults.
-- **Migrations.** `accounts.0014_alter_profile_accent_label`: choices only (the label of the stored accent "lime" is now
-  "Blue"); no data or schema change. The `release` phase in the `Procfile` runs `migrate` by itself.
-- **Fonts** (Geist, Geist Mono, Source Serif 4) and every icon are our own files in `static/fonts` and `static/icons`;
-  nothing is loaded from another host, so the CSP is unchanged.
-- **After the deploy.** Open the home page in both themes and one other language, run `python manage.py make_icons` only
-  if the logo files change (the rasters are committed), and look at one project page and one share link preview. Share
-  images of projects are regenerated on first request (`RENDER_VERSION` 4), so old cached previews on other sites may
-  show the old card for a while.
-- **Auto-deploy.** Check whether GitHub auto-deploy is on for the Heroku app before merging to `main`: a push deploys
-  at once if it is.
-
 ## Реліз upgrade
 
 У командах заміни `<app>` на назву застосунку Heroku, `<backup>` на номер бекапу на кшталт `b123`, а `<release>` на

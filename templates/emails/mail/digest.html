@@ -4,17 +4,17 @@
 {% include "emails/mail/_title.html" with title=subject lede=lede %}
 
 {# The week's four numbers with the change from the previous week. #}
-<h2 class="ink" style="margin:20px 0 8px;font-family:'Geist Mono',ui-monospace,Menlo,Consolas,monospace;font-size:12px;font-weight:400;letter-spacing:0.08em;color:#16150F;">{% translate "Your numbers" %}</h2>
+<h2 class="ink" style="margin:20px 0 8px;font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:12px;font-weight:400;letter-spacing:0.08em;text-transform:uppercase;color:#141414;">{% translate "Your numbers" %}</h2>
 {% if has_activity %}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-{% for row in summary %}{% if forloop.counter0|divisibleby:2 %}<tr>{% endif %}<td class="tile" width="50%" valign="top" style="padding:10px 12px;border:1px solid #DAD6CB;border-radius:8px;background:#F7F5F0;">
-  <div class="muted" style="font-size:13px;line-height:1.3;color:#5A564E;">{{ row.label }}</div>
-  <div class="ink" style="font-size:24px;font-weight:600;line-height:1.3;color:#16150F;">{{ row.current }}</div>
-  <div class="muted" style="font-size:13px;color:#5A564E;">{% include "emails/mail/_change.html" with change=row.change %}</div>
+{% for row in summary %}{% if forloop.counter0|divisibleby:2 %}<tr>{% endif %}<td class="tile" width="50%" valign="top" style="padding:10px 12px;border:1px solid #E2E2DE;border-radius:8px;background:#FAFAF8;">
+  <div class="muted" style="font-size:13px;line-height:1.3;color:#56565A;">{{ row.label }}</div>
+  <div class="ink" style="font-size:24px;font-weight:600;line-height:1.3;color:#141414;">{{ row.current }}</div>
+  <div class="muted" style="font-size:13px;color:#56565A;">{% include "emails/mail/_change.html" with change=row.change %}</div>
 </td>{% if forloop.counter0|divisibleby:2 %}<td width="8" style="font-size:0;line-height:0;">&nbsp;</td>{% else %}</tr>{% if not forloop.last %}<tr><td colspan="3" height="8" style="font-size:0;line-height:0;">&nbsp;</td></tr>{% endif %}{% endif %}{% endfor %}
 </table>
 {% else %}
-<p class="muted" style="margin:0;color:#5A564E;">{% translate "No views or clicks this week. Share your profile link to change that." %}</p>
+<p class="muted" style="margin:0;color:#56565A;">{% translate "No views or clicks this week. Share your profile link to change that." %}</p>
 {% endif %}
 
 {# The Ship Week streak. #}
@@ -24,10 +24,10 @@
 
 {# Earned and lost stamps. #}
 {% if earned or lost %}
-<h2 class="ink" style="margin:20px 0 8px;font-family:'Geist Mono',ui-monospace,Menlo,Consolas,monospace;font-size:12px;font-weight:400;letter-spacing:0.08em;color:#16150F;">{% translate "Marks" %}</h2>
+<h2 class="ink" style="margin:20px 0 8px;font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:12px;font-weight:400;letter-spacing:0.08em;text-transform:uppercase;color:#141414;">{% translate "Marks" %}</h2>
 <ul style="margin:0;padding-left:20px;">
-{% for line in earned %}<li style="margin:0 0 4px;">{% hallmark_label line.kind as mark %}{% blocktranslate with mark=mark project=line.project %}Earned {{ mark }} on {{ project }}{% endblocktranslate %} · <a href="{{ line.url }}" style="color:#16150F;">{% translate "Open" %}</a></li>{% endfor %}
-{% for line in lost %}<li style="margin:0 0 4px;">{% hallmark_label line.kind as mark %}{% blocktranslate with mark=mark project=line.project %}Lost {{ mark }} on {{ project }}{% endblocktranslate %} · <a href="{{ line.url }}" style="color:#16150F;">{% translate "Open" %}</a></li>{% endfor %}
+{% for line in earned %}<li style="margin:0 0 4px;">{% hallmark_label line.kind as mark %}{% blocktranslate with mark=mark project=line.project %}Earned {{ mark }} on {{ project }}{% endblocktranslate %} · <a href="{{ line.url }}" style="color:#141414;">{% translate "Open" %}</a></li>{% endfor %}
+{% for line in lost %}<li style="margin:0 0 4px;">{% hallmark_label line.kind as mark %}{% blocktranslate with mark=mark project=line.project %}Lost {{ mark }} on {{ project }}{% endblocktranslate %} · <a href="{{ line.url }}" style="color:#141414;">{% translate "Open" %}</a></li>{% endfor %}
 </ul>
 {% endif %}
 
@@ -38,14 +38,14 @@
 
 {# What the people you follow shipped. #}
 {% if shipped %}
-<h2 class="ink" style="margin:20px 0 8px;font-family:'Geist Mono',ui-monospace,Menlo,Consolas,monospace;font-size:12px;font-weight:400;letter-spacing:0.08em;color:#16150F;">{% translate "Shipped by people you follow" %}</h2>
-<ul style="margin:0;padding-left:20px;">{% for p in shipped %}<li style="margin:0 0 4px;"><a href="{{ p.url }}" style="color:#16150F;">{{ p.name }}</a> <span class="muted" style="color:#5A564E;">· {{ p.owner }}</span></li>{% endfor %}</ul>
+<h2 class="ink" style="margin:20px 0 8px;font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:12px;font-weight:400;letter-spacing:0.08em;text-transform:uppercase;color:#141414;">{% translate "Shipped by people you follow" %}</h2>
+<ul style="margin:0;padding-left:20px;">{% for p in shipped %}<li style="margin:0 0 4px;"><a href="{{ p.url }}" style="color:#141414;">{{ p.name }}</a> <span class="muted" style="color:#56565A;">· {{ p.owner }}</span></li>{% endfor %}</ul>
 {% endif %}
 
 {# The week's editorial picks. #}
 {% if featured %}
-<h2 class="ink" style="margin:20px 0 8px;font-family:'Geist Mono',ui-monospace,Menlo,Consolas,monospace;font-size:12px;font-weight:400;letter-spacing:0.08em;color:#16150F;">{% translate "Featured this week" %}</h2>
-<ul style="margin:0;padding-left:20px;">{% for p in featured %}<li style="margin:0 0 4px;"><a href="{{ p.url }}" style="color:#16150F;">{{ p.name }}</a> <span class="muted" style="color:#5A564E;">· {{ p.owner }}</span></li>{% endfor %}</ul>
+<h2 class="ink" style="margin:20px 0 8px;font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:12px;font-weight:400;letter-spacing:0.08em;text-transform:uppercase;color:#141414;">{% translate "Featured this week" %}</h2>
+<ul style="margin:0;padding-left:20px;">{% for p in featured %}<li style="margin:0 0 4px;"><a href="{{ p.url }}" style="color:#141414;">{{ p.name }}</a> <span class="muted" style="color:#56565A;">· {{ p.owner }}</span></li>{% endfor %}</ul>
 {% endif %}
 
 {% translate "See your insights" as label %}{% include "emails/mail/_button.html" with url=insights_url label=label %}

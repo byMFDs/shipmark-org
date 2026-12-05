@@ -99,10 +99,11 @@
 
 .profile-stats dt {
   color: var(--muted);
-  font-size: var(--fs--1);
+  font-family: var(--font-mono);
+  font-size: var(--fs--2);
   letter-spacing: var(--track-label);
+  text-transform: uppercase;
   overflow-wrap: anywhere;
-  font-weight: 500;
 }
 
 .profile-stats dd {

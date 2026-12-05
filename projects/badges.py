@@ -33,19 +33,19 @@ FONT_SIZE = 12
 MAX_NAME_WIDTH = 170  # px; longer names are cut with an ellipsis
 FONT_STACK = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif"
 
-# Design tokens from static/css/tokens.css (the badge is the same everywhere): an ink plate, paper text, and the
-# periwinkle of the dark theme's accent for earned proof.
-GRAPHITE = "#F2F0EB"
-PLATE = "#16150F"
-STEEL = "#CFCBC0"
-LINE = "#3A3833"
-INK = "#A9B7FF"
+# Design tokens from static/css/tokens.css (light values, the badge is the same everywhere).
+# Green is proof only, so it is the color of the stamps; the badge has no accent.
+GRAPHITE = "#F5F5F3"
+PLATE = "#141414"
+STEEL = "#D6D6D4"
+LINE = "#3A3A3C"
+INK = "#B6FF3B"
 
 HALLMARK_ORDER = ("authored", "live", "steady")
 HALLMARK_LABELS = {"authored": "Repo owner", "live": "Domain verified", "steady": "Steady"}  # English only, see docs
 
 # Control characters break XML; bidi controls and zero-width characters could fake the text.
-_UNSAFE = re.compile("[\x00-\x1f\x7f-\x9f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff\ufffe\uffff]")
+_UNSAFE = re.compile("[\x00-\x1f\x7f-\x9f​-‏‪-‮⁦-⁩﻿￾￿]")
 
 
 # Format a coordinate for SVG.

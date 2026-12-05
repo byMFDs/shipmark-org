@@ -24,7 +24,7 @@
   border-top: 1px solid var(--line);
 }
 .support-topics__list > div:first-child { border-top: 0; padding-top: 0; }
-.support-topics__list dt { font-size: var(--fs--1); letter-spacing: var(--track-label); color: var(--text); font-weight: 500; }
+.support-topics__list dt { font-family: var(--font-mono); font-size: var(--fs--2); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--text); }
 .support-topics__list dd { margin: 0; color: var(--muted); }
 
 @media (min-width: 48em) {

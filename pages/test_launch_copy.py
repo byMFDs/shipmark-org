@@ -71,7 +71,7 @@ class LandingUptimeExampleTests(TestCase):
         self.assertTrue(all(day.date is None for day in summary.days))
 
     def test_example_number_and_bars_agree(self):
-        """29 days without failures (solid) and one day with one failure (striped): 99.9% by the site's rule."""
+        """29 days without failures (lime) and one day with one failure (teal): 99.9% by the site's rule."""
         from pages.views import example_bars, example_uptime
         summary = example_uptime()
         bars = example_bars(summary)
